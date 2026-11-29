@@ -1,0 +1,54 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const sections = [
+  {
+    id: 'trees',
+    title: 'The three trees',
+    body: `MN 112 models a labeling scheme as three instance trees. The **content tree** describes the elements being labeled — clauses, annexes, figures, notes — with a type and an identity. The **context tree** describes where schemes apply: a clause inside an annex lives in a different labeling world than a clause in the main body, and contexts nest like the document itself does. The **labeller tree** binds the two: each labeller serves one element type within one context, draws from a sequence, and may inherit from a parent labeller so that subclauses know the clause they hang from.`,
+  },
+  {
+    id: 'sequences',
+    title: 'Sequences and formats',
+    body: `Every labeller draws from a **sequence** — numeric or character-based. A LADL-compliant runtime must provide fifteen built-ins: decimal, Arabic-Indic, Roman upper and lower, alpha upper and lower, Chinese, Japanese and Korean numerals, plus Cyrillic, Greek and Hebrew character sequences. Formats are exact: \`roman_upper(4)\` is \`IV\`, \`arabic_indic(4)\` is \`٤\`, and sequences may expand by prepend-prefix so a Cyrillic list can outgrow its alphabet.`,
+  },
+  {
+    id: 'templates',
+    title: 'Templates and conditions',
+    body: `A **label template** is the shape of a label: \`%n\` is the labeller's own number, \`%pn\` the parent's, and \`{key}\` a vocabulary word resolved at render time. Templates are chosen in order — the first whose **condition** holds wins. That single mechanism carries the whole of the ISO style: one note is \`NOTE\`, but two notes are \`NOTE 1\` and \`NOTE 2\` (\`element_count_gt\` with threshold 1); a figure in the main body is \`Figure 7\`, the same figure in Annex A is \`Figure A.1\` through a different labeller on the same type.`,
+  },
+  {
+    id: 'fluent',
+    title: 'The Fluent catalog',
+    body: `Vocabulary words are not plain strings — they are entries of a label catalog whose values are **Fluent (FTL) message patterns**, resolved by the [rhoella](https://rhoella.org) engine. \`{note_to_entry}\` is the catalog message \`Note { $n } to entry\` in English and \`Note { $n } à l'article\` in French; the designation structure itself is language data. A catalog value referencing an unknown message is a profile error, not a silent fallback — labels never leak braces into a document.`,
+  },
+  {
+    id: 'realizations',
+    title: 'Two realizations of one profile',
+    body: `A profile can be written in the LutaML instance syntax (\`.lml\`) or in YAML — the testsuite carries both, and the runtimes are held to byte-identical output from either. The conformance vectors at \`metanorma/ladl-testsuite\` pin document trees to expected label sets: the ISO/IEC Directives Part 2 style, terminological entries with notes to entry, ordered-list ladders four levels deep, and the full sequence battery.`,
+  },
+]
+---
+
+<Layout
+  title="The labeling model — Kaleidl"
+  description="How LADL (MN 112) models a labeling scheme: three instance trees, fifteen built-in sequences, conditional templates, and a Fluent label catalog."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <h1 class="display-tight text-4xl sm:text-5xl">The labeling model</h1>
+    <p class="mt-4 text-chalk-soft leading-relaxed">
+      LADL — the Label Auto-assignment Definition Language — is specified in
+      MN&nbsp;112. Kaleidl implements it: profiles in, labels out, identically
+      in four runtimes. This page is the model in five short sections.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-12">
+    {sections.map((s) => (
+      <div id={s.id}>
+        <h2 class="display text-2xl text-facet-cyan">{s.title}</h2>
+        <p class="mt-3 leading-relaxed text-chalk-soft" set:html={s.body.replace(/\*\*(.+?)\*\*/g, '<strong class="text-chalk">$1</strong>').replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
+      </div>
+    ))}
+  </section>
+</Layout>

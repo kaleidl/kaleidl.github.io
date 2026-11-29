@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Playground from '../islands/Playground.vue'
+---
+
+<Layout
+  title="Playground — Kaleidl"
+  description="Label a document live: edit a LADL profile and a document tree, and watch the kaleidl engine resolve every label, client-side."
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
+    <h1 class="display-tight text-4xl sm:text-5xl">Playground</h1>
+    <p class="mt-4 max-w-2xl text-chalk-soft leading-relaxed">
+      A compact LADL profile — clauses, subclauses, annexes, figures and
+      conditional notes — is loaded on the left; a small document tree on the
+      right. Edit either. The whole labeling walk re-runs in your browser,
+      rendered by <code class="font-mono text-sm text-facet-amber">kaleidl-ts</code>,
+      the same engine the npm package ships.
+    </p>
+    <p class="mt-3 max-w-2xl text-chalk-soft leading-relaxed text-sm">
+      One thing to watch for: elements inherit a
+      <code class="font-mono">context</code> from their ancestors — the figure
+      under clause 1 is labeled by the figure labeller <em>because</em> it sits
+      in the clause's context world. Give an element no reachable context and
+      it stays unlabeled.
+    </p>
+  </section>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <Playground client:load />
+  </section>
+</Layout>

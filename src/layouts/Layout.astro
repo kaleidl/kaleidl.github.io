@@ -1,0 +1,86 @@
+---
+import '../styles/global.css'
+
+interface Props {
+  title: string
+  description: string
+  noindex?: boolean
+}
+
+const { title, description, noindex = false } = Astro.props
+const canonical = new URL(Astro.url.pathname, Astro.site)
+
+const nav = [
+  { href: '/', label: 'Kaleidl' },
+  { href: '/labels', label: 'Labels' },
+  { href: '/playground', label: 'Playground' },
+  { href: '/about', label: 'About' },
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta property="og:site_name" content="Kaleidl" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="generator" content={Astro.generator} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Kaleidl',
+      url: Astro.site?.toString(),
+      description,
+    })} />
+  </head>
+  <body class="bg-bench text-chalk">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-facet-cyan focus:text-bench-deep focus:px-3 focus:py-1.5 focus:rounded">Skip to content</a>
+    <header class="sticky top-0 z-40 bg-bench/90 backdrop-blur border-b border-rule">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-6">
+        <a href="/" class="flex items-center gap-2.5 shrink-0">
+          <span class="prism-mark w-6 h-6" aria-hidden="true"></span>
+          <span class="display text-lg tracking-tight">Kaleidl</span>
+        </a>
+        <nav class="flex items-center gap-1 text-sm" aria-label="Main">
+          {nav.slice(1).map((item) => (
+            <a
+              href={item.href}
+              class="px-3 py-1.5 rounded-md text-chalk-soft hover:text-chalk hover:bg-bench-panel transition-colors"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="border-t border-rule mt-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-wrap items-center justify-between gap-4 text-sm text-chalk-soft">
+        <div class="flex items-center gap-2.5">
+          <span class="prism-mark w-4 h-4 opacity-80" aria-hidden="true"></span>
+          <span>Kaleidl — the LADL (MN&nbsp;112) labeling engine</span>
+        </div>
+        <div class="flex items-center gap-5 font-mono text-xs">
+          <a href="https://github.com/kaleidl" class="hover:text-chalk transition-colors">GitHub</a>
+          <a href="https://rubygems.org/gems/kaleidl" class="hover:text-chalk transition-colors">RubyGems</a>
+          <a href="https://pypi.org/project/kaleidl/" class="hover:text-chalk transition-colors">PyPI</a>
+          <a href="https://crates.io/crates/kaleidl" class="hover:text-chalk transition-colors">crates.io</a>
+          <a href="https://www.npmjs.com/package/kaleidl" class="hover:text-chalk transition-colors">npm</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

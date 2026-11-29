@@ -1,0 +1,49 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const timeline = [
+  {
+    when: 'the name',
+    body: `A kaleidoscope turns a handful of fragments into ordered pattern after ordered pattern — which is what a labeling profile does to a document. The word keeps the \`-dl\` ending of the language it serves: LADL. Kaleidl is the engine brand; LADL stays the name of the language specified in MN 112.`,
+  },
+  {
+    when: 'the standard',
+    body: `MN 112 defines the Label Auto-assignment Definition Language: three instance trees, sequences, conditional templates, and the contract every runtime must satisfy. The kaleidl gem is the Ruby reference implementation of that specification.`,
+  },
+  {
+    when: 'the fleet',
+    body: `Four runtimes, one semantic. The Ruby reference holds the SSOT; the Python, Rust and TypeScript ports vendor the same conformance vectors at a pinned ref and re-verify the snapshot against metanorma/ladl-testsuite in CI before running anything. Below the label layer sits rhoella — the Fluent engine that resolves the catalog's message patterns.`,
+  },
+  {
+    when: 'the registries',
+    body: `The engine publishes under the bare name everywhere: the \`kaleidl\` gem on RubyGems, \`kaleidl\` on PyPI and crates.io and npm. Releases ride Trusted Publishing — OIDC, no long-lived tokens.`,
+  },
+]
+---
+
+<Layout
+  title="About — Kaleidl"
+  description="Why the kaleidoscope, what MN 112 specifies, and how the four kaleidl runtimes hold one semantic together."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <h1 class="display-tight text-4xl sm:text-5xl">About</h1>
+    <div class="prism-edge mt-8"></div>
+  </section>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-10">
+    {timeline.map((t) => (
+      <div>
+        <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">{t.when}</p>
+        <p class="mt-2 leading-relaxed text-chalk-soft" set:html={t.body.replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
+      </div>
+    ))}
+    <div class="border border-rule rounded-md p-6 bg-bench-panel">
+      <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Neighbors</p>
+      <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+        <a href="https://rhoella.org" class="text-facet-cyan hover:underline">rhoella.org</a>
+        — the Fluent engine beneath the label catalog.
+        Kaleidl decides <em>what</em> gets a label; rhoella decides how the
+        label's words are spelled.
+      </p>
+    </div>
+  </section>
+</Layout>
