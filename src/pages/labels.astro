@@ -1,54 +1,356 @@
 ---
 import Layout from '../layouts/Layout.astro'
 
+/* Highlighting helpers. tok-g = comments, tok-c = keys and instance
+   names, tok-a = values and references — the palette of index.astro. */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const yamlPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('#')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("[^"]*")/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/(\{ref: [A-Za-z0-9_]+\})/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/^(\s*- )?([A-Za-z_][A-Za-z0-9_]*)(:)(\s|$)/, (_m, dash, key, colon, tail) =>
+    `${dash ?? ''}<span class="tok-c">${key}</span>${colon}${tail}`)
+  return out
+}).join('\n')
+
+const jsonPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('//')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("(?:type|context)": )("[^"]*")/g, (_m, k, v) =>
+    `<span class="tok-c">${k}</span><span class="tok-a">${v}</span>`)
+  return out
+}).join('\n')
+
+/* A real excerpt of the mn112a-tree.json conformance vector. The full
+   tree carries 40 labeled elements; this excerpt shows the association
+   pattern, and an elision comment marks the cut. */
+const treeExcerpt = jsonPane(`{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "clause",
+      "id": "c1",
+      "context": "ClauseContext",
+      "children": [
+        {
+          "type": "subclause",
+          "id": "c1_s1",
+          "context": "SubclauseContext",
+          "children": [
+            { "type": "note", "id": "c1_s1_n1" },
+            { "type": "example", "id": "c1_s1_x1" }
+          ]
+        },
+        { "type": "note", "id": "c1_n1" },
+        { "type": "note", "id": "c1_n2" }
+      ]
+    },
+    // clause 2, the annexes, and the bibliography follow
+    // with the same declaration pattern — figures carry
+    // FigureContext, annex clauses carry AnnexClauseContext
+  ]
+}`)
+
+/* A verified profile excerpt: annexes take letters, their clauses take
+   A.1, A.2 — the same bindings the mn112a-label-style.yaml vector
+   carries. The engine output below the pane is produced by this exact
+   profile against a two-annex tree. */
+const annexExcerpt = yamlPane(`schema: mn112/1
+instances:
+- name: AnnexContext
+  type: LabelContext
+  properties:
+    name: "annex"
+    parent: {ref: DocumentContext}
+
+- name: AnnexTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{annex} %n"
+
+- name: AnnexClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+
+- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: "annex_labeller"
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: "annex"
+    template: {ref: AnnexTemplate}
+
+- name: AnnexClauseLabeller
+  type: Labeller
+  properties:
+    id: "annex_clause_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: AnnexContext}
+    parent: {ref: AnnexLabeller}
+    type: "clause"
+    template: {ref: AnnexClauseTemplate}`)
+
+/* The conditional note pair, as the ISO/IEC style carries it. */
+const noteExcerpt = yamlPane(`- name: NoteSingleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note}"
+
+- name: NoteMultipleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note} %n"
+    condition:
+      type: "element_count_gt"
+      threshold: 1
+
+- name: NoteLabeller
+  type: Labeller
+  properties:
+    id: "note_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: ClauseContext}
+    type: "note"
+    template:
+    - {ref: NoteSingleTemplate}
+    - {ref: NoteMultipleTemplate}`)
+
+const annexOutputs = [
+  { id: 'a1', note: 'first annex', value: 'Annex A' },
+  { id: 'a1c1', note: 'its first clause', value: 'A.1' },
+  { id: 'a1c2', note: 'its second clause', value: 'A.2' },
+  { id: 'a2', note: 'second annex', value: 'Annex B' },
+  { id: 'a2c1', note: 'its first clause', value: 'B.1' },
+]
+
+const noteOutputs = [
+  { id: 'c1n1', note: 'the only note of clause 1', value: 'NOTE' },
+  { id: 'c2n1', note: 'first of three notes in clause 2', value: 'NOTE 1' },
+  { id: 'c2n2', note: 'second of three notes in clause 2', value: 'NOTE 2' },
+  { id: 'c2n3', note: 'third of three notes in clause 2', value: 'NOTE 3' },
+]
+
 const sections = [
   {
     id: 'trees',
     title: 'The three trees',
-    body: `MN 112 models a labeling scheme as three instance trees. The **content tree** describes the elements being labeled — clauses, annexes, figures, notes — with a type and an identity. The **context tree** describes where schemes apply: a clause inside an annex lives in a different labeling world than a clause in the main body, and contexts nest like the document itself does. The **labeller tree** binds the two: each labeller serves one element type within one context, draws from a sequence, and may inherit from a parent labeller so that subclauses know the clause they hang from.`,
+    lead: `MN 112 models a labeling scheme as three instance trees, and every part of the model lives in one of them. The content tree arrives from the host and describes the elements being labeled — clauses, annexes, figures, notes, list items — each with a type and an identity. The context tree comes from the profile and describes where labeling scopes begin, with contexts linked by a parent reference the way the document itself nests. The labeller tree binds the two: each labeller serves one element type within one context, draws its value from a sequence, and may name a parent labeller so that subclauses know the clause they hang from.`,
+    more: `The content tree declares where each scope begins. An element that has children to be labeled carries an association to a context — a clause carries the clause context, an annex clause carries the annex clause context — and the engine resolves an element's applicable context by walking from the element through its ancestors to the nearest declared association. The engine never infers this structure from the shape of the tree; the host declares it, which is what lets the same profile label an arbitrary document family.`,
   },
   {
-    id: 'sequences',
-    title: 'Sequences and formats',
-    body: `Every labeller draws from a **sequence** — numeric or character-based. A LADL-compliant runtime must provide fifteen built-ins: decimal, Arabic-Indic, Roman upper and lower, alpha upper and lower, Chinese, Japanese and Korean numerals, plus Cyrillic, Greek and Hebrew character sequences. Formats are exact: \`roman_upper(4)\` is \`IV\`, \`arabic_indic(4)\` is \`٤\`, and sequences may expand by prepend-prefix so a Cyrillic list can outgrow its alphabet.`,
+    id: 'anatomy',
+    title: 'Anatomy of a profile',
+    lead: `A profile is a set of typed instances: one LabelStyle that references the rest, the LabelContext instances that form the context tree, the LabelTemplate instances that give labels their shape, the Labeller instances that bind types to sequences and templates, and the sequences themselves. The excerpt below carries the annex scheme of the ISO/IEC Directives Part 2 style exactly as the conformance vectors carry it.`,
+    more: `Two bindings in this excerpt carry the whole behavior. The annex clause labeller binds to the annex context, so it labels clauses only inside annexes, while the main clause labeller binds to the document context and never sees them. The same labeller names AnnexLabeller as its parent labeller, so the parent value it substitutes for %pn is the annex's letter, and the pattern %pn.%n renders A.1, A.2, B.1.`,
   },
   {
-    id: 'templates',
-    title: 'Templates and conditions',
-    body: `A **label template** is the shape of a label: \`%n\` is the labeller's own number, \`%pn\` the parent's, and \`{key}\` a vocabulary word resolved at render time. Templates are chosen in order — the first whose **condition** holds wins. That single mechanism carries the whole of the ISO style: one note is \`NOTE\`, but two notes are \`NOTE 1\` and \`NOTE 2\` (\`element_count_gt\` with threshold 1); a figure in the main body is \`Figure 7\`, the same figure in Annex A is \`Figure A.1\` through a different labeller on the same type.`,
+    id: 'conditions',
+    title: 'Counted labels: conditions',
+    lead: `A labeller may carry one template or an ordered list of them, and a template may carry a condition. The engine walks the tree, plans and counts first, and renders afterwards, so each conditional template is evaluated against the final count of like-labeled siblings in its context. The first template whose condition holds is selected; the first unconditional template is the fallback. That one mechanism carries the whole of the single-note rule:`,
+    more: `The ISO/IEC style applies the same pair to examples, to notes inside subclauses, and to notes inside annexes. A note inside a subclause binds a subclause note labeller and restarts per subclause, so two subclauses each carrying one note print NOTE twice, while two notes in one clause print NOTE 1 and NOTE 2. A terminological entry's notes bind a separate labeller whose only template carries no condition, which is why the note to entry is always numbered.`,
   },
   {
-    id: 'fluent',
-    title: 'The Fluent catalog',
-    body: `Vocabulary words are not plain strings — they are entries of a label catalog whose values are **Fluent (FTL) message patterns**, resolved by the [rhoella](https://rhoella.org) engine. \`{note_to_entry}\` is the catalog message \`Note { $n } to entry\` in English and \`Note { $n } à l'article\` in French; the designation structure itself is language data. A catalog value referencing an unknown message is a profile error, not a silent fallback — labels never leak braces into a document.`,
+    id: 'vocabulary',
+    title: 'The label vocabulary',
+    lead: `Term words in a pattern are not literals — they are {key} tokens, and the engine resolves each key through a label vocabulary. The vocabulary is the host document's i18n table, and its values are Fluent (FTL) message patterns resolved by the rhoella engine. {note_to_entry} resolves to the message "Note { $n } to entry" in English and "Note { $n } à l'article" in French, so the designation structure itself is language data rather than profile text.`,
+    more: `Keys absent from the host table fall back to the English default vocabulary; a key absent from both, or a catalog message that references a message the vocabulary does not define, is a profile error and the engine raises it. Labels never leak braces or question-marked fallbacks into a published document.`,
   },
   {
     id: 'realizations',
     title: 'Two realizations of one profile',
-    body: `A profile can be written in the LutaML instance syntax (\`.lml\`) or in YAML — the testsuite carries both, and the runtimes are held to byte-identical output from either. The conformance vectors at \`metanorma/ladl-testsuite\` pin document trees to expected label sets: the ISO/IEC Directives Part 2 style, terminological entries with notes to entry, ordered-list ladders four levels deep, and the full sequence battery.`,
+    lead: `MN 112 defines two realizations of a profile, and a runtime accepts both: the LutaML instance syntax, carried in .lml files, and a YAML realization, carried under the schema key mn112/1. The conformance suite stores each profile in both forms and holds runtimes to identical labeling from either, because equivalent realizations derive the same instance data.`,
+    more: `The LML realization states inheritance in the header of the instance block, and the YAML realization states it as type and properties. The loader dispatches on the file extension, so a flavor keeps its profile in whichever form it maintains and the runtime reads the other without change.`,
   },
 ]
+
+const lmlExcerpt = [
+  '// The same annex scheme in the LutaML instance syntax',
+  'instance AnnexContext < LabelContext {',
+  `  name = "annex"`,
+  `  parent = DocumentContext`,
+  '}',
+  '',
+  'instance AnnexLabeller < Labeller {',
+  `  id = "annex_labeller"`,
+  '  sequence = AlphaUpperNumericSequence',
+  '  context = DocumentContext',
+  '  type = "annex"',
+  '  template = AnnexTemplate',
+  '}',
+].map((l) => l.startsWith('//') ? `<span class="tok-g">${esc(l)}</span>`
+  : esc(l).replace(/^instance ([A-Za-z0-9_]+) < ([A-Za-z]+) \{$/,
+    'instance <span class="tok-c">$1</span> &lt; <span class="tok-a">$2</span> {')
+    .replace(/= "([^"]*)"/, '= <span class="tok-a">"$1"</span>')
+    .replace(/= ([A-Za-z][A-Za-z0-9_]*)$/, '= <span class="tok-c">$1</span>'))
+  .join('\n')
 ---
 
 <Layout
   title="The labeling model — Kaleidl"
-  description="How LADL (MN 112) models a labeling scheme: three instance trees, fifteen built-in sequences, conditional templates, and a Fluent label catalog."
+  description="How LADL (MN 112) models a labeling scheme: the three instance trees, profiles with contexts, templates, conditions and sequences, two realizations, and a Fluent label vocabulary."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <h1 class="display-tight text-4xl sm:text-5xl">The labeling model</h1>
     <p class="mt-4 text-chalk-soft leading-relaxed">
-      LADL — the Label Auto-assignment Definition Language — is specified in
-      MN&nbsp;112. Kaleidl implements it: profiles in, labels out, identically
-      in four runtimes. This page is the model in five short sections.
+      Technical documents carry labels everywhere a reader looks. Clauses
+      number 1, 2, 3; the clauses of Annex A number A.1 and A.2; the same
+      figure is Figure 7 in the main body and Figure A.1 inside an annex; a
+      lone note prints as NOTE, while a second note forces the first to become
+      NOTE 1. Publishers state these rules in style guides and encode them,
+      again and again, as imperative code inside their systems.
+    </p>
+    <p class="mt-3 text-chalk-soft leading-relaxed">
+      LADL — the Label Auto-assignment Definition Language, specified in
+      MN&nbsp;112 — states the rules as data instead. A
+      <strong class="text-chalk">profile</strong> declares how a document
+      family labels itself, and a conforming engine evaluates the profile
+      against a content tree and produces every label and every
+      cross-reference. Kaleidl is the Ruby reference engine, and the same
+      semantic ships in Python, Rust and TypeScript. This page is the model in
+      six sections; the
+      <a href="/labels/spec" class="text-facet-cyan hover:underline">specification page</a>
+      carries the full contract with worked examples.
     </p>
     <div class="prism-edge mt-8"></div>
   </section>
-  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-12">
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-16">
     {sections.map((s) => (
       <div id={s.id}>
         <h2 class="display text-2xl text-facet-cyan">{s.title}</h2>
-        <p class="mt-3 leading-relaxed text-chalk-soft" set:html={s.body.replace(/\*\*(.+?)\*\*/g, '<strong class="text-chalk">$1</strong>').replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
+        <p class="mt-3 leading-relaxed text-chalk-soft" set:html={s.lead.replace(/\*\*(.+?)\*\*/g, '<strong class="text-chalk">$1</strong>').replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
+
+        {s.id === 'trees' && (
+          <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+            <pre set:html={treeExcerpt}></pre>
+          </div>
+        )}
+
+        {s.id === 'anatomy' && (
+          <>
+            <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+              <pre set:html={annexExcerpt}></pre>
+            </div>
+            <p class="mt-3 leading-relaxed text-chalk-soft" set:html={s.more.replace(/\*\*(.+?)\*\*/g, '<strong class="text-chalk">$1</strong>').replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
+            <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+              <table class="w-full text-sm">
+                <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+                  <tr>
+                    <th class="px-4 py-2.5 text-left font-medium">Element</th>
+                    <th class="px-4 py-2.5 text-left font-medium">Role</th>
+                    <th class="px-4 py-2.5 text-left font-medium">Label</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-rule-soft">
+                  {annexOutputs.map((r) => (
+                    <tr>
+                      <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r.id}</td>
+                      <td class="px-4 py-2 text-chalk-soft">{r.note}</td>
+                      <td class="px-4 py-2 font-mono text-facet-amber">{r.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-2 font-mono text-xs text-chalk-soft">
+              Engine output: the excerpt's profile run against a two-annex tree, verified with kaleidl-ts.
+            </p>
+          </>
+        )}
+
+        {s.id === 'conditions' && (
+          <>
+            <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+              <pre set:html={noteExcerpt}></pre>
+            </div>
+            <p class="mt-3 leading-relaxed text-chalk-soft" set:html={s.more.replace(/\*\*(.+?)\*\*/g, '<strong class="text-chalk">$1</strong>').replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
+            <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+              <table class="w-full text-sm">
+                <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+                  <tr>
+                    <th class="px-4 py-2.5 text-left font-medium">Element</th>
+                    <th class="px-4 py-2.5 text-left font-medium">Situation</th>
+                    <th class="px-4 py-2.5 text-left font-medium">Label</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-rule-soft">
+                  {noteOutputs.map((r) => (
+                    <tr>
+                      <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r.id}</td>
+                      <td class="px-4 py-2 text-chalk-soft">{r.note}</td>
+                      <td class="px-4 py-2 font-mono text-chalk-soft">{r.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-2 font-mono text-xs text-chalk-soft">
+              Engine output: the conditional note pair run against two clauses, verified with kaleidl-ts.
+            </p>
+          </>
+        )}
+
+        {s.id === 'vocabulary' && (
+          <p class="mt-3 leading-relaxed text-chalk-soft" set:html={s.more.replace(/\*\*(.+?)\*\*/g, '<strong class="text-chalk">$1</strong>').replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
+        )}
+
+        {s.id === 'realizations' && (
+          <>
+            <div class="mt-5 grid gap-4 md:grid-cols-2">
+              <div class="code-pane rounded-md p-5 overflow-x-auto">
+                <pre set:html={lmlExcerpt}></pre>
+              </div>
+              <div class="code-pane rounded-md p-5 overflow-x-auto">
+                <pre set:html={yamlPane(`- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: "annex_labeller"
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: "annex"
+    template: {ref: AnnexTemplate}`)}></pre>
+              </div>
+            </div>
+            <p class="mt-3 leading-relaxed text-chalk-soft" set:html={s.more.replace(/\*\*(.+?)\*\*/g, '<strong class="text-chalk">$1</strong>').replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
+          </>
+        )}
       </div>
     ))}
+
+    <!-- Conformance: the pointer to the full contract. -->
+    <div id="conformance">
+      <h2 class="display text-2xl text-facet-cyan">Conformance</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        A conforming runtime provides fifteen built-in sequences — decimal,
+        Arabic-Indic, Roman upper and lower, alphabetic upper and lower,
+        Chinese, Japanese and Korean numerals, and the Cyrillic, Greek and
+        Hebrew character sequences — and accepts both profile realizations.
+        The conformance vectors at
+        <a href="https://github.com/metanorma/ladl-testsuite" class="text-facet-cyan hover:underline">metanorma/ladl-testsuite</a>
+        pin document trees to their expected label sets: the ISO/IEC
+        Directives Part 2 style end to end, terminological entries with notes
+        to entry, ordered-list ladders four levels deep, and the full sequence
+        battery. Every runtime in the Kaleidl fleet vendors the vectors at a
+        pinned reference and re-verifies the snapshot against the testsuite.
+      </p>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        The
+        <a href="/labels/spec" class="text-facet-cyan hover:underline">specification page</a>
+        carries the detailed contract: every instance type with its
+        attributes, the template placeholders, the condition types, the
+        sequence semantics with engine-verified outputs, the counter-scoping
+        rules, and a fully worked document labeled by the ISO/IEC style. The
+        <a href="/playground" class="text-facet-cyan hover:underline">playground</a>
+        runs the same engine in the browser against a profile you can edit.
+      </p>
+    </div>
   </section>
 </Layout>
