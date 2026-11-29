@@ -1,27 +1,45 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Playground from '../islands/Playground.vue'
+
+/* A literal Fluent pattern for the prose below; the braces would
+   otherwise parse as Astro expressions. */
+const fluentPattern = '"Note { $n } à l\'article"'
 ---
 
 <Layout
   title="Playground — Kaleidl"
-  description="Label a document live: edit a LADL profile and a document tree, and watch the kaleidl engine resolve every label, client-side."
+  description="A LADL profile development bench: edit a profile, a document tree and a vocabulary catalog, and watch the kaleidl engine resolve every label, client-side."
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-16">
     <h1 class="display-tight text-4xl sm:text-5xl">Playground</h1>
-    <p class="mt-4 max-w-2xl text-chalk-soft leading-relaxed">
-      A compact LADL profile — clauses, subclauses, annexes, figures and
-      conditional notes — is loaded on the left; a small document tree on the
-      right. Edit either. The whole labeling walk re-runs in your browser,
-      rendered by <code class="font-mono text-sm text-facet-amber">kaleidl-ts</code>,
-      the same engine the npm package ships.
+    <p class="mt-4 max-w-3xl text-chalk-soft leading-relaxed">
+      The playground is a development bench for LADL profiles. Each preset
+      loads a profile in YAML, a document tree in JSON and a vocabulary
+      catalog into three editing panes, and every edit re-runs the full
+      labeling walk in the browser through
+      <code class="font-mono text-sm text-facet-amber">kaleidl-ts</code>, the
+      same engine the npm package ships.
     </p>
-    <p class="mt-3 max-w-2xl text-chalk-soft leading-relaxed text-sm">
+    <p class="mt-3 max-w-3xl text-chalk-soft leading-relaxed">
+      Three presets cover the range. The compact demo resolves nine labels
+      from a miniature mn112/1 profile. The ISO/IEC Directives Part 2 preset
+      runs the full MN 112-A worked profile, whose forty labels exercise
+      conditional notes and examples, annex hierarchies, figures and tables
+      with subfigures, formulas, footnotes, a numbered bibliography,
+      Introduction subclauses numbered 0.1 and 0.2, and ordered-list ladders.
+      The French catalog preset loads that same profile with a French
+      vocabulary, so label words resolve through Fluent patterns such as
+      <span class="font-mono text-sm text-facet-cyan">{fluentPattern}</span>.
+    </p>
+    <p class="mt-3 max-w-3xl text-chalk-soft leading-relaxed text-sm">
       One thing to watch for: elements inherit a
       <code class="font-mono">context</code> from their ancestors — the figure
       under clause 1 is labeled by the figure labeller <em>because</em> it sits
       in the clause's context world. Give an element no reachable context and
-      it stays unlabeled.
+      it stays unlabeled, which the bench reports under the tree pane. The
+      sequence explorer at the foot of the page lists positions 1 through 12
+      of all fifteen built-in sequences.
     </p>
   </section>
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10">

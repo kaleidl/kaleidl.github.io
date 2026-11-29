@@ -3,13 +3,15 @@ import { ref, computed } from 'vue'
 import {
   Engine,
   loadProfile,
+  ResolutionError,
+  SequenceExhaustedError,
+  BUILTIN_SEQUENCE_SPECS,
+  Formatters,
   type Element,
+  type Label,
   type Profile,
 } from '../lib/kaleidl-engine'
-import { DEMO_PROFILE, DEMO_TREE } from '../lib/demo'
-
-const profileText = ref(DEMO_PROFILE)
-const treeText = ref(DEMO_TREE)
+import { PRESETS } from '../lib/presets'
 
 interface Row {
   id: string
@@ -18,99 +20,338 @@ interface Row {
   reference: string
 }
 
-const rows = ref<Row[]>([])
-const error = ref('')
+interface ViewRow {
+  depth: number
+  type: string
+  id: string
+  label: Label | null
+}
 
-function build(node: any): Element {
+interface Failure {
+  name: string
+  message: string
+}
+
+const activeId = ref(PRESETS[0].id)
+
+const profileText = ref(PRESETS[0].profile)
+const treeText = ref(PRESETS[0].tree)
+const vocabText = ref(PRESETS[0].vocabulary)
+
+function applyPreset(id: string) {
+  const preset = PRESETS.find((p) => p.id === id)
+  if (!preset) return
+  activeId.value = preset.id
+  profileText.value = preset.profile
+  treeText.value = preset.tree
+  vocabText.value = preset.vocabulary
+}
+
+const activePreset = computed(
+  () => PRESETS.find((p) => p.id === activeId.value) ?? PRESETS[0],
+)
+
+function failureOf(e: unknown): Failure {
+  if (e instanceof ResolutionError) return { name: 'ResolutionError', message: e.message }
+  if (e instanceof SequenceExhaustedError) return { name: 'SequenceExhaustedError', message: e.message }
+  if (e instanceof Error) return { name: e.name || 'Error', message: e.message }
+  return { name: 'Error', message: String(e) }
+}
+
+function toElement(node: any, types: Map<string, string>): Element {
+  if (node == null || typeof node !== 'object' || Array.isArray(node)) {
+    throw new Error('every document tree node must be an object carrying string "type" and "id" fields')
+  }
+  if (typeof node.type !== 'string' || typeof node.id !== 'string') {
+    throw new Error(
+      `a document tree node needs string "type" and "id" fields: ${JSON.stringify(node)}`,
+    )
+  }
+  types.set(node.id, node.type)
   return {
     type: node.type,
     id: node.id,
     context: node.context,
-    children: (node.children ?? []).map(build),
+    children: (node.children ?? []).map((child: any) => toElement(child, types)),
   }
+}
+
+function flattenView(
+  el: Element,
+  depth: number,
+  labels: Map<string, Label>,
+  out: ViewRow[],
+): void {
+  out.push({ depth, type: el.type, id: el.id, label: labels.get(el.id) ?? null })
+  for (const child of el.children ?? []) flattenView(child, depth + 1, labels, out)
 }
 
 const result = computed(() => {
-  error.value = ''
-  const out: Row[] = []
+  const rows: Row[] = []
+  const view: ViewRow[] = []
+  let failure: Failure | null = null
+  let count = 0
   try {
+    let vocabulary: Record<string, string> = {}
+    const rawVocab = vocabText.value.trim()
+    if (rawVocab) {
+      const parsed = JSON.parse(rawVocab)
+      if (
+        parsed == null || typeof parsed !== 'object' ||
+        Array.isArray(parsed) ||
+        Object.values(parsed).some((v) => typeof v !== 'string')
+      ) {
+        throw new Error(
+          'the vocabulary pane must hold a JSON object that maps vocabulary keys to strings',
+        )
+      }
+      vocabulary = parsed as Record<string, string>
+    }
+    const types = new Map<string, string>()
     const profile: Profile = loadProfile(profileText.value)
-    const tree = build(JSON.parse(treeText.value))
-    const engine = new Engine(profile)
+    const tree = toElement(JSON.parse(treeText.value), types)
+    const engine = new Engine(
+      profile,
+      Object.keys(vocabulary).length ? vocabulary : undefined,
+    )
     engine.label(tree)
     for (const [id, label] of engine.labels) {
-      out.push({ id, type: '', value: label.value, reference: label.reference })
+      rows.push({ id, type: types.get(id) ?? '', value: label.value, reference: label.reference })
     }
+    flattenView(tree, 0, engine.labels, view)
+    count = rows.length
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    failure = failureOf(e)
   }
-  return out
+  return { rows, view, failure, count }
 })
 
-const colorFor = (value: string) => {
-  if (/^Annex /.test(value)) return 'text-facet-amber'
-  if (/^Figure /.test(value) || /^Table /.test(value)) return 'text-facet-magenta'
-  if (/^NOTE/.test(value) || /^Note/.test(value)) return 'text-chalk-soft'
-  return 'text-facet-cyan'
+/* Facet palette: structure in cyan, annex and bibliography furniture in
+   amber, floats (figures, tables, formulas) in magenta, notes and
+   examples in soft chalk. */
+const TYPE_CLASS: Record<string, string> = {
+  clause: 'text-facet-cyan',
+  subclause: 'text-facet-cyan',
+  introduction: 'text-facet-cyan',
+  list: 'text-facet-cyan',
+  list_item_unordered: 'text-facet-cyan',
+  list_item_ordered_level1: 'text-facet-cyan',
+  list_item_ordered_level2: 'text-facet-cyan',
+  list_item_ordered_level3: 'text-facet-cyan',
+  list_item_ordered_level4: 'text-facet-cyan',
+  footnote: 'text-facet-cyan',
+  annex: 'text-facet-amber',
+  bibliography: 'text-facet-amber',
+  bibliography_item: 'text-facet-amber',
+  figure: 'text-facet-magenta',
+  subfigure: 'text-facet-magenta',
+  table: 'text-facet-magenta',
+  formula: 'text-facet-magenta',
+  note: 'text-chalk-soft',
+  example: 'text-chalk-soft',
 }
+
+const colorOfType = (type: string) => TYPE_CLASS[type] ?? 'text-chalk'
+
+/* Sequence explorer: positions 1..12 of every built-in sequence, drawn
+   live from BUILTIN_SEQUENCE_SPECS through Formatters.format (numeric
+   formats) and the engine's character arrays (character sequences,
+   including the prepend-prefix expansion past the base alphabet). */
+function sequenceAt(spec: { type: string; properties: Record<string, any> }, n: number): string {
+  if (spec.type === 'NumericSequence') return Formatters.format(spec.properties.format, n)
+  const chars: string[] = spec.properties.characters ?? []
+  const pos = n - 1
+  if (pos < chars.length) return chars[pos]
+  const size = chars.length
+  const cycle = Math.floor(pos / size)
+  const raw: unknown = spec.properties.expansion_prefix
+  const list = typeof raw === 'string' ? [raw] : Array.isArray(raw) ? raw : chars
+  const prefixes = list.filter((p: string) => p)
+  return prefixes[(cycle - 1) % prefixes.length] + chars[pos % size]
+}
+
+const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) => ({
+  name,
+  note:
+    spec.type === 'NumericSequence'
+      ? `labeling format ${spec.properties.format}`
+      : `${(spec.properties.characters ?? []).length} characters, ${spec.properties.expansion_rule ?? 'none'}`,
+  values: Array.from({ length: 12 }, (_, i) => sequenceAt(spec, i + 1)),
+}))
 </script>
 
 <template>
-  <div class="grid gap-5 lg:grid-cols-2">
-    <div class="space-y-5">
-      <label class="block">
-        <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Profile — LADL, mn112/1</span>
-        <textarea
-          v-model="profileText"
-          spellcheck="false"
-          rows="18"
-          class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
-        ></textarea>
-      </label>
-      <label class="block">
-        <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Document tree</span>
-        <textarea
-          v-model="treeText"
-          spellcheck="false"
-          rows="14"
-          class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
-        ></textarea>
-      </label>
+  <div>
+    <!-- Preset switcher -->
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Preset">
+      <button
+        v-for="preset in PRESETS"
+        :key="preset.id"
+        type="button"
+        @click="applyPreset(preset.id)"
+        class="px-3.5 py-1.5 rounded-md border text-sm font-mono transition-colors"
+        :class="preset.id === activeId
+          ? 'border-facet-cyan text-facet-cyan bg-bench-panel'
+          : 'border-rule text-chalk-soft hover:text-chalk hover:border-chalk-soft'"
+        :aria-pressed="preset.id === activeId"
+      >
+        {{ preset.name }}
+      </button>
     </div>
-    <div>
-      <div v-if="error" class="code-pane rounded-md p-4 text-facet-magenta" role="alert">
-        {{ error }}
+    <p class="mt-3 text-sm text-chalk-soft leading-relaxed max-w-3xl">
+      {{ activePreset.description }}
+    </p>
+
+    <div class="mt-6 grid gap-5 lg:grid-cols-2">
+      <!-- Editing panes -->
+      <div class="space-y-5">
+        <label class="block">
+          <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Profile — LADL, mn112/1</span>
+          <textarea
+            v-model="profileText"
+            spellcheck="false"
+            rows="16"
+            class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
+          ></textarea>
+        </label>
+        <div>
+          <label class="block">
+            <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Document tree</span>
+            <textarea
+              v-model="treeText"
+              spellcheck="false"
+              rows="13"
+              class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
+            ></textarea>
+          </label>
+          <p
+            v-if="!result.failure && result.count === 0"
+            class="mt-2 text-xs text-facet-amber leading-relaxed"
+          >
+            No labels resolved. Every element needs a
+            <code class="font-mono">context</code> — declared on itself or
+            inherited from an ancestor — that one of the profile's labellers
+            serves.
+          </p>
+        </div>
+        <label class="block">
+          <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">
+            Vocabulary catalog — <span class="normal-case tracking-normal">engine labels argument</span>
+          </span>
+          <textarea
+            v-model="vocabText"
+            spellcheck="false"
+            rows="9"
+            class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
+          ></textarea>
+        </label>
+        <p class="text-xs text-chalk-soft leading-relaxed px-1">
+          The catalog maps vocabulary keys to strings and is passed to the
+          engine as its labels argument. Fluent patterns such as
+          <code class="font-mono">"Note { $n } to entry"</code> resolve their
+          placeables during rendering; an empty catalog falls back to the
+          English default vocabulary.
+        </p>
       </div>
-      <div v-else-if="result.length" class="border border-rule rounded-md overflow-hidden">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="bg-bench-panel text-left font-mono text-xs uppercase tracking-widest text-chalk-soft">
-              <th class="px-4 py-3 font-normal">element</th>
-              <th class="px-4 py-3 font-normal">label</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in result"
-              :key="row.id"
-              class="border-t border-rule-soft hover:bg-bench-panel/60 transition-colors"
-            >
-              <td class="px-4 py-2.5 font-mono text-xs text-chalk-soft">{{ row.id }}</td>
-              <td class="px-4 py-2.5 font-mono" :class="colorFor(row.value)">{{ row.value }}</td>
-            </tr>
-          </tbody>
-        </table>
+
+      <!-- Results -->
+      <div class="space-y-5">
+        <div v-if="result.failure" class="code-pane rounded-md p-4" role="alert">
+          <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">{{ result.failure.name }}</span>
+          <p class="mt-1.5 text-facet-magenta leading-relaxed">{{ result.failure.message }}</p>
+        </div>
+        <template v-if="!result.failure">
+          <div>
+            <div class="flex items-baseline justify-between px-1">
+              <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Labels</span>
+              <span class="font-mono text-xs text-chalk-soft">{{ result.count }} resolved</span>
+            </div>
+            <div v-if="result.rows.length" class="mt-2 border border-rule rounded-md overflow-hidden">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="bg-bench-panel text-left font-mono text-xs uppercase tracking-widest text-chalk-soft">
+                    <th class="px-4 py-2.5 font-normal">element</th>
+                    <th class="px-4 py-2.5 font-normal">label</th>
+                    <th class="px-4 py-2.5 font-normal">reference</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="row in result.rows"
+                    :key="row.id"
+                    class="border-t border-rule-soft hover:bg-bench-panel/60 transition-colors"
+                  >
+                    <td class="px-4 py-2 font-mono text-xs text-chalk-soft align-top whitespace-nowrap">
+                      {{ row.id }}
+                      <span class="block text-chalk-soft/50">{{ row.type }}</span>
+                    </td>
+                    <td class="px-4 py-2 font-mono align-top" :class="colorOfType(row.type)">{{ row.value }}</td>
+                    <td class="px-4 py-2 font-mono text-xs text-chalk align-top">{{ row.reference }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p v-else class="mt-2 text-chalk-soft text-sm px-1 py-6">
+              The walk completed without a single label. See the hint under the
+              document tree pane.
+            </p>
+          </div>
+          <div v-if="result.view.length">
+            <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft px-1">Document view</span>
+            <div class="code-pane mt-2 rounded-md px-3 py-3">
+              <div
+                v-for="node in result.view"
+                :key="node.id"
+                class="whitespace-nowrap leading-relaxed"
+                :style="{ paddingLeft: node.depth * 14 + 'px' }"
+              >
+                <span v-if="node.label" class="font-mono text-xs">
+                  <span :class="colorOfType(node.type)">{{ node.type }}</span>
+                  <span class="text-chalk-soft/60"> · </span>
+                  <span :class="colorOfType(node.type)">{{ node.label.value }}</span>
+                  <span class="text-chalk-soft/40"> #{{ node.id }}</span>
+                </span>
+                <span v-else class="font-mono text-xs text-chalk-soft/40 italic">
+                  {{ node.type }} — unlabeled #{{ node.id }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </template>
+        <p class="text-xs text-chalk-soft leading-relaxed px-1">
+          Rendered live by the same engine that ships to
+          <span class="font-mono">kaleidl-ts</span> — the TypeScript port of the
+          Ruby reference. The label column carries the element's local value;
+          the reference column carries the global cross-reference form.
+        </p>
       </div>
-      <p v-else class="text-chalk-soft text-sm px-1 py-8">
-        No labels resolved. Every element needs a <code class="font-mono">context</code> —
-        declared on itself or inherited from an ancestor — that one of the profile's
-        labellers serves.
+    </div>
+
+    <!-- Sequence explorer -->
+    <div class="mt-12">
+      <h2 class="display text-lg">Sequence explorer</h2>
+      <p class="mt-2 max-w-3xl text-sm text-chalk-soft leading-relaxed">
+        Every LADL-compliant runtime carries fifteen built-in sequences. The
+        chips list positions 1 through 12 of each sequence, rendered by the
+        engine's formatters from the built-in specifications, so the actual
+        values stand next to their names.
       </p>
-      <p class="mt-4 text-xs text-chalk-soft leading-relaxed px-1">
-        Rendered live by the same engine that ships to
-        <span class="font-mono">kaleidl-ts@0.1.1</span> — the TypeScript port of the
-        Ruby reference. Edits re-run the whole labeling walk, client-side.
-      </p>
+      <div class="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-2">
+        <div
+          v-for="row in SEQUENCE_ROWS"
+          :key="row.name"
+          class="flex flex-wrap items-baseline gap-x-2 gap-y-1.5 border-b border-rule-soft pb-2.5"
+        >
+          <span class="font-mono text-xs text-facet-cyan w-full sm:w-56 shrink-0">{{ row.name }}</span>
+          <span class="font-mono text-[10px] text-chalk-soft/70 sm:w-44 shrink-0">{{ row.note }}</span>
+          <span
+            v-for="(value, i) in row.values"
+            :key="i"
+            class="font-mono text-xs px-1.5 py-0.5 rounded border border-rule text-chalk bg-bench-deep"
+            :title="String(i + 1)"
+          >{{ value }}</span>
+        </div>
+      </div>
     </div>
   </div>
 </template>
