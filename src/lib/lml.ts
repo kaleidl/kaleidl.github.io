@@ -1,0 +1,110 @@
+/**
+ * LML (LutaML) profile loading for the playground — the textual MN 112
+ * realization — through the sealed parsanol `lml` grammar artifact.
+ * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@0.1.2
+ * src/lml.ts; the engine's Profile/Instance shape is identical, so the
+ * mapping carries over unchanged. The quoted-name header form
+ * (Type "Name") captures names WITH quotes and is normalized here,
+ * exactly as kaleidl-ts does.
+ *
+ * Provenance: parsanol/grammars grammars/lml.parg, artifact
+ * sha256:2be6267c036caef844bb7abb7dd4f3d38613a9126647a1eb8c4b8cca4cfe2d4e,
+ * compiled with parsanol 1.5.26. Re-vendor from parsanol/grammars when
+ * its seal changes — never hand-edit the artifact.
+ */
+import { LML_ARTIFACT } from './lml-artifact'
+import type { Instance, Profile } from './kaleidl-engine'
+
+export { LML_ARTIFACT } from './lml-artifact'
+export const LML_ARTIFACT_CHECKSUM =
+  'sha256:2be6267c036caef844bb7abb7dd4f3d38613a9126647a1eb8c4b8cca4cfe2d4e'
+
+type Span = { value: string }
+type ValueNode =
+  | { string: Span }
+  | { integer: Span }
+  | { symbol: Span }
+  | { ref: { symbol: Span } }
+  | { prose: Span }
+  | { array: ValueNode[] }
+  | { block: AttrNode[] }
+type AttrNode = { attr: { key: Span } & ValueNode }
+
+function unquote(raw: string): string {
+  return raw.slice(1, -1).replace(/\\(.)/g, '$1')
+}
+
+function mapValue(node: ValueNode): any {
+  if ('string' in node) return unquote(node.string.value)
+  if ('integer' in node) return Number(node.integer.value)
+  if ('symbol' in node) return { ref: node.symbol.value }
+  if ('ref' in node) return { ref: node.ref.symbol.value }
+  if ('prose' in node)
+    return node.prose.value.replace(/^[{ \n\r\t]+/, '').replace(/[}\s]+$/, '')
+  if ('array' in node) return node.array.map(mapValue)
+  if ('block' in node) {
+    const out: Record<string, any> = {}
+    for (const entry of node.block) out[entry.attr.key.value] = mapValue(entry.attr as ValueNode)
+    return out
+  }
+  throw new Error('unreachable LML value kind')
+}
+
+/** Map a parsanol `lml` parse tree to the Profile the engine consumes. */
+export function profileFromLmlTree(tree: any): Profile {
+  const instances: Record<string, Instance> = {}
+  const nodes = Array.isArray(tree) ? tree : []
+  for (const node of nodes) {
+    const inst = node?.instance
+    if (!inst) throw new Error('LML parse tree: expected an instance node')
+    // The quoted-name header form (Type "Name") captures the name with
+    // its quotes; normalize to the bare identifier.
+    const rawName = inst.name?.value ?? ''
+    const name = rawName.startsWith('"') ? unquote(rawName) : rawName
+    const type = inst.type?.value
+    if (!name || !type) throw new Error('LML parse tree: instance needs name and type')
+    const properties: Record<string, any> = {}
+    for (const entry of inst.block ?? []) {
+      const attr = entry?.attr
+      if (!attr) continue
+      properties[attr.key.value] = mapValue(attr as ValueNode)
+    }
+    instances[name] = { name, type, properties }
+  }
+  return { instances }
+}
+
+/* Browser wasm glue: `initialize()` with no arguments fetches and
+   instantiates the wasm in a browser context (the module resolves the
+   asset URL itself, which the bundler rewrites at build time). The
+   runtime is a lazy singleton — the parser loads only on the first LML
+   activation, and every later call reuses it. A failed load clears the
+   singleton so a transient fetch error can be retried. */
+let runtimePromise: Promise<any> | null = null
+
+async function lmlRuntime(): Promise<any> {
+  if (!runtimePromise) {
+    runtimePromise = (async () => {
+      try {
+        const { initialize, PargRuntime } = await import('parsanol/browser')
+        await initialize()
+        return new PargRuntime(LML_ARTIFACT)
+      } catch (e) {
+        runtimePromise = null
+        throw e
+      }
+    })()
+  }
+  return runtimePromise
+}
+
+/** Resolve once the wasm parser is loaded; reject (and reset) if the load fails. */
+export function ensureLmlParser(): Promise<unknown> {
+  return lmlRuntime()
+}
+
+/** Parse an LML source document into the Profile the engine consumes. */
+export async function loadLml(source: string): Promise<Profile> {
+  const runtime = await lmlRuntime()
+  return profileFromLmlTree(runtime.parseShape(source, 'main'))
+}

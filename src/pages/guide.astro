@@ -530,11 +530,13 @@ const toc = [
         LutaML instance syntax shown on the{' '}
         <a href="/labels/spec#realizations" class="text-facet-cyan hover:underline">realizations section</a>{' '}
         of the specification page. The Ruby reference engine reads both
-        forms; the TypeScript engine behind this site loads YAML realizations
-        today, and LML parsing in the ports is the first item on the{' '}
-        <a href="https://github.com/kaleidl/kaleidl/issues/28" class="text-facet-cyan hover:underline">roadmap</a>.
-        For now, write profiles as YAML, run them in the playground, and
-        read the full contract on the specification page.
+        forms, and the TypeScript engine behind this site now reads both
+        too: the{' '}
+        <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
+        accepts LML profiles, parsed in the browser by a WebAssembly
+        parser that loads on first use. Write profiles as YAML or LML,
+        run them in the playground, and read the full contract on the
+        specification page.
       </p>
       <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
         <pre set:html={capstone}></pre>

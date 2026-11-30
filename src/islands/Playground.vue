@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import {
   Engine,
   loadProfile,
@@ -11,6 +11,7 @@ import {
   type Label,
   type Profile,
 } from '../lib/kaleidl-engine'
+import { ensureLmlParser, loadLml } from '../lib/lml'
 import { PRESETS } from '../lib/presets'
 
 interface Row {
@@ -32,6 +33,18 @@ interface Failure {
   message: string
 }
 
+interface Result {
+  rows: Row[]
+  view: ViewRow[]
+  failure: Failure | null
+  count: number
+}
+
+/* Profile syntax: YAML parses in-process; LML goes through the
+   WebAssembly parser, which lazy-loads on first LML activation. */
+const profileFormat = ref<'yaml' | 'lml'>('yaml')
+const parserState = ref<'idle' | 'loading' | 'ready'>('idle')
+
 const activeId = ref(PRESETS[0].id)
 
 const profileText = ref(PRESETS[0].profile)
@@ -45,6 +58,7 @@ function applyPreset(id: string) {
   profileText.value = preset.profile
   treeText.value = preset.tree
   vocabText.value = preset.vocabulary
+  profileFormat.value = preset.format ?? 'yaml'
 }
 
 const activePreset = computed(
@@ -86,45 +100,78 @@ function flattenView(
   for (const child of el.children ?? []) flattenView(child, depth + 1, labels, out)
 }
 
-const result = computed(() => {
+/* The shared walk: one engine, one label pass, for either profile
+   syntax. Only profile *loading* differs between YAML and LML. */
+function labelWithProfile(profile: Profile, treeJson: string, vocabJson: string): Result {
   const rows: Row[] = []
   const view: ViewRow[] = []
-  let failure: Failure | null = null
-  let count = 0
-  try {
-    let vocabulary: Record<string, string> = {}
-    const rawVocab = vocabText.value.trim()
-    if (rawVocab) {
-      const parsed = JSON.parse(rawVocab)
-      if (
-        parsed == null || typeof parsed !== 'object' ||
-        Array.isArray(parsed) ||
-        Object.values(parsed).some((v) => typeof v !== 'string')
-      ) {
-        throw new Error(
-          'the vocabulary pane must hold a JSON object that maps vocabulary keys to strings',
-        )
-      }
-      vocabulary = parsed as Record<string, string>
+  const vocabulary: Record<string, string> = {}
+  const rawVocab = vocabJson.trim()
+  if (rawVocab) {
+    const parsed = JSON.parse(rawVocab)
+    if (
+      parsed == null || typeof parsed !== 'object' ||
+      Array.isArray(parsed) ||
+      Object.values(parsed).some((v) => typeof v !== 'string')
+    ) {
+      throw new Error(
+        'the vocabulary pane must hold a JSON object that maps vocabulary keys to strings',
+      )
     }
-    const types = new Map<string, string>()
-    const profile: Profile = loadProfile(profileText.value)
-    const tree = toElement(JSON.parse(treeText.value), types)
-    const engine = new Engine(
-      profile,
-      Object.keys(vocabulary).length ? vocabulary : undefined,
-    )
-    engine.label(tree)
-    for (const [id, label] of engine.labels) {
-      rows.push({ id, type: types.get(id) ?? '', value: label.value, reference: label.reference })
-    }
-    flattenView(tree, 0, engine.labels, view)
-    count = rows.length
-  } catch (e) {
-    failure = failureOf(e)
+    Object.assign(vocabulary, parsed)
   }
-  return { rows, view, failure, count }
+  const types = new Map<string, string>()
+  const tree = toElement(JSON.parse(treeJson), types)
+  const engine = new Engine(
+    profile,
+    Object.keys(vocabulary).length ? vocabulary : undefined,
+  )
+  engine.label(tree)
+  for (const [id, label] of engine.labels) {
+    rows.push({ id, type: types.get(id) ?? '', value: label.value, reference: label.reference })
+  }
+  flattenView(tree, 0, engine.labels, view)
+  return { rows, view, failure: null, count: rows.length }
+}
+
+/* YAML profiles parse in-process, synchronously. */
+const result = computed<Result>(() => {
+  try {
+    return labelWithProfile(loadProfile(profileText.value), treeText.value, vocabText.value)
+  } catch (e) {
+    return { rows: [], view: [], failure: failureOf(e), count: 0 }
+  }
 })
+
+/* LML profiles parse through the wasm parser. It lazy-loads on the
+   first LML activation; afterwards every edit re-parses on the loaded
+   runtime. Errors — parser load or LML parse — surface through the
+   same failure display as the YAML path. */
+const lmlResult = ref<Result>({ rows: [], view: [], failure: null, count: 0 })
+
+let lmlRun = 0
+watch([profileFormat, profileText, treeText, vocabText], async ([format]) => {
+  if (format !== 'lml') return
+  const run = ++lmlRun
+  if (parserState.value !== 'ready') parserState.value = 'loading'
+  try {
+    await ensureLmlParser()
+    parserState.value = 'ready'
+    const profile = await loadLml(profileText.value)
+    if (run === lmlRun) {
+      lmlResult.value = labelWithProfile(profile, treeText.value, vocabText.value)
+    }
+  } catch (e) {
+    if (parserState.value !== 'ready') parserState.value = 'idle'
+    if (run === lmlRun) {
+      lmlResult.value = { rows: [], view: [], failure: failureOf(e), count: 0 }
+    }
+  }
+})
+
+const display = computed<Result>(() =>
+  profileFormat.value === 'lml' ? lmlResult.value : result.value,
+)
 
 /* Facet palette: structure in cyan, annex and bibliography furniture in
    amber, floats (figures, tables, formulas) in magenta, notes and
@@ -205,15 +252,48 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
       <!-- Editing panes -->
       <div class="space-y-5">
-        <label class="block">
-          <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Profile — LADL, mn112/1</span>
+        <div class="block">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Profile — LADL, mn112/1</span>
+            <span class="flex items-center gap-2">
+              <span
+                class="flex items-center rounded-md border border-rule overflow-hidden"
+                role="group"
+                aria-label="Profile syntax"
+              >
+                <button
+                  type="button"
+                  @click="profileFormat = 'yaml'"
+                  class="px-2.5 py-1 font-mono text-xs transition-colors"
+                  :class="profileFormat === 'yaml'
+                    ? 'text-facet-cyan bg-bench-panel'
+                    : 'text-chalk-soft hover:text-chalk'"
+                  :aria-pressed="profileFormat === 'yaml'"
+                >YAML</button>
+                <button
+                  type="button"
+                  @click="profileFormat = 'lml'"
+                  title="LML parses through the WebAssembly parser, lazy-loaded (~1 MB) on first use"
+                  class="px-2.5 py-1 font-mono text-xs transition-colors border-l border-rule"
+                  :class="profileFormat === 'lml'
+                    ? 'text-facet-cyan bg-bench-panel'
+                    : 'text-chalk-soft hover:text-chalk'"
+                  :aria-pressed="profileFormat === 'lml'"
+                >LML</button>
+              </span>
+              <span
+                v-if="profileFormat === 'lml' && parserState !== 'ready'"
+                class="font-mono text-[10px] text-facet-amber animate-pulse"
+              >loading parser…</span>
+            </span>
+          </div>
           <textarea
             v-model="profileText"
             spellcheck="false"
             rows="16"
             class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
           ></textarea>
-        </label>
+        </div>
         <div>
           <label class="block">
             <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Document tree</span>
@@ -225,7 +305,7 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
             ></textarea>
           </label>
           <p
-            v-if="!result.failure && result.count === 0"
+            v-if="!display.failure && display.count === 0"
             class="mt-2 text-xs text-facet-amber leading-relaxed"
           >
             No labels resolved. Every element needs a
@@ -256,17 +336,24 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
 
       <!-- Results -->
       <div class="space-y-5">
-        <div v-if="result.failure" class="code-pane rounded-md p-4" role="alert">
-          <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">{{ result.failure.name }}</span>
-          <p class="mt-1.5 text-facet-magenta leading-relaxed">{{ result.failure.message }}</p>
+        <div v-if="display.failure" class="code-pane rounded-md p-4" role="alert">
+          <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">{{ display.failure.name }}</span>
+          <p class="mt-1.5 text-facet-magenta leading-relaxed">{{ display.failure.message }}</p>
         </div>
-        <template v-if="!result.failure">
+        <p
+          v-else-if="profileFormat === 'lml' && parserState !== 'ready'"
+          class="text-sm text-chalk-soft leading-relaxed px-1 py-6 font-mono"
+        >
+          Loading the LML parser — the WebAssembly module fetches on first
+          use and is cached for the session.
+        </p>
+        <template v-else>
           <div>
             <div class="flex items-baseline justify-between px-1">
               <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Labels</span>
-              <span class="font-mono text-xs text-chalk-soft">{{ result.count }} resolved</span>
+              <span class="font-mono text-xs text-chalk-soft">{{ display.count }} resolved</span>
             </div>
-            <div v-if="result.rows.length" class="mt-2 border border-rule rounded-md overflow-hidden">
+            <div v-if="display.rows.length" class="mt-2 border border-rule rounded-md overflow-hidden">
               <table class="w-full text-sm">
                 <thead>
                   <tr class="bg-bench-panel text-left font-mono text-xs uppercase tracking-widest text-chalk-soft">
@@ -277,7 +364,7 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
                 </thead>
                 <tbody>
                   <tr
-                    v-for="row in result.rows"
+                    v-for="row in display.rows"
                     :key="row.id"
                     class="border-t border-rule-soft hover:bg-bench-panel/60 transition-colors"
                   >
@@ -296,11 +383,11 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
               document tree pane.
             </p>
           </div>
-          <div v-if="result.view.length">
+          <div v-if="display.view.length">
             <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft px-1">Document view</span>
             <div class="code-pane mt-2 rounded-md px-3 py-3">
               <div
-                v-for="node in result.view"
+                v-for="node in display.view"
                 :key="node.id"
                 class="whitespace-nowrap leading-relaxed"
                 :style="{ paddingLeft: node.depth * 14 + 'px' }"
