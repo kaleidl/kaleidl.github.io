@@ -17,7 +17,7 @@ const fluentPattern = '"Note { $n } à l\'article"'
       The playground is a development bench for LADL profiles. Each preset
       loads a profile in YAML, a document tree in JSON and a vocabulary
       catalog into three editing panes, and every edit re-runs the full
-      labeling walk in the browser through
+      labeling walk in the browser through{' '}
       <code class="font-mono text-sm text-facet-amber">kaleidl-ts</code>, the
       same engine the npm package ships.
     </p>
@@ -29,11 +29,11 @@ const fluentPattern = '"Note { $n } à l\'article"'
       with subfigures, formulas, footnotes, a numbered bibliography,
       Introduction subclauses numbered 0.1 and 0.2, and ordered-list ladders.
       The French catalog preset loads that same profile with a French
-      vocabulary, so label words resolve through Fluent patterns such as
+      vocabulary, so label words resolve through Fluent patterns such as{' '}
       <span class="font-mono text-sm text-facet-cyan">{fluentPattern}</span>.
     </p>
     <p class="mt-3 max-w-3xl text-chalk-soft leading-relaxed text-sm">
-      One thing to watch for: elements inherit a
+      One thing to watch for: elements inherit a{' '}
       <code class="font-mono">context</code> from their ancestors — the figure
       under clause 1 is labeled by the figure labeller <em>because</em> it sits
       in the clause's context world. Give an element no reachable context and

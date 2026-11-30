@@ -61,7 +61,7 @@ const specimen = [
 
 <Layout
   title="Kaleidl — the LADL (MN 112) labeling engine"
-  description="Kaleidl turns declarative labeling profiles into the labels of a document: clauses, annexes, figures, notes — across Ruby, Python, Rust and TypeScript, from one conformance contract."
+  description="Kaleidl is the labeling engine for LADL, the labelling language defined by MN 112: declarative profiles in, every clause, annex, figure and note label out — across Ruby, Python, Rust and TypeScript, from one conformance contract."
 >
   <!-- Hero: what the kaleidoscope does. -->
   <section class="border-b border-rule overflow-hidden">
@@ -73,21 +73,25 @@ const specimen = [
         <div class="prism-mark w-20 h-20 shrink-0 mt-2 opacity-90" aria-hidden="true"></div>
         <div>
           <h1 class="display-tight text-5xl sm:text-7xl max-w-3xl text-balance">
-            One profile in,
+            One profile in,{' '}
             <span class="text-facet-cyan">every label out</span>.
           </h1>
           <p class="mt-6 max-w-2xl text-lg text-chalk-soft leading-relaxed">
-            Kaleidl is a declarative labeling engine for technical documents.
-            You describe <em>how</em> a document family labels itself — clauses,
-            annexes, figures, notes, formulas, ordered lists — and the engine
-            walks any content tree and hands back every label and every
-            cross-reference. One semantic, four runtimes, one conformance
-            contract.
+            Kaleidl is the labeling engine for LADL — the labelling language
+            defined by MN&nbsp;112. You describe <em>how</em> a document family
+            labels itself — clauses, annexes, figures, notes, formulas, ordered
+            lists — and the engine walks any content tree and hands back every
+            label and every cross-reference. One semantic, four runtimes, one
+            conformance contract.
           </p>
         </div>
       </div>
       <div class="mt-8 flex flex-wrap items-center gap-3">
-        <a href="/playground" class="inline-flex items-center gap-2 rounded-md bg-facet-cyan px-5 py-2.5 text-sm font-semibold text-bench-deep hover:opacity-90 transition-opacity">
+        <a href="/guide" class="inline-flex items-center gap-2 rounded-md bg-facet-cyan px-5 py-2.5 text-sm font-semibold text-bench-deep hover:opacity-90 transition-opacity">
+          Start with the guide
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/playground" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
           Label a document live
           <span aria-hidden="true">→</span>
         </a>
@@ -102,9 +106,9 @@ const specimen = [
         </div>
         <div class="space-y-4 text-sm leading-relaxed text-chalk-soft">
           <p>
-            A <strong class="text-chalk">profile</strong> declares three things:
+            A <strong class="text-chalk">profile</strong> declares three things:{' '}
             <span class="tok-c font-semibold">labellers</span> (what gets a
-            label, and from which sequence),
+            label, and from which sequence),{' '}
             <span class="tok-a font-semibold">templates</span> (the shape of
             the label, like <code class="font-mono text-xs">"%pn.%n"</code>),
             and <span class="tok-c font-semibold">contexts</span> (where in
@@ -113,7 +117,7 @@ const specimen = [
           <p>
             The engine resolves the three LADL trees against your content —
             parent chains give <code class="font-mono text-xs">A.1.2</code>,
-            conditional templates turn one <code class="font-mono text-xs">NOTE</code>
+            conditional templates turn one <code class="font-mono text-xs">NOTE</code>{' '}
             into unnumbered and two into <code class="font-mono text-xs">NOTE 1, NOTE 2</code>,
             and the label words come from an i18n vocabulary whose strings are
             Fluent patterns.
@@ -131,8 +135,8 @@ const specimen = [
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <h2 class="display text-2xl sm:text-3xl">Conformance, measured</h2>
     <p class="mt-2 text-chalk-soft max-w-2xl">
-      The runtime repos vendor the vectors from
-      <a href="https://github.com/metanorma/ladl-testsuite" class="text-facet-cyan hover:underline">metanorma/ladl-testsuite</a>
+      The runtime repos vendor the vectors from{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl/kaleidl-testsuite</a>{' '}
       at a pinned ref. CI re-verifies the snapshot against the testsuite on
       every run, so drift fails loudly instead of silently.
     </p>

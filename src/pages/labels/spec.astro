@@ -459,6 +459,9 @@ const toc = [
       MN 112 · Label Auto-assignment Definition Language
     </p>
     <h1 class="display-tight text-4xl sm:text-5xl mt-4">The LADL specification</h1>
+    <p class="mt-4 font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      New here? Start with the <a href="/guide" class="text-facet-cyan hover:underline normal-case tracking-normal">guide</a>.
+    </p>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       MN&nbsp;112 specifies the Label Auto-assignment Definition Language
       (LADL), a declarative model under which a publisher states how a
@@ -507,8 +510,8 @@ const toc = [
         sequences, numbered bibliography entries, and ordered-list schemes.
         A conforming runtime parses the profile, evaluates it against the
         content tree the host supplies, and returns one label per labeled
-        element in two forms — the <strong class="text-chalk">assignment</strong>
-        form, which is the label as it is printed at the element, and the
+        element in two forms — the <strong class="text-chalk">assignment</strong>{' '}
+        form, which is the label as it is printed at the element, and the{' '}
         <strong class="text-chalk">reference</strong> form, which is the label as
         a cross-reference to that element is printed elsewhere.
       </p>
@@ -530,15 +533,15 @@ const toc = [
       <h2 class="display text-2xl text-facet-cyan">The three model trees</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         LADL models a labeling scheme as three instance trees, and every
-        part of the model lives in one of them. The
+        part of the model lives in one of them. The{' '}
         <strong class="text-chalk">content tree</strong> arrives from the host
         and describes the elements being labeled: each element carries an
         identity, a type that decides which labeller can label it, its
         children, and — where it has children to be labeled — a declared
-        association naming the context that scopes them. The
+        association naming the context that scopes them. The{' '}
         <strong class="text-chalk">context tree</strong> comes from the
         profile: LabelContext instances linked by a parent reference, the
-        way the document itself nests. The
+        way the document itself nests. The{' '}
         <strong class="text-chalk">labeller tree</strong> binds the two: each
         labeller serves one element type within one context, draws its
         value from a sequence, renders it through one or more templates,
@@ -564,11 +567,11 @@ const toc = [
         A profile is a set of typed instances, and six instance types make
         up a profile. The attribute set of each is fixed. The tables below
         state the attributes of each type as the reference models declare
-        them; the YAML realization maps these attributes one for one under
+        them; the YAML realization maps these attributes one for one under{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">properties</code>.
-        LabelContext additionally declares optional
-        <code class="font-mono text-[0.85em] text-facet-amber">element</code> and
-        <code class="font-mono text-[0.85em] text-facet-amber">labellers</code>
+        LabelContext additionally declares optional{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">element</code> and{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">labellers</code>{' '}
         attributes, which the flagship profiles leave unused: the binding
         runs the other way, and each labeller names the context it serves
         through its own context reference.
@@ -602,15 +605,15 @@ const toc = [
       <p class="mt-6 leading-relaxed text-chalk-soft">
         The excerpt below is a verbatim part of the MN&nbsp;112-A worked
         profile, the ISO/IEC Directives Part 2 scheme that the conformance
-        vectors carry as
+        vectors carry as{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">mn112a-label-style.yaml</code>.
         Two bindings in it carry the clause scheme: the subclause labeller
         binds the clause context, so it labels subclauses only inside
         clauses, and it names the clause labeller as its parent, so the
-        parent value it substitutes for
+        parent value it substitutes for{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">%pn</code> is
-        the clause's own number and the pattern
-        <code class="font-mono text-[0.85em] text-facet-amber">%pn.%n</code>
+        the clause's own number and the pattern{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">%pn.%n</code>{' '}
         renders 1.1 and 1.2 under clause 1. The annex bindings in the same
         vector apply the same shape inside annexes, and render A.1 and
         A.1.1, as the worked document below shows.
@@ -651,20 +654,20 @@ const toc = [
         </table>
       </div>
       <p class="mt-4 leading-relaxed text-chalk-soft">
-        Two placeholders fail loudly. A pattern that uses
+        Two placeholders fail loudly. A pattern that uses{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">%pn</code> on
         an element for which no parent value is bound is a profile error,
         and the engine raises it rather than rendering a broken number; a
-        pattern that uses an unknown
-        <code class="font-mono text-[0.85em] text-facet-amber">&#123;key&#125;</code>
-        fails the same way. The
-        <code class="font-mono text-[0.85em] text-facet-amber">%parent</code>
-        and <code class="font-mono text-[0.85em] text-facet-amber">%self</code>
+        pattern that uses an unknown{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">&#123;key&#125;</code>{' '}
+        fails the same way. The{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">%parent</code>{' '}
+        and <code class="font-mono text-[0.85em] text-facet-amber">%self</code>{' '}
         placeholders render as the empty string when no value is bound.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        Every labeller may carry a
-        <code class="font-mono text-[0.85em] text-facet-amber">global_template</code>
+        Every labeller may carry a{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">global_template</code>{' '}
         alongside its local one, and this is what separates the assignment
         form from the reference form. The ISO/IEC style renders a clause's
         assignment as the bare number and its reference as the number with
@@ -698,11 +701,11 @@ const toc = [
         the vocabulary style with the French host table.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The reference forms anchor at the enclosing section through
+        The reference forms anchor at the enclosing section through{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">%parent</code>:
-        the lone note of subclause 1.1 references
+        the lone note of subclause 1.1 references{' '}
         <span class="font-mono text-xs text-chalk-soft">1.1, NOTE</span>,
-        while the first of two notes directly in clause 1 references
+        while the first of two notes directly in clause 1 references{' '}
         <span class="font-mono text-xs text-chalk-soft">Clause 1, NOTE 1</span>,
         because the note's counter is anchored by the element that declared
         its context — the subclause in the first case, the clause in the
@@ -739,17 +742,17 @@ const toc = [
       </div>
       <p class="mt-4 leading-relaxed text-chalk-soft">
         The engine walks the tree once, plans and counts first, and renders
-        afterwards, so each conditional template is evaluated against the
+        afterwards, so each conditional template is evaluated against the{' '}
         <em class="text-chalk">final</em> count of like-labeled siblings in
         its scope, not against the count at the moment the element was
         visited. Selection takes the first template whose condition holds;
         when no condition holds, the first unconditional template is
         selected. That one mechanism carries the ISO/IEC single-note rule,
         which the flagship profile states as an ordered pair — the
-        unconditional <code class="font-mono text-[0.85em] text-facet-amber">&#123;note&#125;</code>
-        and the conditional
-        <code class="font-mono text-[0.85em] text-facet-amber">&#123;note&#125; %n</code>
-        under <code class="font-mono text-[0.85em] text-facet-amber">element_count_gt</code>
+        unconditional <code class="font-mono text-[0.85em] text-facet-amber">&#123;note&#125;</code>{' '}
+        and the conditional{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">&#123;note&#125; %n</code>{' '}
+        under <code class="font-mono text-[0.85em] text-facet-amber">element_count_gt</code>{' '}
         with threshold 1 — and the same pair is applied to examples:
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
@@ -778,10 +781,10 @@ const toc = [
       <p class="mt-3 leading-relaxed text-chalk-soft">
         Notes to terminological entries take the opposite rule by design:
         their labeller binds a single unconditional template whose pattern
-        is <code class="font-mono text-[0.85em] text-facet-amber">&#123;note_to_entry&#125;</code>,
+        is <code class="font-mono text-[0.85em] text-facet-amber">&#123;note_to_entry&#125;</code>,{' '}
         which is why the note to an entry is numbered even when it is the
         only one. The vocabulary, not the profile, decides the wording, and
-        the English default renders it as
+        the English default renders it as{' '}
         <span class="font-mono text-xs text-chalk-soft">Note 1 to entry</span>.
       </p>
     </div>
@@ -801,23 +804,23 @@ const toc = [
       </ol>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         The second step is what lets one context serve two roles. In the
-        worked document below, the terminological entry
+        worked document below, the terminological entry{' '}
         <span class="font-mono text-xs">c1_e1</span> is a subclause declared
         in the term-entry context. The term-entry context binds a note
         labeller but no subclause labeller, so the entry itself skips the
         association, falls through to the enclosing clause context, and is
-        labeled <span class="font-mono text-xs text-facet-cyan">1.3</span>
+        labeled <span class="font-mono text-xs text-facet-cyan">1.3</span>{' '}
         by the subclause labeller — while its note resolves the term-entry
-        context as its nearest association, is labeled
-        <span class="font-mono text-xs text-chalk-soft">Note 1 to entry</span>
-        by the note-to-entry labeller, and references as
+        context as its nearest association, is labeled{' '}
+        <span class="font-mono text-xs text-chalk-soft">Note 1 to entry</span>{' '}
+        by the note-to-entry labeller, and references as{' '}
         <span class="font-mono text-xs text-chalk-soft">1.3, Note 1 to entry</span>.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         Because counters are keyed on the declaring carrier element,
         numbering restarts wherever a new carrier begins. Annexes A and B
         each number their clauses, figures and tables from one, and a list
-        under the next clause numbers its items from
+        under the next clause numbers its items from{' '}
         <span class="font-mono text-xs text-facet-magenta">a)</span> again.
         Labellers that name a parent labeller additionally restart per
         enclosing parent element, which produces the ISO/IEC ordered-list
@@ -847,14 +850,14 @@ const toc = [
         Engine output: list-levels-tree against the ISO/IEC style vector.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The <code class="font-mono text-[0.85em] text-facet-amber">%pn</code>
+        The <code class="font-mono text-[0.85em] text-facet-amber">%pn</code>{' '}
         value is the hierarchical path of the nearest enclosing element
         labeled by the labeller's parent chain, with the chain's values
         joined by a dot. Where the parent labeller's own binding does not
         cover the enclosing element, the engine falls back to the nearest
         ancestor of the parent labeller's element type, so a subfigure
         nested in a figure that is labeled by the annex figure labeller
-        still resolves its parent and prints
+        still resolves its parent and prints{' '}
         <span class="font-mono text-xs text-facet-magenta">Figure A.1 a)</span>.
       </p>
       <h3 class="mt-8 font-mono text-sm text-facet-amber">Errors</h3>
@@ -892,9 +895,9 @@ const toc = [
         positions 1 to 5 and again at 26 to 28, and character sequences at
         positions 1 to 3 and at the last position of their character list
         with the two positions past it. The two Arabic spellings render the
-        same Arabic-script digits; the second carries the declared
-        <code class="font-mono text-[0.85em] text-facet-amber">char_direction</code>
-        <code class="font-mono text-[0.85em] text-facet-amber">rtl</code>,
+        same Arabic-script digits; the second carries the declared{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">char_direction</code>{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">rtl</code>,{' '}
         and rendering emits logical order in both cases, with display left
         to Unicode bidi.
       </p>
@@ -927,9 +930,9 @@ const toc = [
         Beyond the built-ins, a profile may declare its own sequence
         instances, and the attributes compose: the raw value at a position
         is <code class="font-mono text-[0.85em] text-facet-amber">initial_value + (position - 1) * increment</code>,
-        from which <code class="font-mono text-[0.85em] text-facet-amber">cycle_length</code>,
-        <code class="font-mono text-[0.85em] text-facet-amber">base_sequence</code>
-        or <code class="font-mono text-[0.85em] text-facet-amber">format</code>
+        from which <code class="font-mono text-[0.85em] text-facet-amber">cycle_length</code>,{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">base_sequence</code>{' '}
+        or <code class="font-mono text-[0.85em] text-facet-amber">format</code>{' '}
         produces the rendered value. The verified rows are:
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
@@ -955,13 +958,13 @@ const toc = [
         lists through the vendored engine.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        A <code class="font-mono text-[0.85em] text-facet-amber">cycle_length</code>
+        A <code class="font-mono text-[0.85em] text-facet-amber">cycle_length</code>{' '}
         of 2 renders the raw value as a bijective two-digit decomposition,
-        which is why the third table prints
+        which is why the third table prints{' '}
         <span class="font-mono text-xs text-facet-amber">Table 11</span>:
         the raw value 3 decomposes into the digits 1 and 1, each rendered
-        in the format. A
-        <code class="font-mono text-[0.85em] text-facet-amber">base_sequence</code>
+        in the format. A{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">base_sequence</code>{' '}
         renders the raw value through the referenced sequence, superseding
         the format attribute; the third row declares an increment of 2 over
         the decimal base, and produces 1, 3, 5.
@@ -1001,7 +1004,7 @@ const toc = [
       </p>
       <h3 class="mt-8 font-mono text-sm text-facet-amber">Format renderings</h3>
       <p class="mt-2 leading-relaxed text-chalk-soft">
-        The <code class="font-mono text-[0.85em] text-facet-amber">format</code>
+        The <code class="font-mono text-[0.85em] text-facet-amber">format</code>{' '}
         attribute renders a positive integer in one of nine systems, and
         the arithmetic carries two documented conventions. Alphabetic
         formats are bijective in the spreadsheet manner, so 26 renders Z
@@ -1037,8 +1040,8 @@ const toc = [
     <div id="vocabulary" class="scroll-mt-20">
       <h2 class="display text-2xl text-facet-cyan">The label vocabulary</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        Term words in a pattern are not literals — they are
-        <code class="font-mono text-[0.85em] text-facet-amber">&#123;key&#125;</code>
+        Term words in a pattern are not literals — they are{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">&#123;key&#125;</code>{' '}
         tokens, and the engine resolves each key through a label
         vocabulary. The vocabulary is the host document's i18n table, and
         profiles carry the labeling scheme, never the words. A key present
@@ -1067,11 +1070,11 @@ const toc = [
       </div>
       <p class="mt-4 leading-relaxed text-chalk-soft">
         Catalog values are Fluent (FTL) message patterns resolved by the
-        rhoella engine. Placeables of the form
-        <code class="font-mono text-[0.85em] text-facet-amber">&#123; $n &#125;</code>,
-        <code class="font-mono text-[0.85em] text-facet-amber">&#123; $pn &#125;</code>,
-        <code class="font-mono text-[0.85em] text-facet-amber">&#123; $parent &#125;</code>
-        and <code class="font-mono text-[0.85em] text-facet-amber">&#123; $self &#125;</code>
+        rhoella engine. Placeables of the form{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">&#123; $n &#125;</code>,{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">&#123; $pn &#125;</code>,{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">&#123; $parent &#125;</code>{' '}
+        and <code class="font-mono text-[0.85em] text-facet-amber">&#123; $self &#125;</code>{' '}
         bind from the labeller's values, and a catalog value may reference
         another catalog message, which resolves within the catalog formed
         by the default vocabulary and the host table. A catalog value that
@@ -1169,9 +1172,9 @@ const toc = [
       <h2 class="display text-2xl text-facet-cyan">The two realizations</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         MN&nbsp;112 defines two realizations of a profile, and a runtime
-        accepts both: the LutaML instance syntax, carried in
-        <code class="font-mono text-[0.85em] text-facet-amber">.lml</code>
-        files, and a YAML realization, carried under the schema key
+        accepts both: the LutaML instance syntax, carried in{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">.lml</code>{' '}
+        files, and a YAML realization, carried under the schema key{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">mn112/1</code>.
         Equivalent realizations derive the same instance data, the
         conformance suite stores each profile in both forms, and the loader
@@ -1192,27 +1195,27 @@ const toc = [
         the equivalent instance of the mn112a vector.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The LML realization states instances as
-        <code class="font-mono text-[0.85em] text-facet-amber">instance Name &lt; BaseType</code>
+        The LML realization states instances as{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">instance Name &lt; BaseType</code>{' '}
         blocks with attribute assignments, bracketed lists, nested brace
-        maps and free-text
-        <code class="font-mono text-[0.85em] text-facet-amber">definition</code>
-        blocks. The parser accepts the draft spelling with
-        <code class="font-mono text-[0.85em]">&lt;</code> inheritance and the
-        released LutaML spelling that states inheritance as an
-        <code class="font-mono text-[0.85em] text-facet-amber">isa</code>
+        maps and free-text{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">definition</code>{' '}
+        blocks. The parser accepts the draft spelling with{' '}
+        <code class="font-mono text-[0.85em]">&lt;</code> inheritance and the{' '}
+        released LutaML spelling that states inheritance as an{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">isa</code>{' '}
         statement, and a profile written in either form loads and labels
         identically. The YAML realization is a mapping with exactly the
-        keys <code class="font-mono text-[0.85em] text-facet-amber">schema</code>
-        and <code class="font-mono text-[0.85em] text-facet-amber">instances</code>:
-        the schema value must be
-        <code class="font-mono text-[0.85em] text-facet-amber">mn112/1</code>,
-        each instance carries exactly
-        <code class="font-mono text-[0.85em] text-facet-amber">name</code>,
-        <code class="font-mono text-[0.85em] text-facet-amber">type</code> and
-        <code class="font-mono text-[0.85em] text-facet-amber">properties</code>,
-        references are
-        <code class="font-mono text-[0.85em] text-facet-amber">{`{ref: Name}`}</code>
+        keys <code class="font-mono text-[0.85em] text-facet-amber">schema</code>{' '}
+        and <code class="font-mono text-[0.85em] text-facet-amber">instances</code>:{' '}
+        the schema value must be{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">mn112/1</code>,{' '}
+        each instance carries exactly{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">name</code>,{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">type</code> and{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">properties</code>,{' '}
+        references are{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">{`{ref: Name}`}</code>{' '}
         mappings, and the loader refuses YAML aliases, custom tags and
         repeated mapping keys.
       </p>
@@ -1233,8 +1236,8 @@ const toc = [
         algorithm with the counter-scoping and parent-resolution rules
         stated on this page, raises an error in each of the situations the
         errors table lists, and resolves catalog values through a Fluent
-        engine. The conformance vectors at
-        <a href="https://github.com/metanorma/ladl-testsuite" class="text-facet-cyan hover:underline">metanorma/ladl-testsuite</a>
+        engine. The conformance vectors at{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl/kaleidl-testsuite</a>{' '}
         pin document trees to their expected label sets, and every example
         on this page is drawn from them: the worked ISO/IEC document end to
         end, the Directives Part 2 labeling categories, terminological
@@ -1245,10 +1248,10 @@ const toc = [
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         Every runtime in the Kaleidl fleet vendors the vectors at a pinned
-        reference and re-verifies the snapshot against the testsuite. The
-        <a href="/labels" class="text-facet-cyan hover:underline">model overview</a>
-        carries the same contract as prose, and the
-        <a href="/playground" class="text-facet-cyan hover:underline">playground</a>
+        reference and re-verifies the snapshot against the testsuite. The{' '}
+        <a href="/labels" class="text-facet-cyan hover:underline">model overview</a>{' '}
+        carries the same contract as prose, and the{' '}
+        <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
         runs the engine in the browser against a profile you can edit.
       </p>
     </div>

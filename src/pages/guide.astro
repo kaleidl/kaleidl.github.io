@@ -1,0 +1,556 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+/* Highlighting helpers, shared with the model pages: tok-g = comments,
+   tok-c = keys and instance names, tok-a = values and references. */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const yamlPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('#')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("[^"]*")/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/(\{ref: [A-Za-z0-9_]+\})/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/^(\s*- )?([A-Za-z_][A-Za-z0-9_]*)(:)(\s|$)/, (_m, dash, key, colon, tail) =>
+    `${dash ?? ''}<span class="tok-c">${key}</span>${colon}${tail}`)
+  return out
+}).join('\n')
+
+const jsPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('//')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/('[^']*'|"[^"]*"|`[^`]*`)/g, '<span class="tok-a">$1</span>')
+  return out
+}).join('\n')
+
+const jsonPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('//')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("(?:type|context)": )("[^"]*")/g, (_m, k, v) =>
+    `<span class="tok-c">${k}</span><span class="tok-a">${v}</span>`)
+  return out
+}).join('\n')
+
+const txtPane = (src: string) => esc(src)
+
+/* Lesson 1 — the minimal profile, verified against the vendored engine
+   (src/lib/kaleidl-engine.ts) with a two-clause document. */
+const miniProfile = yamlPane(`schema: mn112/1
+instances:
+- name: MiniStyle
+  type: LabelStyle
+  properties:
+    name: "Mini Style"
+    labellers:
+    - "id:clause_labeller"
+    sequences:
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: ClauseTemplate
+    contexts:
+    - ref: DocumentContext
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: "document"
+
+- name: ClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{clause} %n"
+
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: "clause_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: DocumentContext}
+    type: "clause"
+    template: {ref: ClauseTemplate}`)
+
+const miniOutput: [string, string, string][] = [
+  ['c1', 'Clause 1', 'Clause 1'],
+  ['c2', 'Clause 2', 'Clause 2'],
+]
+
+/* Lesson 2 — the head of the verified demo profile (src/lib/demo.ts),
+   verbatim, with an elision comment for the remaining instances. */
+const demoProfileExcerpt = yamlPane(`schema: mn112/1
+instances:
+- name: DemoLabelStyle
+  type: LabelStyle
+  properties:
+    name: "Demo Label Style"
+    labellers:
+    - "id:clause_labeller"
+    - "id:subclause_labeller"
+    - "id:annex_labeller"
+    - "id:annex_clause_labeller"
+    - "id:figure_labeller"
+    - "id:note_labeller"
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: ClauseTemplate
+    - ref: SubclauseTemplate
+    - ref: AnnexTemplate
+    - ref: AnnexClauseTemplate
+    - ref: FigureTemplate
+    - ref: NoteSingleTemplate
+    - ref: NoteMultipleTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: ClauseContext
+    - ref: AnnexContext
+
+# Sixteen more instances follow, every binding the same
+# shape: a labeller names a sequence, a context and a
+# template, and nested labellers name a parent labeller.
+# The full profile is src/lib/demo.ts and the playground's
+# Compact demo preset.`)
+
+/* Lesson 3 — the demo document tree (src/lib/demo.ts), verbatim. */
+const demoTree = jsonPane(`{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "clause", "id": "c1", "context": "ClauseContext",
+      "children": [
+        { "type": "subclause", "id": "c1s1" },
+        {
+          "type": "subclause", "id": "c1s2",
+          "children": [
+            { "type": "note", "id": "c1s2n1" },
+            { "type": "note", "id": "c1s2n2" }
+          ]
+        },
+        { "type": "figure", "id": "c1f1" }
+      ]
+    },
+    { "type": "clause", "id": "c2", "context": "ClauseContext" },
+    {
+      "type": "annex", "id": "ax1", "context": "AnnexContext",
+      "children": [
+        { "type": "clause", "id": "ax1c1" }
+      ]
+    }
+  ]
+}`)
+
+const demoOutput: [string, string, string][] = [
+  ['c1', 'Clause 1', 'Clause 1'],
+  ['c1s1', '1.1', '1.1'],
+  ['c1s2', '1.2', '1.2'],
+  ['c1s2n1', 'NOTE 1', 'NOTE 1'],
+  ['c1s2n2', 'NOTE 2', 'NOTE 2'],
+  ['c1f1', 'Figure 1', 'Figure 1'],
+  ['c2', 'Clause 2', 'Clause 2'],
+  ['ax1', 'Annex A', 'Annex A'],
+  ['ax1c1', 'A.1', 'A.1'],
+]
+
+/* Lesson 4 — the annex sequence profile, verified with AlphaUpper,
+   Decimal and the declared UpperRomanSequence instance. */
+const annexProfile = yamlPane(`schema: mn112/1
+instances:
+- name: AnnexStyle
+  type: LabelStyle
+  properties:
+    name: "Annex Style"
+    labellers:
+    - "id:annex_labeller"
+    sequences:
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: AnnexTemplate
+    contexts:
+    - ref: DocumentContext
+
+# A custom sequence is a profile-declared NumericSequence
+# instance. Repoint the labeller's sequence at it and the
+# same walk renders roman upper instead of letters.
+- name: UpperRomanSequence
+  type: NumericSequence
+  properties:
+    format: roman_upper
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: "document"
+
+- name: AnnexTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{annex} %n"
+
+- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: "annex_labeller"
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: "annex"
+    template: {ref: AnnexTemplate}`)
+
+const annexOutput: [string, string][] = [
+  ['ax1', 'Annex A'],
+  ['ax2', 'Annex B'],
+  ['ax3', 'Annex C'],
+]
+
+/* Lesson 5 — the conditional note pair of the demo profile, verbatim. */
+const notePair = yamlPane(`- name: NoteSingleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note}"
+
+- name: NoteMultipleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note} %n"
+    condition:
+      type: "element_count_gt"
+      threshold: 1
+
+- name: NoteLabeller
+  type: Labeller
+  properties:
+    id: "note_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: ClauseContext}
+    type: "note"
+    template:
+    - ref: NoteSingleTemplate
+    - ref: NoteMultipleTemplate`)
+
+const noteOutput: [string, string, string][] = [
+  ['c1n1', 'the only note of its clause', 'NOTE'],
+  ['c2n1', 'first note of a two-note clause', 'NOTE 1'],
+  ['c2n2', 'second note of a two-note clause', 'NOTE 2'],
+]
+
+/* Lesson 6 — the capstone driver, executed verbatim against the
+   vendored engine; the console output below is its real stdout. */
+const capstone = jsPane(`import { DEMO_PROFILE, DEMO_TREE } from '../lib/demo'
+import { Engine, loadProfile } from '../lib/kaleidl-engine'
+
+const engine = new Engine(loadProfile(DEMO_PROFILE))
+engine.label(JSON.parse(DEMO_TREE))
+
+for (const [id, label] of engine.labels) {
+  console.log(id, label.value)
+}`)
+
+const capstoneOutput = txtPane(`c1 Clause 1
+c1s1 1.1
+c1s2 1.2
+c1s2n1 NOTE 1
+c1s2n2 NOTE 2
+c1f1 Figure 1
+c2 Clause 2
+ax1 Annex A
+ax1c1 A.1`)
+
+const toc = [
+  ['#mental-model', 'The mental model'],
+  ['#first-profile', 'Your first profile'],
+  ['#label-a-tree', 'Label a document tree'],
+  ['#sequences', 'Sequences'],
+  ['#conditions', 'Conditional templates'],
+  ['#where-next', 'Where next'],
+]
+---
+
+<Layout
+  title="The guide — Kaleidl"
+  description="Learn LADL through Kaleidl in six short lessons: the mental model, your first profile, labeling a document tree, sequences, conditional templates, and where to go next — every snippet executed against the engine, every output transcribed from a real run."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      LADL · MN 112 · a training guide
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">The guide</h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      LADL is a small language, and this guide teaches it in six short
+      lessons. Each lesson states one idea in a few sentences, shows one
+      profile or one snippet of driver code, and prints the engine's output
+      under it. Every snippet on this page was executed against the vendored
+      Kaleidl engine, and every output below is transcribed from those runs.
+      The reference for the full mn112/1 contract is the{' '}
+      <a href="/labels/spec" class="text-facet-cyan hover:underline">specification page</a>,
+      and the{' '}
+      <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
+      runs the same engine against any profile you write.
+    </p>
+    <div class="prism-edge mt-8"></div>
+    <nav class="mt-8 grid gap-2 sm:grid-cols-2" aria-label="Lessons">
+      {toc.map(([href, label], i) => (
+        <a href={href} class="flex items-baseline gap-3 rounded-md border border-rule px-3.5 py-2.5 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+          <span class="font-mono text-xs text-chalk-soft/60">{String(i + 1).padStart(2, '0')}</span>
+          <span>{label}</span>
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-16">
+    <!-- 1 · The mental model -->
+    <div id="mental-model" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">01</span>{' '}The mental model</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        LADL models a labeling scheme as data, and a profile states the data
+        as typed instances. <strong class="text-chalk">Labellers</strong> say
+        what gets a label: each one serves one element type, such as clause
+        or note, within one region of the document.{' '}
+        <strong class="text-chalk">Sequences</strong> are the counters, and a
+        labeller draws every value from one of them.{' '}
+        <strong class="text-chalk">Templates</strong> give the label its
+        shape, so the same number can print as 1, as 1.1, or as Clause 1.{' '}
+        <strong class="text-chalk">Contexts</strong> say where a scheme
+        applies: the content tree declares a label context association on the
+        elements that open a scope, and their descendants are labeled by the
+        labellers that serve that context. One profile in, labels out.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={miniProfile}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Element</th>
+              <th class="px-4 py-2.5 text-left font-medium">Label</th>
+              <th class="px-4 py-2.5 text-left font-medium">Reference</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {miniOutput.map(([id, v, r]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Engine output: the profile above walked over a document of two clause
+        elements. The pattern's {'{clause}'} token resolves to the vocabulary
+        word Clause, and %n carries the sequence value.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Try</span>{' '}
+        — in the playground, change the pattern to{' '}
+        <code class="font-mono text-xs">"%n)"</code> and predict the two
+        labels before you run.
+      </p>
+    </div>
+
+    <!-- 2 · Your first profile -->
+    <div id="first-profile" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">02</span>{' '}Your first profile</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        The working profile for the rest of this guide is the playground's
+        Compact demo preset, a YAML realization of the mn112/1 schema. It
+        labels clauses, subclauses, annexes, figures and notes, and the head
+        of it is reproduced below verbatim. The style instance references
+        every labeller, sequence, template and context the scheme uses, and
+        the engine refuses to run a profile whose references do not resolve.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={demoProfileExcerpt}></pre>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Engine output: loadProfile(DEMO_PROFILE) loads 17 instances — one
+        style, six labellers, seven templates, three contexts, and no
+        sequence instances, because the style uses built-in sequences.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Try</span>{' '}
+        — count the instance types in the playground's Compact demo pane and
+        check the total against the engine output above.
+      </p>
+    </div>
+
+    <!-- 3 · Label a document tree -->
+    <div id="label-a-tree" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">03</span>{' '}Label a document tree</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        The host supplies the content tree. Every element carries a type,
+        which selects the labeller, an id, which keys the result, an
+        optional context association, which opens a scope, and children. The
+        engine call is one line: <code class="font-mono text-xs text-facet-amber">new Engine(loadProfile(DEMO_PROFILE)).label(tree)</code>,
+        and the labels come back as a map keyed by element id, each entry
+        carrying the assignment form and the cross-reference form. The demo
+        tree below is the playground preset's tree.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={demoTree}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Element</th>
+              <th class="px-4 py-2.5 text-left font-medium">Label</th>
+              <th class="px-4 py-2.5 text-left font-medium">Reference</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {demoOutput.map(([id, v, r]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Engine output: the demo profile against the tree above — nine
+        labels. The demo labellers declare no global templates, so the
+        reference form equals the assignment form.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Try</span>{' '}
+        — add a second clause child to the annex in the playground and
+        predict its label before you run.
+      </p>
+    </div>
+
+    <!-- 4 · Sequences -->
+    <div id="sequences" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">04</span>{' '}Sequences</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        A labeller draws every value from one sequence, and the sequence
+        decides the characters. The built-in sequences are referenced by
+        name, and the annex labeller below binds AlphaUpperNumericSequence,
+        so annexes number A, B, C. A profile can also declare its own
+        sequence instance, as UpperRomanSequence does, and repointing the
+        labeller at a declared instance changes the rendering without
+        touching anything else.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={annexProfile}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Element</th>
+              <th class="px-4 py-2.5 text-left font-medium">Label</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {annexOutput.map(([id, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Engine output: three annex elements under the profile above. The
+        same labeller bound to DecimalNumericSequence prints Annex 1, Annex
+        2, Annex 3, and bound to UpperRomanSequence it prints Annex I,
+        Annex II, Annex III — both verified with the same run.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Try</span>{' '}
+        — change the custom instance's format to{' '}
+        <code class="font-mono text-xs">roman_lower</code> and predict the
+        three labels before you run.
+      </p>
+    </div>
+
+    <!-- 5 · Conditional templates -->
+    <div id="conditions" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">05</span>{' '}Conditional templates</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        A labeller may carry an ordered list of templates, and a template may
+        carry a condition. The engine plans and counts first and renders
+        afterwards, so each condition is evaluated against the final count
+        of like-labeled siblings in the same scope. The pair below is
+        carried by the demo profile and, with global templates added, by the
+        ISO/IEC preset in <code class="font-mono text-xs">src/lib/presets.ts</code>.
+        It prints a lone note as NOTE and numbers notes only from the
+        second.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={notePair}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Element</th>
+              <th class="px-4 py-2.5 text-left font-medium">Situation</th>
+              <th class="px-4 py-2.5 text-left font-medium">Label</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {noteOutput.map(([id, note, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 text-chalk-soft">{note}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Engine output: the demo profile against a one-note tree and a
+        two-note tree.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Try</span>{' '}
+        — add a third note to the two-note clause in the playground and
+        predict all three labels before you run.
+      </p>
+    </div>
+
+    <!-- 6 · Where next -->
+    <div id="where-next" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">06</span>{' '}Where next</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        The profile you have followed is the YAML realization of mn112/1,
+        and the same profile has a second, textual realization: LML, the
+        LutaML instance syntax shown on the{' '}
+        <a href="/labels/spec#realizations" class="text-facet-cyan hover:underline">realizations section</a>{' '}
+        of the specification page. The Ruby reference engine reads both
+        forms; the TypeScript engine behind this site loads YAML realizations
+        today, and LML parsing in the ports is the first item on the{' '}
+        <a href="https://github.com/kaleidl/kaleidl/issues/28" class="text-facet-cyan hover:underline">roadmap</a>.
+        For now, write profiles as YAML, run them in the playground, and
+        read the full contract on the specification page.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={capstone}></pre>
+      </div>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={capstoneOutput}></pre>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Engine output: the capstone driver above, executed verbatim against
+        the vendored engine; the pane is its console output.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Try</span>{' '}
+        — paste a profile of your own into the playground, break one
+        reference, and read the error the engine raises instead of guessing.
+      </p>
+    </div>
+  </section>
+</Layout>

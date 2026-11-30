@@ -5,7 +5,7 @@
  */
 /**
  * kaleidl — MN 112 labeling engine (TypeScript port of the Ruby kaleidl
- * reference). Conformance contract: metanorma/ladl-testsuite.
+ * reference). Conformance contract: kaleidl/kaleidl-testsuite.
  *
  * Faithful port of Ladl::Runtime::Engine: the element's label resolves
  * through the association chain (declared context first, then ancestors
