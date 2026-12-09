@@ -1,0 +1,5 @@
+id: kaleidl
+name: Kaleidl
+base: https://www.kaleidl.org
+contentDir: src/pages/blog
+outDir: dist/news-data
