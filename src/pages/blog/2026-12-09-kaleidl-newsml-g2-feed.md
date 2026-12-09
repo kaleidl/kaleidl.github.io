@@ -1,14 +1,15 @@
 ---
 layout: ../../layouts/BlogPostLayout.astro
-title: Kaleidl joins the Ribose NewsML-G2 network
 date: 2026-12-09
-description: This site now publishes a dated news section and emits a static NewsML-G2 feed at /news-data/newsml.xml.
 authors:
   - Kaleidl Team
+
+title: "Kaleidl: labels that assign themselves"
+description: "The LADL engine — declarative numbering, captions, and list schemes for technical documentation, per MN 112."
 ---
 
-This site now includes a dated blog section under `/blog` and emits a static NewsML-G2 feed at [`/news-data/newsml.xml`](/news-data/newsml.xml).
+Numbering sections, captioning figures, counting notes and examples — label assignment across a technical document has always been code pretending to be configuration.
 
-Each build generates the top-level NewsML-G2 feed together with per-article packages under `/news-data/articles/`. Each item links back to its canonical post URL on `www.kaleidl.org`.
+Kaleidl implements LADL, the Label Auto-assignment Definition Language (MN 112): a declarative modeling language for label assignment. You describe the labeling scheme; the engine parses the profile, evaluates it against the content tree, and produces the labels. The engine is shared — flavor behavior comes entirely from profiles, loaded per flavor via Kaleidl.load_profile.
 
-The Ribose network hub at [www.ribose.com](https://www.ribose.com) ingests this feed at build time so updates published here can be syndicated across the network with attribution and canonical links preserved.
+Kaleidl ships as a Ruby gem with Python, Rust, and TypeScript implementations of the same semantics. Source and the worked profile instances are in the [kaleidl organization](https://github.com/kaleidl).
