@@ -1,0 +1,65 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+interface PostFrontmatter {
+  title: string
+  description: string
+  date: string | Date
+  draft?: boolean
+}
+
+interface PostModule {
+  frontmatter: PostFrontmatter
+  url?: string
+}
+
+const modules = import.meta.glob<PostModule>('./*.md', { eager: true })
+
+const posts = Object.entries(modules)
+  .map(([path, mod]) => {
+    const filename = path.split('/').pop() ?? ''
+    const dateFromName = filename.match(/^(\d{4}-\d{2}-\d{2})-/)?.[1] ?? ''
+    const rawDate = mod.frontmatter.date
+    const date =
+      rawDate instanceof Date
+        ? rawDate.toISOString().slice(0, 10)
+        : String(rawDate ?? dateFromName).slice(0, 10)
+    const slug = filename.replace(/\.md$/, '')
+    return {
+      url: mod.url ?? `/blog/${slug}`,
+      title: mod.frontmatter.title,
+      description: mod.frontmatter.description,
+      date,
+      draft: mod.frontmatter.draft ?? false,
+    }
+  })
+  .filter((post) => !post.draft)
+  .sort((a, b) => b.date.localeCompare(a.date))
+---
+
+<Layout
+  title="Blog — Kaleidl"
+  description="News and updates from Kaleidl."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <h1 class="display-tight text-4xl sm:text-5xl">Blog</h1>
+    <div class="prism-edge mt-8"></div>
+  </section>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-6">
+    {posts.map((post) => (
+      <article class="border border-rule rounded-md p-6 bg-bench-panel">
+        <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">
+          <time datetime={post.date}>{post.date}</time>
+        </p>
+        <h2 class="display text-2xl mt-2">
+          <a href={post.url} class="text-chalk hover:text-facet-cyan transition-colors">
+            {post.title}
+          </a>
+        </h2>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          {post.description}
+        </p>
+      </article>
+    ))}
+  </section>
+</Layout>
