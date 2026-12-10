@@ -1,9 +1,9 @@
 /**
  * LML (LutaML) profile loading for the playground — the textual MN 112
  * realization — through the sealed parsanol `lml` grammar artifact.
- * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@0.1.2
- * src/lml.ts; the engine's Profile/Instance shape is identical, so the
- * mapping carries over unchanged. The quoted-name header form
+ * The parse-tree mapper is vendored from kaleidl/kaleidl-ts (src/lml.ts,
+ * last re-synced against the 0.1.4 engine: profileFromLmlTree returns the
+ * Profile class, matching kaleidl-engine.ts). The quoted-name header form
  * (Type "Name") captures names WITH quotes and is normalized here,
  * exactly as kaleidl-ts does.
  *
@@ -13,7 +13,7 @@
  * its seal changes — never hand-edit the artifact.
  */
 import { LML_ARTIFACT } from './lml-artifact'
-import type { Instance, Profile } from './kaleidl-engine'
+import { type Instance, Profile } from './kaleidl-engine'
 
 export { LML_ARTIFACT } from './lml-artifact'
 export const LML_ARTIFACT_CHECKSUM =
@@ -71,7 +71,7 @@ export function profileFromLmlTree(tree: any): Profile {
     }
     instances[name] = { name, type, properties }
   }
-  return { instances }
+  return new Profile(instances)
 }
 
 /* Browser wasm glue: `initialize()` with no arguments fetches and

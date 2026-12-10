@@ -1,10 +1,11 @@
-@import "@fontsource-variable/syne";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/fraunces/opsz-italic.css";
 @import "@fontsource-variable/spline-sans";
 @import "@fontsource-variable/spline-sans-mono";
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Syne Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --font-body: "Spline Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Spline Sans Mono Variable", ui-monospace, monospace;
 
@@ -39,15 +40,23 @@ body {
 
 .display {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variation-settings: "opsz" 60;
 }
 
 .display-tight {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
+  font-weight: 640;
+  letter-spacing: -0.012em;
+  line-height: 1.04;
+  font-variation-settings: "opsz" 90;
+}
+
+/* A display word set in Fraunces' italic — for one accented phrase per heading. */
+.display-em {
+  font-style: italic;
+  font-variation-settings: "opsz" 90, "SOFT" 40;
 }
 
 /* One thin spectrum hairline: the prism edge. */
