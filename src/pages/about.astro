@@ -4,26 +4,26 @@ import Layout from '../layouts/Layout.astro'
 const timeline = [
   {
     when: 'the name',
-    body: `A kaleidoscope turns a handful of fragments into ordered pattern after ordered pattern — which is what a labeling profile does to a document. The word keeps the \`-dl\` ending of the language it serves: LADL. Kaleidl is the engine brand; LADL stays the name of the language specified in MN 112.`,
+    body: `A kaleidoscope turns a handful of fragments into ordered pattern after ordered pattern — which is what a labeling profile does to a document. The word keeps the \`-dl\` ending of the language it serves: LADL. Kaleidl is the engine; LADL is the labeling language it implements.`,
   },
   {
-    when: 'the standard',
-    body: `MN 112 defines the Label Auto-assignment Definition Language: three instance trees, sequences, conditional templates, and the contract every runtime must satisfy. The kaleidl gem is the Ruby reference implementation of that specification.`,
+    when: 'the specification',
+    body: `Kaleidl implements MN 112, the published specification for document labeling: the Label Auto-assignment Definition Language, or LADL. It turns a labeling scheme — which clauses get numbers, how the clauses of Annex A read A.1 and A.2, when a lone note stays simply NOTE — into a small profile. The engine walks your document and computes every label and every cross-reference from it.`,
   },
   {
-    when: 'the fleet',
-    body: `Four runtimes, one semantic. The Ruby reference holds the SSOT; the Python, Rust and TypeScript ports vendor the same conformance vectors at a pinned ref and re-verify the snapshot against kaleidl/kaleidl-testsuite in CI before running anything. Below the label layer sits rhoella — the Fluent engine that resolves the catalog's message patterns.`,
+    when: 'the four platforms',
+    body: `Kaleidl runs in Ruby, Python, Rust and TypeScript. The Rust core is the reference engine every version is checked against, and the Ruby implementation is the original one the others grew from. All four platforms run the same worked examples — documents paired with their expected labels — automatically on every change, so a label computed in Ruby is exactly the label computed in Python, Rust or TypeScript. Install the gem or the package and you get the same engine natively in your language.`,
   },
   {
     when: 'the registries',
-    body: `The engine publishes under the bare name everywhere: the \`kaleidl\` gem on RubyGems, \`kaleidl\` on PyPI and crates.io and npm. Releases ride Trusted Publishing — OIDC, no long-lived tokens.`,
+    body: `The engine publishes under the same name everywhere: the \`kaleidl\` gem on RubyGems, and \`kaleidl\` on PyPI, crates.io and npm. Releases use Trusted Publishing — no long-lived tokens involved.`,
   },
 ]
 ---
 
 <Layout
   title="About — Kaleidl"
-  description="Why the kaleidoscope, what MN 112 specifies, and how the four kaleidl runtimes hold one semantic together."
+  description="What Kaleidl is, why it runs in Ruby, Python, Rust and TypeScript, and how every version is checked against the same examples — MN 112, the published specification for document labeling."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <h1 class="display-tight text-4xl sm:text-5xl">About</h1>
@@ -40,7 +40,7 @@ const timeline = [
       <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Neighbors</p>
       <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
         <a href="https://rhoella.org" class="text-facet-cyan hover:underline">rhoella.org</a>{' '}
-        — the Fluent engine beneath the label catalog.
+        — label words use Fluent patterns, resolved by the rhoella library.
         Kaleidl decides <em>what</em> gets a label; rhoella decides how the
         label's words are spelled.
       </p>

@@ -2,36 +2,36 @@
 import Layout from '../layouts/Layout.astro'
 
 const gauges = [
-  { value: '3', label: 'model trees', note: 'the content tree, the context tree, the labeller tree — MN 112’s three LADL structures' },
-  { value: '15', label: 'built-in sequences', note: 'decimal, roman, alpha, Arabic-Indic, CJK, Cyrillic, Greek, Hebrew — every sequence a LADL runtime must provide' },
-  { value: '178', label: 'gem specs', note: 'the Ruby reference suite, green on every change' },
-  { value: '4', label: 'runtimes', note: 'Ruby, Python, Rust, TypeScript — one semantic, one conformance contract' },
+  { value: '1', label: 'profile file', note: 'a small declaration of how your documents count — clauses, annexes, figures, notes' },
+  { value: '15', label: 'numbering styles', note: 'decimal, roman, letters, Arabic, Chinese, Japanese, Korean, Cyrillic, Greek, Hebrew — ready to use' },
+  { value: 'any', label: 'label language', note: 'the words come from per-language dictionaries: English, French, Japanese, and yours' },
+  { value: '4', label: 'platforms', note: 'Ruby, Python, Rust and TypeScript — the same profile, the same labels, everywhere' },
 ]
 
-const fleet = [
+const runtimes = [
   {
-    name: 'kaleidl', lang: 'Ruby', role: 'The reference and the SSOT',
-    note: 'The LADL engine itself: profiles in, labels out. Published as the kaleidl gem.',
-    href: 'https://github.com/kaleidl/kaleidl',
+    name: 'Ruby', install: 'gem install kaleidl',
+    note: 'The original implementation — the full engine, pure Ruby.',
     registry: { label: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl' },
+    repo: { label: 'Source', href: 'https://github.com/kaleidl/kaleidl' },
   },
   {
-    name: 'kaleidl-py', lang: 'Python', role: 'The Python port',
-    note: 'Vendors the conformance vectors at a pinned ref; CI re-verifies the snapshot against the testsuite before running.',
-    href: 'https://github.com/kaleidl/kaleidl-py',
+    name: 'Python', install: 'pip install kaleidl',
+    note: 'A fast native extension with a pure-Python fallback — same labels either way.',
     registry: { label: 'PyPI', href: 'https://pypi.org/project/kaleidl/' },
+    repo: { label: 'Source', href: 'https://github.com/kaleidl/kaleidl-py' },
   },
   {
-    name: 'kaleidl-rs', lang: 'Rust', role: 'The Rust port',
-    note: 'The same three-tree walk and sequence semantics, cargo-tested against the same vectors.',
-    href: 'https://github.com/kaleidl/kaleidl-rs',
+    name: 'Rust', install: 'cargo add kaleidl',
+    note: 'The core engine crate — small, fast, and the reference the others are checked against.',
     registry: { label: 'crates.io', href: 'https://crates.io/crates/kaleidl' },
+    repo: { label: 'Source', href: 'https://github.com/kaleidl/kaleidl-rs' },
   },
   {
-    name: 'kaleidl-ts', lang: 'TypeScript', role: 'The browser-ready port',
-    note: 'A pure, platform-free core — the engine that powers this site’s playground.',
-    href: 'https://github.com/kaleidl/kaleidl-ts',
+    name: 'TypeScript', install: 'npm install kaleidl',
+    note: 'Runs in the browser and Node — it powers this site’s playground.',
     registry: { label: 'npm', href: 'https://www.npmjs.com/package/kaleidl' },
+    repo: { label: 'Source', href: 'https://github.com/kaleidl/kaleidl-ts' },
   },
 ]
 
@@ -42,7 +42,8 @@ const graphite = (s: string) => `<span class="tok-g">${esc(s)}</span>`
 
 // A real LADL profile excerpt — the shapes that make a labeling scheme.
 const specimen = [
-  graphite('# one labeller: annexes get letters, their clauses get A.1, A.2 …'),
+  graphite('# how annexes are labeled: the annex gets a letter,'),
+  graphite('# its clauses get A.1, A.2, …'),
   `- name: ${current('AnnexLabeller')}
   type: Labeller
   properties:
@@ -60,43 +61,42 @@ const specimen = [
 ---
 
 <Layout
-  title="Kaleidl — the LADL (MN 112) labeling engine"
-  description="Kaleidl is the labeling engine for LADL, the labelling language defined by MN 112: declarative profiles in, every clause, annex, figure and note label out — across Ruby, Python, Rust and TypeScript, from one conformance contract."
+  title="Kaleidl — automatic numbering and labels for your documents"
+  description="Write one small profile describing how your clauses, annexes, figures, tables and notes are numbered. Kaleidl computes every label and cross-reference — in Ruby, Python, Rust or TypeScript."
 >
   <!-- Hero: what the kaleidoscope does. -->
   <section class="border-b border-rule overflow-hidden">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
       <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
-        LADL · MN 112 · labels from declarations
+        The labeling engine for documents
       </p>
       <div class="mt-6 flex items-start gap-8">
         <div class="prism-mark w-20 h-20 shrink-0 mt-2 opacity-90" aria-hidden="true"></div>
         <div>
           <h1 class="display-tight text-5xl sm:text-7xl max-w-3xl text-balance">
             One profile in,{' '}
-            <span class="text-facet-cyan">every label out</span>.
+            <span class="display-em text-facet-cyan">every label out</span>.
           </h1>
           <p class="mt-6 max-w-2xl text-lg text-chalk-soft leading-relaxed">
-            Kaleidl is the labeling engine for LADL — the labelling language
-            defined by MN&nbsp;112. You describe <em>how</em> a document family
-            labels itself — clauses, annexes, figures, notes, formulas, ordered
-            lists — and the engine walks any content tree and hands back every
-            label and every cross-reference. One semantic, four runtimes, one
-            conformance contract.
+            You describe <em>how</em> your document family counts — clauses,
+            annexes, figures, notes, formulas, ordered lists — and Kaleidl
+            walks your content and hands back every label and every
+            cross-reference. The same profile gives the same labels in Ruby,
+            Python, Rust and TypeScript.
           </p>
         </div>
       </div>
       <div class="mt-8 flex flex-wrap items-center gap-3">
         <a href="/guide" class="inline-flex items-center gap-2 rounded-md bg-facet-cyan px-5 py-2.5 text-sm font-semibold text-bench-deep hover:opacity-90 transition-opacity">
-          Start with the guide
+          Write your first profile
           <span aria-hidden="true">→</span>
         </a>
         <a href="/playground" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
-          Label a document live
+          Try it in your browser
           <span aria-hidden="true">→</span>
         </a>
         <a href="/labels" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
-          Read the model
+          See how it works
         </a>
       </div>
 
@@ -106,25 +106,25 @@ const specimen = [
         </div>
         <div class="space-y-4 text-sm leading-relaxed text-chalk-soft">
           <p>
-            A <strong class="text-chalk">profile</strong> declares three things:{' '}
+            A <strong class="text-chalk">profile</strong> says three things:{' '}
             <span class="tok-c font-semibold">labellers</span> (what gets a
-            label, and from which sequence),{' '}
-            <span class="tok-a font-semibold">templates</span> (the shape of
-            the label, like <code class="font-mono text-xs">"%pn.%n"</code>),
+            label, and from which numbering style),{' '}
+            <span class="tok-a font-semibold">templates</span> (what the label
+            looks like, like <code class="font-mono text-xs">"%pn.%n"</code>),
             and <span class="tok-c font-semibold">contexts</span> (where in
             the document each scheme applies).
           </p>
           <p>
-            The engine resolves the three LADL trees against your content —
-            parent chains give <code class="font-mono text-xs">A.1.2</code>,
-            conditional templates turn one <code class="font-mono text-xs">NOTE</code>{' '}
-            into unnumbered and two into <code class="font-mono text-xs">NOTE 1, NOTE 2</code>,
-            and the label words come from an i18n vocabulary whose strings are
-            Fluent patterns.
+            The engine handles the rest: nested sections come out as{' '}
+            <code class="font-mono text-xs">A.1.2</code>, a lone note stays
+            plain <code class="font-mono text-xs">NOTE</code> while two become{' '}
+            <code class="font-mono text-xs">NOTE 1, NOTE 2</code>, and the
+            label words switch language with a dictionary — English, French,
+            Japanese, or your own.
           </p>
           <p>
-            Every behavior on this site is engine output, pinned by the
-            upstream testsuite — not by taste.
+            Everything shown on this site is real engine output — the
+            examples are what the engine actually computes.
           </p>
         </div>
       </div>
@@ -133,12 +133,11 @@ const specimen = [
 
   <!-- The gauges. -->
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-    <h2 class="display text-2xl sm:text-3xl">Conformance, measured</h2>
+    <h2 class="display text-2xl sm:text-3xl">Same profile, same labels, <span class="display-em text-facet-cyan">everywhere</span></h2>
     <p class="mt-2 text-chalk-soft max-w-2xl">
-      The runtime repos vendor the vectors from{' '}
-      <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl/kaleidl-testsuite</a>{' '}
-      at a pinned ref. CI re-verifies the snapshot against the testsuite on
-      every run, so drift fails loudly instead of silently.
+      Whichever platform you build with, the labels come out identical —
+      every runtime is automatically checked against the same worked examples
+      on every change.
     </p>
     <div class="mt-10 grid gap-px bg-rule border border-rule rounded-md overflow-hidden sm:grid-cols-4">
       {gauges.map((g) => (
@@ -151,26 +150,24 @@ const specimen = [
     </div>
   </section>
 
-  <!-- The fleet. -->
+  <!-- Install in your language. -->
   <section class="border-t border-rule">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-      <h2 class="display text-2xl sm:text-3xl">One semantic, four runtimes</h2>
+      <h2 class="display text-2xl sm:text-3xl">Install it in your language</h2>
       <div class="mt-10 grid gap-5 sm:grid-cols-2">
-        {fleet.map((repo) => (
-          <a
-            href={repo.href}
-            class="group block rounded-md border border-rule bg-bench-panel p-6 hover:border-facet-cyan transition-colors"
-          >
+        {runtimes.map((r) => (
+          <div class="group rounded-md border border-rule bg-bench-panel p-6 hover:border-facet-cyan transition-colors">
             <div class="flex items-baseline justify-between gap-4">
-              <p class="display text-xl group-hover:text-facet-cyan transition-colors">{repo.name}</p>
-              <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">{repo.lang}</span>
+              <p class="display text-xl">{r.name}</p>
+              <code class="font-mono text-xs text-facet-cyan">{r.install}</code>
             </div>
-            <p class="mt-1 font-mono text-xs text-facet-cyan">{repo.role}</p>
-            <p class="mt-3 text-sm text-chalk-soft leading-relaxed">{repo.note}</p>
-            <p class="mt-4 text-sm font-mono text-chalk-soft group-hover:text-facet-cyan transition-colors">
-              {repo.registry.label} →
+            <p class="mt-3 text-sm text-chalk-soft leading-relaxed">{r.note}</p>
+            <p class="mt-4 text-sm font-mono text-chalk-soft">
+              <a href={r.registry.href} class="hover:text-facet-cyan transition-colors">{r.registry.label} →</a>
+              <span class="mx-2 text-rule">·</span>
+              <a href={r.repo.href} class="hover:text-facet-cyan transition-colors">source →</a>
             </p>
-          </a>
+          </div>
         ))}
       </div>
     </div>

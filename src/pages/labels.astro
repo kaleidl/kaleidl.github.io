@@ -25,7 +25,7 @@ const jsonPane = (src: string) => src.split('\n').map((line) => {
   return out
 }).join('\n')
 
-/* A real excerpt of the mn112a-tree.json conformance vector. The full
+/* A real excerpt of the mn112a-tree.json worked example. The full
    tree carries 40 labeled elements; this excerpt shows the association
    pattern, and an elision comment marks the cut. */
 const treeExcerpt = jsonPane(`{
@@ -58,7 +58,7 @@ const treeExcerpt = jsonPane(`{
 }`)
 
 /* A verified profile excerpt: annexes take letters, their clauses take
-   A.1, A.2 — the same bindings the mn112a-label-style.yaml vector
+   A.1, A.2 — the same bindings the mn112a-label-style.yaml example
    carries. The engine output below the pane is produced by this exact
    profile against a two-annex tree. */
 const annexExcerpt = yamlPane(`schema: mn112/1
@@ -148,7 +148,7 @@ const sections = [
   {
     id: 'anatomy',
     title: 'Anatomy of a profile',
-    lead: `A profile is a set of typed instances: one LabelStyle that references the rest, the LabelContext instances that form the context tree, the LabelTemplate instances that give labels their shape, the Labeller instances that bind types to sequences and templates, and the sequences themselves. The excerpt below carries the annex scheme of the ISO/IEC Directives Part 2 style exactly as the conformance vectors carry it.`,
+    lead: `A profile is a set of typed instances: one LabelStyle that references the rest, the LabelContext instances that form the context tree, the LabelTemplate instances that give labels their shape, the Labeller instances that bind types to sequences and templates, and the sequences themselves. The excerpt below carries the annex scheme of the ISO/IEC Directives Part 2 style exactly as the shared examples carry it.`,
     more: `Two bindings in this excerpt carry the whole behavior. The annex clause labeller binds to the annex context, so it labels clauses only inside annexes, while the main clause labeller binds to the document context and never sees them. The same labeller names AnnexLabeller as its parent labeller, so the parent value it substitutes for %pn is the annex's letter, and the pattern %pn.%n renders A.1, A.2, B.1.`,
   },
   {
@@ -165,9 +165,9 @@ const sections = [
   },
   {
     id: 'realizations',
-    title: 'Two realizations of one profile',
-    lead: `MN 112 defines two realizations of a profile, and a runtime accepts both: the LutaML instance syntax, carried in .lml files, and a YAML realization, carried under the schema key mn112/1. The conformance suite stores each profile in both forms and holds runtimes to identical labeling from either, because equivalent realizations derive the same instance data.`,
-    more: `The LML realization states inheritance in the header of the instance block, and the YAML realization states it as type and properties. The loader dispatches on the file extension, so a flavor keeps its profile in whichever form it maintains and the runtime reads the other without change.`,
+    title: 'Two ways to write a profile',
+    lead: `MN 112 allows a profile to be written two ways, and every runtime accepts both: the LutaML instance syntax, carried in .lml files, and YAML, carried under the schema key mn112/1. Both forms describe the same instances; the shared examples store each profile in both forms and hold runtimes to identical labels from either.`,
+    more: `The LML form states inheritance in the header of the instance block, and the YAML form states it as type and properties. The loader dispatches on the file extension, so you keep your profile in whichever form you maintain and the runtime reads the other without change.`,
   },
 ]
 
@@ -195,7 +195,7 @@ const lmlExcerpt = [
 
 <Layout
   title="The labeling model — Kaleidl"
-  description="How LADL (MN 112) models a labeling scheme: the three instance trees, profiles with contexts, templates, conditions and sequences, two realizations, and a Fluent label vocabulary."
+  description="How Kaleidl models document labeling: labellers, sequences, templates and conditions turn one profile into every label and cross-reference your clauses, annexes, figures and notes need."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <h1 class="display-tight text-4xl sm:text-5xl">The labeling model</h1>
@@ -211,16 +211,17 @@ const lmlExcerpt = [
       again and again, as imperative code inside their systems.
     </p>
     <p class="mt-3 text-chalk-soft leading-relaxed">
-      LADL — the Label Auto-assignment Definition Language, specified in
-      MN&nbsp;112 — states the rules as data instead. A{' '}
+      Kaleidl implements MN 112, the published specification for document
+      labeling — LADL, the Label Auto-assignment Definition Language — which
+      states the rules as data instead. A{' '}
       <strong class="text-chalk">profile</strong> declares how a document
-      family labels itself, and a conforming engine evaluates the profile
+      family labels itself, and the engine evaluates the profile
       against a content tree and produces every label and every
-      cross-reference. Kaleidl is the Ruby reference engine, and the same
-      semantic ships in Python, Rust and TypeScript. This page is the model in
+      cross-reference. Kaleidl ships that engine in Ruby, Python, Rust and
+      TypeScript. This page is the model in
       six sections; the{' '}
       <a href="/labels/spec" class="text-facet-cyan hover:underline">specification page</a>{' '}
-      carries the full contract with worked examples.
+      carries the full specification with worked examples.
     </p>
     <div class="prism-edge mt-8"></div>
   </section>
@@ -328,26 +329,27 @@ const lmlExcerpt = [
       </div>
     ))}
 
-    <!-- Conformance: the pointer to the full contract. -->
+    <!-- Proven identical everywhere: the pointer to the full contract. -->
     <div id="conformance">
-      <h2 class="display text-2xl text-facet-cyan">Conformance</h2>
+      <h2 class="display text-2xl text-facet-cyan">Proven identical <span class="display-em text-facet-cyan">everywhere</span></h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        A conforming runtime provides fifteen built-in sequences — decimal,
+        Every runtime ships fifteen built-in sequences — decimal,
         Arabic-Indic, Roman upper and lower, alphabetic upper and lower,
         Chinese, Japanese and Korean numerals, and the Cyrillic, Greek and
-        Hebrew character sequences — and accepts both profile realizations.
-        The conformance vectors at{' '}
+        Hebrew character sequences — and accepts both profile forms.
+        The shared examples at{' '}
         <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl/kaleidl-testsuite</a>{' '}
         pin document trees to their expected label sets: the ISO/IEC
         Directives Part 2 style end to end, terminological entries with notes
         to entry, ordered-list ladders four levels deep, and the full sequence
-        battery. Every runtime in the Kaleidl fleet vendors the vectors at a
-        pinned reference and re-verifies the snapshot against the testsuite.
+        battery. Every Kaleidl runtime is checked against those examples
+        automatically on every change, so the labels come out exactly
+        identical on every platform.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         The{' '}
         <a href="/labels/spec" class="text-facet-cyan hover:underline">specification page</a>{' '}
-        carries the detailed contract: every instance type with its
+        carries the detailed specification: every instance type with its
         attributes, the template placeholders, the condition types, the
         sequence semantics with engine-verified outputs, the counter-scoping
         rules, and a fully worked document labeled by the ISO/IEC style. The{' '}
