@@ -36,8 +36,8 @@ const lmlPane = (src: string) => src.split('\n').map((line) => {
   return out
 }).join('\n')
 
-/* The normative LML grammar, vendored byte-exact from parsanol/grammars
-   (the sealed artifact's checksum is asserted in the section below).
+/* The normative LML grammar, copied unchanged from parsanol/grammars
+   (the compiled artifact's checksum is asserted in the section below).
    Read at build time from public/ so the served download and the
    rendered copy are the same bytes. */
 import { readFileSync } from 'node:fs'
@@ -54,7 +54,7 @@ const pargPane = (src: string) => src.split('\n').map((line) => {
 
 /* ------------------------------------------------------------------ */
 /* Instance types: attributes transcribed from the reference models    */
-/* (kaleidl Ruby lib/kaleidl/*.rb), which the YAML realization maps    */
+/* (kaleidl Ruby lib/kaleidl/*.rb), which the YAML form maps           */
 /* one for one.                                                        */
 /* ------------------------------------------------------------------ */
 const instanceTypes: {
@@ -134,8 +134,8 @@ const instanceTypes: {
   },
 ]
 
-/* A verbatim excerpt of the MN 112-A worked profile (the conformance
-   vector mn112a-label-style.yaml), trimmed to the clause scheme. */
+/* A verbatim excerpt of the MN 112-A worked profile (the worked
+   example mn112a-label-style.yaml), trimmed to the clause scheme. */
 const clauseExcerpt = yamlPane(`# Clause labeling — mn112a-label-style.yaml, verbatim excerpt
 - name: ClauseContext
   type: LabelContext
@@ -191,7 +191,7 @@ const placeholders: [string, string][] = [
   ['{key}', 'A label vocabulary key, resolved through the host document\'s i18n table with the English default vocabulary as the fallback.'],
 ]
 
-/* Assignment vs reference picks, all verified against the vectors. */
+/* Assignment vs reference picks, all verified against the examples. */
 const arRows: [string, string, string][] = [
   ['ISO/IEC style — clause', '1', 'Clause 1'],
   ['ISO/IEC style — annex clause', 'A.1', 'Clause A.1'],
@@ -418,7 +418,7 @@ const workedTree = jsonPane(`{
     // both), a table with two notes, a formula, a footnote and a list;
     // annexes A and B carry annex clauses with notes, examples, a
     // subclause, a figure and a list; the bibliography carries two
-    // numbered items. The vector ships the full tree, and the table
+    // numbered items. The example ships the full tree, and the table
     // below lists every label it produces.
   ]
 }`)
@@ -426,7 +426,7 @@ const workedTree = jsonPane(`{
 /* ------------------------------------------------------------------ */
 /* Realizations: the note-to-entry labeller in both forms. The LML is  */
 /* verbatim from the flagship fixture; the YAML is the equivalent      */
-/* instance of the mn112a vector.                                      */
+/* instance of the mn112a example.                                     */
 /* ------------------------------------------------------------------ */
 const lmlExcerpt = lmlPane(`// Notes to entry are always numbered, even when a single one, and
 // restart within each terminological entry.
@@ -461,15 +461,15 @@ const toc = [
   ['#sequences', 'Sequences'],
   ['#vocabulary', 'The label vocabulary'],
   ['#worked', 'A worked document'],
-  ['#realizations', 'The two realizations'],
+  ['#realizations', 'Two ways to write a profile'],
   ['#grammar', 'The normative grammar'],
-  ['#conformance', 'Conformance'],
+  ['#conformance', 'Proven identical everywhere'],
 ]
 ---
 
 <Layout
   title="The LADL specification — Kaleidl"
-  description="The full LADL (MN 112) contract: the three model trees, the profile instance types and their attributes, template placeholders, conditions, the labeling algorithm, the fifteen built-in sequences, the Fluent label vocabulary, both profile realizations, and a document labeled end to end — every example verified against the conformance vectors."
+  description="The full LADL specification (MN 112): the three model trees, the profile instance types and their attributes, template placeholders, conditions, the labeling algorithm, the fifteen built-in sequences, the Fluent label vocabulary, both ways to write a profile, and a document labeled end to end — every example verified against the shared examples."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -480,30 +480,31 @@ const toc = [
       New here? Start with the <a href="/guide" class="text-facet-cyan hover:underline normal-case tracking-normal">guide</a>.
     </p>
     <p class="mt-5 text-chalk-soft leading-relaxed">
-      MN&nbsp;112 specifies the Label Auto-assignment Definition Language
-      (LADL), a declarative model under which a publisher states how a
-      document family assigns labels, and a conforming engine evaluates
+      MN&nbsp;112, the published specification for document labeling, defines
+      the Label Auto-assignment Definition Language (LADL): a declarative
+      model under which a publisher states how a
+      document family assigns labels, and the engine evaluates
       that statement against a content tree and produces every label and
-      every cross-reference form. This page states the contract that the
-      Kaleidl runtimes implement: the three model trees, the six profile
+      every cross-reference form. This page states the specification the
+      Kaleidl engines implement: the three model trees, the six profile
       instance types with their attributes, the template placeholders, the
       condition types, the labeling algorithm with its counter-scoping
-      rules, the sequence semantics, the vocabulary contract, both profile
-      realizations, and one document labeled end to end.
+      rules, the sequence semantics, the vocabulary specification, both
+      ways to write a profile, and one document labeled end to end.
     </p>
     <p class="mt-3 text-chalk-soft leading-relaxed">
-      Every profile excerpt on this page is drawn from the conformance
-      vectors, and every table of produced labels is the output of a real
-      engine run against those vectors; the note under each table names the
-      run that pins the values. The specification covers label assignment
+      Every profile excerpt on this page is drawn from the shared
+      examples, and every table of produced labels is the output of a real
+      engine run against those examples; the note under each table names the
+      run behind the values. The specification covers label assignment
       only. The engine ships no bundled profiles, because each publisher's
-      labeling scheme is a profile supplied by the flavor that needs it,
-      and the label vocabulary is language data supplied by the host
+      labeling scheme is a profile of its own, and the label vocabulary is
+      language data supplied by the host
       document rather than by a profile. MN&nbsp;112 is a draft
       specification; where the draft text admits more than one reading, the
-      Kaleidl engines resolve the reading as documented in the reference
-      engine, and each resolution is testable against the conformance
-      vectors.
+      Kaleidl engines resolve the reading as the reference
+      engine does, and each resolution is testable against the shared
+      examples.
     </p>
     <div class="prism-edge mt-8"></div>
     <nav class="mt-8 grid gap-2 sm:grid-cols-2" aria-label="Sections">
@@ -525,22 +526,22 @@ const toc = [
         labels: clause and annex numbering, figure and table captions,
         formula and list numbering, note and example counting, footnote
         sequences, numbered bibliography entries, and ordered-list schemes.
-        A conforming runtime parses the profile, evaluates it against the
-        content tree the host supplies, and returns one label per labeled
+        Kaleidl parses the profile, evaluates it against the
+        content tree your application supplies, and returns one label per labeled
         element in two forms — the <strong class="text-chalk">assignment</strong>{' '}
         form, which is the label as it is printed at the element, and the{' '}
         <strong class="text-chalk">reference</strong> form, which is the label as
         a cross-reference to that element is printed elsewhere.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The runtime evaluates one profile against one document at a time,
+        The engine evaluates one profile against one document at a time,
         and it derives everything from the profile and the tree: it never
         infers scoping from the shape of the tree, never matches context by
         element name behind the profile's back, and never substitutes a
         default labeling scheme when a profile rule is missing. Where a
         rule cannot be evaluated — an unknown vocabulary key, a reference
         to an undefined instance, a sequence asked for a position it cannot
-        produce — the runtime raises an error instead of publishing a
+        produce — the engine raises an error instead of publishing a
         fallback label.
       </p>
     </div>
@@ -584,7 +585,7 @@ const toc = [
         A profile is a set of typed instances, and six instance types make
         up a profile. The attribute set of each is fixed. The tables below
         state the attributes of each type as the reference models declare
-        them; the YAML realization maps these attributes one for one under{' '}
+        them; the YAML form maps these attributes one for one under{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">properties</code>.
         LabelContext additionally declares optional{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">element</code> and{' '}
@@ -621,8 +622,8 @@ const toc = [
       ))}
       <p class="mt-6 leading-relaxed text-chalk-soft">
         The excerpt below is a verbatim part of the MN&nbsp;112-A worked
-        profile, the ISO/IEC Directives Part 2 scheme that the conformance
-        vectors carry as{' '}
+        profile, the ISO/IEC Directives Part 2 scheme that the shared
+        examples carry as{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">mn112a-label-style.yaml</code>.
         Two bindings in it carry the clause scheme: the subclause labeller
         binds the clause context, so it labels subclauses only inside
@@ -639,7 +640,7 @@ const toc = [
         <pre set:html={clauseExcerpt}></pre>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Source: the conformance vector mn112a-label-style.yaml, verbatim.
+        Source: the worked example mn112a-label-style.yaml, verbatim.
       </p>
     </div>
 
@@ -765,7 +766,7 @@ const toc = [
         visited. Selection takes the first template whose condition holds;
         when no condition holds, the first unconditional template is
         selected. That one mechanism carries the ISO/IEC single-note rule,
-        which the flagship profile states as an ordered pair — the
+        which the style states as an ordered pair — the
         unconditional <code class="font-mono text-[0.85em] text-facet-amber">&#123;note&#125;</code>{' '}
         and the conditional{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">&#123;note&#125; %n</code>{' '}
@@ -881,7 +882,7 @@ const toc = [
       <p class="mt-2 leading-relaxed text-chalk-soft">
         The specification states no fallbacks: each unresolvable situation
         is an error, and the runtimes raise it. The table states each
-        situation with the error the vendored engine raises for it.
+        situation with the error the engine raises for it.
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
@@ -939,7 +940,7 @@ const toc = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Engine output: each sequence driven through the vendored engine
+        Engine output: each sequence driven through the engine
         over a flat element list.
       </p>
       <h3 class="mt-8 font-mono text-sm text-facet-amber">Profile-declared sequence instances</h3>
@@ -972,7 +973,7 @@ const toc = [
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
         Engine output: profiles with these instances, run against element
-        lists through the vendored engine.
+        lists through the engine.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         A <code class="font-mono text-[0.85em] text-facet-amber">cycle_length</code>{' '}
@@ -991,8 +992,8 @@ const toc = [
         A character sequence lists its characters in order and declares one
         expansion rule for the positions past the list end. The verified
         rows each use a two-character base list, so the third value and
-        beyond exercise the rule; the values come from the conformance
-        sequence vector, where four ordered-list levels carry exactly these
+        beyond exercise the rule; the values come from the sequences
+        example, where four ordered-list levels carry exactly these
         sequences.
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
@@ -1049,7 +1050,7 @@ const toc = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Engine output: real formatter calls in the vendored engine.
+        Engine output: real formatter calls in the engine.
       </p>
     </div>
 
@@ -1101,8 +1102,8 @@ const toc = [
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         Because the vocabulary is host data, the same profile labels the
-        same document in another language without change. The conformance
-        suite runs the worked document a second time against a French
+        same document in another language without change. The shared
+        examples run the worked document a second time against a French
         table, and the verified pairs are:
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
@@ -1145,14 +1146,14 @@ const toc = [
         runs sequentially through the document, and an ordered list; two
         annexes that restart independently, with a hierarchically numbered
         annex subclause and an annex figure; and a numbered bibliography.
-        The tree excerpt below is real vector content, and the table lists
+        The tree excerpt below is real example content, and the table lists
         all forty labels the engine produces for it.
       </p>
       <div class="mt-4 code-pane rounded-md p-5 overflow-x-auto">
         <pre set:html={workedTree}></pre>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Source: the conformance vector mn112a-tree.json, excerpted.
+        Source: the worked example mn112a-tree.json, excerpted.
       </p>
       <div class="mt-5 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
@@ -1184,19 +1185,19 @@ const toc = [
       </p>
     </div>
 
-    <!-- 10 · The two realizations -->
+    <!-- 10 · Two ways to write a profile -->
     <div id="realizations" class="scroll-mt-20">
-      <h2 class="display text-2xl text-facet-cyan">The two realizations</h2>
+      <h2 class="display text-2xl text-facet-cyan">Two ways to write a profile</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        MN&nbsp;112 defines two realizations of a profile, and a runtime
+        MN&nbsp;112 allows a profile to be written two ways, and a runtime
         accepts both: the LutaML instance syntax, carried in{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">.lml</code>{' '}
-        files, and a YAML realization, carried under the schema key{' '}
+        files, and YAML, carried under the schema key{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">mn112/1</code>.
-        Equivalent realizations derive the same instance data, the
-        conformance suite stores each profile in both forms, and the loader
-        dispatches on the file extension, so a flavor keeps its profile in
-        whichever form it maintains and the runtime reads the other without
+        Both forms describe the same instance data, the
+        shared examples store each profile in both forms, and the loader
+        dispatches on the file extension, so you keep your profile in
+        whichever form you maintain and the runtime reads the other without
         change.
       </p>
       <div class="mt-5 grid gap-4 md:grid-cols-2">
@@ -1209,10 +1210,10 @@ const toc = [
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
         Source: the LML is verbatim from the flagship fixture; the YAML is
-        the equivalent instance of the mn112a vector.
+        the equivalent instance of the mn112a example.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The LML realization states instances as{' '}
+        The LML form states instances as{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">instance Name &lt; BaseType</code>{' '}
         blocks with attribute assignments, bracketed lists, nested brace
         maps and free-text{' '}
@@ -1222,7 +1223,7 @@ const toc = [
         released LutaML spelling that states inheritance as an{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">isa</code>{' '}
         statement, and a profile written in either form loads and labels
-        identically. The YAML realization is a mapping with exactly the
+        identically. The YAML form is a mapping with exactly the
         keys <code class="font-mono text-[0.85em] text-facet-amber">schema</code>{' '}
         and <code class="font-mono text-[0.85em] text-facet-amber">instances</code>:{' '}
         the schema value must be{' '}
@@ -1237,7 +1238,7 @@ const toc = [
         repeated mapping keys.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        Every reference in either realization must resolve: a reference
+        Every reference in either form must resolve: a reference
         names a declared instance of the profile or one of the fifteen
         built-in sequences, and a reference to anything else is a load
         error, not a runtime surprise.
@@ -1249,15 +1250,15 @@ const toc = [
     <div id="grammar" class="scroll-mt-20">
       <h2 class="display text-2xl text-facet-cyan">The normative grammar</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The LML realization format is defined by one PARG grammar — the same
-        source the sealed artifact every runtime embeds is compiled from. The
-        document below is vendored byte-exact from{' '}
+        The LML profile form is defined by one PARG grammar — the same
+        source the grammar file every runtime embeds is compiled from. The
+        document below is copied unchanged from{' '}
         <a href="https://github.com/parsanol/grammars" class="text-facet-cyan hover:underline">parsanol/grammars</a>{' '}
         (<code class="font-mono text-[0.85em] text-facet-amber">grammars/lml.parg</code>, grammar{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">Lml</code> version 1.0.0, edition 2, at commit{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">6f631de</code>); the compiled artifact it seals carries checksum{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">sha256:2be6267c…d4e</code>{' '}
-        (compiler 1.5.26) — the same seal embedded in the Ruby, TypeScript, Rust and
+        (compiler 1.5.26) — the same checksum embedded in the Ruby, TypeScript, Rust and
         Python runtimes. The raw file is served at{' '}
         <a href="/grammars/lml.parg" class="text-facet-cyan hover:underline">/grammars/lml.parg</a>.
         A generated EBNF rendering of the same rules is tracked in{' '}
@@ -1269,14 +1270,13 @@ const toc = [
     </div>
 
     <div id="conformance" class="scroll-mt-20">
-      <h2 class="display text-2xl text-facet-cyan">Conformance</h2>
+      <h2 class="display text-2xl text-facet-cyan">Proven identical <span class="display-em text-facet-cyan">everywhere</span></h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        A conforming runtime provides the fifteen built-in sequences,
-        accepts both profile realizations, evaluates the labeling
+        The fifteen built-in sequences, both profile forms, the labeling
         algorithm with the counter-scoping and parent-resolution rules
-        stated on this page, raises an error in each of the situations the
-        errors table lists, and resolves catalog values through a Fluent
-        engine. The conformance vectors at{' '}
+        stated on this page, an error in each of the situations the
+        errors table lists, and Fluent resolution of catalog values —
+        every Kaleidl engine provides all of it. The shared examples at{' '}
         <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl/kaleidl-testsuite</a>{' '}
         pin document trees to their expected label sets, and every example
         on this page is drawn from them: the worked ISO/IEC document end to
@@ -1287,10 +1287,11 @@ const toc = [
         vocabulary battery in its default and French runs.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        Every runtime in the Kaleidl fleet vendors the vectors at a pinned
-        reference and re-verifies the snapshot against the testsuite. The{' '}
+        Every Kaleidl runtime is checked against those examples
+        automatically on every change, so the labels come out exactly
+        identical on every platform. The{' '}
         <a href="/labels" class="text-facet-cyan hover:underline">model overview</a>{' '}
-        carries the same contract as prose, and the{' '}
+        carries the same specification as prose, and the{' '}
         <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
         runs the engine in the browser against a profile you can edit.
       </p>

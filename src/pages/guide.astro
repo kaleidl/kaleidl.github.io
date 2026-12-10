@@ -35,7 +35,7 @@ const jsonPane = (src: string) => src.split('\n').map((line) => {
 
 const txtPane = (src: string) => esc(src)
 
-/* Lesson 1 — the minimal profile, verified against the vendored engine
+/* Lesson 1 — the minimal profile, verified against the engine
    (src/lib/kaleidl-engine.ts) with a two-clause document. */
 const miniProfile = yamlPane(`schema: mn112/1
 instances:
@@ -237,7 +237,7 @@ const noteOutput: [string, string, string][] = [
 ]
 
 /* Lesson 6 — the capstone driver, executed verbatim against the
-   vendored engine; the console output below is its real stdout. */
+   engine; the console output below is its real stdout. */
 const capstone = jsPane(`import { DEMO_PROFILE, DEMO_TREE } from '../lib/demo'
 import { Engine, loadProfile } from '../lib/kaleidl-engine'
 
@@ -270,20 +270,21 @@ const toc = [
 
 <Layout
   title="The guide — Kaleidl"
-  description="Learn LADL through Kaleidl in six short lessons: the mental model, your first profile, labeling a document tree, sequences, conditional templates, and where to go next — every snippet executed against the engine, every output transcribed from a real run."
+  description="Learn document labeling with Kaleidl in six short lessons: the mental model, your first profile, labeling a document tree, sequences, conditional templates, and where to go next — every snippet executed against the engine, every output transcribed from a real run."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
-      LADL · MN 112 · a training guide
+      Document labeling · a training guide
     </p>
-    <h1 class="display-tight text-4xl sm:text-5xl mt-4">The guide</h1>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">The <span class="display-em text-facet-cyan">guide</span></h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
-      LADL is a small language, and this guide teaches it in six short
-      lessons. Each lesson states one idea in a few sentences, shows one
-      profile or one snippet of driver code, and prints the engine's output
-      under it. Every snippet on this page was executed against the vendored
-      Kaleidl engine, and every output below is transcribed from those runs.
-      The reference for the full mn112/1 contract is the{' '}
+      Kaleidl implements MN 112, the published specification for document
+      labeling — LADL, a small language for saying how your documents count —
+      and this guide teaches it in six short lessons. Each lesson states one
+      idea in a few sentences, shows one profile or one snippet of driver
+      code, and prints the engine's output under it. Every snippet on this
+      page was executed against the Kaleidl engine, and every output below is
+      transcribed from those runs. The full specification is on the{' '}
       <a href="/labels/spec" class="text-facet-cyan hover:underline">specification page</a>,
       and the{' '}
       <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
@@ -305,8 +306,8 @@ const toc = [
     <div id="mental-model" class="scroll-mt-20">
       <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">01</span>{' '}The mental model</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        LADL models a labeling scheme as data, and a profile states the data
-        as typed instances. <strong class="text-chalk">Labellers</strong> say
+        A labeling scheme in LADL is data, and a profile states that data as
+        instances. <strong class="text-chalk">Labellers</strong> say
         what gets a label: each one serves one element type, such as clause
         or note, within one region of the document.{' '}
         <strong class="text-chalk">Sequences</strong> are the counters, and a
@@ -314,9 +315,9 @@ const toc = [
         <strong class="text-chalk">Templates</strong> give the label its
         shape, so the same number can print as 1, as 1.1, or as Clause 1.{' '}
         <strong class="text-chalk">Contexts</strong> say where a scheme
-        applies: the content tree declares a label context association on the
-        elements that open a scope, and their descendants are labeled by the
-        labellers that serve that context. One profile in, labels out.
+        applies: the content tree marks the elements that open a scope, and
+        their descendants are labeled by the labellers that serve that
+        context. One profile in, labels out.
       </p>
       <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
         <pre set:html={miniProfile}></pre>
@@ -359,7 +360,7 @@ const toc = [
       <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">02</span>{' '}Your first profile</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         The working profile for the rest of this guide is the playground's
-        Compact demo preset, a YAML realization of the mn112/1 schema. It
+        Compact demo preset, written in YAML under the mn112/1 schema. It
         labels clauses, subclauses, annexes, figures and notes, and the head
         of it is reproduced below verbatim. The style instance references
         every labeller, sequence, template and context the scheme uses, and
@@ -384,7 +385,7 @@ const toc = [
     <div id="label-a-tree" class="scroll-mt-20">
       <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">03</span>{' '}Label a document tree</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The host supplies the content tree. Every element carries a type,
+        Your application supplies the content tree. Every element carries a type,
         which selects the labeller, an id, which keys the result, an
         optional context association, which opens a scope, and children. The
         engine call is one line: <code class="font-mono text-xs text-facet-amber">new Engine(loadProfile(DEMO_PROFILE)).label(tree)</code>,
@@ -525,17 +526,16 @@ const toc = [
     <div id="where-next" class="scroll-mt-20">
       <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">06</span>{' '}Where next</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The profile you have followed is the YAML realization of mn112/1,
-        and the same profile has a second, textual realization: LML, the
-        LutaML instance syntax shown on the{' '}
-        <a href="/labels/spec#realizations" class="text-facet-cyan hover:underline">realizations section</a>{' '}
-        of the specification page. The Ruby reference engine reads both
-        forms, and the TypeScript engine behind this site now reads both
-        too: the{' '}
+        The profile you have followed is written in YAML, and the same
+        profile has a second, textual form: LML, the
+        LutaML instance syntax shown in the{' '}
+        <a href="/labels/spec#realizations" class="text-facet-cyan hover:underline">two profile forms section</a>{' '}
+        of the specification page. The Ruby engine reads both
+        forms, and the TypeScript engine behind this site does too: the{' '}
         <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
         accepts LML profiles, parsed in the browser by a WebAssembly
         parser that loads on first use. Write profiles as YAML or LML,
-        run them in the playground, and read the full contract on the
+        run them in the playground, and read the full specification on the
         specification page.
       </p>
       <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
@@ -546,7 +546,7 @@ const toc = [
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
         Engine output: the capstone driver above, executed verbatim against
-        the vendored engine; the pane is its console output.
+        the engine; the pane is its console output.
       </p>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
         <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Try</span>{' '}
