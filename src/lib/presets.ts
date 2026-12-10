@@ -8,6 +8,19 @@
  *    element; the vector's name/description wrapper is omitted because
  *    the engine consumes the element alone).
  *  - French catalog: vectors/documents/labels-fr.json.
+ *  - GB 2020 profile: vectors/profiles/gb_2020_label_style.yaml, the
+ *    gb-2020 DocumentStyle realization of GB/T 1.1—2020; document:
+ *    vectors/documents/gb-tree.json (root element), expected map
+ *    vectors/expected/gb-tree-labels.json.
+ *  - JIS 2019 profile: vectors/profiles/jis_2019_label_style.yaml, the
+ *    jis-2019 DocumentStyle realization of JIS Z 8301:2019; document:
+ *    vectors/documents/jis-tree.json (root element), expected map
+ *    vectors/expected/jis-tree-labels.json.
+ * The GB and JIS vector pairs are taken from the kaleidl-testsuite tag
+ * v0.1.1 (kaleidl/kaleidl-testsuite), byte-exact, so the playground
+ * output is the vector output by construction; a jiti lab verifies the
+ * vendored engine labels both preset trees with the expected maps
+ * value-for-value and reference-for-reference.
  * The compact demo reuses the engine-verified specimen in src/lib/demo.ts.
  * Default outputs for the ISO and French presets are verified by a tsx
  * lab against vectors/expected/mn112a-tree-labels.json and
@@ -2021,6 +2034,1212 @@ export const FRENCH_CATALOG_JSON = `{
 }
 `
 
+/** The GB/T 1.1—2020 vector profile, byte-exact from kaleidl/kaleidl-testsuite v0.1.1. */
+export const GB_PROFILE_YAML = `---
+# GB/T 1.1—2020 label style — the gb-2020 DocumentStyle realization
+# (GB/T 1.1—2020, 标准化文件的结构和起草), covering 附录 annexes,
+# per-clause 示例/注 restart and continuous body figures. Vendored from
+# kaleidl/kaleidl-testsuite v0.1.1 (vectors/profiles/gb_2020_label_style.yaml).
+
+schema: mn112/1
+instances:
+- name: GB2020LabelStyle
+  type: LabelStyle
+  properties:
+    name: GB/T 1.1—2020 Label Style
+    definition: The GB document style realized from the gb-2020 DocumentStyle profile
+      (GB/T 1.1—2020, 标准化文件的结构和起草).
+    labellers:
+    - id:clause_labeller
+    - id:subclause_labeller
+    - id:annex_labeller
+    - id:annex_clause_labeller
+    - id:annex_subclause_labeller
+    - id:figure_labeller
+    - id:annex_figure_labeller
+    - id:subfigure_labeller
+    - id:table_labeller
+    - id:annex_table_labeller
+    - id:formula_labeller
+    - id:annex_formula_labeller
+    - id:example_labeller
+    - id:note_labeller
+    - id:term_entry_labeller
+    - id:footnote_labeller
+    - id:figure_footnote_labeller
+    - id:table_footnote_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: AlphaUpperNumericSequence
+    - ref: AlphaLowerNumericSequence
+    templates:
+    - ref: ClauseLabelTemplate
+    - ref: ClauseGlobalLabelTemplate
+    - ref: SubclauseLabelTemplate
+    - ref: SubclauseGlobalLabelTemplate
+    - ref: AnnexLabelTemplate
+    - ref: AnnexGlobalLabelTemplate
+    - ref: AnnexClauseLabelTemplate
+    - ref: AnnexClauseGlobalLabelTemplate
+    - ref: AnnexSubclauseLabelTemplate
+    - ref: AnnexSubclauseGlobalLabelTemplate
+    - ref: FigureLabelTemplate
+    - ref: FigureGlobalLabelTemplate
+    - ref: AnnexFigureLabelTemplate
+    - ref: AnnexFigureGlobalLabelTemplate
+    - ref: SubfigureLabelTemplate
+    - ref: TableLabelTemplate
+    - ref: TableGlobalLabelTemplate
+    - ref: AnnexTableLabelTemplate
+    - ref: AnnexTableGlobalLabelTemplate
+    - ref: FormulaLabelTemplate
+    - ref: FormulaGlobalLabelTemplate
+    - ref: AnnexFormulaLabelTemplate
+    - ref: AnnexFormulaGlobalLabelTemplate
+    - ref: ExampleLabelTemplate
+    - ref: NoteLabelTemplate
+    - ref: TermEntryLabelTemplate
+    - ref: TermEntryGlobalLabelTemplate
+    - ref: FootnoteLabelTemplate
+    - ref: FigureFootnoteLabelTemplate
+    - ref: TableFootnoteLabelTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: ClauseContext
+    - ref: AnnexContext
+    - ref: AnnexClauseContext
+    - ref: FigureContext
+    - ref: TableContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for GB documents
+- name: ClauseContext
+  type: LabelContext
+  properties:
+    name: clause
+    parent:
+      ref: DocumentContext
+    definition: Context for clauses within a GB document; notes and examples bound
+      here restart per enclosing clause (9.10.2, 9.11.2)
+- name: AnnexContext
+  type: LabelContext
+  properties:
+    name: annex
+    parent:
+      ref: DocumentContext
+    definition: Context for 附录 within a GB document
+- name: AnnexClauseContext
+  type: LabelContext
+  properties:
+    name: annex_clause
+    parent:
+      ref: AnnexContext
+    definition: Context for clauses within annexes
+- name: FigureContext
+  type: LabelContext
+  properties:
+    name: figure
+    parent:
+      ref: DocumentContext
+    definition: Context for figures and the footnotes they carry
+- name: TableContext
+  type: LabelContext
+  properties:
+    name: table
+    parent:
+      ref: DocumentContext
+    definition: Context for tables and the footnotes they carry
+- name: ClauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: Local clause designation (章 heading number)
+- name: ClauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 第%n章
+    definition: 'Cross-reference form of a chapter (gb-2020 xrefs: chapter 第%1章)'
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: clause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: clause
+    template:
+      ref: ClauseLabelTemplate
+    global_template:
+      ref: ClauseGlobalLabelTemplate
+    definition: Labeller for clauses in the document body
+- name: SubclauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Local subclause designation (5.1, 5.1.1)
+- name: SubclauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: 'Cross-reference form of a clause (gb-2020 xrefs: clause %1)'
+- name: SubclauseLabeller
+  type: Labeller
+  properties:
+    id: subclause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    parent:
+      ref: ClauseLabeller
+    type: subclause
+    template:
+      ref: SubclauseLabelTemplate
+    global_template:
+      ref: SubclauseGlobalLabelTemplate
+    definition: Labeller for subclauses within clauses
+- name: AnnexLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 附录%n
+    definition: Local annex designation (附录A, 9.6.2)
+- name: AnnexGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 附录%n
+    definition: 'Cross-reference form of an annex (gb-2020 xrefs: annex 附录%1)'
+- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: annex_labeller
+    sequence:
+      ref: AlphaUpperNumericSequence
+    context:
+      ref: DocumentContext
+    type: annex
+    template:
+      ref: AnnexLabelTemplate
+    global_template:
+      ref: AnnexGlobalLabelTemplate
+    definition: Labeller for annexes (附录A, 附录B)
+- name: AnnexClauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Local annex clause designation (A.1, A.1.1, 9.6.3.1)
+- name: AnnexClauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Cross-reference form of an annex clause
+- name: AnnexClauseLabeller
+  type: Labeller
+  properties:
+    id: annex_clause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexContext
+    parent:
+      ref: AnnexLabeller
+    type: clause
+    template:
+      ref: AnnexClauseLabelTemplate
+    global_template:
+      ref: AnnexClauseGlobalLabelTemplate
+    definition: Labeller for clauses within annexes
+- name: AnnexSubclauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Local annex subclause designation (A.1.1)
+- name: AnnexSubclauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Cross-reference form of an annex subclause
+- name: AnnexSubclauseLabeller
+  type: Labeller
+  properties:
+    id: annex_subclause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexClauseContext
+    parent:
+      ref: AnnexClauseLabeller
+    type: subclause
+    template:
+      ref: AnnexSubclauseLabelTemplate
+    global_template:
+      ref: AnnexSubclauseGlobalLabelTemplate
+    definition: Labeller for subclauses within annex clauses
+- name: FigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 图%n
+    definition: Local figure designation in the body (图1, continuous to the annexes)
+- name: FigureGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 图%n
+    definition: 'Cross-reference form of a body figure (gb-2020 xrefs: figure 图%1)'
+- name: FigureLabeller
+  type: Labeller
+  properties:
+    id: figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: figure
+    template:
+      ref: FigureLabelTemplate
+    global_template:
+      ref: FigureGlobalLabelTemplate
+    definition: Labeller for figures in the document body (continuous across clauses)
+- name: AnnexFigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 图%pn.%n
+    definition: Local figure designation in annexes (图A.1, restarting per annex)
+- name: AnnexFigureGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 图%pn.%n
+    definition: Cross-reference form of an annex figure
+- name: AnnexFigureLabeller
+  type: Labeller
+  properties:
+    id: annex_figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexContext
+    parent:
+      ref: AnnexLabeller
+    type: figure
+    template:
+      ref: AnnexFigureLabelTemplate
+    global_template:
+      ref: AnnexFigureGlobalLabelTemplate
+    definition: Labeller for figures in annexes
+- name: SubfigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n)"
+    definition: Local subfigure designation (a), b))
+- name: SubfigureLabeller
+  type: Labeller
+  properties:
+    id: subfigure_labeller
+    sequence:
+      ref: AlphaLowerNumericSequence
+    context:
+      ref: DocumentContext
+    parent:
+      ref: FigureLabeller
+    type: subfigure
+    template:
+      ref: SubfigureLabelTemplate
+    definition: Labeller for subfigures, restarting per figure; gb-2020 declares no
+      subfigure xref form
+- name: TableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 表%n
+    definition: Local table designation in the body (表1, continuous to the annexes)
+- name: TableGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 表%n
+    definition: 'Cross-reference form of a body table (gb-2020 xrefs: table 表%1)'
+- name: TableLabeller
+  type: Labeller
+  properties:
+    id: table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: table
+    template:
+      ref: TableLabelTemplate
+    global_template:
+      ref: TableGlobalLabelTemplate
+    definition: Labeller for tables in the document body (continuous across clauses)
+- name: AnnexTableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 表%pn.%n
+    definition: Local table designation in annexes (表A.1, restarting per annex)
+- name: AnnexTableGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 表%pn.%n
+    definition: Cross-reference form of an annex table
+- name: AnnexTableLabeller
+  type: Labeller
+  properties:
+    id: annex_table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexContext
+    parent:
+      ref: AnnexLabeller
+    type: table
+    template:
+      ref: AnnexTableLabelTemplate
+    global_template:
+      ref: AnnexTableGlobalLabelTemplate
+    definition: Labeller for tables in annexes
+- name: FormulaLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "(%n)"
+    definition: Local formula designation in the body ((1), continuous)
+- name: FormulaGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 公式(%n)
+    definition: 'Cross-reference form of a body formula (gb-2020 xrefs: formula 公式(%1))'
+- name: FormulaLabeller
+  type: Labeller
+  properties:
+    id: formula_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: formula
+    template:
+      ref: FormulaLabelTemplate
+    global_template:
+      ref: FormulaGlobalLabelTemplate
+    definition: Labeller for formulas in the document body (continuous)
+- name: AnnexFormulaLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "(%pn.%n)"
+    definition: Local formula designation in annexes ((A.1), restarting per annex)
+- name: AnnexFormulaGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 公式(%pn.%n)
+    definition: Cross-reference form of an annex formula
+- name: AnnexFormulaLabeller
+  type: Labeller
+  properties:
+    id: annex_formula_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexContext
+    parent:
+      ref: AnnexLabeller
+    type: formula
+    template:
+      ref: AnnexFormulaLabelTemplate
+    global_template:
+      ref: AnnexFormulaGlobalLabelTemplate
+    definition: Labeller for formulas in annexes
+- name: ExampleLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 示例%n：
+    definition: Local example designation (示例1：); gb-2020 declares no example xref
+      form
+- name: ExampleLabeller
+  type: Labeller
+  properties:
+    id: example_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    type: example
+    template:
+      ref: ExampleLabelTemplate
+    definition: Labeller for examples, continuing across subclauses within one clause
+      and restarting in the next
+- name: NoteLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 注%n：
+    definition: Local note designation (注1：); gb-2020 declares no note xref form
+- name: NoteLabeller
+  type: Labeller
+  properties:
+    id: note_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    type: note
+    template:
+      ref: NoteLabelTemplate
+    definition: Labeller for notes, continuing across subclauses within one clause
+      and restarting in the next
+- name: TermEntryLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Local term entry designation (3.1.1)
+- name: TermEntryGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: 'Cross-reference form of a term entry (gb-2020 xrefs: clause %1)'
+- name: TermEntryLabeller
+  type: Labeller
+  properties:
+    id: term_entry_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    parent:
+      ref: SubclauseLabeller
+    type: term_entry
+    template:
+      ref: TermEntryLabelTemplate
+    global_template:
+      ref: TermEntryGlobalLabelTemplate
+    definition: Labeller for terminological entries (条目编号不是条编号)
+- name: FootnoteLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n)"
+    definition: Footnote designation (1), 2), continuous document-wide)
+- name: FootnoteLabeller
+  type: Labeller
+  properties:
+    id: footnote_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: footnote
+    template:
+      ref: FootnoteLabelTemplate
+    definition: Labeller for footnotes (sequential throughout the document)
+- name: FigureFootnoteLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n)"
+    definition: Figure footnote designation (a), b))
+- name: FigureFootnoteLabeller
+  type: Labeller
+  properties:
+    id: figure_footnote_labeller
+    sequence:
+      ref: AlphaLowerNumericSequence
+    context:
+      ref: FigureContext
+    type: figure_footnote
+    template:
+      ref: FigureFootnoteLabelTemplate
+    definition: Labeller for figure footnotes, restarting per figure
+- name: TableFootnoteLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n)"
+    definition: Table footnote designation (a), b))
+- name: TableFootnoteLabeller
+  type: Labeller
+  properties:
+    id: table_footnote_labeller
+    sequence:
+      ref: AlphaLowerNumericSequence
+    context:
+      ref: TableContext
+    type: table_footnote
+    template:
+      ref: TableFootnoteLabelTemplate
+    definition: Labeller for table footnotes, restarting per table
+`
+
+/** The JIS Z 8301:2019 vector profile, byte-exact from kaleidl/kaleidl-testsuite v0.1.1. */
+export const JIS_PROFILE_YAML = `---
+# JIS Z 8301:2019 label style — the jis-2019 DocumentStyle realization
+# (JIS Z 8301:2019, 規格の構造及び作成方法), covering 附属書 annexes,
+# continuous 図/表 and per-clause 注記. Vendored from
+# kaleidl/kaleidl-testsuite v0.1.1 (vectors/profiles/jis_2019_label_style.yaml).
+
+schema: mn112/1
+instances:
+- name: JIS2019LabelStyle
+  type: LabelStyle
+  properties:
+    name: JIS Z 8301:2019 Label Style
+    definition: The JIS document style realized from the jis-2019 DocumentStyle profile
+      (JIS Z 8301:2019, 規格の構造及び作成方法).
+    labellers:
+    - id:clause_labeller
+    - id:subclause_labeller
+    - id:annex_labeller
+    - id:annex_clause_labeller
+    - id:annex_subclause_labeller
+    - id:figure_labeller
+    - id:annex_figure_labeller
+    - id:table_labeller
+    - id:annex_table_labeller
+    - id:formula_labeller
+    - id:annex_formula_labeller
+    - id:note_labeller
+    - id:example_labeller
+    - id:footnote_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: ClauseLabelTemplate
+    - ref: ClauseGlobalLabelTemplate
+    - ref: SubclauseLabelTemplate
+    - ref: SubclauseGlobalLabelTemplate
+    - ref: AnnexLabelTemplate
+    - ref: AnnexGlobalLabelTemplate
+    - ref: AnnexClauseLabelTemplate
+    - ref: AnnexClauseGlobalLabelTemplate
+    - ref: AnnexSubclauseLabelTemplate
+    - ref: AnnexSubclauseGlobalLabelTemplate
+    - ref: FigureLabelTemplate
+    - ref: FigureGlobalLabelTemplate
+    - ref: AnnexFigureLabelTemplate
+    - ref: AnnexFigureGlobalLabelTemplate
+    - ref: TableLabelTemplate
+    - ref: TableGlobalLabelTemplate
+    - ref: AnnexTableLabelTemplate
+    - ref: AnnexTableGlobalLabelTemplate
+    - ref: FormulaLabelTemplate
+    - ref: AnnexFormulaLabelTemplate
+    - ref: NoteLabelTemplate
+    - ref: ExampleLabelTemplate
+    - ref: FootnoteLabelTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: ClauseContext
+    - ref: AnnexContext
+    - ref: AnnexClauseContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for JIS documents
+- name: ClauseContext
+  type: LabelContext
+  properties:
+    name: clause
+    parent:
+      ref: DocumentContext
+    definition: Context for clauses within a JIS document; notes and examples bound
+      here restart per clause
+- name: AnnexContext
+  type: LabelContext
+  properties:
+    name: annex
+    parent:
+      ref: DocumentContext
+    definition: Context for 附属書 within a JIS document
+- name: AnnexClauseContext
+  type: LabelContext
+  properties:
+    name: annex_clause
+    parent:
+      ref: AnnexContext
+    definition: Context for clauses within annexes
+- name: ClauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: Local clause designation
+- name: ClauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: 'Cross-reference form of a clause (jis-2019 xrefs: clause %1)'
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: clause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: clause
+    template:
+      ref: ClauseLabelTemplate
+    global_template:
+      ref: ClauseGlobalLabelTemplate
+    definition: Labeller for clauses in the document body
+- name: SubclauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Local subclause designation (6.1, 6.1.1)
+- name: SubclauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Cross-reference form of a subclause
+- name: SubclauseLabeller
+  type: Labeller
+  properties:
+    id: subclause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    parent:
+      ref: ClauseLabeller
+    type: subclause
+    template:
+      ref: SubclauseLabelTemplate
+    global_template:
+      ref: SubclauseGlobalLabelTemplate
+    definition: Labeller for subclauses within clauses
+- name: AnnexLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 附属書%n
+    definition: Local annex designation (附属書A)
+- name: AnnexGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 附属書%n
+    definition: 'Cross-reference form of an annex (jis-2019 xrefs: annex 附属書%1)'
+- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: annex_labeller
+    sequence:
+      ref: AlphaUpperNumericSequence
+    context:
+      ref: DocumentContext
+    type: annex
+    template:
+      ref: AnnexLabelTemplate
+    global_template:
+      ref: AnnexGlobalLabelTemplate
+    definition: Labeller for annexes (附属書A, 附属書B)
+- name: AnnexClauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Local annex clause designation (附属書A.1)
+- name: AnnexClauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Cross-reference form of an annex clause
+- name: AnnexClauseLabeller
+  type: Labeller
+  properties:
+    id: annex_clause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexContext
+    parent:
+      ref: AnnexLabeller
+    type: clause
+    template:
+      ref: AnnexClauseLabelTemplate
+    global_template:
+      ref: AnnexClauseGlobalLabelTemplate
+    definition: Labeller for clauses within annexes
+- name: AnnexSubclauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Local annex subclause designation (附属書A.1.1)
+- name: AnnexSubclauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: Cross-reference form of an annex subclause
+- name: AnnexSubclauseLabeller
+  type: Labeller
+  properties:
+    id: annex_subclause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexClauseContext
+    parent:
+      ref: AnnexClauseLabeller
+    type: subclause
+    template:
+      ref: AnnexSubclauseLabelTemplate
+    global_template:
+      ref: AnnexSubclauseGlobalLabelTemplate
+    definition: Labeller for subclauses within annex clauses
+- name: FigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 図%n
+    definition: Local figure designation in the body (図1, continuous)
+- name: FigureGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 図%n
+    definition: 'Cross-reference form of a body figure (jis-2019 xrefs: figure 図%1)'
+- name: FigureLabeller
+  type: Labeller
+  properties:
+    id: figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: figure
+    template:
+      ref: FigureLabelTemplate
+    global_template:
+      ref: FigureGlobalLabelTemplate
+    definition: Labeller for figures in the document body (continuous across clauses)
+- name: AnnexFigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 図%pn.%n
+    definition: Local figure designation in annexes (図A.1, restarting per annex)
+- name: AnnexFigureGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 図%pn.%n
+    definition: Cross-reference form of an annex figure
+- name: AnnexFigureLabeller
+  type: Labeller
+  properties:
+    id: annex_figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexContext
+    parent:
+      ref: AnnexLabeller
+    type: figure
+    template:
+      ref: AnnexFigureLabelTemplate
+    global_template:
+      ref: AnnexFigureGlobalLabelTemplate
+    definition: Labeller for figures in annexes
+- name: TableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 表%n
+    definition: Local table designation in the body (表1, continuous)
+- name: TableGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 表%n
+    definition: 'Cross-reference form of a body table (jis-2019 xrefs: table 表%1)'
+- name: TableLabeller
+  type: Labeller
+  properties:
+    id: table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: table
+    template:
+      ref: TableLabelTemplate
+    global_template:
+      ref: TableGlobalLabelTemplate
+    definition: Labeller for tables in the document body (continuous across clauses)
+- name: AnnexTableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 表%pn.%n
+    definition: Local table designation in annexes (表A.1, restarting per annex)
+- name: AnnexTableGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 表%pn.%n
+    definition: Cross-reference form of an annex table
+- name: AnnexTableLabeller
+  type: Labeller
+  properties:
+    id: annex_table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexContext
+    parent:
+      ref: AnnexLabeller
+    type: table
+    template:
+      ref: AnnexTableLabelTemplate
+    global_template:
+      ref: AnnexTableGlobalLabelTemplate
+    definition: Labeller for tables in annexes
+- name: FormulaLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "(%n)"
+    definition: Local formula designation in the body ((1), continuous)
+- name: FormulaLabeller
+  type: Labeller
+  properties:
+    id: formula_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: formula
+    template:
+      ref: FormulaLabelTemplate
+    definition: Labeller for formulas in the document body; jis-2019 declares no formula
+      xref form
+- name: AnnexFormulaLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "(%pn.%n)"
+    definition: Local formula designation in annexes ((A.1), restarting per annex)
+- name: AnnexFormulaLabeller
+  type: Labeller
+  properties:
+    id: annex_formula_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexContext
+    parent:
+      ref: AnnexLabeller
+    type: formula
+    template:
+      ref: AnnexFormulaLabelTemplate
+    definition: Labeller for formulas in annexes
+- name: NoteLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 注記%n
+    definition: Local note designation (注記1); jis-2019 declares no note xref form
+- name: NoteLabeller
+  type: Labeller
+  properties:
+    id: note_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    type: note
+    template:
+      ref: NoteLabelTemplate
+    definition: Labeller for notes, restarting per clause
+- name: ExampleLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: 例%n
+    definition: Local example designation (例1)
+- name: ExampleLabeller
+  type: Labeller
+  properties:
+    id: example_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    type: example
+    template:
+      ref: ExampleLabelTemplate
+    definition: Labeller for examples, restarting per clause
+- name: FootnoteLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: Footnote designation (continuous document-wide)
+- name: FootnoteLabeller
+  type: Labeller
+  properties:
+    id: footnote_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: footnote
+    template:
+      ref: FootnoteLabelTemplate
+    definition: Labeller for footnotes (sequential throughout the document)
+`
+
+/** The gb-tree vector document root (vectors/documents/gb-tree.json; the vector's name/description wrapper is omitted, as with the ISO tree). */
+export const GB_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "foreword",
+      "id": "fw",
+      "children": [
+        {
+          "type": "footnote",
+          "id": "fn1"
+        }
+      ]
+    },
+    {
+      "type": "clause",
+      "id": "c1",
+      "context": "ClauseContext",
+      "children": [
+        {
+          "type": "subclause",
+          "id": "c1s1",
+          "children": [
+            {
+              "type": "note",
+              "id": "n1"
+            },
+            {
+              "type": "example",
+              "id": "ex1"
+            }
+          ]
+        },
+        {
+          "type": "subclause",
+          "id": "c1s2",
+          "children": [
+            {
+              "type": "note",
+              "id": "n2"
+            },
+            {
+              "type": "example",
+              "id": "ex2"
+            }
+          ]
+        },
+        {
+          "type": "figure",
+          "id": "f1",
+          "context": "FigureContext",
+          "children": [
+            {
+              "type": "subfigure",
+              "id": "f1a"
+            },
+            {
+              "type": "figure_footnote",
+              "id": "ffn1"
+            }
+          ]
+        },
+        {
+          "type": "formula",
+          "id": "form1"
+        },
+        {
+          "type": "footnote",
+          "id": "fn2"
+        }
+      ]
+    },
+    {
+      "type": "clause",
+      "id": "c2",
+      "context": "ClauseContext",
+      "children": [
+        {
+          "type": "subclause",
+          "id": "c2s1",
+          "children": [
+            {
+              "type": "note",
+              "id": "n3"
+            },
+            {
+              "type": "example",
+              "id": "ex3"
+            }
+          ]
+        },
+        {
+          "type": "subclause",
+          "id": "c2s2",
+          "children": [
+            {
+              "type": "note",
+              "id": "n4"
+            },
+            {
+              "type": "example",
+              "id": "ex4"
+            }
+          ]
+        },
+        {
+          "type": "figure",
+          "id": "f2"
+        },
+        {
+          "type": "table",
+          "id": "t1",
+          "context": "TableContext",
+          "children": [
+            {
+              "type": "table_footnote",
+              "id": "tfn1"
+            }
+          ]
+        },
+        {
+          "type": "formula",
+          "id": "form2"
+        },
+        {
+          "type": "footnote",
+          "id": "fn3"
+        }
+      ]
+    },
+    {
+      "type": "annex",
+      "id": "ax",
+      "context": "AnnexContext",
+      "children": [
+        {
+          "type": "clause",
+          "id": "axc1",
+          "context": "AnnexClauseContext",
+          "children": [
+            {
+              "type": "subclause",
+              "id": "axc1s1"
+            },
+            {
+              "type": "figure",
+              "id": "af1"
+            },
+            {
+              "type": "table",
+              "id": "at1"
+            },
+            {
+              "type": "formula",
+              "id": "afm1"
+            }
+          ]
+        },
+        {
+          "type": "footnote",
+          "id": "fn4"
+        }
+      ]
+    }
+  ]
+}
+`
+
+/** The jis-tree vector document root (vectors/documents/jis-tree.json; the vector's name/description wrapper is omitted, as with the ISO tree). */
+export const JIS_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "clause",
+      "id": "c1",
+      "context": "ClauseContext",
+      "children": [
+        {
+          "type": "subclause",
+          "id": "c1s1"
+        },
+        {
+          "type": "figure",
+          "id": "f1"
+        },
+        {
+          "type": "table",
+          "id": "t1"
+        },
+        {
+          "type": "formula",
+          "id": "fm1"
+        },
+        {
+          "type": "note",
+          "id": "n1"
+        },
+        {
+          "type": "footnote",
+          "id": "fn1"
+        }
+      ]
+    },
+    {
+      "type": "clause",
+      "id": "c2",
+      "context": "ClauseContext",
+      "children": [
+        {
+          "type": "figure",
+          "id": "f2"
+        },
+        {
+          "type": "table",
+          "id": "t2"
+        },
+        {
+          "type": "formula",
+          "id": "fm2"
+        },
+        {
+          "type": "example",
+          "id": "ex1"
+        },
+        {
+          "type": "note",
+          "id": "n2"
+        },
+        {
+          "type": "footnote",
+          "id": "fn2"
+        }
+      ]
+    },
+    {
+      "type": "annex",
+      "id": "ax",
+      "context": "AnnexContext",
+      "children": [
+        {
+          "type": "clause",
+          "id": "axc1",
+          "context": "AnnexClauseContext",
+          "children": [
+            {
+              "type": "subclause",
+              "id": "axc1s1"
+            },
+            {
+              "type": "table",
+              "id": "at1"
+            },
+            {
+              "type": "formula",
+              "id": "afm1"
+            }
+          ]
+        },
+        {
+          "type": "figure",
+          "id": "af1"
+        }
+      ]
+    }
+  ]
+}
+`
+
 export const PRESETS: Preset[] = [
   {
     id: 'demo',
@@ -2068,5 +3287,30 @@ export const PRESETS: Preset[] = [
     profile: ISO_PROFILE_YAML,
     tree: ISO_TREE_JSON,
     vocabulary: FRENCH_CATALOG_JSON,
+  },
+  {
+    id: 'gb',
+    name: 'GB 2020',
+    description:
+      'The GB/T 1.1—2020 profile labels 附录 annex hierarchies, notes and ' +
+      'examples that continue across subclauses within one clause and ' +
+      'restart in the next, figures and tables numbered continuously ' +
+      'through the body and re-prefixed in annexes (图A.1), formulas, ' +
+      'subfigures and figure/table footnotes; the walk resolves 32 labels.',
+    profile: GB_PROFILE_YAML,
+    tree: GB_TREE_JSON,
+    vocabulary: '{}',
+  },
+  {
+    id: 'jis',
+    name: 'JIS 2019',
+    description:
+      'The JIS Z 8301:2019 profile labels 附属書 annexes, 図 and 表 numbered ' +
+      'continuously across the body and re-prefixed in the annex (図A.1), ' +
+      '注記 and 例 restarting per clause, formulas and document-wide ' +
+      'footnotes; the walk resolves 20 labels.',
+    profile: JIS_PROFILE_YAML,
+    tree: JIS_TREE_JSON,
+    vocabulary: '{}',
   },
 ]
