@@ -101,5 +101,22 @@ describe("NewsML-G2 spoke emission", () => {
         `non-deterministic output in ${f}`,
       );
     }
+
+    // 6. Issue #5 acceptance criteria: no internal network-membership post,
+    //    headline item is a product post, and /blog renders real content.
+    const internalPostRe = /newsml-g2-feed|\b(?:joins|launches|publishes)\s+(?:the\s+)?newsml-g2\s+feed\b/i;
+    for (const post of posts) {
+      assert.doesNotMatch(post.id, internalPostRe);
+    }
+    assert.doesNotMatch(feedXml, internalPostRe);
+    assert.doesNotMatch(listingHtml, internalPostRe);
+    assert.ok(!existsSync(join("dist", "blog", "2026-12-09-kaleidl-newsml-g2-feed")));
+
+    const firstHeadline = feedXml.match(/<newsItem\b[\s\S]*?<headline>([^<]+)<\/headline>/)?.[1] ?? "";
+    assert.match(firstHeadline, /kaleidl|ladl/i, `expected product headline, got: ${firstHeadline}`);
+    assert.doesNotMatch(firstHeadline, internalPostRe);
+
+    const articleCount = listingHtml.match(/<article\b/g)?.length ?? 0;
+    assert.strictEqual(articleCount, posts.length);
   });
 });
