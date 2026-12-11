@@ -3,217 +3,241 @@ layout: ../../layouts/BlogPostLayout.astro
 date: 2026-12-09
 authors:
   - Kaleidl Team
-title: "Kaleidl: declarative label assignment in accordance with MN 112"
-description: "Kaleidl implements LADL, the Label Auto-assignment Definition Language (specification MN 112), as a runtime engine: labeling schemes are written as declarative profiles, the engine evaluates them against the content tree, and fifteen built-in sequence families carry numbering from decimal to Arabic-Indic, Chinese, and Hebrew."
+title: "One profile, every label: LADL and Kaleidl"
+description: "Technical documents are navigated and cited by their labels — and those labels are computed by hard-coded routines buried in renderers. LADL makes the rules data; Kaleidl is the engine that runs them natively in Ruby, Python, Rust and TypeScript."
 ---
 
-A technical document assigns labels throughout its structure. Sections receive
-numbers, and their subsections receive hierarchical numbers that a reader can
-cite; figures, tables, and formulas receive captions; notes and examples are
-counted within their enclosing clause; ordered lists enumerate their items;
-annexes are lettered and their subclauses numbered beneath the letter. The
-labels are not decoration. Cross-references resolve through them, a table
-cited from clause 5 must be findable from clause 5, and a citation such as
-"Clause 7.3" or "Figure A.1 a)" functions only if every part of the document
-assigns labels by the same rules on every rendering. A document whose rules disagree with
-itself mislabels a citation, and a mislabeled citation in a normative
-standard is an error with compliance consequences, because readers act on
-the clause the citation names.
+A technical document is navigated by its labels. Almost nobody reads a
+hundred-page standard from the first line onward; they are *sent* to it —
+"see 7.3", "per Figure A.1 a)", "as required by Clause 5.2, NOTE 2" — and
+the citation works only because every part of the document numbers itself
+by the same rules. In a normative standard, a label is not decoration. It
+is the address of an obligation. When a regulation says "comply with
+5.2.1", the number is the contract between the document and everyone who
+acts on it.
 
-In most publishing toolchains, those rules are not stated anywhere a reader
-or an implementer can consult. They are implemented as code inside a renderer:
-a routine that walks the document tree and increments counters, written once
-by the toolchain's authors and invisible to the committee that defined the
-numbering convention. The engine's own documentation illustrates the pattern
-from the Metanorma lineage it replaces: the annex naming behavior of the
-ISO rendering stack lived in a recursive routine of its own, and the anchor
-naming of notes and examples lived in dedicated routines beside it, each one
-a private convention expressed in a programming language. When two
-publishers follow different conventions — and standards publishers differ in
-how notes are counted, how annex subclauses are numbered, and which numerals
-their lists use — the differences end up as separate code paths in each
-renderer, each maintained by hand, and a change to a convention is a change
-to shipped code rather than to data.
+That is why the way technical documents compute their labels deserves
+scrutiny — and why that one part of the publishing stack is in worse shape
+than almost any other. This post is about the problem, the language that
+solves it, and the engine that runs the language: LADL, the Label
+Auto-assignment Definition Language (published as specification MN 112),
+and Kaleidl, its engine.
 
-Kaleidl is the engine for the declarative alternative. The name joins
-"kaleidoscope" with the closing syllable of LADL, and the relationship it
-names is exact: LADL is the labeling language, and Kaleidl is the engine
-that implements it. It implements LADL, the Label Auto-assignment Definition
-Language, specified in document MN 112, as a runtime: a labeling scheme is
-written as a data profile, the engine parses the profile, evaluates it
-against the content tree of a document, and produces the labels. The
-conventions that were previously buried in renderer code become data that
-can be read, reviewed, versioned, and shared.
+## The problem: the convention is the code
 
-## The language
+Look inside any toolchain that produces standards, specifications, or
+regulated documents, and you will find the labeling rules as a program.
+Somewhere in the renderer there is a routine that walks the document tree,
+increments counters, tests scope, and concatenates strings: `"Annex " +
+letter + "." + n`. That program *is* the numbering convention — and that is
+the problem, four times over.
 
-LADL, pronounced "ladel", is a platform-independent modeling language for
-automatic label assignment. Its specification defines the language together
-with the requirements that an auto-labeling system shall satisfy, and it is
-deliberately independent of any rendering engine, programming language, or
-document format. The specification motivates the model on four grounds: that
-referencing requires labels to be assigned consistently across rendering
-engines; that international documents require labeling beyond Western Arabic
-numerals; that labels are hierarchical and contextual rather than flat
-counters; and that the semantics of a labeling scheme should be separated
-from its presentation, so that one scheme can be defined once and applied
-everywhere.
+**The institution that owns the convention cannot read it.** A committee
+decrees: "a note standing alone is unnumbered; two or more notes are
+numbered; they restart in every clause." That decree is policy — the
+committee's own words, in the committee's own document. But its expression
+is an `if`-statement inside a renderer routine, written by a programmer
+years later, invisible to every member of the committee. The people who
+define the convention do not own the thing they defined.
 
-The language models the concepts that a labeling scheme actually involves. A
-Label is the value assigned to an element. A Labeller binds a labeling rule
-to a class of elements. A Sequence generates values — numeric or character —
-under a stated format. A Label context scopes counting, so that notes count
-within a clause and reset in the next. A Label context condition states when
-a context applies. A Label template renders the value into a string. A Label
-style collects these declarations into a named, reusable scheme. The
-specification defines each of these as an instance type with declared
-fields, and a profile is an instance document: a label style declares its
-labellers, each labeller references a sequence and a template, and the
-template's placeholders refer to the sequence values and context positions
-that the engine computes.
+**Every toolchain duplicates it, and the duplicates drift.** The same
+scheme — say, the ISO/IEC document scheme — is re-implemented independently
+in every pipeline that publishes ISO-style documents. National bodies adapt
+international schemes; each adaptation is another fork of imperative code.
+Drift shows up at exactly the edges where conventions are subtle: does a
+lone example carry a number? does the third list level use letters or
+roman? does an annex figure restart at 1? Two toolchains, two answers, one
+convention — and the disagreement surfaces in print.
 
-A style profile is expressed in the MN 112 instance syntax, an application of
-the LutaML instance syntax, and the engine also accepts a YAML realization of
-the same model; the two forms are machine-verified as equivalent, so a
-publisher can choose the representation that suits its tooling without
-diverging in meaning. The equivalence is not a claim about intent but a
-checked property: the parser loads either form into the same typed models,
-and the test corpus carries each profile in both forms to keep the
-realization honest.
+**The words are welded to the numbers.** Figure, Table, Annex, NOTE — 図,
+表, 附属書, 注記 — live in the same routine as the counters. A French or
+Japanese edition forks the code a third time. And a citation is a compound
+object — "Clause 5.2, NOTE 1" — so the code that builds captions and the
+code that builds references grow up as siblings, and they drift apart too.
 
-The specification's own worked example shows the language at full scale. The
-ISO/IEC label style profile — the worked example of MN 112 — declares how an
-ISO/IEC document labels its clauses, its annexes, its figures and tables,
-and its notes and examples: which sequence each element class draws from,
-which contexts reset which counters, and which templates render the values
-into the citation forms that ISO/IEC publishing requires. That profile is
-the reference against which the engine is exercised, and it doubles as the
-worked introduction for any publisher preparing its own scheme: a house
-style is written by declaring the same kinds of statements for its own
-conventions, and the engine does the rest.
+**Every new output means a rewrite.** The moment the document must exist in
+a second format — print, web, data pipeline — the labeling program is
+re-written from scratch, because the convention was never written down
+anywhere else.
 
-## The engine
+Nothing about this is necessary. The rules are finite, stateable, and
+stable. They deserve the same treatment every other layer of the stack
+eventually received: to be taken out of the program and stated as data.
 
-Kaleidl loads a profile through its parser and profile loader into typed
-models, and then evaluates it against a document in three coordinated trees.
-The content tree is provided by the host application and consists of content
-elements — the sections, figures, notes, and list items of the document. The
-context tree holds the label contexts declared by the profile. The labeller
-tree holds the labellers, each bound to the element classes it labels. A
-resolver wires the references among the three trees into indexes before
-evaluation begins, so that evaluation itself follows indexes rather than
-searching the trees.
+## The idea: labels are declarations
 
-Evaluation walks the content tree depth-first. The engine plans and counts
-before it renders: sibling counts are established in advance, so that a
-conditional template — a note rendered as "NOTE" when it is the only note in
-its scope and as "NOTE 1" when it is not — observes the final counts rather
-than partial ones. The result of evaluation is, for each labeled element, a
-label object carrying the local string used at the element itself, the global
-string used when the element is cited from elsewhere in the document, the
-hierarchical path of its ancestors' labels, and its position. The two
-strings exist because citation conventions differ from caption conventions:
-a note reads "NOTE 1" where it stands but may be cited as "Clause 5.2, NOTE
-1" from another clause, and both forms are produced by one evaluation, so a
-cross-reference can never disagree with the caption it points to.
+LADL's premise is one sentence long: *a labeling convention is data*. The
+language lets the institution that owns the convention state it directly —
+which elements get labeled, from which sequence, within which scope,
+rendered through which template, in which words — and any engine that
+implements the language can compute the labels from that statement.
 
-## Coverage
+A profile declares three kinds of thing:
 
-The engine's built-in sequences cover the numbering systems that published
-documents use. Fifteen sequence families ship with the engine: decimal;
-upper and lower Roman; upper and lower alphabetic; Arabic; Arabic-Indic;
-Chinese; Japanese; Korean; upper and lower Cyrillic; upper and lower Greek;
-and Hebrew. Sequence expansion rules — repeating a label, prepending a
-prefix, doubling a character, appending a suffix — derive compound forms
-from the built-ins, and a profile may define its own sequences where the
-built-ins do not suffice, which is what makes international labeling a
-matter of data rather than of engine releases.
+- **Labellers** — what gets labeled, and from which sequence: clauses count
+  decimally, annexes take letters, subfigures take a letter beneath the
+  figure's number.
+- **Templates** — what the label looks like: `"Clause %n"`, `"%pn.%n"`,
+  `"Figure %pn %n"`, where `%n` is the sequence value and `%pn` the parent
+  path.
+- **Contexts** — where in the document a scheme applies, and what resets
+  when: notes count *within* a clause; annex figures count within the
+  annex.
 
-The element coverage follows the structure of real standards documents. The
-engine labels clauses and subclauses; annexes and their subclauses, producing
-forms such as "A.1" and "A.1.1"; figures, tables, and formulas; notes and
-examples, with conditional templates for first and subsequent instances;
-ordered list items at arbitrary nesting levels; and subfigures, producing
-forms such as "Figure A.1 a)".
+A real fragment, with the labels it produces:
 
-## From specification to engine
+```yaml
+- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: annex_labeller
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: annex
+    template: {ref: AnnexTemplate}
+- name: AnnexTemplate
+  type: LabelTemplate
+  properties:
+    pattern: '"Annex %n"'
+```
 
-The specification and the engine meet in a conformance corpus. The worked
-example of MN 112, the ISO/IEC label style, is carried as a fixture in the
-engine's test suite and exercised end to end. Where the written specification
-left twelve points of interpretation open — among them the behavior of the
-Arabic-Indic numeric sequence, the rendering of multi-level numbering
-placeholders, and the bijection that a cyclic sequence must maintain between
-its values and its cycle length — the engine resolved each point against the
-usage that the specification's own examples and the ISO/IEC style imply, and
-the resolutions are recorded in the repository alongside the evidence, so
-that implementers of other engines inherit documented decisions instead of
-repeating the analysis. The record serves the specification as well: each
-resolved point is a candidate for incorporation into the next edition of the
-text, and the repository states its resolutions in the specification's own
-terms.
+Point the engine at a document and the annexes come out `Annex A`, `Annex
+B`, … their clauses `A.1`, `A.2`, … their figures `Figure A.1`, their notes
+restart inside each annex clause. The declaration above is the entire
+contribution of the publisher; the engine does all of the arithmetic.
 
-## Profiles as data, not code
+The move will be familiar. Presentation was once hard-coded into documents
+and programs — every tag carried its own font, every renderer its own
+layout logic — until stylesheets took the policy out of the program and let
+the people who own the appearance declare it. LADL does the same for the
+one layer of the publishing stack still imprisoned in code: the address
+system. Labeling is to document navigation what stylesheets are to
+presentation — and it was the last layer waiting for its stylesheet.
 
-The engine ships without bundled profiles. This is deliberate: the engine
-implements the language, and the conventions belong to the publishers who
-define them. A Metanorma flavor gem carries the label style of the standards
-it publishes — the IEC flavor, for example, ships its label style as a data
-file loaded by the engine at render time — and the metanorma-taste
-distribution carries seventeen further taste profiles, each a labeled scheme
-for one publisher's house convention, from national bodies to consortium
-document series. A publisher that defines a new convention therefore ships a
-profile, not a patch, and the rendering pipeline is unchanged.
+## Why a language, not a counter library
 
-In the Metanorma rendering pipeline, the label engine runs at render time:
-the document's nodes are projected onto the LADL content tree, the engine
-evaluates the flavor's profile, and the labels enter the rendered output
-from a single evaluation. The integration is exercised
-by the Metanorma command-line toolchain's current release line, and the
-rendering seam that carries it is the same one that the toolchain's
-documentation identifies as its current output path, so labels and content
-travel through one pipeline rather than through a post-processing pass.
+If labeling were just "increment and print", a counter library would do.
+Everything that makes real conventions real is conditional and contextual,
+and that is exactly what LADL's declarations express — and exactly where
+hand-written code drifts.
 
-## Cross-runtime conformance
+**Location changes identity.** The same element labels differently depending
+on where it stands. A clause in the body is `Clause 7`; the *same kind of
+clause* inside Annex A is `A.1`. A note inside a subclause restarts per
+subclause; a note inside an annex clause restarts per annex clause. In
+LADL this is the context tree: the host marks where a scope begins, and
+every descendant inherits the nearest declaration. One rule covers the body
+and the annex, because the declaration says what varies, not where. And
+where two publishers diverge — ISO/IEC counts its notes per section while
+GB/T 1.1 restarts examples in every clause — the difference is one
+declaration in one profile, not one branch in one vendor's code.
 
-The labeling model is verified beyond the Ruby reference implementation. The
-project maintains a cross-runtime test suite in which the LML profiles are
-the source of truth and YAML realizations are machine-verified as equivalent.
-The vector sets have names that state their scope: a golden-tree set that
-exercises full evaluation on a fixed content tree, a multi-annex-tree set for
-hierarchical annex labeling, a list-levels set for nested ordered lists, and
-an MN 112 sequences set that walks the specification's sequence inventory.
-Each vector carries the expected label output generated by the reference
-implementation, and the Rust, Python, and TypeScript implementations vendor
-those vectors at pinned revisions and diff their own outputs against them in
-continuous integration. A label produced for a document is therefore the
-same label regardless of the runtime that produced it.
+**Rendering waits for the final count.** A lone note is printed `NOTE`; two
+notes are `NOTE 1` and `NOTE 2`. Whether the first note is "the only note"
+cannot be known when it is reached — only after its scope is complete. The
+engine plans and counts first and renders second, so conditional labels are
+correct by construction instead of correct by patch.
 
-The corpus states its own boundaries. The published vectors do not yet
-exercise every built-in sequence family, and the test suite records the
-pending families in its coverage notes. The engine ships them as implemented
-code, and the corpus remains the source of truth for what is proven end to
-end rather than for what exists; a publisher that depends on a sequence
-family can consult the coverage table and know which parts of its scheme are
-verified.
+**Addresses are hierarchical.** A subsection is cited through its parents:
+`A.1.1` inside `A.1` inside `Annex A`. The `%pn` placeholder carries the
+parent path; the engine computes it from the ancestor chain, so `A.1.1`
+cannot disagree with the `A.1` it lives in.
 
-## Availability
+**Sequences are a subject, not an afterthought.** Documents count in more
+than decimal. Fifteen sequence families ship with the engine — decimal;
+upper and lower Roman; upper and lower alphabetic; Arabic-script numerals;
+Chinese, Japanese and Korean numerals with proper compounding; Cyrillic;
+Greek; Hebrew — and profiles can define their own: start at 2 and step by
+2; cycle through a fixed set; continue past `Z` with `AA`, past `AA` with
+`BB`. After the twenty-sixth annex, the twenty-seventh is `Annex AA`, and
+the rule that says so is three words of data.
 
-Kaleidl is developed in the open under the kaleidl organization. The engine
-is published on RubyGems as `kaleidl`, currently at version 0.1.11, and
-installs with `gem install kaleidl`; the specification fixture set, the
-cross-runtime test vectors, and the implementations in other languages are
-available in the organization's repositories; and the profile language is
-documented on this site, where the guide walks through a profile and the
-specification pages present the instance types. The engine is licensed under
-the MIT license.
+**One label, two forms.** The note itself reads `NOTE 1`; the clause that
+cites it says `Clause 5.2, NOTE 1`. The caption and the citation are
+different strings produced by one evaluation, so a cross-reference can
+never disagree with the thing it points to.
 
-The project's history is visible in its release record. The engine was
-released originally under the `ladl` name and was renamed to `kaleidl` in
-the 0.1.6 release, and the release line now spans twenty-six published
-versions; the pre-rename integration gems that remain in the Metanorma
-organization predate the current engine and are superseded by it. Publishers
-who maintain labeling conventions in renderer code today can express them
-as LADL profiles and evaluate them with the engine, and the repository
-documents the profile syntax and the resolution of each specification
-ambiguity in full.
+**The words are data too.** Label words come from per-language catalogs,
+and the catalogs hold Fluent patterns, not flat strings — so plurals,
+selection and composition work. English ships by default; a French table
+turns `Figure` into `Figure` and `Clause` into `Article`; a Japanese table
+turns the whole scheme into 図, 表, 附属書, 注記. One profile, every
+language edition — and the words belong to the translators, not the code.
+
+## Kaleidl: the engine
+
+A language needs an engine, and documents are processed everywhere — so
+Kaleidl is not one program but one semantic in four native runtimes: the
+**Rust** core (the reference every version is checked against), a **Ruby**
+runtime installed as a gem with prebuilt binaries, a **Python** package on
+native wheels with a pure-Python fallback, and a **TypeScript** engine that
+runs in the browser and in Node. The same profile fed to the same document
+produces the same labels in all four — and that sentence is not a claim
+about intent but a machine-checked fact: every runtime is tested against
+the same worked documents on every change, byte for byte. The guarantee
+also runs through time: a citation printed today and the same citation
+recomputed a decade from now, from the same profile and the same content,
+carry the same number — which is what makes a label usable as a permanent
+address rather than an artifact of one rendering.
+
+The worked documents are real schemes. The ISO/IEC style from the
+specification's own worked example — clauses, annexes, `Figure A.1 a)`
+subfigures, notes that restart per section, numbered bibliography entries.
+GB 2020 — the Chinese national scheme: `第1章` for the opening clause,
+`附录A` for the annex, `示例1：` examples restarting in every clause, `图A.1`
+in the annex, `(A.1)` formulas. JIS 2019 — the Japanese scheme: `附属書A`,
+`注記1` restarting per clause, `図A.1` and `表A.1` beneath the annex letter.
+These are not mock-ups; they are the profiles the engine executes, and the
+labels quoted here are its output.
+
+What you can do today:
+
+```text
+gem install kaleidl     # Ruby — native runtime, prebuilt binaries
+pip install kaleidl     # Python — native wheels, pure-Python fallback
+cargo add kaleidl       # Rust — the core crate
+npm install kaleidl     # TypeScript — browser and Node
+```
+
+Open the [playground](/playground), pick a scheme, edit the profile, and
+watch the labels recompute as you type. Work through the
+[guide](/guide) to write your first profile. Read the
+[model](/labels) and the [specification](/labels/spec) if you want every
+declaration the language offers.
+
+## How it differs
+
+Against **renderer-embedded logic** — the default today — Kaleidl moves the
+convention out of shipped code and into an auditable file. A change to a
+convention becomes a change to data: reviewed by the people who own it,
+versioned like any document, applied without touching the pipeline.
+
+Against **per-project scripts**, it is a language with a published
+specification and a machine-checked guarantee that all runtimes agree —
+so the scheme written once serves every output format and every platform,
+instead of being re-derived per project.
+
+Against **presentation-layer counters** — the counters inside CSS, word
+processors, and typesetting systems — Kaleidl is not bound to one output
+format and does more than number what it renders: it produces the citation
+forms, the hierarchical paths, the conditional variants and the language
+editions, and it runs server-side in your pipeline, not only at the point
+of display.
+
+Against **one-off numbering libraries**, it carries the whole convention:
+the sequences, the scoping, the conditions, the words — with the corner
+cases (the lone note, the annex that follows `Z`, the note cited from
+another clause) handled by the language rather than remembered by the
+programmer.
+
+## Why the name
+
+A kaleidoscope takes a few declared fragments and reflects them into
+endless ordered patterns — the same pieces, coherent at every turn.
+*Kaleidl* joins that instrument to the language it runs: a profile declares
+the fragments, and the engine reflects them through the document as every
+label it needs. The mark on this site is the same idea drawn once — light
+through three facets, cyan, magenta, amber: the labellers, the templates,
+the contexts.
+
+One profile, every label.
