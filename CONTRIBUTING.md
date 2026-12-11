@@ -16,9 +16,10 @@ npm test         # node --test tests/*.test.mjs
 npm run build    # astro build, then emit the newsml feed
 ```
 
-CI runs `check`, `test` and the build. Merging to `main` deploys to GitHub
-Pages, which serves the site — so a pull request is the only way anything
-reaches the public site.
+CI runs `check` and `test`; the suite runs the build itself and asserts the
+emitted news feed. Merging to `main` deploys to GitHub Pages, which serves
+the site — so a pull request is the only way anything reaches the public
+site.
 
 ## Vendored files are never hand-edited
 
