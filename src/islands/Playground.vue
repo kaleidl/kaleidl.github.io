@@ -418,10 +418,11 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
     <div class="mt-12">
       <h2 class="display text-lg">Sequence explorer</h2>
       <p class="mt-2 max-w-3xl text-sm text-chalk-soft leading-relaxed">
-        Every LADL-compliant runtime carries fifteen built-in sequences. The
-        chips list positions 1 through 12 of each sequence, rendered by the
-        engine's formatters from the built-in specifications, so the actual
-        values stand next to their names.
+        Every LADL-compliant runtime carries twenty-nine built-in sequences —
+        the fifteen the published MN 112 enumerates and the fourteen its
+        amendments added. The chips list positions 1 through 12 of each
+        sequence, rendered by the engine's formatters from the built-in
+        specifications, so the actual values stand next to their names.
       </p>
       <div class="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-2">
         <div

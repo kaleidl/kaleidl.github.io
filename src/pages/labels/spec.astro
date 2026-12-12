@@ -239,7 +239,11 @@ const errorRows: [string, string][] = [
 ]
 
 /* ------------------------------------------------------------------ */
-/* The fifteen built-in sequences, values produced by the engine       */
+/* The twenty-nine built-in sequences, values produced by the engine.  */
+/* The fifteen the published MN 112 enumerates come first; the fourteen */
+/* its amendments added (metanorma/docs#16, the enclosed numeral       */
+/* sequences, and #17, the extended built-in numeral systems) follow,  */
+/* each shown at the positions where its own range turns.             */
 /* ------------------------------------------------------------------ */
 const builtinSeqs: { name: string; kind: string; values: string }[] = [
   { name: 'DecimalNumericSequence', kind: 'Numeric · decimal', values: '1 · 2 · 3 · 4 · 5 · … · 26 · 27 · 28' },
@@ -257,6 +261,21 @@ const builtinSeqs: { name: string; kind: string; values: string }[] = [
   { name: 'GreekUpperCharacterSequence', kind: 'Character · 24 letters · prepend_prefix', values: 'Α · Β · Γ · … · Ω · ΑΑ · ΑΒ' },
   { name: 'GreekLowerCharacterSequence', kind: 'Character · 24 letters · prepend_prefix', values: 'α · β · γ · … · ω · αα · αβ' },
   { name: 'HebrewNumericSequence', kind: 'Character · 22 letters · prepend_prefix', values: 'א · ב · ג · … · ת · אא · אב' },
+  // The amended families (metanorma/docs#16, #17), values as above.
+  { name: 'CircledNumericSequence', kind: 'Numeric · circled', values: '① · ② · ③ · … · ⑳ · ㉑ · … · ㊿ · 51' },
+  { name: 'ParenthesizedNumericSequence', kind: 'Numeric · parenthesized', values: '⑴ · ⑵ · ⑶ · … · ⒇ · (21)' },
+  { name: 'CJKCircledNumericSequence', kind: 'Numeric · cjk_circled', values: '㊀ · ㊁ · ㊂ · … · ㊉ · 十一' },
+  { name: 'ThaiNumericSequence', kind: 'Numeric · thai', values: '๑ · ๒ · ๓ · … · ๑๐ · ๑๑' },
+  { name: 'DevanagariNumericSequence', kind: 'Numeric · devanagari', values: '१ · २ · ३ · … · १० · ११' },
+  { name: 'BengaliNumericSequence', kind: 'Numeric · bengali', values: '১ · ২ · ৩ · … · ১০ · ১১' },
+  { name: 'KhmerNumericSequence', kind: 'Numeric · khmer', values: '១ · ២ · ៣ · … · ១០ · ១១' },
+  { name: 'LaoNumericSequence', kind: 'Numeric · lao', values: '໑ · ໒ · ໓ · … · ໑໐ · ໑໑' },
+  { name: 'MyanmarNumericSequence', kind: 'Numeric · myanmar', values: '၁ · ၂ · ၃ · … · ၁၀ · ၁၁' },
+  { name: 'ExtendedArabicNumericSequence', kind: 'Numeric · extended_arabic · rtl', values: '۱ · ۲ · ۳ · … · ۱۰ · ۱۱' },
+  { name: 'ArmenianNumericSequence', kind: 'Numeric · armenian', values: 'Ա · Բ · Գ · … · Թ · Ժ · ԺԱ' },
+  { name: 'GeorgianNumericSequence', kind: 'Numeric · georgian', values: 'ა · ბ · გ · … · თ · ი · ია' },
+  { name: 'EthiopicNumericSequence', kind: 'Numeric · ethiopic', values: '፩ · ፪ · ፫ · … · ፱ · ፲ · ፲፩' },
+  { name: 'ChineseLedgerNumericSequence', kind: 'Numeric · chinese_ledger', values: '壹 · 贰 · 叁 · … · 玖 · 拾 · 拾壹' },
 ]
 
 const formatterRows: [string, string][] = [
@@ -469,7 +488,7 @@ const toc = [
 
 <Layout
   title="The LADL specification — Kaleidl"
-  description="The full LADL specification (MN 112): the three model trees, the profile instance types and their attributes, template placeholders, conditions, the labeling algorithm, the fifteen built-in sequences, the Fluent label vocabulary, both ways to write a profile, and a document labeled end to end — every example verified against the shared examples."
+  description="The full LADL specification (MN 112): the three model trees, the profile instance types and their attributes, template placeholders, conditions, the labeling algorithm, the twenty-nine built-in sequences, the Fluent label vocabulary, both ways to write a profile, and a document labeled end to end — every example verified against the shared examples."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -909,16 +928,35 @@ const toc = [
     <div id="sequences" class="scroll-mt-20">
       <h2 class="display text-2xl text-facet-cyan">Sequences</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        A compliant runtime provides fifteen built-in sequences, and every
-        value below is engine output: numeric sequences are shown at
-        positions 1 to 5 and again at 26 to 28, and character sequences at
-        positions 1 to 3 and at the last position of their character list
-        with the two positions past it. The two Arabic spellings render the
+        A compliant runtime provides twenty-nine built-in sequences, and every
+        value below is engine output: the fifteen the published MN 112
+        enumerates are shown with their numeric sequences at positions 1 to 5
+        and again at 26 to 28, and their character sequences at positions 1
+        to 3 and at the last position of their character list with the two
+        positions past it. The two Arabic spellings render the
         same Arabic-script digits; the second carries the declared{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">char_direction</code>{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">rtl</code>,{' '}
         and rendering emits logical order in both cases, with display left
         to Unicode bidi.
+      </p>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        The remaining fourteen are the amended families, added to MN 112 by{' '}
+        <a href="https://github.com/metanorma/docs/pull/16" class="text-facet-cyan hover:underline">metanorma/docs#16</a>{' '}
+        (the enclosed numeral sequences) and{' '}
+        <a href="https://github.com/metanorma/docs/pull/17" class="text-facet-cyan hover:underline">metanorma/docs#17</a>{' '}
+        (the extended built-in numeral systems). Each is shown at positions 1
+        to 3 and again where its own range turns: the circled numerals run to
+        ⑳ and continue ㉑ to ㊿ before falling back to decimal, the
+        parenthesized numerals close their range at ⒇ and continue as (21),
+        the circled CJK numerals close at ㊉ and continue as 十一, the seven
+        positional digit systems compound at ten (๑๐, १०, ১০, ១០, ໑໐, ၁၀, ۱۰),
+        the three letter-numeral traditions compose additively (Թ = 9, Ժ = 10,
+        ԺԱ = 11), and the Chinese ledger numerals take the Chinese compound
+        grammar (玖, 拾, 拾壹). Past its traditional range a family follows
+        the rule its amendment states: the enclosed numerals fall back to
+        plain decimals, and the letter-numeral traditions keep summing their
+        letters.
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
@@ -1240,7 +1278,7 @@ const toc = [
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         Every reference in either form must resolve: a reference
-        names a declared instance of the profile or one of the fifteen
+        names a declared instance of the profile or one of the twenty-nine
         built-in sequences, and a reference to anything else is a load
         error, not a runtime surprise.
       </p>
@@ -1273,7 +1311,7 @@ const toc = [
     <div id="conformance" class="scroll-mt-20">
       <h2 class="display text-2xl text-facet-cyan">Proven identical <span class="display-em text-facet-cyan">everywhere</span></h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The fifteen built-in sequences, both profile forms, the labeling
+        The twenty-nine built-in sequences, both profile forms, the labeling
         algorithm with the counter-scoping and parent-resolution rules
         stated on this page, an error in each of the situations the
         errors table lists, and Fluent resolution of catalog values —
@@ -1284,7 +1322,8 @@ const toc = [
         end, the Directives Part 2 labeling categories, terminological
         entries with notes to entry in English and French, ordered-list
         ladders four levels deep, profile-declared sequence instances with
-        the four expansion rules, per-annex counter restarts, and the
+        the four expansion rules, per-annex counter restarts, the fourteen
+        amended sequence families, and the
         vocabulary battery in its default and French runs.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
