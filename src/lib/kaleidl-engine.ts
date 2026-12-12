@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@3229dc4215027e008a808f375be8805f8784608e (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@0746c9969ccdabaa825a87940e0e51452a4dddb8 (src/index.ts) — the MN 112
  * labeling engine, browser-pure core. Do not edit here; re-vendor
  * from the runtime repo.
  */
@@ -243,6 +243,8 @@ export function messageTable(bindings: Record<string, any>): Record<string, stri
   return { ...LABEL_VOCABULARY, ...(bindings.labels ?? {}) };
 }
 
+const FLUENT_VARS = new Set(["n", "pn", "parent", "self"]);
+
 export function resolveMessage(value: string, bindings: Record<string, any>, depth = 0): string {
   if (depth > FLUENT_MAX_DEPTH) throw new ResolutionError("catalog message nesting too deep");
   let out = "";
@@ -261,7 +263,9 @@ export function resolveMessage(value: string, bindings: Record<string, any>, dep
       if (inner.startsWith("$")) {
         const name = inner.slice(1).trim();
         const v = bindings[name];
-        out += v == null ? `{${name}}` : String(v);
+        if (v != null) out += String(v);
+        else if (FLUENT_VARS.has(name)) out += "";
+        else out += `{$${name}}`;
       } else {
         const ref = messageTable(bindings)[inner];
         if (ref == null) {
