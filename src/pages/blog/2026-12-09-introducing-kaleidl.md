@@ -144,10 +144,14 @@ parent path; the engine computes it from the ancestor chain, so `A.1.1`
 cannot disagree with the `A.1` it lives in.
 
 **Sequences are a subject, not an afterthought.** Documents count in more
-than decimal. Fifteen sequence families ship with the engine — decimal;
+than decimal. Twenty-nine sequence families ship with the engine — decimal;
 upper and lower Roman; upper and lower alphabetic; Arabic-script numerals;
 Chinese, Japanese and Korean numerals with proper compounding; Cyrillic;
-Greek; Hebrew — and profiles can define their own: start at 2 and step by
+Greek; Hebrew; the circled, parenthesized and circled-CJK numerals; seven
+more positional digit systems, Thai, Devanagari, Bengali, Khmer, Lao,
+Myanmar and the extended Arabic-Indic; the Armenian, Georgian and Ethiopic
+letter-numeral traditions; and the alteration-resistant Chinese ledger
+numerals. Profiles can define their own besides: start at 2 and step by
 2; cycle through a fixed set; continue past `Z` with `AA`, past `AA` with
 `BB`. After the twenty-sixth annex, the twenty-seventh is `Annex AA`, and
 the rule that says so is three words of data.

@@ -31,7 +31,7 @@ What shipped:
   that runs this site's playground in your browser.
 
 Every platform is automatically checked against the same worked
-documents — clauses, annexes, figures, notes, ten numbering styles,
+documents — clauses, annexes, figures, notes, fifteen numbering styles,
 English and French label words — so the label your build computes is
 exactly the label every other build computes.
 
