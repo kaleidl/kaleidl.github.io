@@ -113,7 +113,7 @@ const instanceTypes: {
     attrs: [
       ['initial_value', 'integer, default 1', 'The value at position 1.'],
       ['increment', 'integer, default 1', 'The step between successive positions.'],
-      ['format', 'string, default "decimal"', 'The labeling format: decimal, roman_upper, roman_lower, alpha_upper, alpha_lower, arabic_indic, chinese, japanese or korean.'],
+      ['format', 'string, default "decimal"', 'The labeling format: decimal, roman_upper, roman_lower, alpha_upper, alpha_lower, arabic_indic, extended_arabic, chinese, japanese, korean, chinese_ledger, chinese_ledger_financial, the enclosed forms (circled, parenthesized, cjk_circled), the positional systems (thai, devanagari, bengali, khmer, lao, myanmar) and the letter-numeral traditions (armenian, georgian, ethiopic).'],
       ['cycle_length', 'integer', 'When present, the raw value is decomposed bijectively into digits of this radix, and each digit is rendered in the format.'],
       ['base_sequence', 'reference', 'When present, the raw value is rendered through the referenced sequence instead of the format attribute.'],
       ['char_direction', 'string, default "ltr"', 'Declared direction of the rendered characters.'],
@@ -239,7 +239,7 @@ const errorRows: [string, string][] = [
 ]
 
 /* ------------------------------------------------------------------ */
-/* The twenty-nine built-in sequences, values produced by the engine.  */
+/* The thirty built-in sequences, values produced by the engine.  */
 /* The fifteen the published MN 112 enumerates come first; the fourteen */
 /* its amendments added (metanorma/docs#16, the enclosed numeral       */
 /* sequences, and #17, the extended built-in numeral systems) follow,  */
@@ -276,6 +276,7 @@ const builtinSeqs: { name: string; kind: string; values: string }[] = [
   { name: 'GeorgianNumericSequence', kind: 'Numeric · georgian', values: 'ა · ბ · გ · … · თ · ი · ია' },
   { name: 'EthiopicNumericSequence', kind: 'Numeric · ethiopic', values: '፩ · ፪ · ፫ · … · ፱ · ፲ · ፲፩' },
   { name: 'ChineseLedgerNumericSequence', kind: 'Numeric · chinese_ledger', values: '壹 · 贰 · 叁 · … · 玖 · 拾 · 拾壹' },
+  { name: 'ChineseLedgerFinancialNumericSequence', kind: 'Numeric · chinese_ledger_financial', values: '壹 · 贰 · 叁 · … · 壹拾 · 壹拾壹' },
 ]
 
 const formatterRows: [string, string][] = [
@@ -488,7 +489,7 @@ const toc = [
 
 <Layout
   title="The LADL specification — Kaleidl"
-  description="The full LADL specification (MN 112): the three model trees, the profile instance types and their attributes, template placeholders, conditions, the labeling algorithm, the twenty-nine built-in sequences, the Fluent label vocabulary, both ways to write a profile, and a document labeled end to end — every example verified against the shared examples."
+  description="The full LADL specification (MN 112): the three model trees, the profile instance types and their attributes, template placeholders, conditions, the labeling algorithm, the thirty built-in sequences, the Fluent label vocabulary, both ways to write a profile, and a document labeled end to end — every example verified against the shared examples."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -928,7 +929,7 @@ const toc = [
     <div id="sequences" class="scroll-mt-20">
       <h2 class="display text-2xl text-facet-cyan">Sequences</h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        A compliant runtime provides twenty-nine built-in sequences, and every
+        A compliant runtime provides thirty built-in sequences, and every
         value below is engine output: the fifteen the published MN 112
         enumerates are shown with their numeric sequences at positions 1 to 5
         and again at 26 to 28, and their character sequences at positions 1
@@ -1278,7 +1279,7 @@ const toc = [
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         Every reference in either form must resolve: a reference
-        names a declared instance of the profile or one of the twenty-nine
+        names a declared instance of the profile or one of the thirty
         built-in sequences, and a reference to anything else is a load
         error, not a runtime surprise.
       </p>
@@ -1311,7 +1312,7 @@ const toc = [
     <div id="conformance" class="scroll-mt-20">
       <h2 class="display text-2xl text-facet-cyan">Proven identical <span class="display-em text-facet-cyan">everywhere</span></h2>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The twenty-nine built-in sequences, both profile forms, the labeling
+        The thirty built-in sequences, both profile forms, the labeling
         algorithm with the counter-scoping and parent-resolution rules
         stated on this page, an error in each of the situations the
         errors table lists, and Fluent resolution of catalog values —
