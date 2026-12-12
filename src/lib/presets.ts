@@ -16,11 +16,18 @@
  *    jis-2019 DocumentStyle realization of JIS Z 8301:2019; document:
  *    vectors/documents/jis-tree.json (root element), expected map
  *    vectors/expected/jis-tree-labels.json.
+ *  - World numerals profile: vectors/profiles/numerals_2_label_style.yaml,
+ *    the amended-sequences coverage style — one labeller per amended
+ *    built-in sequence family plus a compound-value labeller per
+ *    composition family; document: vectors/documents/numerals-2-tree.json
+ *    (root element), expected map
+ *    vectors/expected/numerals-2-tree-labels.json.
  * The GB and JIS vector pairs are taken from the kaleidl-testsuite tag
  * v0.1.1 (kaleidl/kaleidl-testsuite), byte-exact, so the playground
  * output is the vector output by construction; a jiti lab verifies the
  * vendored engine labels both preset trees with the expected maps
- * value-for-value and reference-for-reference.
+ * value-for-value and reference-for-reference. The world numerals pair
+ * is taken from the tag v0.1.3 the same way, under the same lab.
  * The compact demo reuses the engine-verified specimen in src/lib/demo.ts.
  * Default outputs for the ISO and French presets are verified by a tsx
  * lab against vectors/expected/mn112a-tree-labels.json and
@@ -3240,6 +3247,416 @@ export const JIS_TREE_JSON = `{
 }
 `
 
+/** The amended-numerals vector profile, byte-exact from kaleidl/kaleidl-testsuite v0.1.3. */
+export const WORLD_NUMERALS_PROFILE_YAML = `---
+# The world numerals profile — the amended-numerals coverage style, one
+# labeller per amended built-in sequence family (circled, Thai, Armenian,
+# Ethiopic, the Chinese ledger, Extended Arabic-Indic among them) plus a
+# compound-value labeller per composition family. Vendored from
+# kaleidl/kaleidl-testsuite v0.1.3 (vectors/profiles/numerals_2_label_style.yaml).
+
+# The amended-numerals coverage profile in YAML (mn112/1)
+# Equivalent realization of numerals_2_label_style.lml (the SSOT).
+# The sequences amendment's fourteen built-ins, one labeller per family,
+# plus one compound-value labeller per composition family counting from
+# 11 through the \`base_sequence\` knob. Templates render the bare "%n".
+schema: mn112/1
+instances:
+- name: Numerals2LabelStyle
+  type: LabelStyle
+  properties:
+    name: Amended Numerals Label Style
+    definition: |-
+      The sequences-amendment coverage style: one labeller per amended
+          built-in sequence, plus one compound-value labeller per composition
+          family counting from 11 through the \`base_sequence\` knob.
+    labellers:
+    - id:circled_labeller
+    - id:parenthesized_labeller
+    - id:cjk_circled_labeller
+    - id:thai_labeller
+    - id:devanagari_labeller
+    - id:bengali_labeller
+    - id:khmer_labeller
+    - id:lao_labeller
+    - id:myanmar_labeller
+    - id:extended_arabic_labeller
+    - id:armenian_labeller
+    - id:georgian_labeller
+    - id:ethiopic_labeller
+    - id:chinese_ledger_labeller
+    - id:cjk_circled_compound_labeller
+    - id:armenian_compound_labeller
+    - id:georgian_compound_labeller
+    - id:ethiopic_compound_labeller
+    - id:chinese_ledger_compound_labeller
+    sequences:
+    - ref: CircledNumericSequence
+    - ref: ParenthesizedNumericSequence
+    - ref: CJKCircledNumericSequence
+    - ref: ThaiNumericSequence
+    - ref: DevanagariNumericSequence
+    - ref: BengaliNumericSequence
+    - ref: KhmerNumericSequence
+    - ref: LaoNumericSequence
+    - ref: MyanmarNumericSequence
+    - ref: ExtendedArabicNumericSequence
+    - ref: ArmenianNumericSequence
+    - ref: GeorgianNumericSequence
+    - ref: EthiopicNumericSequence
+    - ref: ChineseLedgerNumericSequence
+    - ref: CJKCircledCompoundSequence
+    - ref: ArmenianCompoundSequence
+    - ref: GeorgianCompoundSequence
+    - ref: EthiopicCompoundSequence
+    - ref: ChineseLedgerCompoundSequence
+    templates:
+    - ref: NumeralsValueTemplate
+    contexts:
+    - ref: DocumentContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for the amended numerals
+- name: NumeralsValueTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    direction: ltr
+    definition: Template rendering the bare sequence value
+- name: CircledLabeller
+  type: Labeller
+  properties:
+    id: circled_labeller
+    sequence:
+      ref: CircledNumericSequence
+    context:
+      ref: DocumentContext
+    type: circled_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for circled items in circled decimal numbers
+- name: ParenthesizedLabeller
+  type: Labeller
+  properties:
+    id: parenthesized_labeller
+    sequence:
+      ref: ParenthesizedNumericSequence
+    context:
+      ref: DocumentContext
+    type: parenthesized_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for parenthesized items in parenthesized decimal numbers
+- name: CJKCircledLabeller
+  type: Labeller
+  properties:
+    id: cjk_circled_labeller
+    sequence:
+      ref: CJKCircledNumericSequence
+    context:
+      ref: DocumentContext
+    type: cjk_circled_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for circled CJK items in circled CJK numerals
+- name: ThaiLabeller
+  type: Labeller
+  properties:
+    id: thai_labeller
+    sequence:
+      ref: ThaiNumericSequence
+    context:
+      ref: DocumentContext
+    type: thai_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in Thai digits
+- name: DevanagariLabeller
+  type: Labeller
+  properties:
+    id: devanagari_labeller
+    sequence:
+      ref: DevanagariNumericSequence
+    context:
+      ref: DocumentContext
+    type: devanagari_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in Devanagari digits
+- name: BengaliLabeller
+  type: Labeller
+  properties:
+    id: bengali_labeller
+    sequence:
+      ref: BengaliNumericSequence
+    context:
+      ref: DocumentContext
+    type: bengali_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in Bengali digits
+- name: KhmerLabeller
+  type: Labeller
+  properties:
+    id: khmer_labeller
+    sequence:
+      ref: KhmerNumericSequence
+    context:
+      ref: DocumentContext
+    type: khmer_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in Khmer digits
+- name: LaoLabeller
+  type: Labeller
+  properties:
+    id: lao_labeller
+    sequence:
+      ref: LaoNumericSequence
+    context:
+      ref: DocumentContext
+    type: lao_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in Lao digits
+- name: MyanmarLabeller
+  type: Labeller
+  properties:
+    id: myanmar_labeller
+    sequence:
+      ref: MyanmarNumericSequence
+    context:
+      ref: DocumentContext
+    type: myanmar_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in Myanmar digits
+- name: ExtendedArabicLabeller
+  type: Labeller
+  properties:
+    id: extended_arabic_labeller
+    sequence:
+      ref: ExtendedArabicNumericSequence
+    context:
+      ref: DocumentContext
+    type: extended_arabic_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in extended Arabic-Indic digits
+- name: ArmenianLabeller
+  type: Labeller
+  properties:
+    id: armenian_labeller
+    sequence:
+      ref: ArmenianNumericSequence
+    context:
+      ref: DocumentContext
+    type: armenian_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in Armenian letter numerals
+- name: GeorgianLabeller
+  type: Labeller
+  properties:
+    id: georgian_labeller
+    sequence:
+      ref: GeorgianNumericSequence
+    context:
+      ref: DocumentContext
+    type: georgian_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in Georgian letter numerals
+- name: EthiopicLabeller
+  type: Labeller
+  properties:
+    id: ethiopic_labeller
+    sequence:
+      ref: EthiopicNumericSequence
+    context:
+      ref: DocumentContext
+    type: ethiopic_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in Ethiopic numerals
+- name: ChineseLedgerLabeller
+  type: Labeller
+  properties:
+    id: chinese_ledger_labeller
+    sequence:
+      ref: ChineseLedgerNumericSequence
+    context:
+      ref: DocumentContext
+    type: chinese_ledger_item
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for items in the Chinese ledger numerals
+- name: CJKCircledCompoundSequence
+  type: NumericSequence
+  properties:
+    char_direction: ltr
+    initial_value: 11
+    increment: 1
+    base_sequence:
+      ref: CJKCircledNumericSequence
+    definition: Counts from 11 through the circled CJK sequence
+- name: CJKCircledCompoundLabeller
+  type: Labeller
+  properties:
+    id: cjk_circled_compound_labeller
+    sequence:
+      ref: CJKCircledCompoundSequence
+    context:
+      ref: DocumentContext
+    type: cjk_circled_compound
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for the circled CJK compound numerals (十一, ...)
+- name: ArmenianCompoundSequence
+  type: NumericSequence
+  properties:
+    char_direction: ltr
+    initial_value: 11
+    increment: 1
+    base_sequence:
+      ref: ArmenianNumericSequence
+    definition: Counts from 11 through the Armenian letter numerals
+- name: ArmenianCompoundLabeller
+  type: Labeller
+  properties:
+    id: armenian_compound_labeller
+    sequence:
+      ref: ArmenianCompoundSequence
+    context:
+      ref: DocumentContext
+    type: armenian_compound
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for the composed Armenian letter numerals (ԺԱ, ...)
+- name: GeorgianCompoundSequence
+  type: NumericSequence
+  properties:
+    char_direction: ltr
+    initial_value: 11
+    increment: 1
+    base_sequence:
+      ref: GeorgianNumericSequence
+    definition: Counts from 11 through the Georgian letter numerals
+- name: GeorgianCompoundLabeller
+  type: Labeller
+  properties:
+    id: georgian_compound_labeller
+    sequence:
+      ref: GeorgianCompoundSequence
+    context:
+      ref: DocumentContext
+    type: georgian_compound
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for the composed Georgian letter numerals (ია, ...)
+- name: EthiopicCompoundSequence
+  type: NumericSequence
+  properties:
+    char_direction: ltr
+    initial_value: 11
+    increment: 1
+    base_sequence:
+      ref: EthiopicNumericSequence
+    definition: Counts from 11 through the Ethiopic numerals
+- name: EthiopicCompoundLabeller
+  type: Labeller
+  properties:
+    id: ethiopic_compound_labeller
+    sequence:
+      ref: EthiopicCompoundSequence
+    context:
+      ref: DocumentContext
+    type: ethiopic_compound
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for the composed Ethiopic numerals (፲፩, ...)
+- name: ChineseLedgerCompoundSequence
+  type: NumericSequence
+  properties:
+    char_direction: ltr
+    initial_value: 11
+    increment: 1
+    base_sequence:
+      ref: ChineseLedgerNumericSequence
+    definition: Counts from 11 through the Chinese ledger numerals
+- name: ChineseLedgerCompoundLabeller
+  type: Labeller
+  properties:
+    id: chinese_ledger_compound_labeller
+    sequence:
+      ref: ChineseLedgerCompoundSequence
+    context:
+      ref: DocumentContext
+    type: chinese_ledger_compound
+    template:
+    - ref: NumeralsValueTemplate
+    definition: Labeller for the compound Chinese ledger numerals (拾壹, ...)
+`
+
+/** The numerals-2-tree vector document root (vectors/documents/numerals-2-tree.json; the vector's name/description wrapper is omitted, as with the ISO tree). */
+export const WORLD_NUMERALS_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    { "type": "circled_item", "id": "cir1" },
+    { "type": "circled_item", "id": "cir2" },
+    { "type": "circled_item", "id": "cir3" },
+    { "type": "parenthesized_item", "id": "par1" },
+    { "type": "parenthesized_item", "id": "par2" },
+    { "type": "parenthesized_item", "id": "par3" },
+    { "type": "cjk_circled_item", "id": "cjc1" },
+    { "type": "cjk_circled_item", "id": "cjc2" },
+    { "type": "cjk_circled_item", "id": "cjc3" },
+    { "type": "thai_item", "id": "tha1" },
+    { "type": "thai_item", "id": "tha2" },
+    { "type": "thai_item", "id": "tha3" },
+    { "type": "devanagari_item", "id": "dev1" },
+    { "type": "devanagari_item", "id": "dev2" },
+    { "type": "devanagari_item", "id": "dev3" },
+    { "type": "bengali_item", "id": "ben1" },
+    { "type": "bengali_item", "id": "ben2" },
+    { "type": "bengali_item", "id": "ben3" },
+    { "type": "khmer_item", "id": "khm1" },
+    { "type": "khmer_item", "id": "khm2" },
+    { "type": "khmer_item", "id": "khm3" },
+    { "type": "lao_item", "id": "lao1" },
+    { "type": "lao_item", "id": "lao2" },
+    { "type": "lao_item", "id": "lao3" },
+    { "type": "myanmar_item", "id": "mym1" },
+    { "type": "myanmar_item", "id": "mym2" },
+    { "type": "myanmar_item", "id": "mym3" },
+    { "type": "extended_arabic_item", "id": "eax1" },
+    { "type": "extended_arabic_item", "id": "eax2" },
+    { "type": "extended_arabic_item", "id": "eax3" },
+    { "type": "armenian_item", "id": "arm1" },
+    { "type": "armenian_item", "id": "arm2" },
+    { "type": "armenian_item", "id": "arm3" },
+    { "type": "georgian_item", "id": "geo1" },
+    { "type": "georgian_item", "id": "geo2" },
+    { "type": "georgian_item", "id": "geo3" },
+    { "type": "ethiopic_item", "id": "eth1" },
+    { "type": "ethiopic_item", "id": "eth2" },
+    { "type": "ethiopic_item", "id": "eth3" },
+    { "type": "chinese_ledger_item", "id": "led1" },
+    { "type": "chinese_ledger_item", "id": "led2" },
+    { "type": "chinese_ledger_item", "id": "led3" },
+    { "type": "cjk_circled_compound", "id": "cjc_compound" },
+    { "type": "armenian_compound", "id": "arm_compound" },
+    { "type": "georgian_compound", "id": "geo_compound" },
+    { "type": "ethiopic_compound", "id": "eth_compound" },
+    { "type": "chinese_ledger_compound", "id": "led_compound" }
+  ]
+}
+`
+
 export const PRESETS: Preset[] = [
   {
     id: 'demo',
@@ -3311,6 +3728,20 @@ export const PRESETS: Preset[] = [
       'footnotes; the walk resolves 20 labels.',
     profile: JIS_PROFILE_YAML,
     tree: JIS_TREE_JSON,
+    vocabulary: '{}',
+  },
+  {
+    id: 'world-numerals',
+    name: 'World numerals',
+    description:
+      'One profile runs the amended sequence families side by side on a ' +
+      'flat document — circled ① ② ③, Thai ๑ ๒ ๓, Armenian Ա Բ Գ, ' +
+      'Ethiopic ፩ ፪ ፫, the Chinese ledger numerals 壹 贰 叁 and the ' +
+      'right-to-left Extended Arabic-Indic ۱۲۳ among fourteen families, ' +
+      'each counting three items and the composing ones adding one value ' +
+      'from 11; the walk resolves 47 labels.',
+    profile: WORLD_NUMERALS_PROFILE_YAML,
+    tree: WORLD_NUMERALS_TREE_JSON,
     vocabulary: '{}',
   },
 ]
