@@ -901,9 +901,11 @@ const toc = [
       </p>
       <h3 class="mt-8 font-mono text-sm text-facet-amber">Errors</h3>
       <p class="mt-2 leading-relaxed text-chalk-soft">
-        The specification states no fallbacks: each unresolvable situation
-        is an error, and the runtimes raise it. The table states each
-        situation with the error the engine raises for it.
+        Error reporting is normative in the specification: a profile
+        error aborts the labeling run, and the runtimes raise it — no
+        fallback string for a profile error ever reaches a published
+        document. The table states each situation with the error the
+        engine raises for it.
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
