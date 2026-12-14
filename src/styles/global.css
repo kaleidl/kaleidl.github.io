@@ -22,6 +22,19 @@
   --color-facet-amber: #dfae4f;
 }
 
+html[data-theme="light"] {
+  --color-bench: #f7f6f2;
+  --color-bench-panel: #eeece5;
+  --color-bench-deep: #e6e3da;
+  --color-rule: #d0ccc0;
+  --color-rule-soft: #e0ddd3;
+  --color-chalk: #161b22;
+  --color-chalk-soft: #4e5966;
+  --color-facet-cyan: #0b7a85;
+  --color-facet-magenta: #a13775;
+  --color-facet-amber: #9b6508;
+}
+
 html {
   scroll-behavior: smooth;
 }
