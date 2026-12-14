@@ -9,6 +9,7 @@ interface Props {
 
 const { title, description, noindex = false } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
+const currentYear = new Date().getFullYear()
 
 const nav = [
   { href: '/', label: 'Kaleidl' },
@@ -39,6 +40,24 @@ const nav = [
     <meta property="og:site_name" content="Kaleidl" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme')
+          var prefersLight =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: light)').matches
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : prefersLight
+                ? 'light'
+                : 'dark'
+          document.documentElement.dataset.theme = theme
+          document.documentElement.style.colorScheme = theme
+        } catch (e) {}
+      })()
+    </script>
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
@@ -50,42 +69,171 @@ const nav = [
   <body class="bg-bench text-chalk">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-facet-cyan focus:text-bench-deep focus:px-3 focus:py-1.5 focus:rounded">Skip to content</a>
     <header class="sticky top-0 z-40 bg-bench/90 backdrop-blur border-b border-rule">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-6">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
         <a href="/" class="flex items-center gap-2.5 shrink-0">
           <span class="prism-mark w-6 h-6" aria-hidden="true"></span>
           <span class="display text-lg tracking-tight">Kaleidl</span>
         </a>
-        <nav class="flex items-center gap-1 text-sm" aria-label="Main">
-          {nav.slice(1).map((item) => (
-            <a
-              href={item.href}
-              class="px-3 py-1.5 rounded-md text-chalk-soft hover:text-chalk hover:bg-bench-panel transition-colors"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <div class="flex items-center gap-2">
+          <nav class="hidden md:flex items-center gap-1 text-sm" aria-label="Main">
+            {nav.slice(1).map((item) => (
+              <a
+                href={item.href}
+                class="px-3 py-1.5 rounded-md text-chalk-soft hover:text-chalk hover:bg-bench-panel transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle color theme"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-md border border-rule text-chalk-soft hover:text-chalk hover:bg-bench-panel transition-colors cursor-pointer"
+          >
+            <svg data-theme-icon="sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg data-theme-icon="moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+          <button
+            id="mobile-nav-toggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-rule text-chalk-soft hover:text-chalk hover:bg-bench-panel transition-colors cursor-pointer"
+          >
+            <svg data-nav-icon="open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+            </svg>
+            <svg data-nav-icon="close" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
       </div>
+      <nav id="mobile-nav" class="hidden md:hidden border-t border-rule bg-bench px-4 py-3 space-y-1 text-sm" aria-label="Mobile">
+        {nav.slice(1).map((item) => (
+          <a
+            href={item.href}
+            class="block px-3 py-2 rounded-md text-chalk-soft hover:text-chalk hover:bg-bench-panel transition-colors"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
     </header>
     <main id="main">
       <slot />
     </main>
     <footer class="border-t border-rule mt-20">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-wrap items-center justify-between gap-4 text-sm text-chalk-soft">
-        <div class="flex items-center gap-2.5">
-          <span class="prism-mark w-4 h-4 opacity-80" aria-hidden="true"></span>
-          <span>Kaleidl — the LADL (MN&nbsp;112) labeling engine</span>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6 text-sm text-chalk-soft">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="prism-mark w-4 h-4 opacity-80" aria-hidden="true"></span>
+            <span>Kaleidl — the LADL (MN&nbsp;112) labeling engine</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs">
+            <a href="https://github.com/kaleidl" class="hover:text-chalk transition-colors">GitHub</a>
+            <a href="https://rubygems.org/gems/kaleidl" class="hover:text-chalk transition-colors">RubyGems</a>
+            <a href="https://pypi.org/project/kaleidl/" class="hover:text-chalk transition-colors">PyPI</a>
+            <a href="https://crates.io/crates/kaleidl" class="hover:text-chalk transition-colors">crates.io</a>
+            <a href="https://www.npmjs.com/package/kaleidl" class="hover:text-chalk transition-colors">npm</a>
+            <a href="/privacy/" class="hover:text-chalk transition-colors">Privacy Policy</a>
+            <a href="/terms/" class="hover:text-chalk transition-colors">Terms of Service</a>
+          </div>
         </div>
-        <div class="flex items-center gap-5 font-mono text-xs">
-          <a href="https://github.com/kaleidl" class="hover:text-chalk transition-colors">GitHub</a>
-          <a href="https://rubygems.org/gems/kaleidl" class="hover:text-chalk transition-colors">RubyGems</a>
-          <a href="https://pypi.org/project/kaleidl/" class="hover:text-chalk transition-colors">PyPI</a>
-          <a href="https://crates.io/crates/kaleidl" class="hover:text-chalk transition-colors">crates.io</a>
-          <a href="https://www.npmjs.com/package/kaleidl" class="hover:text-chalk transition-colors">npm</a>
-          <a href="/privacy/" class="hover:text-chalk transition-colors">Privacy Policy</a>
-          <a href="/terms/" class="hover:text-chalk transition-colors">Terms of Service</a>
+        <div class="pt-5 border-t border-rule-soft flex flex-wrap items-center justify-between gap-4 text-xs">
+          <p>
+            An open source project of{' '}
+            <a href="https://www.ribose.com" class="hover:text-chalk transition-colors underline underline-offset-4">Ribose</a>
+            {' '}· © {currentYear} Ribose
+          </p>
+          <p>
+            Content licensed under{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" class="hover:text-chalk transition-colors underline underline-offset-4">CC BY 4.0</a>
+          </p>
         </div>
       </div>
     </footer>
+    <script>
+      const themeToggle = document.getElementById('theme-toggle')
+      const sunIcon = themeToggle?.querySelector('[data-theme-icon="sun"]')
+      const moonIcon = themeToggle?.querySelector('[data-theme-icon="moon"]')
+
+      const applyTheme = (theme: 'light' | 'dark') => {
+        document.documentElement.dataset.theme = theme
+        document.documentElement.style.colorScheme = theme
+        if (theme === 'light') {
+          sunIcon?.classList.remove('hidden')
+          moonIcon?.classList.add('hidden')
+          themeToggle?.setAttribute('aria-label', 'Switch to dark theme')
+        } else {
+          sunIcon?.classList.add('hidden')
+          moonIcon?.classList.remove('hidden')
+          themeToggle?.setAttribute('aria-label', 'Switch to light theme')
+        }
+      }
+
+      const currentTheme = (): 'light' | 'dark' =>
+        document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+
+      applyTheme(currentTheme())
+
+      themeToggle?.addEventListener('click', () => {
+        const next = currentTheme() === 'light' ? 'dark' : 'light'
+        try {
+          localStorage.setItem('theme', next)
+        } catch {
+          // Ignore storage errors
+        }
+        applyTheme(next)
+      })
+
+      const mediaQuery = window.matchMedia?.('(prefers-color-scheme: light)')
+      mediaQuery?.addEventListener('change', (e) => {
+        try {
+          if (localStorage.getItem('theme')) return
+        } catch {
+          // Ignore storage errors
+        }
+        applyTheme(e.matches ? 'light' : 'dark')
+      })
+
+      const navToggle = document.getElementById('mobile-nav-toggle')
+      const mobileNav = document.getElementById('mobile-nav')
+      const openIcon = navToggle?.querySelector('[data-nav-icon="open"]')
+      const closeIcon = navToggle?.querySelector('[data-nav-icon="close"]')
+
+      const setMenuOpen = (open: boolean) => {
+        mobileNav?.classList.toggle('hidden', !open)
+        navToggle?.setAttribute('aria-expanded', String(open))
+        openIcon?.classList.toggle('hidden', open)
+        closeIcon?.classList.toggle('hidden', !open)
+      }
+
+      navToggle?.addEventListener('click', () => {
+        const isOpen = navToggle.getAttribute('aria-expanded') === 'true'
+        setMenuOpen(!isOpen)
+      })
+
+      mobileNav?.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false))
+      })
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navToggle?.getAttribute('aria-expanded') === 'true') {
+          setMenuOpen(false)
+          navToggle.focus()
+        }
+      })
+    </script>
   </body>
 </html>
