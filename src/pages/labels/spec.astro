@@ -1140,7 +1140,14 @@ const toc = [
         <code class="font-mono text-[0.85em] text-facet-amber">&#123; $parent &#125;</code>{' '}
         and <code class="font-mono text-[0.85em] text-facet-amber">&#123; $self &#125;</code>{' '}
         bind from the labeller's values — they are always bound, and a
-        binding whose labeller value is absent renders empty. A missing
+        binding whose labeller value is absent renders empty. The
+        catalog's reserved <code class="font-mono text-[0.85em] text-facet-amber">_locale</code>{' '}
+        entry selects the language's CLDR cardinal plural table, so a
+        selector's <code class="font-mono text-[0.85em] text-facet-amber">[one]</code>,{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">[few]</code> and{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">[many]</code>{' '}
+        arms resolve by category — the Russian <em>1 пункт / 2 пункта / 5
+        пунктов</em> split, the Arabic six-category table. A missing
         variable (a name no labeller binds) renders as its own literal{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">&#123;$name&#125;</code>{' '}
         (Fluent's soft fallback). A catalog value may reference another
