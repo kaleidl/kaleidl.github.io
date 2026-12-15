@@ -13,6 +13,34 @@ import {
 } from '../lib/kaleidl-engine'
 import { ensureLmlParser, loadLml } from '../lib/lml'
 import { PRESETS } from '../lib/presets'
+import { useCldrData } from 'rhoella'
+
+// The sealed CLDR plural tables the catalog selectors resolve through:
+// the two artifacts the playground needs (the manifest seal and the
+// plural rules) are served from public/rhoella-cldr/. Fetched once and
+// attached through rhoella's reader; a selector that needs a category
+// before the fetch lands fails loudly (CldrError), never silently.
+const cldrReady = ref(false)
+const CLDR_ARTIFACTS = ['manifest.json', 'plural-rules.json']
+async function ensureCldr() {
+  if (cldrReady.value) return
+  try {
+    const texts: Record<string, string> = {}
+    await Promise.all(
+      CLDR_ARTIFACTS.map(async (artifact) => {
+        const response = await fetch(`${import.meta.env.BASE_URL}rhoella-cldr/${artifact}`)
+        if (!response.ok) throw new Error(`${artifact}: ${response.status}`)
+        texts[artifact] = await response.text()
+      }),
+    )
+    useCldrData((artifact: string) => texts[artifact] ?? '')
+    cldrReady.value = true
+  } catch {
+    // Leave the loader detached: the engine raises CldrError naming the
+    // missing data rather than mis-resolving a plural.
+  }
+}
+void ensureCldr()
 
 interface Row {
   id: string
@@ -136,6 +164,9 @@ function labelWithProfile(profile: Profile, treeJson: string, vocabJson: string)
 
 /* YAML profiles parse in-process, synchronously. */
 const result = computed<Result>(() => {
+  // Re-evaluate when the CLDR data lands so a plural selector that failed
+  // before the fetch resolves once the tables are attached.
+  void cldrReady.value
   try {
     return labelWithProfile(loadProfile(profileText.value), treeText.value, vocabText.value)
   } catch (e) {
