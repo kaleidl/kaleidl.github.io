@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@0746c9969ccdabaa825a87940e0e51452a4dddb8 (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@ddae6866017037d9cd8380a9ae75d7322307849b (src/index.ts) — the MN 112
  * labeling engine, browser-pure core. Do not edit here; re-vendor
  * from the runtime repo.
  */
@@ -234,53 +234,115 @@ const PLACEHOLDER = /%pn|%parent|%self|%n|\{([A-Za-z][A-Za-z0-9_]*)\}/g;
 
 // Label catalog values are Fluent message patterns (metanorma/
 // fluent-min semantics): `{ $var }` placeables bind from the labeller
-// bindings, `{ message }` references resolve within the catalog
-// (default vocabulary + host labels), depth is bounded, and a missing
-// variable renders as its own literal `{ name }`.
-export const FLUENT_MAX_DEPTH = 5;
+// bindings, `{ $var -> [key] ... *[other] ... }` selects by exact match,
+// `{ message }` references resolve within the catalog (default
+// vocabulary + host labels), depth is bounded, and a missing variable
+// renders as its own literal `{$name}`.
+import { Bundle as RhoellaBundle, parse as rhoellaParse } from "rhoella";
 
-export function messageTable(bindings: Record<string, any>): Record<string, string> {
-  return { ...LABEL_VOCABULARY, ...(bindings.labels ?? {}) };
-}
-
-const FLUENT_VARS = new Set(["n", "pn", "parent", "self"]);
-
-export function resolveMessage(value: string, bindings: Record<string, any>, depth = 0): string {
-  if (depth > FLUENT_MAX_DEPTH) throw new ResolutionError("catalog message nesting too deep");
-  let out = "";
-  let i = 0;
-  while (i < value.length) {
-    const ch = value[i];
-    if (ch === "\\" && i + 1 < value.length && "{}\\".includes(value[i + 1])) {
-      out += value[i + 1];
-      i += 2;
-      continue;
-    }
-    if (ch === "{") {
-      const end = value.indexOf("}", i);
-      if (end < 0) { out += ch; i += 1; continue; }
-      const inner = value.slice(i + 1, end).trim();
-      if (inner.startsWith("$")) {
-        const name = inner.slice(1).trim();
-        const v = bindings[name];
-        if (v != null) out += String(v);
-        else if (FLUENT_VARS.has(name)) out += "";
-        else out += `{$${name}}`;
-      } else {
-        const ref = messageTable(bindings)[inner];
-        if (ref == null) {
-          throw new ResolutionError(`catalog message references unknown message ${JSON.stringify(inner)}`);
-        }
-        out += resolveMessage(ref, bindings, depth + 1);
-      }
-      i = end + 1;
-      continue;
-    }
-    out += ch;
-    i += 1;
+/// The merged label catalog: the host labels over the English default
+/// vocabulary. The reserved underscore namespace (`_locale` and
+/// friends) is metadata, never a message.
+function mergedCatalog(labels: Record<string, string> | undefined): Record<string, string> {
+  const merged: Record<string, string> = { ...LABEL_VOCABULARY };
+  for (const [key, value] of Object.entries(labels ?? {})) {
+    if (isCatalogId(key)) merged[key] = value;
   }
-  return out;
+  return merged;
 }
+
+/// A catalog id the engines can reference: the `{key}` token alphabet,
+/// with no leading underscore.
+function isCatalogId(key: string): boolean {
+  return /^[A-Za-z][A-Za-z0-9_]*$/.test(key);
+}
+
+/// The catalog as synthesized FTL (`id = pattern`), the pattern's
+/// newlines indented as continuation lines, plus the entry pattern
+/// under a reserved id. Deterministic order (sorted ids) so parse
+/// behavior cannot depend on object layout.
+function catalogSource(labels: Record<string, string> | undefined, entry: string): string {
+  const merged = mergedCatalog(labels);
+  let source = "";
+  for (const id of Object.keys(merged).sort()) {
+    source += `${id} = ${merged[id].replace(/\n/g, "\n    ")}\n`;
+  }
+  source += `kaleidl_entry = ${entry.replace(/\n/g, "\n    ")}\n`;
+  return source;
+}
+
+/// The catalog contract's profile errors, checked before resolution:
+/// an unknown message reference, and a reference cycle. rhoella renders
+/// both softly (its Fluent-source fallbacks); MN 112 raises them. The
+/// reference sets are rhoella's own (`Message.references()`) — the
+/// engine parses, the contract rules.
+function checkCatalog(
+  entryReferences: string[],
+  messages: Map<string, { references(): string[] }>,
+): void {
+  const stack: string[] = [];
+  const visit = (refs: string[]): void => {
+    for (const reference of refs) {
+      if (stack.length >= 5) {
+        throw new ResolutionError("catalog message nesting too deep");
+      }
+      const message = messages.get(reference);
+      if (!message) {
+        throw new ResolutionError(
+          `catalog message references unknown message ${JSON.stringify(reference)}`,
+        );
+      }
+      if (stack.includes(reference)) {
+        throw new ResolutionError(`cyclic catalog message reference: ${reference}`);
+      }
+      stack.push(reference);
+      visit(message.references());
+      stack.pop();
+    }
+  };
+  visit(entryReferences);
+}
+
+/// Resolve a catalog message (a Fluent pattern: `{ $var }` placeables
+/// bound from the bindings, `{ message }` references resolved within
+/// the catalog — the default vocabulary plus the host labels, with the
+/// reserved `_locale` entry selecting the CLDR plural-category locale).
+/// Resolution is the rhoella engine (metanorma/fluent-min): exact
+/// selector matches first, then the CLDR cardinal category of an
+/// integer value, then the `*` variant; a missing variable renders its
+/// own sigil literal.
+export function resolveMessage(value: string, bindings: Record<string, any>): string {
+  const labels: Record<string, string> = {};
+  for (const [key, val] of Object.entries(bindings?.labels ?? {})) {
+    labels[key] = String(val);
+  }
+  const locale = labels._locale ?? "en";
+  const source = catalogSource(labels, value);
+  const parsed = rhoellaParse(source);
+  const messages = new Map<string, { references(): string[] }>();
+  for (const message of parsed) messages.set(message.id, message);
+  const entry = messages.get("kaleidl_entry");
+  if (!entry) {
+    // The entry pattern parsed as junk: a malformed catalog value is a
+    // profile parse error (MN 112 "Error reporting"), never a silent
+    // literal.
+    throw new ResolutionError("catalog parse failed: malformed Fluent pattern");
+  }
+  checkCatalog(entry.references(), messages);
+  const bundle = new RhoellaBundle({ locale });
+  bundle.addResource(source);
+  const rendered = bundle.format("kaleidl_entry", {
+    n: bindings?.n ?? "",
+    pn: bindings?.pn ?? "",
+    parent: bindings?.parent ?? "",
+    self: bindings?.self ?? "",
+  });
+  if (rendered == null) {
+    throw new ResolutionError("catalog message renders nothing");
+  }
+  return rendered;
+}
+
 
 export function render(pattern: string, bindings: Record<string, any>): string {
   return pattern.replace(PLACEHOLDER, (token, key) => {
@@ -348,6 +410,26 @@ const GREEK_LOWER = GREEK_UPPER.map((c) => c.toLowerCase());
 const HEBREW = [
   "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט", "י", "כ", "ל", "מ", "נ",
   "ס", "ע", "פ", "צ", "ק", "ר", "ש", "ת",
+];
+const KATAKANA_IROHA = [
+  "イ", "ロ", "ハ", "ニ", "ホ", "ヘ", "ト", "チ", "リ", "ヌ", "ル", "ヲ",
+  "ワ", "カ", "ヨ", "タ", "レ", "ソ", "ツ", "ネ", "ナ", "ラ", "ム", "ウ",
+  "ヰ", "ノ", "オ", "ク", "ヤ", "マ", "ケ", "フ", "コ", "エ", "テ", "ア",
+  "サ", "キ", "ユ", "メ", "ミ", "シ", "ヱ", "ヒ", "モ", "セ", "ス",
+];
+const KATAKANA = [
+  "ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ", "サ", "シ",
+  "ス", "セ", "ソ", "タ", "チ", "ツ", "テ", "ト", "ナ", "ニ", "ヌ", "ネ",
+  "ノ", "ハ", "ヒ", "フ", "ヘ", "ホ", "マ", "ミ", "ム", "メ", "モ", "ヤ",
+  "ユ", "ヨ", "ラ", "リ", "ル", "レ", "ロ", "ワ", "ヲ", "ン",
+];
+const HANGUL = [
+  "가", "나", "다", "라", "마", "바", "사", "아", "자", "차", "카", "타",
+  "파", "하",
+];
+const ARABIC_ABJAD = [
+  "أ", "ب", "ج", "د", "ه", "و", "ز", "ح", "ط", "ي", "ك", "ل", "م", "ن",
+  "س", "ع", "ف", "ص", "ق", "ر", "ش", "ت", "ث", "خ", "ذ", "ض", "ظ", "غ",
 ];
 const ROMAN: [number, string][] = [
   [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"],
@@ -516,13 +598,36 @@ export const BUILTIN_SEQUENCE_SPECS: Record<
     type: "CharacterSequence",
     properties: { characters: [...HEBREW], expansion_rule: "prepend_prefix" },
   },
+  KatakanaIrohaCharacterSequence: {
+    type: "CharacterSequence",
+    properties: { characters: [...KATAKANA_IROHA], expansion_rule: "prepend_prefix" },
+  },
+  KatakanaCharacterSequence: {
+    type: "CharacterSequence",
+    properties: { characters: [...KATAKANA], expansion_rule: "prepend_prefix" },
+  },
+  HangulCharacterSequence: {
+    type: "CharacterSequence",
+    properties: { characters: [...HANGUL], expansion_rule: "prepend_prefix" },
+  },
+  // The Arabic abjad is a right-to-left sequence.
+  ArabicAbjadCharacterSequence: {
+    type: "CharacterSequence",
+    properties: {
+      characters: [...ARABIC_ABJAD],
+      expansion_rule: "prepend_prefix",
+      char_direction: "rtl",
+    },
+  },
 };
 
 // The default registry (lib/kaleidl/sequences/registry.rb): the
-// twenty-nine built-in sequences a LADL-compliant runtime must provide,
-// as resolved instances — the fifteen the published spec requires and
-// the enclosed, positional, letter-numeral and ledger families its
-// sequences amendment rules on. Sharing them across labellers is safe —
+// thirty-four built-in sequences a LADL-compliant runtime must provide,
+// as resolved instances — the fifteen the published spec requires, the
+// enclosed, positional, letter-numeral and ledger families its
+// sequences amendment rules on, and the national standards character
+// sequences (Cyrillic, Greek, Hebrew, the two kana syllabaries, Hangul
+// and the Arabic abjad). Sharing them across labellers is safe —
 // sequence evaluation is a pure position→string function with no
 // internal counter, and the engine treats the instances as read-only
 // (the gem memoizes the same registry).
