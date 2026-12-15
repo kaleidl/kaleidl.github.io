@@ -240,10 +240,11 @@ const errorRows: [string, string][] = [
 
 /* ------------------------------------------------------------------ */
 /* The thirty-four built-in sequences, values produced by the engine.  */
-/* The fifteen the published MN 112 enumerates come first; the fourteen */
-/* its amendments added (metanorma/docs#16, the enclosed numeral       */
-/* sequences, and #17, the extended built-in numeral systems) follow,  */
-/* each shown at the positions where its own range turns.             */
+/* The fifteen the published MN 112 enumerates come first; the fifteen */
+/* its amendments added (metanorma/docs#16 the enclosed numerals, #17  */
+/* the extended built-in numeral systems, #23 the financial ledger     */
+/* form) and the four national-standards character sequences (#27)     */
+/* follow, each shown at the positions where its own range turns.      */
 /* ------------------------------------------------------------------ */
 const builtinSeqs: { name: string; kind: string; values: string }[] = [
   { name: 'DecimalNumericSequence', kind: 'Numeric · decimal', values: '1 · 2 · 3 · 4 · 5 · … · 26 · 27 · 28' },
@@ -948,11 +949,14 @@ const toc = [
         to Unicode bidi.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
-        The remaining fourteen are the amended families, added to MN 112 by{' '}
+        The next fifteen are the amended families, added to MN 112 by{' '}
         <a href="https://github.com/metanorma/docs/pull/16" class="text-facet-cyan hover:underline">metanorma/docs#16</a>{' '}
-        (the enclosed numeral sequences) and{' '}
+        (the enclosed numeral sequences),{' '}
         <a href="https://github.com/metanorma/docs/pull/17" class="text-facet-cyan hover:underline">metanorma/docs#17</a>{' '}
-        (the extended built-in numeral systems). Each is shown at positions 1
+        (the extended built-in numeral systems) and{' '}
+        <a href="https://github.com/metanorma/docs/pull/23" class="text-facet-cyan hover:underline">metanorma/docs#23</a>{' '}
+        (the financial-instrument form of the Chinese ledger numerals). Each
+        is shown at positions 1
         to 3 and again where its own range turns: the circled numerals run to
         ⑳ and continue ㉑ to ㊿ before falling back to decimal, the
         parenthesized numerals close their range at ⒇ and continue as (21),
@@ -964,6 +968,15 @@ const toc = [
         the rule its amendment states: the enclosed numerals fall back to
         plain decimals, and the letter-numeral traditions keep summing their
         letters.
+      </p>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        The final four are the national-standards character sequences, added
+        by{' '}
+        <a href="https://github.com/metanorma/docs/pull/27" class="text-facet-cyan hover:underline">metanorma/docs#27</a>{' '}
+        (the character sequences of national traditions): the 47 positions
+        of the Japanese iroha ordering (イ … ス), the 46 positions of the
+        gojūon ordering (ア … ン), the 14 Korean Hangul jamo (가 … 하), and
+        the 28 letters of the Arabic abjad (أ … غ), a right-to-left sequence.
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
@@ -1341,9 +1354,9 @@ const toc = [
         end, the Directives Part 2 labeling categories, terminological
         entries with notes to entry in English and French, ordered-list
         ladders four levels deep, profile-declared sequence instances with
-        the four expansion rules, per-annex counter restarts, the fourteen
-        amended sequence families, and the
-        vocabulary battery in its default and French runs.
+        the four expansion rules, per-annex counter restarts, the fifteen
+        amended sequence families, the four national-standards character
+        sequences and the vocabulary battery in its default and French runs.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         Every Kaleidl runtime is checked against those examples
