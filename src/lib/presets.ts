@@ -33,6 +33,10 @@
  * lab against vectors/expected/mn112a-tree-labels.json and
  * vectors/expected/mn112a-tree-labels-fr.json; the sequence explorer
  * renders Formatters.format over BUILTIN_SEQUENCE_SPECS live.
+ * The CLDR plurals preset carries the cldr-plurals vector of
+ * kaleidl/kaleidl-testsuite v0.1.6 (vectors/profiles/
+ * cldr_plurals_label_style.yaml, documents/cldr-plurals-tree.json,
+ * documents/cldr-plurals-labels.json) byte-exact.
  * The ISO LML preset carries the golden fixture itself
  * (kaleidl/kaleidl spec/fixtures/iso_iec_label_style.lml, byte-exact);
  * a tsx lab verifies that it labels the ISO preset's document tree with
@@ -3657,6 +3661,161 @@ export const WORLD_NUMERALS_TREE_JSON = `{
 }
 `
 
+
+// The CLDR plural-category vector (kaleidl/kaleidl-testsuite v0.1.6):
+// a Russian label catalog whose clause noun resolves through a Fluent
+// selector — the one/few/many split over 22 clause positions.
+export const CLDR_PLURALS_PROFILE_YAML = `# CLDR cardinal plural categories in a label catalog, in YAML (mn112/1).
+# Equivalent realization of cldr_plurals_label_style.lml (the SSOT): the
+# catalog's reserved \`_locale\` entry selects Russian, and the clause
+# noun resolves through a Fluent selector — exact matches first, then
+# the CLDR cardinal category of $n, then the default arm.
+schema: mn112/1
+instances:
+- name: CldrPluralsLabelStyle
+  type: LabelStyle
+  properties:
+    name: CLDR Plurals Label Style
+    definition: "The CLDR cardinal plural coverage style: a Russian label catalog whose clause noun resolves one, few and many through a Fluent selector."
+    labellers:
+    - id:plural_clause_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: PluralNounTemplate
+    contexts:
+    - ref: DocumentContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for the plural noun
+- name: DecimalNumericSequence
+  type: NumericSequence
+  properties:
+    format: decimal
+    definition: The clause counter
+- name: PluralNounTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{clause_noun}"
+    direction: ltr
+    definition: Template rendering the plural-resolved clause noun
+- name: PluralClauseLabeller
+  type: Labeller
+  properties:
+    id: plural_clause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: clause
+    template:
+    - ref: PluralNounTemplate
+    definition: Labeller whose noun resolves through the CLDR plural selector
+`
+
+export const CLDR_PLURALS_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "clause",
+      "id": "c01"
+    },
+    {
+      "type": "clause",
+      "id": "c02"
+    },
+    {
+      "type": "clause",
+      "id": "c03"
+    },
+    {
+      "type": "clause",
+      "id": "c04"
+    },
+    {
+      "type": "clause",
+      "id": "c05"
+    },
+    {
+      "type": "clause",
+      "id": "c06"
+    },
+    {
+      "type": "clause",
+      "id": "c07"
+    },
+    {
+      "type": "clause",
+      "id": "c08"
+    },
+    {
+      "type": "clause",
+      "id": "c09"
+    },
+    {
+      "type": "clause",
+      "id": "c10"
+    },
+    {
+      "type": "clause",
+      "id": "c11"
+    },
+    {
+      "type": "clause",
+      "id": "c12"
+    },
+    {
+      "type": "clause",
+      "id": "c13"
+    },
+    {
+      "type": "clause",
+      "id": "c14"
+    },
+    {
+      "type": "clause",
+      "id": "c15"
+    },
+    {
+      "type": "clause",
+      "id": "c16"
+    },
+    {
+      "type": "clause",
+      "id": "c17"
+    },
+    {
+      "type": "clause",
+      "id": "c18"
+    },
+    {
+      "type": "clause",
+      "id": "c19"
+    },
+    {
+      "type": "clause",
+      "id": "c20"
+    },
+    {
+      "type": "clause",
+      "id": "c21"
+    },
+    {
+      "type": "clause",
+      "id": "c22"
+    }
+  ]
+}`
+
+export const CLDR_PLURALS_CATALOG_JSON = `{
+  "_locale": "ru",
+  "clause_noun": "{ $n -> [one] { $n } пункт [few] { $n } пункта *[many] { $n } пунктов }"
+}`
+
 export const PRESETS: Preset[] = [
   {
     id: 'demo',
@@ -3743,5 +3902,18 @@ export const PRESETS: Preset[] = [
     profile: WORLD_NUMERALS_PROFILE_YAML,
     tree: WORLD_NUMERALS_TREE_JSON,
     vocabulary: '{}',
+  },
+  {
+    id: 'cldr-plurals',
+    name: 'CLDR plurals',
+    description:
+      'One Russian label catalog resolves its clause noun through the CLDR ' +
+      'cardinal plural categories: the Fluent selector { $n -> [one] … ' +
+      'пункт [few] … пункта *[many] … пунктов } gives 1 пункт, 2 пункта, ' +
+      '5 пунктов — and 21 пункт again — across 22 clauses, with the ' +
+      '_locale entry selecting the rule table.',
+    profile: CLDR_PLURALS_PROFILE_YAML,
+    tree: CLDR_PLURALS_TREE_JSON,
+    vocabulary: CLDR_PLURALS_CATALOG_JSON,
   },
 ]
