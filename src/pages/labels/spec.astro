@@ -92,6 +92,7 @@ const instanceTypes: {
       ['context', 'reference', 'The context whose carrier elements scope this labeller\'s counters.'],
       ['type', 'string', 'The content-element type the labeller labels, for example "clause" or "note".'],
       ['parent', 'reference', 'Optional parent labeller; it supplies the %pn value and anchors the hierarchical counter scope.'],
+      ['hierarchical_separator', 'string, default "."', 'The separator written after this labeller\'s value when a descendant extends the hierarchical path: " " gives the mixed ancestor join "A 1", "A 1.1".'],
       ['template', 'reference list', 'One label template, or an ordered list of them for conditional selection.'],
       ['global_template', 'reference list', 'The same shape, for the cross-reference form of the label.'],
       ['definition', 'string', 'Free-text statement of the labeller\'s rule.'],
@@ -186,6 +187,7 @@ const clauseExcerpt = yamlPane(`# Clause labeling — mn112a-label-style.yaml, v
 const placeholders: [string, string][] = [
   ['%n', 'The sequence value at the element\'s position — its own number.'],
   ['%pn', 'The hierarchical value of the nearest enclosing element labeled by this labeller\'s parent chain: 1.2 for a subclause under clause 1, A.1 for an annex clause under Annex A.'],
+  ['%h', 'The hierarchical path of the label — the ancestor path joined with the element\'s own value, each join using the hierarchical_separator of the labeller whose value precedes it (default ".").'],
   ['%parent', 'The rendered global label of the context element that anchors the labeller\'s counter frame — the enclosing section a reference points from.'],
   ['%self', 'The element\'s own local label, bound inside global templates so a reference can combine the section with the local form.'],
   ['{key}', 'A label vocabulary key, resolved through the host document\'s i18n table with the English default vocabulary as the fallback.'],
@@ -676,7 +678,7 @@ const toc = [
       <p class="mt-3 leading-relaxed text-chalk-soft">
         A pattern is a string that mixes fixed text with placeholders, and
         the renderer substitutes each placeholder with a value bound from
-        the element's labeling state. Five placeholders exist, and the
+        the element's labeling state. Six placeholders exist, and the
         table states each one's binding.
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
