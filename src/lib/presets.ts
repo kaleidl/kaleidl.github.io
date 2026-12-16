@@ -37,6 +37,11 @@
  * kaleidl/kaleidl-testsuite v0.1.6 (vectors/profiles/
  * cldr_plurals_label_style.yaml, documents/cldr-plurals-tree.json,
  * documents/cldr-plurals-labels.json) byte-exact.
+ * The mixed-join preset carries the mixed_join_label_style vector of
+ * kaleidl/kaleidl-testsuite v0.1.7 (vectors/profiles/
+ * mixed_join_label_style.yaml, documents/mixed-join-tree.json, expected
+ * maps/expected/mixed-join-tree-labels.json) byte-exact: the part
+ * labeller's hierarchical_separator and the clause template's %h.
  * The ISO LML preset carries the golden fixture itself
  * (kaleidl/kaleidl spec/fixtures/iso_iec_label_style.lml, byte-exact);
  * a tsx lab verifies that it labels the ISO preset's document tree with
@@ -3816,6 +3821,122 @@ export const CLDR_PLURALS_CATALOG_JSON = `{
   "clause_noun": "{ $n -> [one] { $n } пункт [few] { $n } пункта *[many] { $n } пунктов }"
 }`
 
+// The mixed-join vector (kaleidl/kaleidl-testsuite v0.1.7): the MN 112
+// "Hierarchical paths" style — the part labeller declares
+// hierarchical_separator " " and the clause template renders %h.
+export const MIXED_JOIN_PROFILE_YAML = `# Mixed ancestor join (MN 112 "Hierarchical paths"), in YAML (mn112/1).
+# Equivalent realization of mixed_join_label_style.lml (the SSOT).
+schema: mn112/1
+instances:
+- name: MixedJoinLabelStyle
+  type: LabelStyle
+  properties:
+    name: Mixed Join Label Style
+    definition: "A lettered-part scheme whose hierarchical path joins the part to its clause chain with a space and the chain's levels with dots."
+    labellers:
+    - id:part_labeller
+    - id:clause_labeller
+    sequences:
+    - ref: AlphaUpperNumericSequence
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: PartTemplate
+    - ref: ClauseTemplate
+    contexts:
+    - ref: DocumentContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for the lettered parts
+- name: PartTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    direction: ltr
+    definition: The lettered part label
+- name: ClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%h"
+    direction: ltr
+    definition: The clause label is the hierarchical path
+- name: PartLabeller
+  type: Labeller
+  properties:
+    id: part_labeller
+    sequence:
+      ref: AlphaUpperNumericSequence
+    context:
+      ref: DocumentContext
+    type: part
+    template:
+    - ref: PartTemplate
+    hierarchical_separator: " "
+    definition: Labeller for the lettered parts; the clause chain follows a space
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: clause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    parent:
+      ref: PartLabeller
+    type: clause
+    template:
+    - ref: ClauseTemplate
+    definition: Labeller for clauses within parts and within clauses
+`
+
+export const MIXED_JOIN_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "part",
+      "id": "part_a",
+      "children": [
+        {
+          "type": "clause",
+          "id": "a1",
+          "children": [
+            {
+              "type": "clause",
+              "id": "a1a"
+            },
+            {
+              "type": "clause",
+              "id": "a1b"
+            }
+          ]
+        },
+        {
+          "type": "clause",
+          "id": "a2"
+        }
+      ]
+    },
+    {
+      "type": "part",
+      "id": "part_b",
+      "children": [
+        {
+          "type": "clause",
+          "id": "b1"
+        },
+        {
+          "type": "clause",
+          "id": "b2"
+        }
+      ]
+    }
+  ]
+}
+`
+
 export const PRESETS: Preset[] = [
   {
     id: 'demo',
@@ -3915,5 +4036,17 @@ export const PRESETS: Preset[] = [
     profile: CLDR_PLURALS_PROFILE_YAML,
     tree: CLDR_PLURALS_TREE_JSON,
     vocabulary: CLDR_PLURALS_CATALOG_JSON,
+  },
+  {
+    id: 'mixed-join',
+    name: 'Mixed join',
+    description:
+      'The mixed ancestor join: a lettered part labeller declares ' +
+      'hierarchical_separator " " and the clause template renders the %h ' +
+      'hierarchical path — A, A 1, A 1.1, A 1.2, A 2, B, B 1, B 2. ' +
+      'The walk resolves 8 labels.',
+    profile: MIXED_JOIN_PROFILE_YAML,
+    tree: MIXED_JOIN_TREE_JSON,
+    vocabulary: '{}',
   },
 ]
