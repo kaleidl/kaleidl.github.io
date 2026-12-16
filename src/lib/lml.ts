@@ -1,11 +1,11 @@
 /**
  * LML (LutaML) profile loading for the playground — the textual MN 112
  * realization — through the sealed parsanol `lml` grammar artifact.
- * The parse-tree mapper is vendored from kaleidl/kaleidl-ts (src/lml.ts,
- * last re-synced against the 0.1.4 engine: profileFromLmlTree returns the
- * Profile class, matching kaleidl-engine.ts). The quoted-name header form
- * (Type "Name") captures names WITH quotes and is normalized here,
- * exactly as kaleidl-ts does.
+ * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@de73bf9
+ * (src/lml.ts; profileFromLmlTree returns the Profile class, matching
+ * kaleidl-engine.ts). The quoted-name header form (Type "Name")
+ * captures names WITH quotes and is normalized here, exactly as
+ * kaleidl-ts does.
  *
  * Provenance: parsanol/grammars grammars/lml.parg, artifact
  * sha256:2be6267c036caef844bb7abb7dd4f3d38613a9126647a1eb8c4b8cca4cfe2d4e,
@@ -34,6 +34,17 @@ function unquote(raw: string): string {
   return raw.slice(1, -1).replace(/\\(.)/g, '$1')
 }
 
+/**
+ * The items of a repetition site (the instance spine, `block`,
+ * `array`). The parslet shape law flattens a single iteration to the
+ * bare node and an empty repetition to null — normalize to a list.
+ */
+function items(node: any): any[] {
+  if (Array.isArray(node)) return node
+  if (node && typeof node === 'object') return [node]
+  return []
+}
+
 function mapValue(node: ValueNode): any {
   if ('string' in node) return unquote(node.string.value)
   if ('integer' in node) return Number(node.integer.value)
@@ -41,10 +52,10 @@ function mapValue(node: ValueNode): any {
   if ('ref' in node) return { ref: node.ref.symbol.value }
   if ('prose' in node)
     return node.prose.value.replace(/^[{ \n\r\t]+/, '').replace(/[}\s]+$/, '')
-  if ('array' in node) return node.array.map(mapValue)
+  if ('array' in node) return items(node.array).map(mapValue)
   if ('block' in node) {
     const out: Record<string, any> = {}
-    for (const entry of node.block) out[entry.attr.key.value] = mapValue(entry.attr as ValueNode)
+    for (const entry of items(node.block)) out[entry.attr.key.value] = mapValue(entry.attr as ValueNode)
     return out
   }
   throw new Error('unreachable LML value kind')
@@ -53,8 +64,7 @@ function mapValue(node: ValueNode): any {
 /** Map a parsanol `lml` parse tree to the Profile the engine consumes. */
 export function profileFromLmlTree(tree: any): Profile {
   const instances: Record<string, Instance> = {}
-  const nodes = Array.isArray(tree) ? tree : []
-  for (const node of nodes) {
+  for (const node of items(tree)) {
     const inst = node?.instance
     if (!inst) throw new Error('LML parse tree: expected an instance node')
     // The quoted-name header form (Type "Name") captures the name with
@@ -64,7 +74,7 @@ export function profileFromLmlTree(tree: any): Profile {
     const type = inst.type?.value
     if (!name || !type) throw new Error('LML parse tree: instance needs name and type')
     const properties: Record<string, any> = {}
-    for (const entry of inst.block ?? []) {
+    for (const entry of items(inst.block)) {
       const attr = entry?.attr
       if (!attr) continue
       properties[attr.key.value] = mapValue(attr as ValueNode)
