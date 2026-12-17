@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@88d0411488af611ad889422e35f98c136288f0db (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@30435972bfc5992fd67ef8a54e8a7f00f6b54a6b (src/index.ts) — the MN 112
  * labeling engine, browser-pure core. Do not edit here; re-vendor
  * from the runtime repo.
  */
@@ -203,6 +203,8 @@ export interface Label {
   position?: number;
   /** The model id of the labeller that produced this label. */
   labellerId?: string | null;
+  /** The id of the labeled content element (the gem's content_element). */
+  contentElement?: string | null;
 }
 
 // Error taxonomy mirroring Kaleidl::Error and its subclasses
@@ -1702,6 +1704,7 @@ export class Engine {
         // An explicit-numbered element takes no sequence position.
         position: entry.position ?? undefined,
         labellerId: ref(labeller, "id") || null,
+        contentElement: entry.element.id || null,
       };
       this._result.add(label, entry.element);
       if (entry.element.id) {
