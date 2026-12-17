@@ -167,7 +167,7 @@ const sections = [
     id: 'realizations',
     title: 'Two ways to write a profile',
     lead: `MN 112 allows a profile to be written two ways, and every runtime accepts both: the LutaML instance syntax, carried in .lml files, and YAML, carried under the schema key mn112/1. Both forms describe the same instances; the shared examples store each profile in both forms and hold runtimes to identical labels from either.`,
-    more: `The LML form states inheritance in the header of the instance block, and the YAML form states it as type and properties. The loader dispatches on the file extension, so you keep your profile in whichever form you maintain and the runtime reads the other without change.`,
+    more: `The LML form states inheritance in the header of the instance block (instance Name < Base, or Type "Name"), or in an isa Base; body statement, and the YAML form states it as type and properties. The loader dispatches on the file extension, so you keep your profile in whichever form you maintain and the runtime reads the other without change.`,
   },
 ]
 
