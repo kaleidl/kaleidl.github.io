@@ -2,7 +2,7 @@
  * The sealed parsanol `lml` grammar artifact, byte-exact as baked
  * by parsanol/grammars (grammar Lml, compiler 1.5.26, artifact
  * sha256:f393f86ee9962f2003d977998e49f38fbf42a6ead19712b0cf979c25fd1333a4).
- * Vendored from kaleidl/kaleidl-ts@0.1.2 src/lml-artifact.ts.
+ * Vendored from kaleidl/kaleidl-ts@f62d4b0 src/lml-artifact.ts.
  * The seal is a raw-byte digest, so this travels as a string —
  * re-vendor from parsanol/grammars on re-seal, never hand-edit.
  */
