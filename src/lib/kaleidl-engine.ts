@@ -1,13 +1,13 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@06203f3b56098e56abe028686f6855d5805ebd8b (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@2e70e1b0d803c75513ded13d353136c7755a934d (src/index.ts) — the MN 112
  * labeling engine, browser-pure core. Do not edit here; re-vendor
  * from the runtime repo.
  */
 /**
  * kaleidl — MN 112 labeling engine (TypeScript port of the Ruby kaleidl
- * reference). Conformance contract: metanorma/ladl-testsuite.
+ * reference). Conformance contract: kaleidl/kaleidl-testsuite.
  *
- * Faithful port of Ladl::Runtime::Engine: the element's label resolves
+ * Faithful port of Kaleidl::Runtime::Engine: the element's label resolves
  * through the association chain (declared context first, then ancestors
  * nearest-first; contexts that bind no labeller for the type are
  * skipped — they scope but do not label), counters are scoped by the
