@@ -648,11 +648,13 @@ const toc = [
         profile has a second, textual form: LML, the
         LutaML instance syntax shown in the{' '}
         <a href="/labels/spec#realizations" class="text-facet-cyan hover:underline">two profile forms section</a>{' '}
-        of the specification page. The Ruby engine reads both
-        forms, and the TypeScript engine behind this site does too: the{' '}
+        of the specification page. Every runtime reads both
+        forms, and the LML grammar accepts both header spellings — the
+        angle-bracket inheritance and the quoted-name header — plus the
+        isa body statement. The{' '}
         <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
         accepts LML profiles, parsed in the browser by a WebAssembly
-        parser that loads on first use. Write profiles as YAML or LML,
+        parser built on the same sealed grammar. Write profiles as YAML or LML,
         run them in the playground, and read the full specification on the
         specification page.
       </p>
