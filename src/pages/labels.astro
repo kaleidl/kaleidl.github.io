@@ -350,7 +350,11 @@ const lmlExcerpt = [
         to entry, ordered-list ladders four levels deep, and the full sequence
         battery. Every Kaleidl runtime is checked against those examples
         automatically on every change, so the labels come out exactly
-        identical on every platform.
+        identical on every platform. A seeded differential fuzzer also
+        generates fresh profiles and documents and diffs the six runtime
+        rows pairwise — the pure-Ruby reference, Python native and pure,
+        Rust, TypeScript and the native Ruby runtime — so a disagreement is
+        caught before release.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         The{' '}
