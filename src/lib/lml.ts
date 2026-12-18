@@ -1,14 +1,14 @@
 /**
  * LML (LutaML) profile loading for the playground — the textual MN 112
  * realization — through the sealed parsanol `lml` grammar artifact.
- * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@f62d4b0
+ * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@db21cec
  * (src/lml.ts; profileFromLmlTree returns the Profile class, matching
  * kaleidl-engine.ts). The quoted-name header form (Type "Name")
  * captures names WITH quotes and is normalized here, exactly as
  * kaleidl-ts does.
  *
  * Provenance: parsanol/grammars grammars/lml.parg, artifact
- * sha256:f393f86ee9962f2003d977998e49f38fbf42a6ead19712b0cf979c25fd1333a4,
+ * sha256:372daf421d08a663a0e987578ef1c80b8b0f44b7553a119aa27f568b7f89c583,
  * compiled with parsanol 1.5.26. Re-vendor from parsanol/grammars when
  * its seal changes — never hand-edit the artifact.
  */
@@ -16,7 +16,7 @@ import { LML_ARTIFACT } from './lml-artifact'
 import { ParseError, Profile, validateProfileEntries, type Instance } from './kaleidl-engine'
 
 export { LML_ARTIFACT } from "./lml-artifact.js";
-export const LML_ARTIFACT_CHECKSUM = "sha256:f393f86ee9962f2003d977998e49f38fbf42a6ead19712b0cf979c25fd1333a4";
+export const LML_ARTIFACT_CHECKSUM = "sha256:372daf421d08a663a0e987578ef1c80b8b0f44b7553a119aa27f568b7f89c583";
 
 type Span = { value: string };
 type ValueNode =
