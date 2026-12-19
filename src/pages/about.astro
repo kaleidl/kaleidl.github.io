@@ -8,7 +8,7 @@ const timeline = [
   },
   {
     when: 'the specification',
-    body: `Kaleidl implements MN 112 ([the published specification](https://metanorma.github.io/docs/documents/112/document.html)) for document labeling: the Label Auto-assignment Definition Language, or LADL. It turns a labeling scheme — which clauses get numbers, how the clauses of Annex A read A.1 and A.2, when a lone note stays simply NOTE — into a small profile. The engine walks your document and computes every label and every cross-reference from it.`,
+    body: `Kaleidl implements MN 112 (<a href="https://metanorma.github.io/docs/documents/112/document.html" class="text-facet-cyan hover:underline">the published specification</a>) for document labeling: the Label Auto-assignment Definition Language, or LADL. It turns a labeling scheme — which clauses get numbers, how the clauses of Annex A read A.1 and A.2, when a lone note stays simply NOTE — into a small profile. The engine walks your document and computes every label and every cross-reference from it.`,
   },
   {
     when: 'the four platforms',
@@ -33,7 +33,7 @@ const timeline = [
     {timeline.map((t) => (
       <div>
         <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">{t.when}</p>
-        <p class="mt-2 leading-relaxed text-chalk-soft" set:html={t.body.replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
+        <p class="mt-2 leading-relaxed text-chalk-soft break-words" set:html={t.body.replace(/`(.+?)`/g, '<code class="font-mono text-[0.85em] text-facet-amber">$1</code>')} />
       </div>
     ))}
     <div class="border border-rule rounded-md p-6 bg-bench-panel">
