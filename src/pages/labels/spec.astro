@@ -36,12 +36,12 @@ const lmlPane = (src: string) => src.split('\n').map((line) => {
   return out
 }).join('\n')
 
-/* The normative LML grammar, copied unchanged from parsanol/grammars
-   (the compiled artifact's checksum is asserted in the section below).
-   Read at build time from public/ so the served download and the
-   rendered copy are the same bytes. */
+/* The normative LML grammar (the parsanol/grammars `ladl` flavor), copied
+   unchanged from parsanol/grammars (the compiled artifact's checksum is
+   asserted in the section below). Read at build time from public/ so the
+   served download and the rendered copy are the same bytes. */
 import { readFileSync } from 'node:fs'
-const grammarSource = readFileSync('public/grammars/lml.parg', 'utf8')
+const grammarSource = readFileSync('public/grammars/ladl.parg', 'utf8')
 
 const pargPane = (src: string) => src.split('\n').map((line) => {
   const t = line.trim()
@@ -1360,13 +1360,13 @@ const toc = [
         source the grammar file every runtime embeds is compiled from. The
         document below is copied unchanged from{' '}
         <a href="https://github.com/parsanol/grammars" class="text-facet-cyan hover:underline">parsanol/grammars</a>{' '}
-        (<code class="font-mono text-[0.85em] text-facet-amber">grammars/lml.parg</code>, grammar{' '}
-        <code class="font-mono text-[0.85em] text-facet-amber">Lml</code> version 1.0.0, edition 2, at commit{' '}
-        <code class="font-mono text-[0.85em] text-facet-amber">1fa2680</code>); the compiled artifact it seals carries checksum{' '}
-        <code class="font-mono text-[0.85em] text-facet-amber">sha256:7d625758…120</code>{' '}
-        (compiler 1.5.26) — the same checksum embedded in the Ruby, TypeScript, Rust and
+        (<code class="font-mono text-[0.85em] text-facet-amber">grammars/ladl.parg</code>, grammar{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">Ladl</code> version 1.0.0, edition 2, at commit{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">3325643</code>); the compiled artifact it seals carries checksum{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">sha256:96883b51…479</code>{' '}
+        (compiler 1.8.18.2) — the same checksum embedded in the Ruby, TypeScript, Rust and
         Python runtimes. The raw file is served at{' '}
-        <a href="/grammars/lml.parg" class="text-facet-cyan hover:underline">/grammars/lml.parg</a>.
+        <a href="/grammars/ladl.parg" class="text-facet-cyan hover:underline">/grammars/ladl.parg</a>.
         A generated EBNF rendering of the same rules is tracked in{' '}
         <a href="https://github.com/parsanol/parsanol-rs/issues/902" class="text-facet-cyan hover:underline">parsanol-rs#902</a>.
       </p>
