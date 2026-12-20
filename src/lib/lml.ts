@@ -1,30 +1,32 @@
 /**
  * LML (LutaML) profile loading for the playground — the textual MN 112
- * realization — through the sealed parsanol `lml` grammar artifact.
- * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@d1fdd29
+ * realization — through the sealed parsanol `ladl` grammar artifact.
+ * The parse-tree mapper is vendored from kaleidl/kaleidl-ts
  * (src/lml.ts; profileFromLmlTree returns the Profile class, matching
  * kaleidl-engine.ts). The quoted-name header form (Type "Name")
  * captures names WITH quotes and is normalized here, exactly as
  * kaleidl-ts does.
  *
- * Provenance: parsanol/grammars grammars/lml.parg, artifact
- * sha256:7d625758c84aee2c7357db189153961b60463e6bbb96d52124f1c88cf4883120,
- * compiled with parsanol 1.5.26. Re-vendor from parsanol/grammars when
+ * Provenance: parsanol/grammars grammars/ladl.parg (the `ladl` flavor,
+ * the MN 112 LADL labeling-profile realization), artifact
+ * sha256:96883b51d784aafc914a7cc1cfe0e5635382946a8ad27c972eb4370e5cb1d479,
+ * compiled with parsanol 1.8.18.2. Re-vendor from parsanol/grammars when
  * its seal changes — never hand-edit the artifact.
  */
 import { LML_ARTIFACT } from './lml-artifact'
 import { ParseError, Profile, validateProfileEntries, type Instance } from './kaleidl-engine'
 
 export { LML_ARTIFACT } from "./lml-artifact.js";
-export const LML_ARTIFACT_CHECKSUM = "sha256:7d625758c84aee2c7357db189153961b60463e6bbb96d52124f1c88cf4883120";
+export const LML_ARTIFACT_CHECKSUM = "sha256:96883b51d784aafc914a7cc1cfe0e5635382946a8ad27c972eb4370e5cb1d479";
 
 type Span = { value: string };
+type ProseNode = { value?: string; definition_text?: Span };
 type ValueNode =
   | { string: Span }
   | { integer: Span }
   | { symbol: Span }
   | { ref: { symbol: Span } }
-  | { prose: Span }
+  | { prose: ProseNode }
   | { array: ValueNode[] }
   | { block: AttrNode[] };
 type AttrNode = { attr: { key: Span } & ValueNode };
@@ -49,11 +51,24 @@ function mapValue(node: ValueNode): any {
   if ("integer" in node) return Number(node.integer.value);
   if ("symbol" in node) return { ref: node.symbol.value };
   if ("ref" in node) return { ref: node.ref.symbol.value };
-  if ("prose" in node) return node.prose.value.replace(/^[{ \n\r\t]+/, "").replace(/[}\s]+$/, "");
-  if ("array" in node) return items(node.array).map(mapValue);
+  if ("prose" in node) {
+    // The `ladl` artifact captures the body as `definition_text` inside the
+    // `prose` node; the older `lml` seal carried the braced span directly.
+    const prose = node.prose;
+    const raw = typeof prose.value === "string" ? prose.value : prose.definition_text?.value ?? "";
+    return raw.replace(/^[{ \n\r\t]+/, "").replace(/[}\s]+$/, "");
+  }
+  if ("array" in node) {
+    return items(node.array)
+      .filter((item: any) => !item?.comment_line)
+      .map((item: any) => mapValue(item));
+  }
   if ("block" in node) {
     const out: Record<string, any> = {};
-    for (const entry of items(node.block)) out[entry.attr.key.value] = mapValue(entry.attr as ValueNode);
+    for (const entry of items(node.block)) {
+      if (!entry?.attr) continue;
+      out[entry.attr.key.value] = mapValue(entry.attr as ValueNode);
+    }
     return out;
   }
   throw new Error("unreachable LML value kind");
@@ -64,7 +79,12 @@ export function profileFromLmlTree(tree: any): Profile {
   const entries: { name: string; type: string; properties: Record<string, any> }[] = [];
   for (const node of items(tree)) {
     const inst = node?.instance;
-    if (!inst) throw new ParseError("LML parse tree: expected an instance node");
+    if (!inst) {
+      // Comments are captured by the `ladl` artifact wherever `sp` appears;
+      // skip them at the instance spine.
+      if (node?.comment_line) continue;
+      throw new ParseError("LML parse tree: expected an instance node");
+    }
     // The quoted-name header form (Type "Name") captures the name with
     // its quotes; normalize to the bare identifier.
     const rawName = inst.name?.value ?? "";

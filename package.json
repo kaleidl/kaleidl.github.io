@@ -21,7 +21,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.14",
     "js-yaml": "^4.1.0",
-    "parsanol": "^1.5.36",
+    "parsanol": "^1.8.180",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.47",
     "rhoella": "^0.3.0"

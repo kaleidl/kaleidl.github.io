@@ -1,0 +1,158 @@
+# LADL: the Label Auto-assignment Definition Language (MN 112) labeling-profile
+# realization — LML, the LutaML textual realization — the kaleidl fleet's
+# source format. A document is a stream
+# of typed instances with the MN 112 header forms — `instance Name < Type
+# { }` (the LADL worked profile) and `Type "Name" { }` (the spec-annex
+# style) — or the lutaml-lml body form `{ isa Type; ... }`; all bind
+# {name, type}. Attributes
+# take five value shapes: quoted strings (label words carry {key}
+# tokens and %n placeholders as plain string content), integers, bare
+# symbol references (built-in sequences, sibling instances), arrays of
+# strings and symbols (trailing comma allowed), and inline attribute
+# blocks (conditional templates: condition = { type = ... threshold = 1 }).
+# Two attribute shorthands bind without "=": a prose definition block
+# (`definition { free text with * bullets }`) and a one-line string
+# (`definition "..."`). "//" comments run to end of line and are legal
+# wherever whitespace is. Instances may appear in any order; an empty
+# document parses.
+#
+# Dialect notes: names are [A-Za-z0-9_] runs (instance names, types,
+# keys, symbols share the class — the integer rule wins on ordered
+# choice); strings are single-line with backslash escapes; braces
+# balance recursively inside prose blocks; CRLF is tolerated as
+# whitespace. Parsed but not validated: cross-references between
+# instances (a name may reference an instance defined anywhere or a
+# host-declared built-in sequence).
+
+grammar Ladl version "1.0.0" edition 2 {
+  ## sp = whitespace and comments — legal between all tokens.
+  sp = *( %x20 / %x09 / %x0D / %x0A / comment )
+
+  ## lml = sp [instance *(sp instance)] sp — the whole document.
+  ## Repetitions over capturing rules use the separated form
+  ## ([ x *(sp x) ]); a bare repetition of a dict-producing rule
+  ## trips the native VM's subtree merge.
+  lml = sp [ instance *( sp instance ) ] sp
+
+  ## instance = a typed profile instance with a block body: `instance Name
+  ## < Type` (the LADL worked profile), `Type "Name"` (the spec-annex
+  ## style), or a header without its type and an `isa Type;` body
+  ## statement (the lutaml-lml spelling). All bind {name, type}.
+  instance = ( ( %i"instance" sp instance_name sp "<" sp type_name / %i"instance" sp instance_quoted_name / %i"instance" sp instance_name / type_name sp instance_quoted_name / instance_name ) sp attr_block ) as instance
+
+  ## attr_block = the { ... } body of an instance: attributes and comments.
+  attr_block = ( "{" sp [ attr_item *( sp attr_item ) ] sp "}" ) as block
+  ## attr_item = an attribute, or an `isa Type;` body statement.
+  attr_item = attr / isa_stmt
+  ## isa_stmt = `isa Type;` — the lutaml-lml inheritance body statement.
+  isa_stmt = ( %i"isa" sp type_name [ sp ";" ] ) as isa
+
+  ## attr = key = value, or the `definition` shorthand (prose block /
+  ## one-line string).
+  attr = ( definition_key sp attr_shorthand / key sp attr_eq ) as attr
+  ## definition_key = the `definition` attribute key in the shorthand form.
+  definition_key = ( "definition" ) as key
+  ## attr_eq = the = value half of an attribute.
+  attr_eq = "=" sp value
+  ## shorthand without "=": a prose block or a one-line string (definition only)
+  attr_shorthand = prose_block / string
+
+  ## value = string / integer / array / inline block / reference /
+  ## symbol reference.
+  value = string / integer / array / inline_block / reference / symbol
+  ## reference = the explicit reference form ref:(Name) used by the
+  ## spec-annex style (bound as ref); whitespace and comments may
+  ## separate the tokens.
+  reference = ( "ref" sp ":" sp "(" sp symbol sp ")" ) as ref
+  ## inline_block = a nested attribute block as a value (conditional templates).
+  inline_block = ( "{" sp [ attr *( sp attr ) ] sp "}" ) as block
+
+  ## array = comma-separated strings and symbols; a trailing comma is legal.
+  array = ( "[" sp [ item *( sp "," sp item ) ] sp [ "," ] sp "]" ) as array
+  ## item = one array element: a string, a reference, an integer, or a
+  ## symbol reference.
+  item = string / reference / integer / symbol
+
+  ## prose = free text with balanced braces (definition blocks,
+  ## bullet lists); nests so {key} tokens cannot terminate the block.
+  ## The body between the braces is captured as definition_text; the
+  ## braces stay literal terminals (token captures for the lite tier).
+  prose_block = ( "{" [ ( prose ) as definition_text ] sp "}" ) as prose
+  ## prose = free text with balanced braces (definition bodies).
+  prose = *( prose_nested / ( !"{" !"}" %x20-10FFFF / %x09 / %x0D / %x0A ) )
+  ## prose_nested = a brace-nested span inside prose ({key} tokens cannot close a block).
+  ## Hex atoms (not literal braces) keep the nested span inside definition_text.
+  prose_nested = %x7B prose sp %x7D
+
+  ## key = an attribute name.
+  key = ( 1*name_char ) as key
+  ## instance_name = the declaring name of an instance (bound as name).
+  instance_name = ( 1*name_char ) as name
+  ## instance_quoted_name = the quoted declaring name in the Type "Name"
+  ## header form (bound as name, same capture as the keyword form).
+  instance_quoted_name = ( %x22 string_body %x22 ) as name
+  ## type_name = the supertype after <, or the leading type of the
+  ## Type "Name" header form (bound as type).
+  type_name = ( 1*name_char ) as type
+  ## symbol = a bare reference to a sibling instance or a built-in sequence.
+  symbol = ( 1*name_char ) as symbol
+  ## integer = a bare integer (condition thresholds, negative increments).
+  ## The minus is a hex atom so the whole integer stays one capture.
+  integer = ( [ %x2D ] 1*%x30-39 ) as integer
+
+  ## string = a single-line double-quoted string with backslash escapes.
+  string = ( %x22 string_body %x22 ) as string
+  ## string_body = the string character run (shared by string and the
+  ## quoted instance-name header form).
+  string_body = *( %x20-21 / %x23-5B / %x5D-10FFFF / %x5C ( %x22 / %x5C / %x2F / %x62 / %x66 / %x6E / %x72 / %x74 / ( %x75 4*( %x30-39 / %x41-46 / %x61-66 ) ) ) )
+
+  ## comment = // to end of line, consuming the terminator.
+  ## The whole comment (without the newline) is captured as comment_line;
+  ## the hex atoms keep the prefix out of the literal-terminal captures.
+  comment = ( %x2F.2F *( %x20-10FFFF ) ) as comment_line [ %x0A ]
+
+  ## name_char = the shared identifier class: A-Z a-z 0-9 _.
+  name_char = %x41-5A / %x61-7A / %x30-39 / %x5F
+
+  entry main: lml
+
+  test {
+    accept "instance A < LabelStyle {\n}"
+    accept "instance A < LabelStyle {\n  name = \"A\"\n}"
+    accept "instance A < LabelStyle {\n  pattern = \"{clause} %n\"\n}"
+    accept "instance A < LabelTemplate {\n  pattern = \"%pn.%n\"\n  definition \"one-line string shorthand\"\n}"
+    accept "instance A < LabelTemplate {\n  definition = \"ordinary assignment\"\n}"
+    reject "instance A < LabelTemplate {\n  name \"shorthand outside definition\"\n}"
+    reject "instance A < LabelTemplate {\n  name { shorthand outside definition }\n}"
+    accept "instance A < LabelTemplate {\n  definition {\n    free prose with\n    * bullets\n  }\n}"
+    accept "instance A < Labeller {\n  condition = {\n    type = \"element_count_gt\"\n    threshold = 1\n  }\n}"
+    accept "instance A < Labeller {\n  condition = {\n    type = \"element_count_gt\"\n    threshold = -1\n  }\n}"
+    accept "instance A < LabelStyle {\n  values = [1, -2]\n}"
+    reject "instance A < LabelStyle {\n  values = [1abc, B]\n}"
+    reject "instance A < LabelStyle {\n  values = [-]\n}"
+    accept "instance A < Labeller {\n  x = ref : (X)\n}"
+    accept "instance A < Labeller {\n  x = ref: // c\n  (X)\n}"
+    accept "instance A < NumericSequence {\n  definition = \"descending\"\n  increment = -1\n}"
+    reject "instance A < NumericSequence {\n  increment = -\n}"
+    accept "instance A < LabelStyle {\n  sequences = [\n    DecimalNumericSequence,\n    AlphaUpperNumericSequence,\n  ]\n}"
+    accept "instance A < LabelStyle {\n  labellers = [\n    \"id:clause_labeller\",\n    \"id:annex_labeller\"\n  ]\n}"
+    accept "// leading comment\ninstance A < LabelContext {\n  parent = B // trailing comment\n}"
+    accept "instance A < LabelContext {\n  name = \"document\"\n  definition {\n    top context\n  }\n}\n\ninstance B < LabelContext {\n  parent = A\n}"
+    accept "instance AnnexLabeller < Labeller {\n  template = [NoteSingleLabelTemplate, NoteMultipleLabelTemplate]\n  global_template = [NoteSingleGlobalLabelTemplate, NoteMultipleGlobalLabelTemplate]\n}"
+    accept ""
+    accept "LabelStyle \"ISOIECLabelStyle\" {\n  name = \"ISO/IEC Label Style\"\n}"
+    accept "LabelContext \"DocumentContext\" {\n  name = \"document\"\n}\n\nLabelTemplate \"ClauseLabelTemplate\" {\n  pattern = \"{clause} %n\"\n}"
+    accept "LabelStyle \"S\" {\n  sequences = [\n    ref:(DecimalNumericSequence),\n    ref:(AlphaUpperNumericSequence)\n  ]\n}"
+    accept "instance \"S\" { isa LabelStyle; name = \"S\" }"
+    accept "instance S { isa LabelStyle; name = \"S\" }"
+    accept "instance S { isa LabelStyle\n  name = \"S\"\n}"
+    accept "LabelStyle { isa LabelStyle; name = \"S\" }"
+    reject "instance \"S\" { isa ; }"
+    reject "instance A LabelStyle {\n}"
+    reject "instance A < LabelStyle {\n  name =\n}"
+    reject "instance A < LabelStyle {\n  = \"value\"\n}"
+    reject "stray text"
+    reject "instance A < LabelStyle {\n  name = \"unterminated\n}"
+    reject "instance A < LabelStyle {\n  condition = {\n    threshold = 1\n"
+  }
+}
