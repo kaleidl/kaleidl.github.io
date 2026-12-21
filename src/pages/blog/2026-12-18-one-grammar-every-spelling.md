@@ -61,3 +61,7 @@ with its checksum and the full grammar source. The [labels
 page](/labels#realizations) describes the two profile realizations, and the
 [playground](/playground) parses LML in the browser with the same sealed
 artifact.
+
+**Update (2026-12-20):** the grammar now lives in `parsanol/grammars` as
+`grammars/ladl.parg`, grammar `Ladl` — see the [0.1.22 / 0.1.24 release
+post](/blog/2026-12-20-kaleidl-0-1-22-ladl-grammar-typed-ruby-api).
