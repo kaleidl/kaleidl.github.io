@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl's shared builtins SSOT: one definition, every runtime"
 date: 2026-12-18
+image: /og/blog/2026-12-18-one-definition-every-runtime.png
 description: "Thirty-four sequences, their format rules and the default English vocabulary live in one shared builtins.json — loaded by every runtime, tied to the schema, and verified across six runtime rows."
 authors:
   - Kaleidl Team

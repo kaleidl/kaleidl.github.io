@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "LADL vs. document numbering in Word and LaTeX"
 date: 2026-12-21
+image: /og/blog/2026-12-21-ladl-vs-word-and-latex-counters.png
 description: "In Word and LaTeX a labeling scheme is code — fields, counters and macros scattered through the document. LADL makes the scheme data: one profile declares how a document family counts, and an engine computes every label and cross-reference from it."
 authors:
   - Kaleidl Team

@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "How Kaleidl is tested: 18 vector sets, 6 runtime rows, a seeded fuzzer"
 date: 2026-12-21
+image: /og/blog/2026-12-21-how-kaleidl-is-tested.png
 description: "The claim behind Kaleidl is that the same profile gives the same labels in every runtime. Here is the machinery that makes the claim checkable: the shared vector corpus, realization equivalence, cross-runtime parity, differential fuzzing and the supply chain."
 authors:
   - Kaleidl Team

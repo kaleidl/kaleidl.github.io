@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: Kaleidl 0.1.11 — one engine, every platform
 date: 2026-12-10
+image: /og/blog/2026-12-10-kaleidl-0-1-11-every-platform.png
 description: The kaleidl engine now ships natively in four languages — gem install kaleidl, pip install kaleidl, cargo add kaleidl, npm install kaleidl — with prebuilt packages on every major platform.
 authors:
   - Kaleidl Team

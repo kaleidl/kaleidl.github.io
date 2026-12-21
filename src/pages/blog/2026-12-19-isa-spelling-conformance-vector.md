@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl's LML conformance vector: the isa spelling is pinned"
 date: 2026-12-19
+image: /og/blog/2026-12-19-isa-spelling-conformance-vector.png
 description: "The unified grammar's isa body-statement form now has its own conformance profile — the ISO/IEC style rewritten in isa bodies, proven equivalent and label-identical to the golden tree."
 authors:
   - Kaleidl Team

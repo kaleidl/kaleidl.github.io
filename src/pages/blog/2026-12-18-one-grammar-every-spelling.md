@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl's LML profile syntax unifies: one grammar, every spelling"
 date: 2026-12-18
+image: /og/blog/2026-12-18-one-grammar-every-spelling.png
 description: "The MN 112 header forms and the lutaml-lml isa body statement now load through one sealed grammar in every runtime — with negative integers, definition-only shorthand, integer arrays and one parser contract."
 authors:
   - Kaleidl Team

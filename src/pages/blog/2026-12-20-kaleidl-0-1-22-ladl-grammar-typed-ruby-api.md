@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl 0.1.22 and 0.1.24 — the ladl grammar artifact and a typed Ruby API"
 date: 2026-12-20
+image: /og/blog/2026-12-20-kaleidl-0-1-22-ladl-grammar-typed-ruby-api.png
 description: "kaleidl-rs, kaleidl-py and kaleidl-ts 0.1.22 and kaleidl-ruby 0.1.24 re-vendor the sealed LML grammar artifact from the parsanol/grammars ladl flavor, and the Ruby runtime loads typed Profile and Instance objects, with Engine.label returning typed Labels."
 authors:
   - Kaleidl Team
