@@ -12559,7 +12559,7 @@ export const PRESETS: Preset[] = [
     name: 'Compact demo',
     description:
       'A miniature mn112/1 profile labels clauses, subclauses, annexes, ' +
-      'figures and conditional notes; the walk resolves nine labels.',
+      'figures and conditional notes; the walk resolves 9 labels.',
     profile: DEMO_PROFILE,
     profileLml: DEMO_PROFILE_LML,
     tree: DEMO_TREE,
@@ -12585,7 +12585,7 @@ export const PRESETS: Preset[] = [
     description:
       'The same profile loads a French vocabulary catalog, so label words ' +
       'resolve through Fluent patterns such as "Note { $n } à ' +
-      "l'article" + '" across every labeller.',
+      "l'article" + '" across every labeller; the walk resolves 40 labels.',
     profile: ISO_PROFILE_YAML,
     profileLml: ISO_PROFILE_LML,
     tree: ISO_TREE_JSON,
@@ -12641,7 +12641,7 @@ export const PRESETS: Preset[] = [
       'cardinal plural categories: the Fluent selector { $n -> [one] … ' +
       'пункт [few] … пункта *[many] … пунктов } gives 1 пункт, 2 пункта, ' +
       '5 пунктов — and 21 пункт again — across 22 clauses, with the ' +
-      '_locale entry selecting the rule table.',
+      '_locale entry selecting the rule table; the walk resolves 22 labels.',
     profile: CLDR_PLURALS_PROFILE_YAML,
     profileLml: CLDR_PLURALS_PROFILE_LML,
     tree: CLDR_PLURALS_TREE_JSON,
@@ -12653,8 +12653,8 @@ export const PRESETS: Preset[] = [
     description:
       'The mixed ancestor join: a lettered part labeller declares ' +
       'hierarchical_separator " " and the clause template renders the %h ' +
-      'hierarchical path — A, A 1, A 1.1, A 1.2, A 2, B, B 1, B 2. ' +
-      'The walk resolves 8 labels.',
+      'hierarchical path — A, A 1, A 1.1, A 1.2, A 2, B, B 1, B 2; ' +
+      'the walk resolves 8 labels.',
     profile: MIXED_JOIN_PROFILE_YAML,
     profileLml: MIXED_JOIN_PROFILE_LML,
     tree: MIXED_JOIN_TREE_JSON,
@@ -12667,7 +12667,7 @@ export const PRESETS: Preset[] = [
       'The MN 112 worked golden document through the iso_iec_label_style ' +
       'profile: clauses with subclauses, figures, tables, formulas, list ' +
       'items, notes, examples and annexes, with the ISO reference rule ' +
-      '(term word on first-level references only); 17 labels.',
+      '(term word on first-level references only); the walk resolves 17 labels.',
     profile: ISO_IEC_PROFILE_YAML,
     profileLml: ISO_IEC_PROFILE_LML,
     tree: ISO_IEC_TREE_JSON,
@@ -12678,8 +12678,8 @@ export const PRESETS: Preset[] = [
     name: 'LML isa syntax',
     description:
       'The ISO/IEC style written in the lutaml-lml form — instance "Name" ' +
-      '{ isa Type; ... } bodies — over the golden tree; the same 17 labels ' +
-      'as the ISO/IEC golden document.',
+      '{ isa Type; ... } bodies — over the golden tree; the walk resolves 17 ' +
+      'labels — the same as the ISO/IEC golden document.',
     profile: ISA_SYNTAX_PROFILE_YAML,
     profileLml: ISA_SYNTAX_PROFILE_LML,
     tree: ISO_IEC_TREE_JSON,

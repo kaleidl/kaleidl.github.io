@@ -13,6 +13,7 @@ import {
 } from '../lib/kaleidl-engine'
 import { ensureLmlParser, loadLml } from '../lib/lml'
 import { profileToLml } from '../lib/lml-writer'
+import { profileRecipes, type ProfileRecipe } from '../lib/profile-recipes'
 import { PRESETS, type Preset } from '../lib/presets'
 import { TEMPLATES } from '../lib/templates'
 import {
@@ -73,6 +74,7 @@ interface Result {
   view: ViewRow[]
   failure: Failure | null
   count: number
+  profileSummary: string
 }
 
 type Format = 'yaml' | 'lml'
@@ -132,6 +134,8 @@ const notice = ref<string | null>(null)
 const syntaxHint = ref<string | null>(null)
 const shareStatus = ref<string | null>(null)
 const copiedPane = ref<string | null>(null)
+const recipeLang = ref<ProfileRecipe['id']>('ruby')
+const copiedRecipe = ref(false)
 
 function realizationOf(source: Preset, format: Format): string | null {
   return format === 'lml' ? source.profileLml ?? null : source.profile
@@ -477,6 +481,22 @@ async function copyPane(which: 'profile' | 'tree' | 'vocabulary') {
   }
 }
 
+const recipes = computed(() => profileRecipes(profileText.value, profileFormat.value))
+const activeRecipe = computed(
+  () => recipes.value.find((recipe) => recipe.id === recipeLang.value) ?? recipes.value[0],
+)
+
+async function copyRecipe() {
+  if (!activeRecipe.value) return
+  const copied = await copyToClipboard(activeRecipe.value.code)
+  copiedRecipe.value = copied
+  if (copied && typeof window !== 'undefined') {
+    window.setTimeout(() => {
+      copiedRecipe.value = false
+    }, 1500)
+  }
+}
+
 function prettyTree() {
   try {
     treeText.value = JSON.stringify(JSON.parse(treeText.value), null, 2) + '\n'
@@ -586,7 +606,25 @@ function labelWithProfile(profile: Profile, treeJson: string, vocabJson: string)
     rows.push({ id, type: types.get(id) ?? '', value: label.value, reference: label.reference })
   }
   flattenView(tree, 0, engine.labels, view)
-  return { rows, view, failure: null, count: rows.length }
+  const order = [
+    'LabelStyle', 'LabelContext', 'Labeller', 'LabelTemplate',
+    'NumericSequence', 'CharacterSequence', 'ContentElement', 'Label',
+  ]
+  const counts = new Map<string, number>()
+  for (const instance of Object.values(profile.instances)) {
+    counts.set(instance.type, (counts.get(instance.type) ?? 0) + 1)
+  }
+  const parts = [...counts.entries()]
+    .sort((a, b) => {
+      const ia = order.indexOf(a[0])
+      const ib = order.indexOf(b[0])
+      if (ia !== -1 || ib !== -1) return (ia === -1 ? order.length : ia) - (ib === -1 ? order.length : ib)
+      return a[0].localeCompare(b[0])
+    })
+    .map(([type, n]) => `${n} ${type}${n === 1 ? '' : 's'}`)
+  const total = Object.keys(profile.instances).length
+  const profileSummary = `${total} instance${total === 1 ? '' : 's'} — ${parts.join(', ')}`
+  return { rows, view, failure: null, count: rows.length, profileSummary }
 }
 
 /* YAML profiles parse in-process, synchronously. */
@@ -597,7 +635,7 @@ const result = computed<Result>(() => {
   try {
     return labelWithProfile(loadProfile(profileText.value), treeText.value, vocabText.value)
   } catch (e) {
-    return { rows: [], view: [], failure: failureOf(e), count: 0 }
+    return { rows: [], view: [], failure: failureOf(e), count: 0, profileSummary: '' }
   }
 })
 
@@ -605,7 +643,7 @@ const result = computed<Result>(() => {
    first LML activation; afterwards every edit re-parses on the loaded
    runtime. Errors — parser load or LML parse — surface through the
    same failure display as the YAML path. */
-const lmlResult = ref<Result>({ rows: [], view: [], failure: null, count: 0 })
+const lmlResult = ref<Result>({ rows: [], view: [], failure: null, count: 0, profileSummary: '' })
 
 let lmlRun = 0
 watch([profileFormat, profileText, treeText, vocabText], async ([format]) => {
@@ -622,7 +660,7 @@ watch([profileFormat, profileText, treeText, vocabText], async ([format]) => {
   } catch (e) {
     if (parserState.value !== 'ready') parserState.value = 'idle'
     if (run === lmlRun) {
-      lmlResult.value = { rows: [], view: [], failure: failureOf(e), count: 0 }
+      lmlResult.value = { rows: [], view: [], failure: failureOf(e), count: 0, profileSummary: '' }
     }
   }
 })
@@ -945,6 +983,9 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
           use and is cached for the session.
         </p>
         <template v-else>
+          <p v-if="display.profileSummary" class="font-mono text-xs text-chalk-soft leading-relaxed px-1">
+            {{ display.profileSummary }}
+          </p>
           <div>
             <div class="flex items-baseline justify-between px-1">
               <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Labels</span>
@@ -1008,6 +1049,37 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
           Ruby reference. The label column carries the element's local value;
           the reference column carries the global cross-reference form.
         </p>
+        <details class="rounded-md border border-rule bg-bench-panel p-4">
+          <summary class="font-mono text-xs uppercase tracking-widest text-chalk-soft cursor-pointer">Use this profile</summary>
+          <p class="mt-2 text-xs text-chalk-soft leading-relaxed">
+            The current profile pane written into a starter program for your
+            language — copy it, then replace the document tree with your own.
+          </p>
+          <div class="mt-3 flex flex-wrap gap-1" role="group" aria-label="Snippet language">
+            <button
+              v-for="recipe in recipes"
+              :key="recipe.id"
+              type="button"
+              :aria-pressed="recipeLang === recipe.id"
+              class="px-2.5 py-1 rounded border font-mono text-xs transition-colors"
+              :class="recipeLang === recipe.id
+                ? 'border-facet-cyan text-facet-cyan bg-bench-deep'
+                : 'border-rule text-chalk-soft hover:text-chalk'"
+              @click="recipeLang = recipe.id"
+            >{{ recipe.label }}</button>
+          </div>
+          <div class="code-pane rounded-md p-4 overflow-x-auto mt-2">
+            <pre class="whitespace-pre">{{ activeRecipe?.code }}</pre>
+          </div>
+          <div class="mt-2 flex flex-wrap items-start justify-between gap-2">
+            <p class="text-xs text-chalk-soft leading-relaxed max-w-md">{{ activeRecipe?.note }}</p>
+            <button
+              type="button"
+              @click="copyRecipe"
+              class="px-2 py-0.5 rounded border border-rule font-mono text-[10px] text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+            >{{ copiedRecipe ? 'copied' : 'copy snippet' }}</button>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -1016,8 +1088,9 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
       <h2 class="display text-lg">Sequence explorer</h2>
       <p class="mt-2 max-w-3xl text-sm text-chalk-soft leading-relaxed">
         Every LADL-compliant runtime carries thirty-four built-in sequences —
-        the fifteen the published MN 112 enumerates and the fourteen its
-        amendments added. The chips list positions 1 through 12 of each
+        the fifteen the published MN 112 enumerates, the fifteen its
+        amendments added, and the four national-standards character sequences.
+        The chips list positions 1 through 12 of each
         sequence, rendered by the engine's formatters from the built-in
         specifications, so the actual values stand next to their names.
       </p>
