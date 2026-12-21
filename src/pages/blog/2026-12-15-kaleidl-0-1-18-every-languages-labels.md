@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl 0.1.18 — every language's labels"
 date: 2026-12-15
+image: /og/blog/2026-12-15-kaleidl-0-1-18-every-languages-labels.png
 description: "Label catalogs resolve as Fluent messages through rhoella, CLDR cardinal plural categories pick the right form in every locale, the sequence registry grows to thirty-four built-ins — and profile errors refuse instead of falling back."
 authors:
   - Kaleidl Team

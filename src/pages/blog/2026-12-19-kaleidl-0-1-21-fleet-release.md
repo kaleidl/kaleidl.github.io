@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl 0.1.21 — the parent-separator tranche ships fleet-wide"
 date: 2026-12-19
+image: /og/blog/2026-12-19-kaleidl-0-1-21-fleet-release.png
 description: "kaleidl-rs, kaleidl-py and kaleidl-ts 0.1.21 are live on crates.io, PyPI and npm; kaleidl-testsuite v0.1.9 adds the isa-syntax conformance profile; kaleidl-ruby 0.1.23 supersedes pure-Ruby 0.1.22 on RubyGems."
 authors:
   - Kaleidl Team

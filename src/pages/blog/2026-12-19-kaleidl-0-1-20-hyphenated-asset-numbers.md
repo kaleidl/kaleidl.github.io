@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl 0.1.20 — hyphenated asset numbers"
 date: 2026-12-19
+image: /og/blog/2026-12-19-kaleidl-0-1-20-hyphenated-asset-numbers.png
 description: "Labeller.parent_separator joins figures and subfigures with a hyphen (1-1, 1-1-1) while clause levels stay dotted — new in the core, testsuite v0.1.8 and every runtime."
 authors:
   - Kaleidl Team

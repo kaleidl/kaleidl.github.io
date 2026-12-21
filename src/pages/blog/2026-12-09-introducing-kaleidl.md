@@ -1,6 +1,7 @@
 ---
 layout: ../../layouts/BlogPostLayout.astro
 date: 2026-12-09
+image: /og/blog/2026-12-09-introducing-kaleidl.png
 authors:
   - Kaleidl Team
 title: "One profile, every label: LADL and Kaleidl"

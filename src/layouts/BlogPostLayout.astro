@@ -19,6 +19,7 @@ const dateStr =
     ? frontmatter.date.toISOString().slice(0, 10)
     : String(frontmatter.date).slice(0, 10)
 const canonical = new URL(Astro.url.pathname, Astro.site).toString()
+const image = new URL(frontmatter.image ?? '/og.png', Astro.site).toString()
 const blogPosting = {
   '@type': 'BlogPosting',
   headline: frontmatter.title,
@@ -27,6 +28,7 @@ const blogPosting = {
   dateModified: dateStr,
   url: canonical,
   mainEntityOfPage: canonical,
+  image,
   author: {
     '@type': 'Organization',
     name: frontmatter.authors && frontmatter.authors.length > 0 ? frontmatter.authors.join(', ') : 'Ribose Inc.',

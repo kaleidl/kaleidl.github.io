@@ -2,6 +2,7 @@
 layout: ../../layouts/BlogPostLayout.astro
 title: "A walkthrough of the Kaleidl playground"
 date: 2026-12-21
+image: /og/blog/2026-12-21-a-walkthrough-of-the-playground.png
 description: "The Kaleidl playground runs the real kaleidl-ts engine in the browser: 16 profiles in both YAML and LML, starter templates, share links, download and import, and Convert to LML."
 authors:
   - Kaleidl Team
