@@ -190,6 +190,23 @@ cd kaleidl-testsuite && bundle install && bundle exec ruby tools/validate_schema
         </p>
       </div>
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Verify a release</p>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          npm publishes carry a provenance attestation tying the tarball to
+          the release workflow and commit. Inspect and verify it:
+        </p>
+        <div class="code-pane rounded-md p-4 overflow-x-auto mt-3">
+          <pre>npm view kaleidl dist.attestations --json
+npm audit signatures</pre>
+        </div>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          PyPI wheels carry PEP 740 attestations, visible on the project’s
+          release files page. crates.io and RubyGems publish through Trusted
+          Publishing (OIDC) in each release workflow — there are no long-lived
+          registry tokens to leak.
+        </p>
+      </div>
+      <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
         <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Pinned versions</p>
         <div class="mt-2 grid gap-1 sm:grid-cols-2 font-mono text-xs text-chalk-soft">
           {runtimeRepos.map((r) => (
