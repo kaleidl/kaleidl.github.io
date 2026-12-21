@@ -1,0 +1,23 @@
+---
+interface Props {
+  current: 'en' | 'fr' | 'ja' | 'zh'
+}
+
+const { current } = Astro.props
+const languages = [
+  { id: 'en', label: 'English', href: '/', lang: 'en' },
+  { id: 'fr', label: 'Français', href: '/fr/', lang: 'fr' },
+  { id: 'ja', label: '日本語', href: '/ja/', lang: 'ja' },
+  { id: 'zh', label: '中文', href: '/zh/', lang: 'zh' },
+]
+---
+
+<nav aria-label="Language" class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
+  {languages.map((language) =>
+    language.id === current ? (
+      <span aria-current="page" lang={language.lang} class="text-facet-cyan">{language.label}</span>
+    ) : (
+      <a href={language.href} hreflang={language.lang} lang={language.lang} class="text-chalk-soft hover:text-chalk transition-colors">{language.label}</a>
+    ),
+  )}
+</nav>

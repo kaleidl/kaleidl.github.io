@@ -127,4 +127,16 @@ export const SEARCH_PAGES: SearchEntry[] = [
     description: 'La page en français : Kaleidl, le moteur de libellés LADL (MN 112), une définition pour tous les libellés.',
     keywords: ['français', 'french', 'fr', 'accueil'],
   },
+  {
+    title: 'Kaleidl 日本語',
+    url: '/ja/',
+    description: '日本語のページ：Kaleidl — 文書の番号付けとラベルを自動生成する LADL（MN 112）エンジン。1つのプロファイル、すべてのラベル。',
+    keywords: ['日本語', 'japanese', 'ja', 'ホーム', 'ラベル'],
+  },
+  {
+    title: 'Kaleidl 中文',
+    url: '/zh/',
+    description: '中文页面：Kaleidl —— 面向文档的 LADL（MN 112）标签引擎，一份配置，所有标签。',
+    keywords: ['中文', 'chinese', 'zh', '首页', '标签'],
+  },
 ]

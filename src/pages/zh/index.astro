@@ -1,0 +1,111 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import LanguageLinks from '../../components/LanguageLinks.astro'
+
+const runtimes = [
+  { name: 'Ruby', install: 'gem install kaleidl' },
+  { name: 'Python', install: 'pip install kaleidl' },
+  { name: 'Rust', install: 'cargo add kaleidl' },
+  { name: 'TypeScript', install: 'npm install kaleidl' },
+]
+
+const alternates = [
+  { hreflang: 'en', href: '/' },
+  { hreflang: 'fr', href: '/fr/' },
+  { hreflang: 'ja', href: '/ja/' },
+  { hreflang: 'zh', href: '/zh/' },
+]
+---
+
+<Layout
+  title="Kaleidl — 为文档自动编号和生成标签"
+  description="只需描述一次文档家族的编号方式——条款、附录、图、表、注记——Kaleidl 便计算每个标签和交叉引用。在 Ruby、Python、Rust 和 TypeScript 中得到相同结果。"
+  lang="zh"
+  alternates={alternates}
+>
+  <section class="border-b border-rule overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
+      <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+        面向文档的标签引擎
+      </p>
+      <div class="mt-3"><LanguageLinks current="zh" /></div>
+      <div class="mt-6 flex items-start gap-8">
+        <div class="prism-mark w-20 h-20 shrink-0 mt-2 opacity-90" aria-hidden="true"></div>
+        <div>
+          <h1 class="display-tight text-5xl sm:text-7xl max-w-3xl text-balance">
+            一份配置，{' '}
+            <span class="display-em text-facet-cyan">所有标签</span>。
+          </h1>
+          <p class="mt-6 max-w-2xl text-lg text-chalk-soft leading-relaxed">
+            你描述文档家族<em>如何</em>计数——条款、附录、图、表、注记、公式、有序列表——
+            Kaleidl 遍历你的内容，返回每一个标签和每一个交叉引用。同一份配置在
+            Ruby、Python、Rust 和 TypeScript 中给出相同的标签。
+          </p>
+          <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+            Kaleidl 实现了文档标签的公开规范{' '}
+            <a href="https://metanorma.github.io/docs/documents/112/document.html" class="text-facet-cyan hover:underline">MN&nbsp;112</a>{' '}
+            —— 标签自动分配定义语言（LADL）。
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href="/playground#preset=gb" class="inline-flex items-center gap-2 rounded-md bg-facet-cyan px-5 py-2.5 text-sm font-semibold text-bench-deep hover:opacity-90 transition-opacity">
+              在浏览器中试用
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/start" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
+              三步开始
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+    <h2 class="display text-2xl sm:text-3xl">三个步骤，四种语言</h2>
+    <ol class="mt-8 space-y-5 text-chalk-soft leading-relaxed">
+      <li class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">1 · 安装</p>
+        <div class="mt-3 grid gap-2 sm:grid-cols-2 font-mono text-sm">
+          {runtimes.map((runtime) => (
+            <p><span class="text-chalk-soft">{runtime.name}：</span> <code class="text-facet-cyan">{runtime.install}</code></p>
+          ))}
+        </div>
+      </li>
+      <li class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">2 · 加载配置文件</p>
+        <p class="mt-2 text-sm">
+          配置文件声明了<strong class="text-chalk">上下文</strong>（编号方案适用的范围）、
+          <strong class="text-chalk">标签器</strong>（哪些元素获得标签、从哪个序列计数）和
+          <strong class="text-chalk">模板</strong>（标签的形式，如“第 %n 章”“%pn.%n”“附录 %n”）。
+          可用 LML 或 YAML 编写，两种形式等价。
+        </p>
+      </li>
+      <li class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">3 · 为内容树添加标签</p>
+        <p class="mt-2 text-sm">
+          引擎先计数再渲染：单个注记印作“注记”，两个注记则印作“注记 1”“注记 2”；
+          附录是“附录 A”，其条款是“A.1”。标签用词来自 Fluent 消息目录（rhoella），
+          复数形式遵循该语言的 CLDR 复数类别。
+        </p>
+      </li>
+    </ol>
+    <p class="mt-8 text-sm">
+      <a href="/playground#preset=gb" class="font-mono text-xs text-facet-cyan hover:underline">在演练场中打开 GB 预设 →</a>
+    </p>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
+    <h2 class="display text-2xl sm:text-3xl">深入了解</h2>
+    <div class="mt-6 grid gap-3 sm:grid-cols-2">
+      <a href="/guide" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">指南（七课，英文）→</a>
+      <a href="/labels/spec" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">规范（MN 112）→</a>
+      <a href="/reference" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">API 参考（四个运行时）→</a>
+      <a href="/examples" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">按标准分类的示例：ISO/IEC、GB、JIS →</a>
+      <a href="/faq" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">常见问题与术语表 →</a>
+      <a href="/conformance" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">一致性矩阵 →</a>
+    </div>
+    <p class="mt-6 font-mono text-xs text-chalk-soft">
+      目前仅有本中文页面和法文、日文页面为译文；完整文档为英文。
+    </p>
+  </section>
+</Layout>

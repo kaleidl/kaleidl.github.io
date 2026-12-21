@@ -1,0 +1,112 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import LanguageLinks from '../../components/LanguageLinks.astro'
+
+const runtimes = [
+  { name: 'Ruby', install: 'gem install kaleidl' },
+  { name: 'Python', install: 'pip install kaleidl' },
+  { name: 'Rust', install: 'cargo add kaleidl' },
+  { name: 'TypeScript', install: 'npm install kaleidl' },
+]
+
+const alternates = [
+  { hreflang: 'en', href: '/' },
+  { hreflang: 'fr', href: '/fr/' },
+  { hreflang: 'ja', href: '/ja/' },
+  { hreflang: 'zh', href: '/zh/' },
+]
+---
+
+<Layout
+  title="Kaleidl — 文書の番号付けとラベルを自動生成"
+  description="文書の章・附属書・図・表・注記の数え方を一度記述すれば、Kaleidl があらゆるラベルと相互参照を計算します。Ruby、Python、Rust、TypeScript で同じラベルを。"
+  lang="ja"
+  alternates={alternates}
+>
+  <section class="border-b border-rule overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
+      <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+        文書のためのラベル付けエンジン
+      </p>
+      <div class="mt-3"><LanguageLinks current="ja" /></div>
+      <div class="mt-6 flex items-start gap-8">
+        <div class="prism-mark w-20 h-20 shrink-0 mt-2 opacity-90" aria-hidden="true"></div>
+        <div>
+          <h1 class="display-tight text-5xl sm:text-7xl max-w-3xl text-balance">
+            1つのプロファイル、{' '}
+            <span class="display-em text-facet-cyan">すべてのラベル</span>。
+          </h1>
+          <p class="mt-6 max-w-2xl text-lg text-chalk-soft leading-relaxed">
+            <em>どのように</em>数えるのか — 章、附属書、図、表、注記、式、番号付きリスト — を記述すると、
+            Kaleidl が文書をたどり、すべてのラベルと相互参照を返します。同じプロファイルが
+            Ruby、Python、Rust、TypeScript で同じラベルを与えます。
+          </p>
+          <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+            Kaleidl は{' '}
+            <a href="https://metanorma.github.io/docs/documents/112/document.html" class="text-facet-cyan hover:underline">公開仕様 MN&nbsp;112</a>{' '}
+            — ラベル自動割当定義言語 LADL — を実装しています。
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href="/playground#preset=jis" class="inline-flex items-center gap-2 rounded-md bg-facet-cyan px-5 py-2.5 text-sm font-semibold text-bench-deep hover:opacity-90 transition-opacity">
+              ブラウザで試す
+              <span aria-hidden="true">→</span>
+            </a>
+            <a href="/start" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
+              3つのステップではじめる
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+    <h2 class="display text-2xl sm:text-3xl">3つのステップ、4つの言語</h2>
+    <ol class="mt-8 space-y-5 text-chalk-soft leading-relaxed">
+      <li class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">1 · インストール</p>
+        <div class="mt-3 grid gap-2 sm:grid-cols-2 font-mono text-sm">
+          {runtimes.map((runtime) => (
+            <p><span class="text-chalk-soft">{runtime.name}：</span> <code class="text-facet-cyan">{runtime.install}</code></p>
+          ))}
+        </div>
+      </li>
+      <li class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">2 · プロファイルを読み込む</p>
+        <p class="mt-2 text-sm">
+          プロファイルには、<strong class="text-chalk">コンテキスト</strong>（スキームが適用される範囲）、
+          <strong class="text-chalk">ラベラー</strong>（何にラベルを付けるか、どのシーケンスから数えるか）、
+          <strong class="text-chalk">テンプレート</strong>（「第%n章」「%pn.%n」「附属書%n」といったラベルの形）が
+          宣言されています。LML と YAML のどちらでも書け、両者は同等です。
+        </p>
+      </li>
+      <li class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">3 · コンテンツツリーにラベルを付ける</p>
+        <p class="mt-2 text-sm">
+          エンジンはまず数え、それから描画します。単独の注記は「注記」、2つになれば
+          「注記 1」「注記 2」、附属書は「附属書 A」、その章は「A.1」になります。
+          ラベルの語は Fluent メッセージカタログ（rhoella）から解決され、複数形は
+          言語の CLDR 複数カテゴリに従います。
+        </p>
+      </li>
+    </ol>
+    <p class="mt-8 text-sm">
+      <a href="/playground#preset=jis" class="font-mono text-xs text-facet-cyan hover:underline">JIS プリセットをプレイグラウンドで開く →</a>
+    </p>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
+    <h2 class="display text-2xl sm:text-3xl">さらに詳しく</h2>
+    <div class="mt-6 grid gap-3 sm:grid-cols-2">
+      <a href="/guide" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">ガイド（全7レッスン・英語）→</a>
+      <a href="/labels/spec" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">仕様（MN 112）→</a>
+      <a href="/reference" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">API リファレンス（4つのランタイム）→</a>
+      <a href="/examples" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">標準別の例：ISO/IEC、GB、JIS →</a>
+      <a href="/faq" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">よくある質問と用語集 →</a>
+      <a href="/conformance" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">適合性マトリクス →</a>
+    </div>
+    <p class="mt-6 font-mono text-xs text-chalk-soft">
+      現在、この日本語ページとフランス語・中国語のページのみが翻訳済みです。ドキュメント本体は英語です。
+    </p>
+  </section>
+</Layout>

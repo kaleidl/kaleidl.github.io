@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro'
+import LanguageLinks from '../../components/LanguageLinks.astro'
 
 const runtimes = [
   { name: 'Ruby', install: 'gem install kaleidl' },
@@ -14,15 +15,18 @@ const runtimes = [
   description="Décrivez une fois comment vos documents se numérotent — articles, annexes, figures, tableaux, notes. Kaleidl calcule chaque libellé et chaque renvoi, en Ruby, Python, Rust et TypeScript."
   lang="fr"
   alternates={[
-    { hreflang: 'fr', href: '/fr/' },
     { hreflang: 'en', href: '/' },
+    { hreflang: 'fr', href: '/fr/' },
+    { hreflang: 'ja', href: '/ja/' },
+    { hreflang: 'zh', href: '/zh/' },
   ]}
 >
   <section class="border-b border-rule overflow-hidden">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
       <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
-        Le moteur de libellés pour documents · <a href="/" class="hover:text-chalk transition-colors">English</a>
+        Le moteur de libellés pour documents
       </p>
+      <div class="mt-3"><LanguageLinks current="fr" /></div>
       <div class="mt-6 flex items-start gap-8">
         <div class="prism-mark w-20 h-20 shrink-0 mt-2 opacity-90" aria-hidden="true"></div>
         <div>
@@ -105,8 +109,8 @@ const runtimes = [
       <a href="/conformance" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">La matrice de conformité →</a>
     </div>
     <p class="mt-6 font-mono text-xs text-chalk-soft">
-      Pour l'instant, seule cette page d'accueil est en français ; la
-      documentation complète reste en anglais.
+      Pour l'instant, seules cette page d'accueil et ses versions japonaise
+      et chinoise sont traduites ; la documentation complète reste en anglais.
     </p>
   </section>
 </Layout>
