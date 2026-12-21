@@ -148,6 +148,111 @@ instances:
     - ref: NoteMultipleTemplate
 `
 
+export const DEMO_PROFILE_LML = `// Compact demo profile in LML — the playground specimen.
+// The same instances as DEMO_PROFILE above, in the LutaML instance syntax.
+
+instance DemoLabelStyle < LabelStyle {
+  name = "Demo Label Style"
+  labellers = ["id:clause_labeller", "id:subclause_labeller", "id:annex_labeller", "id:annex_clause_labeller", "id:figure_labeller", "id:note_labeller"]
+  sequences = [DecimalNumericSequence, AlphaUpperNumericSequence]
+  templates = [ClauseTemplate, SubclauseTemplate, AnnexTemplate, AnnexClauseTemplate, FigureTemplate, NoteSingleTemplate, NoteMultipleTemplate]
+  contexts = [DocumentContext, ClauseContext, AnnexContext]
+}
+
+instance DocumentContext < LabelContext {
+  name = "document"
+}
+
+instance ClauseContext < LabelContext {
+  name = "clause"
+  parent = DocumentContext
+}
+
+instance AnnexContext < LabelContext {
+  name = "annex"
+  parent = DocumentContext
+}
+
+instance ClauseTemplate < LabelTemplate {
+  pattern = "{clause} %n"
+}
+
+instance SubclauseTemplate < LabelTemplate {
+  pattern = "%pn.%n"
+}
+
+instance AnnexTemplate < LabelTemplate {
+  pattern = "{annex} %n"
+}
+
+instance AnnexClauseTemplate < LabelTemplate {
+  pattern = "%pn.%n"
+}
+
+instance FigureTemplate < LabelTemplate {
+  pattern = "{figure} %n"
+}
+
+instance NoteSingleTemplate < LabelTemplate {
+  pattern = "{note}"
+}
+
+instance NoteMultipleTemplate < LabelTemplate {
+  pattern = "{note} %n"
+  condition = { type = "element_count_gt" threshold = 1 }
+}
+
+instance ClauseLabeller < Labeller {
+  id = "clause_labeller"
+  sequence = DecimalNumericSequence
+  context = DocumentContext
+  type = "clause"
+  template = ClauseTemplate
+}
+
+instance SubclauseLabeller < Labeller {
+  id = "subclause_labeller"
+  sequence = DecimalNumericSequence
+  context = ClauseContext
+  parent = ClauseLabeller
+  type = "subclause"
+  template = SubclauseTemplate
+}
+
+instance AnnexLabeller < Labeller {
+  id = "annex_labeller"
+  sequence = AlphaUpperNumericSequence
+  context = DocumentContext
+  type = "annex"
+  template = AnnexTemplate
+}
+
+instance AnnexClauseLabeller < Labeller {
+  id = "annex_clause_labeller"
+  sequence = DecimalNumericSequence
+  context = AnnexContext
+  parent = AnnexLabeller
+  type = "clause"
+  template = AnnexClauseTemplate
+}
+
+instance FigureLabeller < Labeller {
+  id = "figure_labeller"
+  sequence = DecimalNumericSequence
+  context = DocumentContext
+  type = "figure"
+  template = FigureTemplate
+}
+
+instance NoteLabeller < Labeller {
+  id = "note_labeller"
+  sequence = DecimalNumericSequence
+  context = ClauseContext
+  type = "note"
+  template = [NoteSingleTemplate, NoteMultipleTemplate]
+}
+`
+
 export const DEMO_TREE = `{
   "type": "document",
   "id": "doc",

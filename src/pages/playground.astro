@@ -21,16 +21,25 @@ const fluentPattern = '"Note { $n } à l\'article"'
       <code class="font-mono text-sm text-facet-amber">kaleidl-ts</code>, the
       same engine the npm package ships.
     </p>
-    <p class="mt-3 max-w-3xl text-chalk-soft leading-relaxed">
-      Four presets cover the range — ISO/IEC, GB 2020, JIS 2019 and the world numerals. The compact demo resolves nine labels
-      from a miniature mn112/1 profile. The ISO/IEC Directives Part 2 preset
-      runs the full MN 112-A worked profile, whose forty labels exercise
-      conditional notes and examples, annex hierarchies, figures and tables
-      with subfigures, formulas, footnotes, a numbered bibliography,
-      Introduction subclauses numbered 0.1 and 0.2, and ordered-list ladders.
-      The French catalog preset loads that same profile with a French
-      vocabulary, so label words resolve through Fluent patterns such as{' '}
+    <p class="mt-3 max-w-5xl text-chalk-soft leading-relaxed">
+      Sixteen presets cover the range — the ISO/IEC Directives Part 2 and
+      MN 112-A worked profiles, GB/T 1.1—2020, JIS Z 8301:2019, the world and
+      ledger numerals, the i18n state of the art, the sequences and the
+      vocabulary — and every preset carries both realizations: YAML and LML,
+      the LutaML instance syntax. The YAML | LML switch swaps the realization
+      of the selected profile and re-labels its document tree with the same
+      labels; LML parses in the browser through the sealed wasm grammar
+      parser, loaded on first use. The French catalog preset loads the ISO/IEC
+      profile with a French vocabulary, so label words resolve through Fluent
+      patterns such as{' '}
       <span class="font-mono text-sm text-facet-cyan">{fluentPattern}</span>.
+    </p>
+    <p class="mt-3 max-w-5xl text-chalk-soft leading-relaxed">
+      Nothing is saved on a server: edits stay in the browser (and survive a
+      reload), <em>Copy share link</em> puts the whole state in the URL
+      fragment, and <em>Download</em> / <em>Load file</em> move profiles and
+      trees as files. <em>New profile</em> starts a custom profile from one of
+      three small templates.
     </p>
     <p class="mt-3 max-w-3xl text-chalk-soft leading-relaxed text-sm">
       One thing to watch for: elements inherit a{' '}
