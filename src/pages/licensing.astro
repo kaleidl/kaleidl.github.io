@@ -1,0 +1,77 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const codeRepos = [
+  { name: 'kaleidl', note: 'the pure-Ruby reference implementation', href: 'https://github.com/kaleidl/kaleidl/blob/main/LICENSE.txt' },
+  { name: 'kaleidl-rs', note: 'the Rust core', href: 'https://github.com/kaleidl/kaleidl-rs/blob/main/LICENSE' },
+  { name: 'kaleidl-py', note: 'the Python runtime', href: 'https://github.com/kaleidl/kaleidl-py/blob/main/LICENSE' },
+  { name: 'kaleidl-ts', note: 'the TypeScript runtime', href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/LICENSE' },
+  { name: 'kaleidl-ruby', note: 'the native Ruby runtime', href: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/LICENSE' },
+  { name: 'kaleidl-testsuite', note: 'the conformance corpus and contract', href: 'https://github.com/kaleidl/kaleidl-testsuite/blob/main/LICENSE' },
+  { name: 'kaleidl.github.io', note: 'this website', href: 'https://github.com/kaleidl/kaleidl.github.io/blob/main/LICENSE' },
+]
+---
+
+<Layout
+  title="Licensing — Kaleidl"
+  description="Licensing for Kaleidl: the MIT license for the code and the conformance suite, Creative Commons Attribution 4.0 for the site text."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <h1 class="display-tight text-4xl sm:text-5xl">Licensing</h1>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-10">
+    <div>
+      <h2 class="display text-2xl text-facet-cyan">Code — MIT</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Every Kaleidl repository is open source under the MIT license. Use
+        it, modify it, redistribute it, in commercial or non-commercial
+        projects; keep the copyright and license notice with substantial
+        copies of the software.
+      </p>
+      <ul class="mt-4 divide-y divide-rule-soft rounded-md border border-rule">
+        {codeRepos.map((repo) => (
+          <li class="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5">
+            <span class="font-mono text-sm text-chalk">{repo.name}</span>
+            <span class="text-xs text-chalk-soft">{repo.note}</span>
+            <a href={repo.href} class="font-mono text-xs text-facet-cyan hover:underline">LICENSE</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="display text-2xl text-facet-cyan">Site text — CC BY 4.0</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The prose and examples on www.kaleidl.org are licensed under{' '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" class="text-facet-cyan hover:underline">Creative Commons Attribution 4.0 International</a>{' '}
+        — share and adapt them with attribution. The code snippets are
+        additionally available under the MIT license with the rest of the
+        project.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="display text-2xl text-facet-cyan">The specification</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        MN 112 — the Label Auto-assignment Definition Language (LADL) — is
+        published in the Metanorma documentation series; see{' '}
+        <a href="https://metanorma.github.io/docs/documents/112/document.html" class="text-facet-cyan hover:underline">the published specification</a>{' '}
+        for its text. The shared conformance vectors live in{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl-testsuite</a>{' '}
+        under the same MIT license.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="display text-2xl text-facet-cyan">Questions</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        A licensing question that is not answered here: open an issue on the
+        repository in question or write to{' '}
+        <a href="https://www.ribose.com" class="text-facet-cyan hover:underline">Ribose</a>.
+        See also the <a href="/releases" class="text-facet-cyan hover:underline">releases page</a>.
+      </p>
+    </div>
+  </section>
+</Layout>

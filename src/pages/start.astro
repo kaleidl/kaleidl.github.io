@@ -1,0 +1,123 @@
+---
+import Layout from '../layouts/Layout.astro'
+import LanguageTabs from '../components/LanguageTabs.astro'
+import { QUICKSTART, PROFILE_URL, TYPED_RUBY_CODE } from '../lib/quickstart'
+import { rubyPane, pythonPane, rustPane, tsPane, txtPane } from '../lib/highlight'
+
+const painters = {
+  ruby: rubyPane,
+  python: pythonPane,
+  rust: rustPane,
+  ts: tsPane,
+}
+
+const panes = QUICKSTART.map((lang) => ({
+  id: lang.id,
+  label: lang.label,
+  html: painters[lang.id](lang.code),
+  note: lang.note,
+}))
+
+const output = txtPane(QUICKSTART[0].output)
+---
+
+<Layout
+  title="Start — Kaleidl"
+  description="Install kaleidl in Ruby, Python, Rust or TypeScript, load a labeling profile, and label a document tree in three steps — the same profile gives the same labels on every platform."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Three steps · four languages
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Start <span class="display-em text-facet-cyan">here</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Install the engine, load a labeling profile, label a content tree.
+      The same profile gives the same labels in Ruby, Python, Rust and
+      TypeScript — every runtime is checked against the same worked
+      examples. This page shows the recipe in all four languages; the{' '}
+      <a href="/guide" class="text-facet-cyan hover:underline">guide</a>{' '}
+      teaches the profile language itself.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div id="install" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan">1 · Install</h2>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        {QUICKSTART.map((lang) => (
+          <div class="rounded-md border border-rule bg-bench-panel p-5">
+            <div class="flex items-baseline justify-between gap-3">
+              <p class="display text-lg">{lang.label}</p>
+              <a href={lang.registry.href} class="font-mono text-xs text-chalk-soft hover:text-facet-cyan transition-colors">{lang.registry.label} →</a>
+            </div>
+            <code class="mt-2 block font-mono text-sm text-facet-cyan">{lang.install}</code>
+            <p class="mt-2 font-mono text-xs text-chalk-soft">
+              <a href={lang.repo.href} class="hover:text-facet-cyan transition-colors">{lang.repo.label}</a>
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div id="label" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan">2 · Load a profile, label a tree</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        A profile says how your documents count. An element carrying a{' '}
+        <code class="font-mono text-xs text-facet-amber">context</code> declares
+        where a labeling scope starts; descendants inherit the nearest one.
+        The walk returns every label keyed by element id, each carrying its{' '}
+        <code class="font-mono text-xs text-facet-amber">value</code> (the
+        assignment form) and its{' '}
+        <code class="font-mono text-xs text-facet-amber">reference</code> (how
+        another element cites it).
+      </p>
+      <LanguageTabs panes={panes} name="quickstart" label="Quickstart language" />
+      <div class="mt-4">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Output — all four languages</p>
+        <div class="code-pane rounded-md p-5 overflow-x-auto mt-2">
+          <pre set:html={output}></pre>
+        </div>
+      </div>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        The profile file is{' '}
+        <a href={PROFILE_URL} class="text-facet-cyan hover:underline"><code class="font-mono text-xs">vectors/profiles/iso_iec_label_style.yaml</code></a>{' '}
+        in the shared examples repository. Any YAML or LML profile works —
+        the playground’s presets are a good source, and the{' '}
+        <a href="/labels/spec#realizations" class="text-facet-cyan hover:underline">specification page</a>{' '}
+        describes both realizations.
+      </p>
+    </div>
+
+    <div id="typed-ruby" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan">The typed Ruby API</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        In Ruby, the loaders return a typed{' '}
+        <code class="font-mono text-xs text-facet-amber">Kaleidl::Profile</code>:
+        the profile’s instance table as typed{' '}
+        <code class="font-mono text-xs text-facet-amber">Kaleidl::Instance</code>{' '}
+        records, with name lookups for every kind — and{' '}
+        <code class="font-mono text-xs text-facet-amber">Kaleidl::Engine.label</code>{' '}
+        returns <code class="font-mono text-xs text-facet-amber">Kaleidl::Label</code>{' '}
+        objects.
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre set:html={rubyPane(TYPED_RUBY_CODE)}></pre>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        The other runtimes expose the same lookups over their instance
+        records — see the <a href="/reference" class="text-facet-cyan hover:underline">API reference</a>.
+      </p>
+    </div>
+
+    <div id="next" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan">3 · Go further</h2>
+      <div class="mt-5 grid gap-3 sm:grid-cols-2">
+        <a href="/guide" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">Write your first profile — the guide →</a>
+        <a href="/playground" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">Edit a profile in the browser — playground →</a>
+        <a href="/examples" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">Worked examples by standard — ISO/IEC, GB, JIS →</a>
+        <a href="/reference" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">The API parity reference →</a>
+      </div>
+    </div>
+  </section>
+</Layout>

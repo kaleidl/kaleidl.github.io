@@ -1,5 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro'
+import LanguageTabs from '../components/LanguageTabs.astro'
+import { QUICKSTART } from '../lib/quickstart'
+import { rubyPane, pythonPane, rustPane, tsPane } from '../lib/highlight'
 
 /* Highlighting helpers, shared with the model pages: tok-g = comments,
    tok-c = keys and instance names, tok-a = values and references. */
@@ -324,6 +327,66 @@ c2 Clause 2
 ax1 Annex A
 ax1c1 A.1`)
 
+/* The same driver recipe (src/lib/quickstart.ts) in the four runtimes. */
+const driverPainters = { ruby: rubyPane, python: pythonPane, rust: rustPane, ts: tsPane }
+const driverPanes = QUICKSTART.map((lang) => ({
+  id: lang.id,
+  label: lang.label,
+  html: driverPainters[lang.id](lang.code),
+  note: lang.note,
+}))
+
+/* Reading the loaded profile: the typed Ruby accessors beside the
+   ports' shapes. */
+const profileLookupPanes = [
+  {
+    id: 'ruby',
+    label: 'Ruby',
+    html: rubyPane(`profile = Kaleidl.load_profile("demo_label_style.yaml")  # .lml too
+
+profile.style                        # => the LabelStyle instance
+profile.labeller("ClauseLabeller")   # => a Kaleidl::Instance record
+profile.labeller_names               # => ["ClauseLabeller", ...]
+labeller = profile.labeller("ClauseLabeller")
+labeller.ref("sequence")             # => "DecimalNumericSequence"
+labeller.refs("template")            # => ["ClauseTemplate"]`),
+    note: 'The typed native API: Profile, Instance and Label are objects; ref(key) unwraps a reference, refs(key) lists one.',
+  },
+  {
+    id: 'python',
+    label: 'Python',
+    html: pythonPane(`from kaleidl import load_profile
+
+profile = load_profile("demo_label_style.yaml")  # .lml too
+
+profile.style                        # the LabelStyle Instance
+profile.labeller("ClauseLabeller")   # an Instance (name, type, properties)
+profile.labeller_names               # ["ClauseLabeller", ...]`),
+    note: 'The same lookups over Instance records.',
+  },
+  {
+    id: 'rust',
+    label: 'Rust',
+    html: rustPane(`let profile = load_profile("demo_label_style.yaml").unwrap();
+
+profile.style();                     // Option<&Instance>
+profile.labeller("ClauseLabeller");  // Option<&Instance>
+profile.labeller_names();            // Vec<&str>`),
+    note: 'The core crate: Profile returns Instance references.',
+  },
+  {
+    id: 'ts',
+    label: 'TypeScript',
+    html: tsPane(`// Node: loadProfileFile reads a file; in the browser: loadProfile(profileText).
+const profile = loadProfileFile("demo_label_style.yaml");
+
+profile.style;                       // Instance | null
+profile.labeller("ClauseLabeller");  // Instance | null
+profile.labellerNames;               // string[]`),
+    note: 'The same lookups as getters over the core package.',
+  },
+]
+
 const toc = [
   ['#mental-model', 'The mental model'],
   ['#first-profile', 'Your first profile'],
@@ -446,6 +509,10 @@ const toc = [
         — count the instance types in the playground's Compact demo pane and
         check the total against the engine output above.
       </p>
+      <div class="mt-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Load the profile and read it — in your language</p>
+        <LanguageTabs panes={profileLookupPanes} name="guide-profile" label="Profile accessors by language" />
+      </div>
     </div>
 
     <!-- 3 · Label a document tree -->
@@ -493,6 +560,13 @@ const toc = [
         — add a second clause child to the annex in the playground and
         predict its label before you run.
       </p>
+      <div class="mt-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">The same driver in Ruby, Python, Rust and TypeScript</p>
+        <LanguageTabs panes={driverPanes} name="guide-driver" label="Driver language" />
+        <p class="mt-2 font-mono text-xs text-chalk-soft">
+          The full three-step recipe is on the <a href="/start" class="text-facet-cyan hover:underline">start page</a>; the API surface every runtime shares is on the <a href="/reference" class="text-facet-cyan hover:underline">reference page</a>.
+        </p>
+      </div>
     </div>
 
     <!-- 4 · Sequences -->

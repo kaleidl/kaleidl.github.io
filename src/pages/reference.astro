@@ -1,0 +1,274 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+/* The public-API parity audit: the reference surface and the per-port
+   status, published from kaleidl/kaleidl-testsuite docs/api-parity.md. */
+
+type Status = 'HAVE' | 'MISSING'
+
+interface Row {
+  area: string
+  surface: string
+  python: Status
+  rust: Status
+  ts: Status
+  delta?: string
+}
+
+const rows: Row[] = [
+  {
+    area: 'Profile entry',
+    surface: 'Kaleidl.load_profile(path) — dispatches .lml / .yaml / .yml on the extension',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+  },
+  {
+    area: 'LML loading',
+    surface: 'Kaleidl::Lml::Parser.parse, Lml::Document, Lml::Instance',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+  },
+  {
+    area: 'Profile',
+    surface: 'Kaleidl::Profile — style, the labeller / labeller_by_id / context / template / sequence / element / label lookups, the four *_names listings',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+  },
+  {
+    area: 'Core models',
+    surface: 'LabelStyle, LabelContext, Labeller, LabelTemplate, LabelContextCondition, NumericSequence, CharacterSequence — typed lutaml-model classes',
+    python: 'MISSING',
+    rust: 'MISSING',
+    ts: 'MISSING',
+    delta: 'The ports model the same instance data as Instance records (name, type, properties) with ref / refs helpers; same semantics, different shape.',
+  },
+  {
+    area: 'ContentElement',
+    surface: 'ContentElement — id, type, label_context, children, definition, number; add_child, depth-first each',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'The association is spelled context in the ports (Python property alias, Rust label_context(), TypeScript labelContext getter/setter).',
+  },
+  {
+    area: 'Label',
+    surface: 'Label — value (assignment), global_value (reference), hierarchical, sequence_value, position, labeller_id, content_element',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'The Result carries the element identity association in every port.',
+  },
+  {
+    area: 'Sequences',
+    surface: 'Sequences.value_for, Registry.defaults / .lookup (34 built-ins from builtins.json), Formatters',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+  },
+  {
+    area: 'Engine',
+    surface: 'Runtime::Engine.new(profile_or_resolver, labels:), #label(root), result / resolved',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'Every port accepts a Profile or an existing Resolver and exposes the resolver.',
+  },
+  {
+    area: 'Result',
+    surface: 'Runtime::Result — Enumerable: add, each, size, empty?, label_for, local_for, global_for, labels_by_element_id',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+  },
+  {
+    area: 'Resolver',
+    surface: 'Runtime::Resolver — labeller_for_context, context_name, contexts_with_parent, contexts_named, sequence_value, descendant_labeller?, ancestor_chain, instance_name_of, parent_labeller_name, lookup_sequence',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+  },
+  {
+    area: 'Renderer',
+    surface: 'Runtime::Renderer.render(pattern, bindings) — %n %pn %parent %self + {key} Fluent catalog (rhoella semantics, CLDR plural categories)',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+  },
+  {
+    area: 'Errors',
+    surface: 'Error (common base), ParseError, ResolutionError, SequenceExhaustedError',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+  },
+]
+
+const summary = [
+  { name: 'Python', have: 11, partial: 0, missing: 1, note: 'kaleidl-py 0.1.22 · native wheel + pure-Python fallback' },
+  { name: 'Rust', have: 11, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.22 · the conformance core' },
+  { name: 'TypeScript', have: 11, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.22 · browser-pure core + node loaders' },
+]
+
+const versions = [
+  ['Reference implementation', 'kaleidl', '0.1.22', 'https://github.com/kaleidl/kaleidl'],
+  ['Rust', 'kaleidl-rs', '0.1.22', 'https://github.com/kaleidl/kaleidl-rs'],
+  ['Python', 'kaleidl-py', '0.1.22', 'https://github.com/kaleidl/kaleidl-py'],
+  ['TypeScript', 'kaleidl-ts', '0.1.22', 'https://github.com/kaleidl/kaleidl-ts'],
+  ['Native Ruby', 'kaleidl-ruby', '0.1.24', 'https://github.com/kaleidl/kaleidl-ruby'],
+]
+
+const deltas = [
+  'Typed model classes are reference-only — the ports use Instance records with typed lookup helpers on Profile and free-function sequence evaluation.',
+  'Profile tables: all three ports expose the style reader and the element / label typed lookups alongside the base tables.',
+  'Resolver: the ports mirror the gem’s accessor set and validate the LabelStyle reference lists and labeller contexts at construction.',
+  'ContentElement naming: context (with the gem’s label_context preserved as an alias); all four implementations carry explicit element numbers.',
+  'Label.content_element carries the labeled element id in every port; the Result identity lookup replaces the gem’s runtime element backref.',
+  'Engine inputs: every port accepts a Profile or an existing Resolver and exposes the resolver.',
+  'Built-in sequences: all runtimes load the same thirty-four definitions from the shared builtins.json SSOT.',
+  'LML loading: the gem ships a pure-Ruby parser; the ports parse through the sealed parsanol LML artifact (checksum-pinned). Both accept the same two header spellings and the isa body statement.',
+]
+
+const statusClass: Record<Status, string> = {
+  HAVE: 'text-facet-cyan',
+  MISSING: 'text-facet-amber',
+}
+---
+
+<Layout
+  title="API reference — Kaleidl"
+  description="The public API the four runtimes share: loaders, Profile lookups, ContentElement, Engine, Label, Result, sequences and errors — with the per-port parity matrix."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      One surface · four runtimes
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">API <span class="display-em text-facet-cyan">reference</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      The Ruby gem is the reference implementation; the ports must expose
+      the same public surface, not only pass the same vectors. This page
+      publishes the reference surface and the per-port parity audit from{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/api-parity.md" class="text-facet-cyan hover:underline">docs/api-parity.md</a>,
+      verified by the cross-runtime parity runner.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-12">
+    <div id="versions">
+      <h2 class="display text-2xl text-facet-cyan">Current versions</h2>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Runtime</th>
+              <th class="px-4 py-2.5 text-left font-medium">Repository</th>
+              <th class="px-4 py-2.5 text-left font-medium">Version</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {versions.map(([runtime, repo, version, href]) => (
+              <tr>
+                <td class="px-4 py-2 text-chalk">{runtime}</td>
+                <td class="px-4 py-2 font-mono text-xs"><a href={href} class="text-facet-cyan hover:underline">{repo}</a></td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{version}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Vectors: kaleidl-testsuite v0.1.9. The fleet versions move in lockstep;
+        see <a href="/releases" class="text-facet-cyan hover:underline">releases</a>.
+      </p>
+    </div>
+
+    <div id="matrix">
+      <h2 class="display text-2xl text-facet-cyan">The reference surface</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Every area below is present in the Ruby reference. The three
+        columns count each port’s equivalent entry point: HAVE (present with
+        equivalent semantics), PARTIAL (present but reduced) or MISSING.
+      </p>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Area</th>
+              <th class="px-4 py-2.5 text-left font-medium">Reference surface (Ruby)</th>
+              <th class="px-4 py-2.5 text-left font-medium">Ruby</th>
+              <th class="px-4 py-2.5 text-left font-medium">Python</th>
+              <th class="px-4 py-2.5 text-left font-medium">Rust</th>
+              <th class="px-4 py-2.5 text-left font-medium">TS</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {rows.map((row) => (
+              <tr class="align-top">
+                <td class="px-4 py-2.5 text-chalk whitespace-nowrap">{row.area}</td>
+                <td class="px-4 py-2.5 font-mono text-[11px] text-chalk-soft leading-relaxed">{row.surface}{row.delta && <span class="block mt-1 font-sans text-xs text-chalk-soft/80">{row.delta}</span>}</td>
+                <td class={`px-4 py-2.5 font-mono text-xs ${statusClass.HAVE}`}>HAVE</td>
+                <td class={`px-4 py-2.5 font-mono text-xs ${statusClass[row.python]}`}>{row.python}</td>
+                <td class={`px-4 py-2.5 font-mono text-xs ${statusClass[row.rust]}`}>{row.rust}</td>
+                <td class={`px-4 py-2.5 font-mono text-xs ${statusClass[row.ts]}`}>{row.ts}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="summary">
+      <h2 class="display text-2xl text-facet-cyan">Per-runtime summary</h2>
+      <div class="mt-5 grid gap-4 sm:grid-cols-3">
+        {summary.map((s) => (
+          <div class="rounded-md border border-rule bg-bench-panel p-5">
+            <p class="display text-lg">{s.name}</p>
+            <p class="mt-2 font-mono text-xs text-chalk-soft">{s.note}</p>
+            <p class="mt-3 font-mono text-sm">
+              <span class="text-facet-cyan">{s.have} HAVE</span>
+              <span class="text-chalk-soft"> · {s.partial} PARTIAL · </span>
+              <span class="text-facet-amber">{s.missing} MISSING</span>
+            </p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5 text-sm text-chalk-soft leading-relaxed">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.24</p>
+        <p class="mt-2">
+          The magnus extension over the Rust core exposes the runtime
+          contract: the loaders return a typed{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Profile</code>{' '}
+          of <code class="font-mono text-xs text-facet-amber">Kaleidl::Instance</code>{' '}
+          records with the same lookups and listings, and{' '}
+          <code class="font-mono text-xs text-facet-amber">Engine.label</code>{' '}
+          returns{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Label</code>{' '}
+          objects per element. Sequence evaluation is{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl.sequence_value</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl.lookup_sequence</code>.
+          Engine failures raise Ruby errors from the core.
+        </p>
+      </div>
+    </div>
+
+    <div id="deltas">
+      <h2 class="display text-2xl text-facet-cyan">Contract deltas — what remains</h2>
+      <ul class="mt-4 space-y-2 text-sm text-chalk-soft leading-relaxed list-disc pl-5">
+        {deltas.map((delta) => <li>{delta}</li>)}
+      </ul>
+      <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+        Read the full audit at{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/api-parity.md" class="text-facet-cyan hover:underline">kaleidl-testsuite/docs/api-parity.md</a>,
+        and the per-runtime sources:{' '}
+        <a href="https://github.com/kaleidl/kaleidl-ruby" class="text-facet-cyan hover:underline">kaleidl-ruby</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl-py" class="text-facet-cyan hover:underline">kaleidl-py</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl-rs" class="text-facet-cyan hover:underline">kaleidl-rs</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl-ts" class="text-facet-cyan hover:underline">kaleidl-ts</a>.
+        New to the API? Start at <a href="/start" class="text-facet-cyan hover:underline">/start</a>.
+      </p>
+    </div>
+  </section>
+</Layout>

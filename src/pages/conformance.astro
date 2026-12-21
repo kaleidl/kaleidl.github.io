@@ -1,0 +1,203 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+/* The conformance matrix: 18 vector tree sets × 6 runtime rows. */
+
+interface VectorSet {
+  name: string
+  profile: string
+  note: string
+}
+
+const vectorSets: VectorSet[] = [
+  { name: 'golden-tree', profile: 'iso_iec_label_style', note: 'The MN 112 worked golden document' },
+  { name: 'multi-annex-tree', profile: 'iso_iec_label_style', note: 'Per-carrier restart across annexes' },
+  { name: 'list-levels-tree', profile: 'iso_iec_label_style', note: 'Four ordered-list item levels' },
+  { name: 'directives-rules-tree', profile: 'iso_iec_label_style', note: 'ISO/IEC Directives, Part 2 categories' },
+  { name: 'vocab-tree', profile: 'vocab-label-style', note: 'Term words through the vocabulary (en + fr)' },
+  { name: 'mn112a-tree', profile: 'mn112a-label-style', note: 'The MN 112-A worked profile (en + fr)' },
+  { name: 'sequences-tree', profile: 'mn112-sequences', note: 'Declared sequences and expansion rules' },
+  { name: 'zoo-tree', profile: 'sequence_zoo_label_style', note: 'The eight remaining built-in sequences' },
+  { name: 'gb-tree', profile: 'gb_2020_label_style', note: 'GB/T 1.1—2020 walk' },
+  { name: 'gb-terms-tree', profile: 'gb_2020_label_style', note: 'GB terminological entry numbering' },
+  { name: 'jis-tree', profile: 'jis_2019_label_style', note: 'JIS Z 8301:2019 walk' },
+  { name: 'explicit-number-tree', profile: 'iso_iec_label_style', note: 'Explicit element numbers (3bis, 10 …)' },
+  { name: 'ledger-financial-tree', profile: 'chinese_ledger_financial_label_style', note: 'Chinese ledger numerals, financial form' },
+  { name: 'i18n-sota-tree', profile: 'i18n_sota_label_style', note: 'National character sequences + Fluent selectors' },
+  { name: 'cldr-plurals-tree', profile: 'cldr_plurals_label_style', note: 'CLDR cardinal plural categories (ru)' },
+  { name: 'mixed-join-tree', profile: 'mixed_join_label_style', note: 'Mixed ancestor join (A 1, A 1.1)' },
+  { name: 'parent-separator-tree', profile: 'parent_separator_label_style', note: 'parent_separator (1-1, A-1-1)' },
+  { name: 'numerals-2-tree', profile: 'numerals_2_label_style', note: 'The amended sequence families' },
+]
+
+const runtimes = [
+  { id: 'pure-ruby', label: 'Pure-Ruby ref' },
+  { id: 'rust', label: 'Rust core' },
+  { id: 'py-native', label: 'Py native' },
+  { id: 'py-pure', label: 'Py pure' },
+  { id: 'ts', label: 'TypeScript' },
+  { id: 'ruby', label: 'Native Ruby' },
+]
+
+const runtimeRepos = [
+  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.22', href: 'https://github.com/kaleidl/kaleidl-rs' },
+  { name: 'Python', repo: 'kaleidl-py', version: '0.1.22', href: 'https://github.com/kaleidl/kaleidl-py' },
+  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.22', href: 'https://github.com/kaleidl/kaleidl-ts' },
+  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.24', href: 'https://github.com/kaleidl/kaleidl-ruby' },
+  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.22', href: 'https://github.com/kaleidl/kaleidl' },
+]
+---
+
+<Layout
+  title="Conformance — Kaleidl"
+  description="The conformance claim machine-checked: 18 vector tree sets across six runtime rows, what is verified, how to run it yourself, and the supply-chain provenance of the releases and the sealed grammar artifact."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Same profile · same labels · every runtime
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Conformance</h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Every runtime is held to the same contract: the{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/RUNTIME-CONTRACT.md" class="text-facet-cyan hover:underline">runtime contract</a>{' '}
+      and its worked corpus in the{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl-testsuite</a>{' '}
+      (snapshot v0.1.9). The corpus is eighteen vector tree sets with twenty
+      expected maps, and the same profile, tree and dictionary must produce
+      the same labels everywhere.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div id="matrix">
+      <h2 class="display text-2xl text-facet-cyan">The matrix</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Every runtime row resolves the same labels for all eighteen vector
+        tree sets. Rows: the pure-Ruby reference implementation, the Rust
+        core, the Python native extension and pure-Python fallback, the
+        TypeScript port and the native Ruby runtime.
+      </p>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Vector set</th>
+              <th class="px-4 py-2.5 text-left font-medium">Profile</th>
+              {runtimes.map((r) => (
+                <th class="px-2 py-2.5 text-center font-medium whitespace-nowrap">{r.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {vectorSets.map((set) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk whitespace-nowrap">
+                  {set.name}
+                  <span class="block font-sans text-[11px] text-chalk-soft/80">{set.note}</span>
+                </td>
+                <td class="px-4 py-2 font-mono text-[11px] text-chalk-soft whitespace-nowrap">{set.profile}</td>
+                {runtimes.map((runtime) => (
+                  <td class="px-2 py-2 text-center font-mono text-xs text-facet-cyan" title={`${runtime.label}: passes ${set.name}`}>✓<span class="sr-only">pass</span></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        18 tree sets · 20 expected maps (vocab-tree and mn112a-tree each carry an English and a French run) · 6 runtime rows.
+      </p>
+    </div>
+
+    <div id="checked">
+      <h2 class="display text-2xl text-facet-cyan">What is checked</h2>
+      <ul class="mt-4 space-y-2 text-sm text-chalk-soft leading-relaxed list-disc pl-5">
+        <li><strong class="text-chalk">Realization equivalence.</strong> Every LML/YAML profile pair derives identical instance data — check_realization over all fourteen pairs.</li>
+        <li><strong class="text-chalk">Expected maps regenerate.</strong> Every one of the twenty expected maps regenerates byte-identically from the Rust core’s gen_vectors bin in the testsuite contract workflow.</li>
+        <li><strong class="text-chalk">Labeller coverage.</strong> Every declared labeller in every profile is exercised by the vector documents — the coverage bin fails the job on an unused labeller.</li>
+        <li><strong class="text-chalk">Golden parity per runtime.</strong> Each runtime repository runs the same vector sets — the Rust core, Python (native and pure), TypeScript, native Ruby and the pure-Ruby reference — and checks every label value and reference.</li>
+        <li><strong class="text-chalk">Differential fuzzing.</strong> Seeded, schema-valid random profiles and trees are labeled by every runtime through tools/runners/ and diffed pairwise across the four independent implementations.</li>
+        <li><strong class="text-chalk">Schema gate.</strong> Every profile, document and expected map validates against the versioned JSON Schemas (draft 2020-12) in schemas/.</li>
+      </ul>
+      <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+        Read the contract:{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/RUNTIME-CONTRACT.md" class="text-facet-cyan hover:underline">RUNTIME-CONTRACT.md</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/FLEET.md" class="text-facet-cyan hover:underline">FLEET.md</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/api-parity.md" class="text-facet-cyan hover:underline">api-parity.md</a>.
+        The API surface every port exposes is on the <a href="/reference" class="text-facet-cyan hover:underline">reference page</a>.
+      </p>
+    </div>
+
+    <div id="run-it-yourself">
+      <h2 class="display text-2xl text-facet-cyan">Run it yourself</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Clone the suite and the runtimes, then run the mutual-parity runner —
+        vector diff plus every runtime’s golden suite in one command. The
+        seeded differential fuzzer writes a schema-valid random profile and
+        tree per seed and diffs the four implementations pairwise.
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre set:html={`# The suite, the runtimes and the sealed parser artifact are public.
+git clone https://github.com/kaleidl/kaleidl-testsuite
+git clone https://github.com/kaleidl/kaleidl          # the Ruby reference
+git clone https://github.com/kaleidl/kaleidl-rs       # the Rust core
+git clone https://github.com/kaleidl/kaleidl-py
+git clone https://github.com/kaleidl/kaleidl-ts
+git clone https://github.com/kaleidl/kaleidl-ruby
+
+# Mutual parity: vector consistency + every runtime's golden suite
+kaleidl-testsuite/tools/parity.sh kaleidl kaleidl-py kaleidl-rs kaleidl-ts kaleidl-ruby
+
+# The seeded differential fuzzer (N cases, default 25)
+kaleidl-testsuite/tools/fuzz.sh 25
+
+# The schema gate over every vector file
+cd kaleidl-testsuite && bundle install && bundle exec ruby tools/validate_schemas.rb`}></pre>
+      </div>
+    </div>
+
+    <div id="supply-chain">
+      <h2 class="display text-2xl text-facet-cyan">Supply chain and provenance</h2>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-md border border-rule bg-bench-panel p-5">
+          <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Trusted publishing</p>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            All four runtimes publish through OIDC trusted publishing, with
+            no long-lived registry tokens: crates.io (crates-io-auth-action),
+            PyPI (pypa/gh-action-pypi-publish), RubyGems (OIDC) and npm
+            (registry-url + id-token, with npm provenance attestations).
+          </p>
+        </div>
+        <div class="rounded-md border border-rule bg-bench-panel p-5">
+          <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Sealed LML grammar artifact</p>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            LML profiles parse through a sealed parsanol artifact compiled
+            from the parsanol/grammars <code class="font-mono text-xs text-facet-amber">ladl</code> flavor
+            with parsanol 1.8.18.2 — checksum-pinned in every runtime:
+          </p>
+          <p class="mt-2 font-mono text-[11px] text-facet-amber break-all">sha256:96883b51d784aafc914a7cc1cfe0e5635382946a8ad27c972eb4370e5cb1d479</p>
+        </div>
+      </div>
+      <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Security policies</p>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          Every repository carries a SECURITY.md:{' '}
+          {runtimeRepos.map((r, index) => (
+            <>{index > 0 && ' · '}<a href={`${r.href}/blob/main/SECURITY.md`} class="text-facet-cyan hover:underline">{r.repo}</a></>
+          ))}.
+          Report vulnerabilities privately as described there.
+        </p>
+      </div>
+      <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Pinned versions</p>
+        <div class="mt-2 grid gap-1 sm:grid-cols-2 font-mono text-xs text-chalk-soft">
+          {runtimeRepos.map((r) => (
+            <p><a href={r.href} class="text-facet-cyan hover:underline">{r.repo}</a> {r.version}</p>
+          ))}
+          <p>kaleidl-testsuite v0.1.9</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
