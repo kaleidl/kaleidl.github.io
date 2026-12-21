@@ -100,11 +100,41 @@ body {
 }
 
 .code-pane {
+  position: relative;
   font-family: var(--font-mono);
   background: var(--color-bench-deep);
   border: 1px solid var(--color-rule);
   font-size: 0.8125rem;
   line-height: 1.55;
+}
+
+/* Copy button injected on every code pane (Layout script). */
+.code-copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 0.25rem;
+  background: var(--color-bench-panel);
+  color: var(--color-chalk-soft);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.code-copy:hover,
+.code-copy:focus-visible {
+  color: var(--color-chalk);
+  border-color: var(--color-facet-cyan);
+}
+.code-copy[data-copied="true"] {
+  color: var(--color-facet-cyan);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-facet-cyan);
+  outline-offset: 2px;
 }
 
 .tok-c { color: var(--color-facet-cyan); }
@@ -114,4 +144,15 @@ body {
 pre, textarea {
   font-family: var(--font-mono);
   font-variant-ligatures: none;
+}
+
+/* Prose links carry an underline at rest — colour alone is not a
+   sufficient distinction (WCAG 1.4.1 / Lighthouse link-in-text-block). */
+main p a:not(.inline-flex):not(.rounded-md),
+main li a:not(.inline-flex):not(.rounded-md),
+main dd a:not(.inline-flex):not(.rounded-md),
+main td a:not(.rounded-md) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
 }

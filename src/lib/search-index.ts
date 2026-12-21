@@ -1,0 +1,130 @@
+/**
+ * The static half of the site search index: one entry per page. Blog
+ * posts are appended by the /search-index.json endpoint from their
+ * frontmatter and text.
+ */
+
+export interface SearchEntry {
+  title: string
+  url: string
+  description: string
+  keywords?: string[]
+  body?: string
+}
+
+export const SEARCH_PAGES: SearchEntry[] = [
+  {
+    title: 'Kaleidl — automatic numbering and labels',
+    url: '/',
+    description: 'One profile in, every label out — the LADL (MN 112) labeling engine for Ruby, Python, Rust and TypeScript.',
+    keywords: ['home', 'ladl', 'mn 112', 'labeling', 'numbering', 'start'],
+  },
+  {
+    title: 'Start — install and label a tree',
+    url: '/start',
+    description: 'Install kaleidl in Ruby, Python, Rust or TypeScript, load a profile and label a document tree in three steps.',
+    keywords: ['install', 'quickstart', 'ruby', 'python', 'rust', 'typescript', 'gem', 'pip', 'cargo', 'npm'],
+  },
+  {
+    title: 'The guide',
+    url: '/guide',
+    description: 'Seven short lessons on document labeling with Kaleidl: profiles, trees, sequences, hierarchical paths and conditional templates.',
+    keywords: ['tutorial', 'learn', 'lessons', 'profile', 'labeller', 'template', 'context', 'sequence'],
+  },
+  {
+    title: 'Labels — the model overview',
+    url: '/labels',
+    description: 'How an MN 112 label is computed: the content tree, the context tree and the labeller tree.',
+    keywords: ['overview', 'model', 'concepts', 'assignment', 'reference'],
+  },
+  {
+    title: 'The specification (MN 112)',
+    url: '/labels/spec',
+    description: 'The full LADL specification: instance types, template patterns, conditions, the labeling algorithm, the built-in sequences and the normative grammar.',
+    keywords: ['spec', 'mn 112', 'ladl', 'instance types', 'grammar', 'conformance'],
+  },
+  {
+    title: 'LML quick reference',
+    url: '/labels/lml',
+    description: 'The LutaML instance syntax in one screen: headers, value shapes, definition prose and comments, with playground links.',
+    keywords: ['lml', 'lutaml', 'syntax', 'reference', 'isa', 'cheat sheet'],
+  },
+  {
+    title: 'API reference — parity matrix',
+    url: '/reference',
+    description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences and errors.',
+    keywords: ['api', 'parity', 'methods', 'classes', 'reference'],
+  },
+  {
+    title: 'Examples by standard',
+    url: '/examples',
+    description: 'Worked labeling profiles for ISO/IEC Directives Part 2, GB/T 1.1—2020 and JIS Z 8301:2019 with engine-computed label tables.',
+    keywords: ['examples', 'iso', 'gb', 'jis', 'standards', 'profile'],
+  },
+  {
+    title: 'ISO/IEC Directives, Part 2 — example',
+    url: '/examples/iso',
+    description: 'The ISO/IEC Directives Part 2 labeling scheme: profile, document tree and 40 engine-computed labels.',
+    keywords: ['iso', 'iec', 'directives', 'clause', 'annex', 'figure', 'table', 'example'],
+  },
+  {
+    title: 'GB/T 1.1—2020 — example',
+    url: '/examples/gb',
+    description: 'The GB/T 1.1—2020 Chinese standard style: 附录 annexes, 图 figures, 表 tables, 32 engine-computed labels.',
+    keywords: ['gb', 'gb/t', 'china', '附录', '图', '表', 'example'],
+  },
+  {
+    title: 'JIS Z 8301:2019 — example',
+    url: '/examples/jis',
+    description: 'The JIS Z 8301:2019 Japanese standard style: 附属書 annexes, 図 figures, 表 tables, 20 engine-computed labels.',
+    keywords: ['jis', 'japan', '附属書', '図', '表', 'example'],
+  },
+  {
+    title: 'Playground',
+    url: '/playground',
+    description: 'Edit a profile, a document tree and a vocabulary catalog in the browser and watch the engine compute every label.',
+    keywords: ['playground', 'try', 'editor', 'lml', 'yaml', 'share'],
+  },
+  {
+    title: 'Conformance',
+    url: '/conformance',
+    description: 'The 18 vector tree sets across six runtime rows: what is checked, how to run it yourself, and the supply-chain provenance.',
+    keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer'],
+  },
+  {
+    title: 'FAQ and glossary',
+    url: '/faq',
+    description: 'What LADL, LML and MN 112 are, how label words are pluralised, how validation works — and the glossary.',
+    keywords: ['faq', 'questions', 'glossary', 'plural', 'cldr', 'fluent', 'validation'],
+  },
+  {
+    title: 'Releases',
+    url: '/releases',
+    description: 'Release timeline of the kaleidl fleet and the registry versions.',
+    keywords: ['releases', 'changelog', 'versions', 'timeline', 'registry'],
+  },
+  {
+    title: 'Licensing',
+    url: '/licensing',
+    description: 'MIT for the code, CC BY 4.0 for the site text, links to every repository LICENSE.',
+    keywords: ['license', 'mit', 'cc by', 'copyright'],
+  },
+  {
+    title: 'Blog',
+    url: '/blog',
+    description: 'News and updates from Kaleidl.',
+    keywords: ['blog', 'news', 'posts'],
+  },
+  {
+    title: 'About',
+    url: '/about',
+    description: 'What Kaleidl is, why it runs in Ruby, Python, Rust and TypeScript, and the MN 112 specification.',
+    keywords: ['about', 'ribose', 'rhoella', 'project'],
+  },
+  {
+    title: 'Kaleidl en français',
+    url: '/fr/',
+    description: 'La page en français : Kaleidl, le moteur de libellés LADL (MN 112), une définition pour tous les libellés.',
+    keywords: ['français', 'french', 'fr', 'accueil'],
+  },
+]

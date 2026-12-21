@@ -22,3 +22,11 @@ npm run dev
 Push to `main` (or dispatch the workflow). Pages serves via the
 `kaleidl.github.io` → `www.kaleidl.org` CNAME; the apex and `www` DNS
 records live at the domain registrar.
+
+## Optional analytics
+
+`/guide` and `/playground` can carry a cookie-less visit counter, off by
+default. Build with `PUBLIC_CF_BEACON_TOKEN=<Cloudflare Web Analytics site
+token>` to load the Cloudflare beacon on those two pages only; the footer
+states that counting is on, and `src/pages/privacy.astro` describes it. No
+other page loads analytics, and no build sets cookies.

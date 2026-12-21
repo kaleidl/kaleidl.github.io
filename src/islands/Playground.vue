@@ -811,7 +811,7 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
             <pre
               ref="profileGutter"
               aria-hidden="true"
-              class="select-none pointer-events-none text-right text-chalk-soft/40 py-4 pl-3 pr-2 m-0 overflow-hidden"
+              class="select-none pointer-events-none text-right text-chalk-soft py-4 pl-3 pr-2 m-0 overflow-hidden"
             >{{ profileLineNumbers }}</pre>
             <textarea
               id="profile-input"
@@ -929,7 +929,7 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
                   >
                     <td class="px-4 py-2 font-mono text-xs text-chalk-soft align-top whitespace-nowrap">
                       {{ row.id }}
-                      <span class="block text-chalk-soft/50">{{ row.type }}</span>
+                      <span class="block text-chalk-soft">{{ row.type }}</span>
                     </td>
                     <td class="px-4 py-2 font-mono align-top" :class="colorOfType(row.type)">{{ row.value }}</td>
                     <td class="px-4 py-2 font-mono text-xs text-chalk align-top">{{ row.reference }}</td>
@@ -953,11 +953,11 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
               >
                 <span v-if="node.label" class="font-mono text-xs">
                   <span :class="colorOfType(node.type)">{{ node.type }}</span>
-                  <span class="text-chalk-soft/60"> · </span>
+                  <span class="text-chalk-soft"> · </span>
                   <span :class="colorOfType(node.type)">{{ node.label.value }}</span>
-                  <span class="text-chalk-soft/40"> #{{ node.id }}</span>
+                  <span class="text-chalk-soft"> #{{ node.id }}</span>
                 </span>
-                <span v-else class="font-mono text-xs text-chalk-soft/40 italic">
+                <span v-else class="font-mono text-xs text-chalk-soft italic">
                   {{ node.type }} — unlabeled #{{ node.id }}
                 </span>
               </div>
@@ -990,7 +990,7 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
           class="flex flex-wrap items-baseline gap-x-2 gap-y-1.5 border-b border-rule-soft pb-2.5"
         >
           <span class="font-mono text-xs text-facet-cyan w-full sm:w-56 shrink-0">{{ row.name }}</span>
-          <span class="font-mono text-[10px] text-chalk-soft/70 sm:w-44 shrink-0">{{ row.note }}</span>
+          <span class="font-mono text-[10px] text-chalk-soft sm:w-44 shrink-0">{{ row.note }}</span>
           <span
             v-for="(value, i) in row.values"
             :key="i"

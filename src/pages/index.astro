@@ -35,6 +35,49 @@ const runtimes = [
   },
 ]
 
+const softwareJsonLd = [
+  {
+    '@type': 'SoftwareSourceCode',
+    name: 'kaleidl (Ruby)',
+    programmingLanguage: 'Ruby',
+    codeRepository: 'https://github.com/kaleidl/kaleidl-ruby',
+    sameAs: ['https://rubygems.org/gems/kaleidl'],
+    version: '0.1.24',
+    license: 'https://opensource.org/licenses/MIT',
+    author: { '@type': 'Organization', name: 'Ribose Inc.', url: 'https://www.ribose.com' },
+  },
+  {
+    '@type': 'SoftwareSourceCode',
+    name: 'kaleidl (Python)',
+    programmingLanguage: 'Python',
+    codeRepository: 'https://github.com/kaleidl/kaleidl-py',
+    sameAs: ['https://pypi.org/project/kaleidl/'],
+    version: '0.1.22',
+    license: 'https://opensource.org/licenses/MIT',
+    author: { '@type': 'Organization', name: 'Ribose Inc.', url: 'https://www.ribose.com' },
+  },
+  {
+    '@type': 'SoftwareSourceCode',
+    name: 'kaleidl (Rust)',
+    programmingLanguage: 'Rust',
+    codeRepository: 'https://github.com/kaleidl/kaleidl-rs',
+    sameAs: ['https://crates.io/crates/kaleidl'],
+    version: '0.1.22',
+    license: 'https://opensource.org/licenses/MIT',
+    author: { '@type': 'Organization', name: 'Ribose Inc.', url: 'https://www.ribose.com' },
+  },
+  {
+    '@type': 'SoftwareSourceCode',
+    name: 'kaleidl (TypeScript)',
+    programmingLanguage: 'TypeScript',
+    codeRepository: 'https://github.com/kaleidl/kaleidl-ts',
+    sameAs: ['https://www.npmjs.com/package/kaleidl'],
+    version: '0.1.22',
+    license: 'https://opensource.org/licenses/MIT',
+    author: { '@type': 'Organization', name: 'Ribose Inc.', url: 'https://www.ribose.com' },
+  },
+]
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const current = (s: string) => `<span class="tok-c">${esc(s)}</span>`
 const amber = (s: string) => `<span class="tok-a">${esc(s)}</span>`
@@ -63,6 +106,8 @@ const specimen = [
 <Layout
   title="Kaleidl — automatic numbering and labels for your documents"
   description="Write one small profile describing how your clauses, annexes, figures, tables and notes are numbered. Kaleidl computes every label and cross-reference — in Ruby, Python, Rust or TypeScript."
+  jsonLd={softwareJsonLd}
+  alternates={[{ hreflang: 'fr', href: '/fr/' }]}
 >
   <!-- Hero: what the kaleidoscope does. -->
   <section class="border-b border-rule overflow-hidden">
@@ -83,6 +128,12 @@ const specimen = [
             walks your content and hands back every label and every
             cross-reference. The same profile gives the same labels in Ruby,
             Python, Rust and TypeScript.
+          </p>
+          <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+            Kaleidl implements{' '}
+            <a href="https://metanorma.github.io/docs/documents/112/document.html" class="text-facet-cyan hover:underline">MN&nbsp;112</a>,
+            the published specification for document labeling — LADL, the
+            Label Auto-assignment Definition Language.
           </p>
         </div>
       </div>

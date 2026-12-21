@@ -1,18 +1,55 @@
 ---
 import '../styles/global.css'
+import { existsSync } from 'node:fs'
+import splineSansFont from '@fontsource-variable/spline-sans/files/spline-sans-latin-wght-normal.woff2?url'
+import frauncesFont from '@fontsource-variable/fraunces/files/fraunces-latin-ext-full-normal.woff2?url'
 
 interface Props {
   title: string
   description: string
   noindex?: boolean
+  lang?: string
+  ogImage?: string
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[]
+  alternates?: { hreflang: string; href: string }[]
+  analytics?: boolean
 }
 
-const { title, description, noindex = false } = Astro.props
+const {
+  title,
+  description,
+  noindex = false,
+  lang = 'en',
+  ogImage = '/og.png',
+  jsonLd = [],
+  alternates = [],
+  analytics = false,
+} = Astro.props
+const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN ?? ''
+const analyticsEnabled = analytics && Boolean(cfBeaconToken)
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const currentYear = new Date().getFullYear()
+const extraJsonLd = Array.isArray(jsonLd) ? jsonLd : [jsonLd]
+const rssHref = new URL('/blog/rss.xml', Astro.site)
+
+/* Edit this page: map the route to its source file in the repository. */
+const routePath = Astro.url.pathname.replace(/^\/+|\/+$/g, '')
+const candidates: string[] = []
+if (routePath === '') {
+  candidates.push('src/pages/index.astro')
+} else {
+  candidates.push(`src/pages/${routePath}.astro`)
+  candidates.push(`src/pages/${routePath}/index.astro`)
+  candidates.push(`src/pages/${routePath}.md`)
+  if (routePath.startsWith('examples/')) candidates.push('src/pages/examples/[standard].astro')
+}
+const sourcePath = candidates.find((candidate) => existsSync(candidate)) ?? null
+const editUrl = sourcePath
+  ? `https://github.com/kaleidl/kaleidl.github.io/edit/main/${sourcePath}`
+  : null
 
 const explore = [
-  { href: '/start', label: 'Start' },
+  { href: '/start', label: 'Quickstart' },
   { href: '/guide', label: 'Guide' },
   { href: '/labels/lml', label: 'LML reference' },
   { href: '/reference', label: 'API reference' },
@@ -25,7 +62,7 @@ const explore = [
 
 const nav = [
   { href: '/', label: 'Kaleidl' },
-  { href: '/start', label: 'Start' },
+  { href: '/start', label: 'Quickstart' },
   { href: '/guide', label: 'Guide' },
   { href: '/labels', label: 'Labels' },
   { href: '/labels/spec', label: 'Spec' },
@@ -36,7 +73,7 @@ const nav = [
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -45,13 +82,20 @@ const nav = [
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={splineSansFont} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={frauncesFont} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
     <meta property="og:site_name" content="Kaleidl" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={new URL(ogImage, Astro.site)} />
+    <link rel="alternate" type="application/rss+xml" title="Kaleidl Blog" href={rssHref} />
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={new URL(alternate.href, Astro.site)} />
+    ))}
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       (function () {
@@ -78,6 +122,20 @@ const nav = [
       url: Astro.site?.toString(),
       description,
     })} />
+    {extraJsonLd.map((entry) => (
+      <script type="application/ld+json" set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        ...entry,
+      })} />
+    ))}
+    {analyticsEnabled && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+      ></script>
+    )}
   </head>
   <body class="bg-bench text-chalk">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-facet-cyan focus:text-bench-deep focus:px-3 focus:py-1.5 focus:rounded">Skip to content</a>
@@ -98,6 +156,19 @@ const nav = [
               </a>
             ))}
           </nav>
+          <button
+            id="search-toggle"
+            type="button"
+            aria-label="Search this site"
+            aria-expanded="false"
+            aria-controls="search-panel"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-md border border-rule text-chalk-soft hover:text-chalk hover:bg-bench-panel transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </button>
           <button
             id="theme-toggle"
             type="button"
@@ -143,6 +214,21 @@ const nav = [
         ))}
       </nav>
     </header>
+    <div id="search-panel" class="hidden fixed inset-x-0 top-14 z-50 border-b border-rule bg-bench shadow-xl">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4">
+        <label for="search-input" class="sr-only">Search this site</label>
+        <input
+          id="search-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search pages and posts…"
+          class="w-full rounded-md border border-rule bg-bench-panel px-3.5 py-2 text-sm text-chalk outline-none focus:border-facet-cyan"
+        />
+        <p id="search-status" class="mt-2 font-mono text-xs text-chalk-soft" role="status" aria-live="polite"></p>
+        <ul id="search-results" class="mt-2 max-h-[60vh] overflow-y-auto divide-y divide-rule-soft"></ul>
+      </div>
+    </div>
     <main id="main">
       <slot />
     </main>
@@ -166,6 +252,7 @@ const nav = [
             <a href="https://www.npmjs.com/package/kaleidl" class="hover:text-chalk transition-colors">npm</a>
             <a href="/privacy/" class="hover:text-chalk transition-colors">Privacy Policy</a>
             <a href="/terms/" class="hover:text-chalk transition-colors">Terms of Service</a>
+            <a href="/fr/" class="hover:text-chalk transition-colors" hreflang="fr" lang="fr">Français</a>
           </div>
         </div>
         <div class="pt-5 border-t border-rule-soft flex flex-wrap items-center justify-between gap-4 text-xs">
@@ -174,10 +261,18 @@ const nav = [
             <a href="https://www.ribose.com" class="hover:text-chalk transition-colors underline underline-offset-4">Ribose</a>
             {' '}· © {currentYear} Ribose
           </p>
-          <p>
-            Content licensed under{' '}
-            <a href="https://creativecommons.org/licenses/by/4.0/" class="hover:text-chalk transition-colors underline underline-offset-4">CC BY 4.0</a>
-          </p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {editUrl && (
+              <a href={editUrl} class="hover:text-chalk transition-colors underline underline-offset-4">Edit this page</a>
+            )}
+            {analyticsEnabled && (
+              <span>Cookie-less usage counting is on for this page — no identifiers, no cookies.</span>
+            )}
+            <p>
+              Content licensed under{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/" class="hover:text-chalk transition-colors underline underline-offset-4">CC BY 4.0</a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>
@@ -252,6 +347,165 @@ const nav = [
           navToggle.focus()
         }
       })
+    </script>
+    <script>
+      // Copy buttons on every code pane, except opt-out regions (the playground).
+      function addCopyButtons() {
+        const panes = Array.from(document.querySelectorAll<HTMLElement>('.code-pane'))
+        for (const pane of panes) {
+          if (pane.closest('[data-no-copy]')) continue
+          const pre = pane.querySelector('pre')
+          if (!pre || pane.querySelector('.code-copy')) continue
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.className = 'code-copy'
+          button.setAttribute('aria-label', 'Copy code')
+          button.textContent = 'Copy'
+          button.addEventListener('click', async () => {
+            const text = (pre.innerText || pre.textContent || '').replace(/\n$/, '')
+            let ok = false
+            try {
+              await navigator.clipboard.writeText(text)
+              ok = true
+            } catch {
+              const area = document.createElement('textarea')
+              area.value = text
+              area.setAttribute('readonly', '')
+              area.style.position = 'fixed'
+              area.style.opacity = '0'
+              document.body.appendChild(area)
+              area.select()
+              try {
+                ok = document.execCommand('copy')
+              } catch {
+                ok = false
+              }
+              area.remove()
+            }
+            if (!ok) return
+            button.textContent = 'Copied'
+            button.dataset.copied = 'true'
+            window.setTimeout(() => {
+              button.textContent = 'Copy'
+              delete button.dataset.copied
+            }, 1500)
+          })
+          pane.appendChild(button)
+        }
+      }
+      addCopyButtons()
+
+      // Site search: a lazy-loaded index and a small result panel.
+      interface SearchEntry {
+        title: string
+        url: string
+        description: string
+        keywords?: string[]
+        body?: string
+      }
+      const searchToggle = document.getElementById('search-toggle')
+      const searchPanel = document.getElementById('search-panel')
+      const searchInput = document.getElementById('search-input') as HTMLInputElement | null
+      const searchStatus = document.getElementById('search-status')
+      const searchResults = document.getElementById('search-results')
+      let searchIndex: SearchEntry[] | null = null
+      let searchLoading: Promise<SearchEntry[]> | null = null
+      const loadSearchIndex = (): Promise<SearchEntry[]> => {
+        if (searchIndex) return Promise.resolve(searchIndex)
+        if (!searchLoading) {
+          searchLoading = fetch('/search-index.json')
+            .then((response) => (response.ok ? response.json() : []))
+            .then((entries: SearchEntry[]) => {
+              searchIndex = entries
+              return entries
+            })
+            .catch(() => [])
+        }
+        return searchLoading
+      }
+      const clearSearchResults = () => {
+        if (searchResults) searchResults.replaceChildren()
+      }
+      const showSearchResults = (entries: SearchEntry[], query: string) => {
+        if (!searchResults || !searchStatus) return
+        clearSearchResults()
+        const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
+        if (!terms.length) {
+          searchStatus.textContent = 'Type to search the site.'
+          return
+        }
+        const scored = entries
+          .map((entry) => {
+            const title = entry.title.toLowerCase()
+            const description = entry.description.toLowerCase()
+            const keywords = (entry.keywords ?? []).join(' ').toLowerCase()
+            const body = (entry.body ?? '').toLowerCase()
+            const haystack = `${title} ${description} ${keywords} ${body}`
+            if (!terms.every((term) => haystack.includes(term))) return null
+            let score = 0
+            for (const term of terms) {
+              if (title.includes(term)) score += 10
+              if (keywords.includes(term)) score += 4
+              if (description.includes(term)) score += 3
+              if (body.includes(term)) score += 1
+            }
+            return { entry, score }
+          })
+          .filter((hit): hit is { entry: SearchEntry; score: number } => hit !== null)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 8)
+        if (!scored.length) {
+          searchStatus.textContent = `No results for “${query}”.`
+          return
+        }
+        searchStatus.textContent = `${scored.length} result${scored.length === 1 ? '' : 's'} for “${query}”.`
+        for (const { entry } of scored) {
+          const item = document.createElement('li')
+          item.className = 'py-2.5'
+          const link = document.createElement('a')
+          link.href = entry.url
+          link.className = 'block hover:text-facet-cyan transition-colors'
+          const title = document.createElement('span')
+          title.className = 'block text-sm font-semibold text-chalk'
+          title.textContent = entry.title
+          const description = document.createElement('span')
+          description.className = 'block text-xs text-chalk-soft leading-relaxed'
+          description.textContent = entry.description
+          link.append(title, description)
+          link.addEventListener('click', () => setSearchOpen(false))
+          item.appendChild(link)
+          searchResults.appendChild(item)
+        }
+      }
+      const setSearchOpen = (open: boolean) => {
+        searchPanel?.classList.toggle('hidden', !open)
+        searchToggle?.setAttribute('aria-expanded', String(open))
+        if (open) {
+          searchInput?.focus()
+          void loadSearchIndex()
+        }
+      }
+      searchToggle?.addEventListener('click', () => {
+        const open = searchToggle.getAttribute('aria-expanded') !== 'true'
+        setSearchOpen(open)
+        if (!open) searchToggle.focus()
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && searchToggle?.getAttribute('aria-expanded') === 'true') {
+          setSearchOpen(false)
+          searchToggle.focus()
+        }
+      })
+      searchInput?.addEventListener('input', () => {
+        const query = searchInput.value.trim()
+        if (!query) {
+          clearSearchResults()
+          if (searchStatus) searchStatus.textContent = 'Type to search the site.'
+          return
+        }
+        void loadSearchIndex().then((entries) => showSearchResults(entries, query))
+      })
+      if (searchStatus) searchStatus.textContent = 'Search pages, guides and posts.'
     </script>
   </body>
 </html>
