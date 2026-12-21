@@ -1,0 +1,84 @@
+---
+interface LangPane {
+  id: string
+  label: string
+  html: string
+  note?: string
+}
+
+interface Props {
+  panes: LangPane[]
+  name: string
+  label?: string
+}
+
+const { panes, name, label = 'Language' } = Astro.props
+---
+
+<div class="mt-5" data-lang-tabs={name}>
+  <div class="flex flex-wrap gap-1" role="tablist" aria-label={label}>
+    {panes.map((pane, index) => (
+      <button
+        type="button"
+        role="tab"
+        id={`${name}-tab-${pane.id}`}
+        aria-controls={`${name}-panel-${pane.id}`}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        tabindex={index === 0 ? 0 : -1}
+        data-lang-tab={pane.id}
+        data-selected={index === 0 ? 'true' : 'false'}
+        class="px-3 py-1 rounded-t-md border border-b-0 border-rule font-mono text-xs text-chalk-soft hover:text-chalk data-[selected=true]:text-facet-cyan data-[selected=true]:bg-bench-panel transition-colors cursor-pointer"
+      >{pane.label}</button>
+    ))}
+  </div>
+  {panes.map((pane, index) => (
+    <div
+      role="tabpanel"
+      id={`${name}-panel-${pane.id}`}
+      aria-labelledby={`${name}-tab-${pane.id}`}
+      data-lang-panel={pane.id}
+      hidden={index !== 0}
+    >
+      <div class="code-pane rounded-md rounded-tl-none p-5 overflow-x-auto">
+        <pre set:html={pane.html}></pre>
+      </div>
+      {pane.note && <p class="mt-2 font-mono text-xs text-chalk-soft">{pane.note}</p>}
+    </div>
+  ))}
+</div>
+
+<script>
+  function initLangTabs(root: HTMLElement) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lang-tab]'))
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-lang-panel]'))
+    if (!tabs.length) return
+    const select = (id: string) => {
+      for (const tab of tabs) {
+        const active = tab.dataset.langTab === id
+        tab.setAttribute('aria-selected', String(active))
+        tab.dataset.selected = String(active)
+        tab.tabIndex = active ? 0 : -1
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.langPanel !== id
+      }
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab.dataset.langTab || ''))
+      tab.addEventListener('keydown', (event: KeyboardEvent) => {
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return
+        event.preventDefault()
+        let next = index
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length
+        if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length
+        if (event.key === 'Home') next = 0
+        if (event.key === 'End') next = tabs.length - 1
+        const target = tabs[next]
+        select(target.dataset.langTab || '')
+        target.focus()
+      })
+    })
+    select(tabs[0].dataset.langTab || '')
+  }
+  document.querySelectorAll<HTMLElement>('[data-lang-tabs]').forEach(initLangTabs)
+</script>

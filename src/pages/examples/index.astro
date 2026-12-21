@@ -1,0 +1,49 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { GALLERY, galleryPreset, labelsForPreset } from '../../lib/gallery'
+
+const cards = GALLERY.map((standard) => ({
+  ...standard,
+  count: labelsForPreset(galleryPreset(standard)).length,
+}))
+---
+
+<Layout
+  title="Examples by standard — Kaleidl"
+  description="Worked labeling profiles for the ISO/IEC Directives Part 2, GB/T 1.1—2020 and JIS Z 8301:2019 — the profile, the document tree and the labels computed by the engine."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Standards, labeled · verified by the engine
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Examples by <span class="display-em text-facet-cyan">standard</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Three national and international standard styles, each realized as a
+      labeling profile and walked over a worked document. Every label table
+      on these pages is computed by the Kaleidl engine — the same engine the
+      playground runs — not transcribed by hand.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 pb-16">
+    <div class="grid gap-5 sm:grid-cols-3">
+      {cards.map((card) => (
+        <a href={`/examples/${card.slug}`} class="group flex flex-col rounded-md border border-rule bg-bench-panel p-6 hover:border-facet-cyan transition-colors">
+          <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">{card.standard}</p>
+          <h2 class="display text-2xl mt-2 text-chalk group-hover:text-facet-cyan transition-colors">{card.title}</h2>
+          <p class="mt-3 text-sm text-chalk-soft leading-relaxed flex-1">{card.intro.split('.')[0]}.</p>
+          <p class="mt-4 font-mono text-xs text-facet-amber">{card.count} labels</p>
+          <p class="mt-3 font-mono text-xs text-chalk-soft">Open the worked example →</p>
+        </a>
+      ))}
+    </div>
+    <p class="mt-8 text-sm text-chalk-soft leading-relaxed">
+      The same profiles — and thirteen more, with both YAML and LML
+      realizations — are presets in the{' '}
+      <a href="/playground" class="text-facet-cyan hover:underline">playground</a>.
+      The shared corpus behind every runtime is the{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">conformance suite</a>.
+    </p>
+  </section>
+</Layout>

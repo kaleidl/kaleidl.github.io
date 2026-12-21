@@ -1,0 +1,96 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const faqs: { q: string; a: string }[] = [
+  {
+    q: 'What are LADL, LML and MN 112?',
+    a: 'MN 112 is the published specification for document labeling; LADL (the Label Auto-assignment Definition Language) is the labeling language it defines; LML is the LutaML instance syntax — the textual realization profiles are authored in, alongside the equivalent YAML realization. Kaleidl is the engine that implements MN 112: it reads a profile in either realization and computes every label of a document.',
+  },
+  {
+    q: 'Is MN 112 a standard or a published specification?',
+    a: `It is a published specification in the Metanorma documentation series — see <a href="https://metanorma.github.io/docs/documents/112/document.html" class="text-facet-cyan hover:underline">the published text</a>. It is not an ISO or IEC standard. The specification is a draft whose ambiguous points are recorded and resolved, one by one, in the reference implementation’s README and pinned by the conformance vectors.`,
+  },
+  {
+    q: 'How are label words pluralised?',
+    a: `Label templates carry {key} term-word tokens; the words come from a vocabulary catalog of Fluent message patterns resolved with rhoella semantics. A catalog value can use Fluent selectors and placeables ({ $n }, { $pn }, { $parent }, { $self }, message references), and a selector falls back to the CLDR cardinal plural category of the catalog’s reserved _locale entry — one, few, many and so on come from the sealed rhoella-cldr tables. Without the tables, a selector that needs a category fails loudly rather than guessing.`,
+  },
+  {
+    q: 'How is this different from LaTeX or Word counters?',
+    a: `Word and LaTeX counters are code: each macro hardcodes when a counter increments, what it prints and what a cross-reference looks like. In Kaleidl the whole scheme is a profile — contexts say where a scheme applies, labellers say what gets a label and from which sequence, templates say what the label looks like, and conditions select between templates from the final sibling counts. The engine plans and counts first, then renders both the assignment form and the cross-reference form, and the same profile gives the same labels in Ruby, Python, Rust and TypeScript.`,
+  },
+  {
+    q: 'How do I validate a profile?',
+    a: `Every loader enforces the MN 112 “Validation” clause at load time: invalid syntax, a wrong or missing schema or required key, duplicate instance names, unknown model types, malformed or unresolved refs, YAML aliases or custom tags, and repeated mapping keys are all rejected — ParseError for shape rejections, ResolutionError for an undefined reference. The <a href="/playground" class="text-facet-cyan hover:underline">playground</a> shows the parse error and its position as you type.`,
+  },
+  {
+    q: 'Are the labels really identical across runtimes?',
+    a: `Yes — every runtime is checked against the same worked examples on every change: eighteen vector tree sets, twenty expected maps, six runtime rows (the pure-Ruby reference, the Rust core, Python native and pure, TypeScript, and the native Ruby runtime). See the <a href="/conformance" class="text-facet-cyan hover:underline">conformance page</a> for the matrix.`,
+  },
+  {
+    q: 'Can I write my own profile and try it?',
+    a: `Yes. The <a href="/playground" class="text-facet-cyan hover:underline">playground</a> has sixteen presets, three starter templates, a YAML | LML switch, live validation and shareable links; the <a href="/guide" class="text-facet-cyan hover:underline">guide</a> teaches the language in seven lessons; the <a href="/labels/lml" class="text-facet-cyan hover:underline">LML quick reference</a> lists the constructs in one screen.`,
+  },
+  {
+    q: 'Which packages do I install?',
+    a: `The bare name kaleidl on all four registries: the gem on RubyGems (the native Ruby runtime, continuing the original gem record), the wheel on PyPI, the crate on crates.io, and the npm package. See the <a href="/start" class="text-facet-cyan hover:underline">start page</a> for the three-step recipe in each language.`,
+  },
+]
+
+const glossary: [string, string][] = [
+  ['Profile', 'The declared labeling scheme: a LabelStyle instance plus the LabelContext, Labeller, LabelTemplate and sequence instances it references. Written in LML or YAML (mn112/1 schema).'],
+  ['Labeller', 'Labels one element type within one context — it names a sequence, a context, a template (or an ordered template list) and optionally a parent labeller.'],
+  ['LabelContext', 'A labeling scope. Content elements carrying an association with a context open a scope; descendants inherit the nearest one. Contexts form a tree through parent.'],
+  ['LabelTemplate', 'Constructs the label string from a pattern: %n, %pn, %parent, %self, the %h hierarchical path, fixed text and {key} vocabulary tokens. An optional condition selects between templates.'],
+  ['Sequence', 'The counter behind a labeller: a built-in one of thirty-four (decimal, Roman, letters, Arabic-Indic, Chinese, Japanese, Korean, Cyrillic, Greek, Hebrew, the amended forms and national character sequences) or a profile-declared NumericSequence / CharacterSequence.'],
+  ['Realization', 'One of the two equivalent forms of a profile: LML (the LutaML instance syntax, the single source of truth) or YAML. The corpus proves every pair derives identical instance data.'],
+  ['Assignment (value)', 'The label printed on the element itself — the value field of a computed label.'],
+  ['Reference (global_value)', 'How another element cites the element — the cross-reference form. With no global template declared it equals the assignment form.'],
+  ['Vocabulary catalog', 'The host’s dictionary of label words — Fluent message patterns keyed by the {key} tokens templates use. Language selection is catalog selection.'],
+  ['Built-in sequence', 'One of the thirty-four default sequences shared byte-identically through data/builtins.json (mn112-builtins/1) by every runtime.'],
+  ['Vector', 'A worked example in the shared conformance corpus: a profile, a document tree and its expected label map, generated by the conformance core and re-run by every runtime.'],
+]
+
+---
+
+<Layout
+  title="FAQ and glossary — Kaleidl"
+  description="Frequently asked questions about LADL, LML and MN 112 — what they are, how label words are pluralised, how validation works — and a glossary of the labeling vocabulary."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <h1 class="display-tight text-4xl sm:text-5xl">FAQ and <span class="display-em text-facet-cyan">glossary</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Short answers for newcomers — the names, the specification, the label
+      words, validation — followed by the vocabulary the rest of the site
+      uses.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div id="faq" class="space-y-4">
+      {faqs.map((item, index) => (
+        <details class="rounded-md border border-rule bg-bench-panel p-5" open={index === 0}>
+          <summary class="display text-lg text-chalk cursor-pointer">{item.q}</summary>
+          <p class="mt-3 text-sm text-chalk-soft leading-relaxed" set:html={item.a} />
+        </details>
+      ))}
+    </div>
+
+    <div id="glossary">
+      <h2 class="display text-2xl text-facet-cyan">Glossary</h2>
+      <dl class="mt-5 divide-y divide-rule-soft rounded-md border border-rule">
+        {glossary.map(([term, definition]) => (
+          <div class="grid gap-1 sm:grid-cols-[10rem_1fr] px-4 py-3">
+            <dt class="font-mono text-xs uppercase tracking-widest text-facet-cyan">{term}</dt>
+            <dd class="text-sm text-chalk-soft leading-relaxed">{definition}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+        More detail: the <a href="/labels/spec" class="text-facet-cyan hover:underline">specification page</a>, the{' '}
+        <a href="/labels/lml" class="text-facet-cyan hover:underline">LML quick reference</a>, and the{' '}
+        <a href="https://metanorma.github.io/docs/documents/112/document.html" class="text-facet-cyan hover:underline">published MN 112 text</a>.
+      </p>
+    </div>
+  </section>
+</Layout>

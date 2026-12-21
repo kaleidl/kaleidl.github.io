@@ -1,0 +1,161 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+interface Release {
+  date: string
+  versions: string
+  title: string
+  body: string
+}
+
+const releases: Release[] = [
+  {
+    date: '2026-12-20',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.22 · kaleidl-ruby 0.1.24',
+    title: 'The sealed LML grammar artifact, re-vendored from the ladl flavor — and the typed Ruby API',
+    body: 'The LML grammar artifact is re-vendored from the parsanol/grammars ladl flavor (grammar Ladl, compiled with parsanol 1.8.18.2, sha256:96883b51…479); the LML tree mapper reads definition prose blocks. kaleidl-ruby returns the typed Kaleidl::Profile / Kaleidl::Instance / Kaleidl::Label objects directly from the native tier.',
+  },
+  {
+    date: '2026-12-19',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.21 · kaleidl-ruby 0.1.23',
+    title: 'parent_separator, the unified LML grammar and testsuite v0.1.9',
+    body: 'Labeller.parent_separator gives hyphenated assets (1-1, 1-1-1) while clauses stay dotted; the unified LML grammar accepts the isa Type; body statement alongside both header spellings (isa-syntax conformance profile); the definition shorthand, integer arrays and negative integers land in the grammar.',
+  },
+  {
+    date: '2026-12-18',
+    versions: 'kaleidl-ruby 0.1.20 · kaleidl-testsuite v0.1.8',
+    title: 'The parent-separator vector set and validation at load',
+    body: 'The parent-separator vector set joins the corpus; the loaders enforce the MN 112 “Validation” clause (wrong schema or keys, duplicate names, unknown model types, unresolved references, YAML aliases or custom tags, repeated mapping keys) and read the shared builtins.json SSOT.',
+  },
+  {
+    date: '2026-12-16',
+    versions: 'kaleidl-ruby 0.1.19 · kaleidl-testsuite v0.1.7',
+    title: 'Hierarchical paths — the %h placeholder and hierarchical_separator',
+    body: 'A lettered part with hierarchical_separator " " and a clause template of %h gives the mixed ancestor join A, A 1, A 1.1, A 1.2, A 2, B, B 1, B 2.',
+  },
+  {
+    date: '2026-12-15',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.18 · kaleidl-ruby 0.1.18',
+    title: 'The rhoella catalog layer and CLDR cardinal plural categories',
+    body: 'Fluent selector expressions resolve through the rhoella engine: exact matches first, then the CLDR cardinal plural category of the integer under the catalog’s _locale entry (one / few / many …), then the default arm. The plural tables come from the sealed rhoella-cldr data package.',
+  },
+  {
+    date: '2026-12-13',
+    versions: '0.1.15 · kaleidl-ruby 0.1.16',
+    title: 'Fluent catalog alignment and the typed ContentElement',
+    body: 'Unknown variables render the sigil literal {$name}, unbound labeller bindings render empty, and the native Ruby runtime gains the typed Kaleidl::ContentElement.',
+  },
+  {
+    date: '2026-12-12',
+    versions: '0.1.14 · 0.1.12',
+    title: 'Chinese ledger financial numerals and the fourteen amended sequences',
+    body: 'The financial-instrument form of the Chinese ledger numerals (10 壹拾, 11 壹拾壹, 105 壹佰零伍, 1010 壹仟零壹拾) and the fourteen amended built-in sequences — enclosed numerals, positional systems, letter-numeral traditions — with the numerals-2 vector set.',
+  },
+  {
+    date: '2026-12-11',
+    versions: '0.1.11',
+    title: 'Explicit element numbers',
+    body: 'An element may carry an explicit number — an author’s 3bis or 0 — used verbatim as its value, chained into descendants’ hierarchical paths, with all-digit numbers moving the counter.',
+  },
+  {
+    date: '2026-12-10',
+    versions: '0.1.9 · 0.1.10',
+    title: 'Native distribution on every platform',
+    body: 'Prebuilt Ruby platform gems (magnus + rb-sys-dock), native Python wheels (PyO3, abi3), and the Rust core’s conformance bins — gen_vectors, check_realization, coverage — which generate the testsuite’s expected maps.',
+  },
+  {
+    date: '2026-11-29',
+    versions: '0.1.1 · 0.1.2',
+    title: 'The first releases of the fleet',
+    body: 'The four-platform engine — Ruby, Python, Rust and TypeScript — and the first vectors: golden-tree, multi-annex-tree, list-levels-tree and directives-rules-tree.',
+  },
+  {
+    date: '2026-11-26',
+    versions: '0.1.0',
+    title: 'The gem',
+    body: 'The original pure-Ruby implementation of MN 112 (LADL). Published as ladl through 0.1.5 and renamed kaleidl at 0.1.6 — LADL stays the name of the language.',
+  },
+]
+
+const registries = [
+  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.24', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
+  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.22', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
+  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.22', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
+  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.22', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
+]
+---
+
+<Layout
+  title="Releases — Kaleidl"
+  description="Release history of the kaleidl fleet: the lockstep versions, the highlights of each release, registry links and changelogs."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <h1 class="display-tight text-4xl sm:text-5xl">Releases</h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      The fleet moves in lockstep: one version number across the core crate
+      and the Python, TypeScript and Ruby runtimes (currently 0.1.22 for
+      the core and ports, 0.1.24 on the Ruby runtime gem — the bare-name
+      gem record continues from the original pure-Ruby line). Every release
+      publishes through the repository’s release workflow with OIDC trusted
+      publishing.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-12">
+    <div id="registries">
+      <h2 class="display text-2xl text-facet-cyan">Current versions</h2>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Runtime</th>
+              <th class="px-4 py-2.5 text-left font-medium">Registry</th>
+              <th class="px-4 py-2.5 text-left font-medium">Version</th>
+              <th class="px-4 py-2.5 text-left font-medium">Changelog</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {registries.map((r) => (
+              <tr>
+                <td class="px-4 py-2 text-chalk">{r.runtime}</td>
+                <td class="px-4 py-2 font-mono text-xs"><a href={r.href} class="text-facet-cyan hover:underline">{r.registry}</a></td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{r.version}</td>
+                <td class="px-4 py-2 font-mono text-xs"><a href={r.changelog} class="text-facet-cyan hover:underline">CHANGELOG</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Pure-Ruby reference: kaleidl 0.1.22 · Vectors: kaleidl-testsuite v0.1.9.
+      </p>
+    </div>
+
+    <div id="timeline">
+      <h2 class="display text-2xl text-facet-cyan">Timeline</h2>
+      <ol class="mt-5 space-y-6">
+        {releases.map((release) => (
+          <li class="rounded-md border border-rule bg-bench-panel p-5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <time datetime={release.date} class="font-mono text-xs uppercase tracking-widest text-facet-cyan">{release.date}</time>
+              <span class="font-mono text-xs text-chalk-soft">{release.versions}</span>
+            </div>
+            <h3 class="display text-xl mt-2 text-chalk">{release.title}</h3>
+            <p class="mt-2 text-sm text-chalk-soft leading-relaxed">{release.body}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+        Full details in the changelogs:{' '}
+        <a href="https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md" class="text-facet-cyan hover:underline">kaleidl-rs</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md" class="text-facet-cyan hover:underline">kaleidl-py</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md" class="text-facet-cyan hover:underline">kaleidl-ts</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md" class="text-facet-cyan hover:underline">kaleidl-ruby</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl/blob/main/CHANGELOG.md" class="text-facet-cyan hover:underline">kaleidl</a>.
+        Licensing is on the <a href="/licensing" class="text-facet-cyan hover:underline">licensing page</a>; the blog has a
+        post for each milestone.
+      </p>
+    </div>
+  </section>
+</Layout>
