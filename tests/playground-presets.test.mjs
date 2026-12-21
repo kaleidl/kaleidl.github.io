@@ -142,6 +142,18 @@ describe("playground presets: dual realizations", () => {
     );
   });
 
+  it("every preset description quotes its actual label count", () => {
+    for (const preset of PRESETS) {
+      const match = preset.description.match(/the walk resolves (\d+) labels/);
+      assert.ok(match, `${preset.id}: description must quote its label count`);
+      assert.equal(
+        Number(match[1]),
+        EXPECTED_LABEL_COUNTS[preset.id],
+        `${preset.id}: the count quoted in the description must equal the engine's count`,
+      );
+    }
+  });
+
   for (const id of Object.keys(EXPECTED_LABEL_COUNTS)) {
     it(`${id}: YAML and LML load the same profile and label the tree identically`, () => {
       const preset = PRESETS.find((p) => p.id === id);
