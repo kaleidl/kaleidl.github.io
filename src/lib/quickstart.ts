@@ -91,7 +91,7 @@ print(labels["general"].value, "|", labels["general"].reference)`,
     install: 'cargo add kaleidl',
     registry: { label: 'crates.io', href: 'https://crates.io/crates/kaleidl' },
     repo: { label: 'kaleidl-rs', href: 'https://github.com/kaleidl/kaleidl-rs' },
-    note: 'The core engine crate every runtime is checked against. Engine::new takes the profile and a labels map; result().labels_by_element_id() keys the labels by element id.',
+    note: 'The core engine crate every runtime is checked against. Engine::new takes the profile and a labels map; result().labels_by_element_id() keys the labels by element id. Plural selectors need the CLDR tables — point RHOELLA_CLDR_DATA at a rhoella-cldr checkout (see the kaleidl-rs README).',
     code: `use std::collections::HashMap;
 
 use kaleidl::{load_profile, Element, Engine};

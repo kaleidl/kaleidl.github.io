@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css'
+import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import LanguageLinks from '../components/LanguageLinks.astro'
 import splineSansFont from '@fontsource-variable/spline-sans/files/spline-sans-latin-wght-normal.woff2?url'
 import frauncesFont from '@fontsource-variable/fraunces/files/fraunces-latin-ext-full-normal.woff2?url'
 
@@ -47,6 +49,24 @@ const sourcePath = candidates.find((candidate) => existsSync(candidate)) ?? null
 const editUrl = sourcePath
   ? `https://github.com/kaleidl/kaleidl.github.io/edit/main/${sourcePath}`
   : null
+
+/* Last modified: the date of the last commit touching the page source. */
+let lastModified: string | null = null
+if (sourcePath) {
+  try {
+    lastModified =
+      execFileSync('git', ['log', '-1', '--format=%cs', '--', sourcePath], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim() || null
+  } catch {
+    lastModified = null
+  }
+}
+
+type LanguageId = 'en' | 'fr' | 'ja' | 'zh'
+const languageCurrent: LanguageId =
+  lang === 'fr' || lang === 'ja' || lang === 'zh' ? lang : 'en'
 
 const explore = [
   { href: '/start', label: 'Quickstart' },
@@ -252,7 +272,14 @@ const nav = [
             <a href="https://www.npmjs.com/package/kaleidl" class="hover:text-chalk transition-colors">npm</a>
             <a href="/privacy/" class="hover:text-chalk transition-colors">Privacy Policy</a>
             <a href="/terms/" class="hover:text-chalk transition-colors">Terms of Service</a>
-            <a href="/fr/" class="hover:text-chalk transition-colors" hreflang="fr" lang="fr">Français</a>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <LanguageLinks current={languageCurrent} />
+          <div class="pt-0">
+            {lastModified && (
+              <span class="font-mono text-xs">Last updated <time datetime={lastModified}>{lastModified}</time></span>
+            )}
           </div>
         </div>
         <div class="pt-5 border-t border-rule-soft flex flex-wrap items-center justify-between gap-4 text-xs">
