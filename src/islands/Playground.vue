@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import {
   Engine,
   loadProfile,
@@ -12,7 +12,13 @@ import {
   type Profile,
 } from '../lib/kaleidl-engine'
 import { ensureLmlParser, loadLml } from '../lib/lml'
-import { PRESETS } from '../lib/presets'
+import { PRESETS, type Preset } from '../lib/presets'
+import { TEMPLATES } from '../lib/templates'
+import {
+  encodeShareToken,
+  decodeShareToken,
+  parsePlaygroundHash,
+} from '../lib/playground-share'
 import { useCldrData } from 'rhoella'
 
 // The sealed CLDR plural tables the catalog selectors resolve through:
@@ -68,34 +74,426 @@ interface Result {
   count: number
 }
 
-/* Profile syntax: YAML parses in-process; LML goes through the
-   WebAssembly parser, which lazy-loads on first LML activation. */
-const profileFormat = ref<'yaml' | 'lml'>('yaml')
+type Format = 'yaml' | 'lml'
+type Snapshot = { format: Format; profile: string; tree: string; vocabulary: string }
+
+/* ------------------------------------------------------------------ */
+/* State: presets, templates, the three panes, the loaded snapshot.   */
+/* ------------------------------------------------------------------ */
+
+const profileFormat = ref<Format>('yaml')
 const parserState = ref<'idle' | 'loading' | 'ready'>('idle')
 
-const activeId = ref(PRESETS[0].id)
+const activeId = ref<string>(PRESETS[0].id)
+const templateId = ref<string | null>(null)
 
 const profileText = ref(PRESETS[0].profile)
 const treeText = ref(PRESETS[0].tree)
 const vocabText = ref(PRESETS[0].vocabulary)
 
+/* The snapshot of the realization last loaded from a preset, template or
+   shared link: the Reset target and the base for the Edited marker. */
+const loaded = ref<Snapshot | null>({
+  format: 'yaml',
+  profile: PRESETS[0].profile,
+  tree: PRESETS[0].tree,
+  vocabulary: PRESETS[0].vocabulary,
+})
+
+/* The "start from a template" choice. */
+const selectedTemplate = ref(TEMPLATES[0].id)
+
+const activePreset = computed(() => PRESETS.find((p) => p.id === activeId.value) ?? null)
+const activeTemplate = computed(() =>
+  templateId.value ? TEMPLATES.find((t) => t.id === templateId.value) ?? null : null,
+)
+const activeSource = computed<Preset | null>(() => activePreset.value ?? activeTemplate.value)
+
+const activeDescription = computed(() => {
+  if (activePreset.value) return activePreset.value.description
+  if (activeTemplate.value) return activeTemplate.value.description
+  return 'A custom profile — edit the panes and the preview updates live.'
+})
+
+const isEdited = computed(() => {
+  const snapshot = loaded.value
+  if (!snapshot) return false
+  return (
+    profileText.value !== snapshot.profile ||
+    treeText.value !== snapshot.tree ||
+    vocabText.value !== snapshot.vocabulary
+  )
+})
+const canReset = computed(() => !!loaded.value && isEdited.value)
+
+const notice = ref<string | null>(null)
+const syntaxHint = ref<string | null>(null)
+const shareStatus = ref<string | null>(null)
+const copiedPane = ref<string | null>(null)
+
+function realizationOf(source: Preset, format: Format): string | null {
+  return format === 'lml' ? source.profileLml ?? null : source.profile
+}
+
 function applyPreset(id: string) {
   const preset = PRESETS.find((p) => p.id === id)
   if (!preset) return
   activeId.value = preset.id
-  profileText.value = preset.profile
+  templateId.value = null
+  const format: Format = preset.format ?? 'yaml'
+  const profile = realizationOf(preset, format) ?? preset.profile
+  profileFormat.value = format
+  profileText.value = profile
   treeText.value = preset.tree
   vocabText.value = preset.vocabulary
-  profileFormat.value = preset.format ?? 'yaml'
+  loaded.value = { format, profile, tree: preset.tree, vocabulary: preset.vocabulary }
+  syntaxHint.value = null
+  notice.value = null
 }
 
-const activePreset = computed(
-  () => PRESETS.find((p) => p.id === activeId.value) ?? PRESETS[0],
+function applyTemplate(id: string) {
+  const template = TEMPLATES.find((t) => t.id === id)
+  if (!template) return
+  activeId.value = 'custom'
+  templateId.value = template.id
+  profileFormat.value = 'yaml'
+  profileText.value = template.profile
+  treeText.value = template.tree
+  vocabText.value = template.vocabulary
+  loaded.value = {
+    format: 'yaml',
+    profile: template.profile,
+    tree: template.tree,
+    vocabulary: template.vocabulary,
+  }
+  syntaxHint.value = null
+  notice.value = null
+}
+
+function choosePreset(id: string) {
+  if (id === activeId.value && templateId.value === null) return
+  if (isEdited.value && typeof window !== 'undefined') {
+    if (!window.confirm('Discard your edits and load this preset?')) return
+  }
+  applyPreset(id)
+}
+
+function resetToLoaded() {
+  const snapshot = loaded.value
+  if (!snapshot) return
+  profileFormat.value = snapshot.format
+  profileText.value = snapshot.profile
+  treeText.value = snapshot.tree
+  vocabText.value = snapshot.vocabulary
+  syntaxHint.value = null
+}
+
+/* Picking the other realization of the same profile: only when the text is
+   still the unedited realization. When it has been edited the text is not
+   silently overwritten — the hint says how to switch. */
+function switchFormat(next: Format) {
+  if (next === profileFormat.value) return
+  const source = activeSource.value
+  if (source && source.profileLml) {
+    const current = realizationOf(source, profileFormat.value)
+    if (current !== null && profileText.value === current) {
+      const target = realizationOf(source, next)
+      if (target !== null) {
+        profileFormat.value = next
+        profileText.value = target
+        if (loaded.value) {
+          loaded.value = { ...loaded.value, format: next, profile: target }
+        }
+        syntaxHint.value = null
+        return
+      }
+    }
+    syntaxHint.value = `The profile has been edited — Reset to the preset to switch to its ${next.toUpperCase()} realization.`
+    return
+  }
+  // Custom text (not from a template): the toggle only changes the parser.
+  profileFormat.value = next
+  syntaxHint.value = null
+}
+
+/* ------------------------------------------------------------------ */
+/* Draft autosave + share/load on mount.                              */
+/* ------------------------------------------------------------------ */
+
+const DRAFT_KEY = 'kaleidl.playground.draft'
+
+interface Draft {
+  version: 1
+  activeId: string
+  templateId: string | null
+  format: Format
+  profile: string
+  tree: string
+  vocabulary: string
+  loaded: Snapshot | null
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === 'string'
+}
+
+function restoreDraft(draft: Draft) {
+  activeId.value = isString(draft.activeId) ? draft.activeId : 'custom'
+  templateId.value = isString(draft.templateId) ? draft.templateId : null
+  profileFormat.value = draft.format === 'lml' ? 'lml' : 'yaml'
+  if (isString(draft.profile)) profileText.value = draft.profile
+  if (isString(draft.tree)) treeText.value = draft.tree
+  if (isString(draft.vocabulary)) vocabText.value = draft.vocabulary
+  loaded.value =
+    draft.loaded && isString(draft.loaded.profile) && isString(draft.loaded.tree) &&
+    isString(draft.loaded.vocabulary)
+      ? {
+          format: draft.loaded.format === 'lml' ? 'lml' : 'yaml',
+          profile: draft.loaded.profile,
+          tree: draft.loaded.tree,
+          vocabulary: draft.loaded.vocabulary,
+        }
+      : null
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+watch(
+  [activeId, templateId, profileFormat, profileText, treeText, vocabText, loaded],
+  () => {
+    if (typeof window === 'undefined') return
+    if (saveTimer) clearTimeout(saveTimer)
+    saveTimer = setTimeout(() => {
+      try {
+        const draft: Draft = {
+          version: 1,
+          activeId: activeId.value,
+          templateId: templateId.value,
+          format: profileFormat.value,
+          profile: profileText.value,
+          tree: treeText.value,
+          vocabulary: vocabText.value,
+          loaded: loaded.value,
+        }
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+      } catch {
+        // private mode / storage full: the playground still works unsaved
+      }
+    }, 300)
+  },
+  { deep: true },
 )
+
+onMounted(async () => {
+  const hash = parsePlaygroundHash(window.location.hash)
+  if (hash?.kind === 'share') {
+    const state = await decodeShareToken(hash.token)
+    if (state) {
+      activeId.value = 'custom'
+      templateId.value = null
+      profileFormat.value = state.format
+      profileText.value = state.profile
+      treeText.value = state.tree
+      vocabText.value = state.vocabulary
+      loaded.value = null
+      notice.value = 'Loaded from a shared link.'
+      return
+    }
+    notice.value = 'The shared link could not be read — showing the saved draft instead.'
+  }
+  if (hash?.kind === 'preset') {
+    if (PRESETS.some((p) => p.id === hash.id)) {
+      applyPreset(hash.id)
+      return
+    }
+    if (TEMPLATES.some((t) => t.id === hash.id)) {
+      applyTemplate(hash.id)
+      return
+    }
+  }
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY)
+    if (!raw) return
+    const draft = JSON.parse(raw) as Draft
+    if (draft && draft.version === 1 && isString(draft.profile) && isString(draft.tree)) {
+      restoreDraft(draft)
+    }
+  } catch {
+    // leave the default preset
+  }
+})
+
+/* ------------------------------------------------------------------ */
+/* Save & share: permalink, download, upload, copy.                   */
+/* ------------------------------------------------------------------ */
+
+function currentState() {
+  return {
+    format: profileFormat.value,
+    profile: profileText.value,
+    tree: treeText.value,
+    vocabulary: vocabText.value,
+  }
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function copyShareLink() {
+  if (typeof window === 'undefined') return
+  const token = await encodeShareToken(currentState())
+  const url = `${window.location.origin}${window.location.pathname}#p=${token}`
+  const copied = await copyToClipboard(url)
+  try {
+    window.history.replaceState(null, '', `#p=${token}`)
+  } catch {
+    // history is unavailable in some sandboxes; the copy still works
+  }
+  shareStatus.value = copied
+    ? url.length > 32000
+      ? 'Share link copied — it is long; Download profile is better for profiles this size.'
+      : 'Share link copied.'
+    : 'Could not reach the clipboard — the link is now in the address bar.'
+  window.setTimeout(() => {
+    shareStatus.value = null
+  }, 6000)
+}
+
+function download(filename: string, text: string, type = 'text/plain') {
+  const blob = new Blob([text], { type })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+function downloadProfile() {
+  const extension = profileFormat.value === 'lml' ? 'lml' : 'yaml'
+  download(`profile.${extension}`, profileText.value)
+}
+
+function downloadBundle() {
+  const bundle = JSON.stringify(currentState(), null, 2) + '\n'
+  download('playground.json', bundle, 'application/json')
+}
+
+async function onFilePicked(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  const text = await file.text()
+  input.value = ''
+  const name = file.name.toLowerCase()
+  if (name.endsWith('.lml') || name.endsWith('.ladl')) {
+    activeId.value = 'custom'
+    templateId.value = null
+    loaded.value = null
+    profileFormat.value = 'lml'
+    profileText.value = text
+    notice.value = `Loaded profile ${file.name} (LML).`
+  } else if (name.endsWith('.yaml') || name.endsWith('.yml')) {
+    activeId.value = 'custom'
+    templateId.value = null
+    loaded.value = null
+    profileFormat.value = 'yaml'
+    profileText.value = text
+    notice.value = `Loaded profile ${file.name} (YAML).`
+  } else if (name.endsWith('.json')) {
+    try {
+      const parsed = JSON.parse(text)
+      if (parsed && typeof parsed === 'object' && typeof parsed.profile === 'string' && typeof parsed.tree === 'string') {
+        activeId.value = 'custom'
+        templateId.value = null
+        loaded.value = null
+        profileFormat.value = parsed.format === 'lml' ? 'lml' : 'yaml'
+        profileText.value = parsed.profile
+        treeText.value = parsed.tree
+        vocabText.value =
+          typeof parsed.vocabulary === 'string'
+            ? parsed.vocabulary
+            : parsed.vocabulary
+              ? JSON.stringify(parsed.vocabulary, null, 2)
+              : '{}'
+        notice.value = `Loaded bundle ${file.name}.`
+      } else if (parsed && typeof parsed === 'object' && typeof parsed.type === 'string' && typeof parsed.id === 'string') {
+        treeText.value = text
+        notice.value = `Loaded document tree ${file.name}.`
+      } else {
+        notice.value = `Unrecognised JSON file ${file.name}.`
+      }
+    } catch {
+      notice.value = `Could not parse ${file.name} as JSON.`
+    }
+  } else {
+    notice.value = `Unsupported file type: ${file.name}.`
+  }
+}
+
+async function copyPane(which: 'profile' | 'tree' | 'vocabulary') {
+  const text =
+    which === 'profile' ? profileText.value : which === 'tree' ? treeText.value : vocabText.value
+  const copied = await copyToClipboard(text)
+  copiedPane.value = copied ? which : null
+  if (copied && typeof window !== 'undefined') {
+    window.setTimeout(() => {
+      if (copiedPane.value === which) copiedPane.value = null
+    }, 1500)
+  }
+}
+
+function prettyTree() {
+  try {
+    treeText.value = JSON.stringify(JSON.parse(treeText.value), null, 2) + '\n'
+  } catch {
+    // leave the text; the failure banner reports the JSON error
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Editing helpers: line numbers, tab key.                            */
+/* ------------------------------------------------------------------ */
+
+const profileGutter = ref<HTMLElement | null>(null)
+
+const profileLineNumbers = computed(() => {
+  const count = profileText.value.split('\n').length
+  let out = ''
+  for (let i = 1; i <= count; i++) out += i === count ? String(i) : `${i}\n`
+  return out
+})
+
+function syncProfileScroll(event: Event) {
+  const el = event.target as HTMLTextAreaElement
+  if (profileGutter.value) profileGutter.value.scrollTop = el.scrollTop
+}
+
+function onProfileKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return
+  const el = event.target as HTMLTextAreaElement
+  event.preventDefault()
+  const start = el.selectionStart
+  const end = el.selectionEnd
+  profileText.value = profileText.value.slice(0, start) + '  ' + profileText.value.slice(end)
+  void nextTick(() => {
+    el.selectionStart = el.selectionEnd = start + 2
+  })
+}
+
+/* ------------------------------------------------------------------ */
+/* Engine walk (existing).                                            */
+/* ------------------------------------------------------------------ */
 
 function failureOf(e: unknown): Failure {
   if (e instanceof ResolutionError) return { name: 'ResolutionError', message: e.message }
   if (e instanceof SequenceExhaustedError) return { name: 'SequenceExhaustedError', message: e.message }
+  if (typeof e === 'string') return { name: 'ParseError', message: e }
   if (e instanceof Error) return { name: e.name || 'Error', message: e.message }
   return { name: 'Error', message: String(e) }
 }
@@ -204,6 +602,14 @@ const display = computed<Result>(() =>
   profileFormat.value === 'lml' ? lmlResult.value : result.value,
 )
 
+const statusText = computed(() => {
+  if (display.value.failure) {
+    return `${display.value.failure.name}: ${display.value.failure.message}`
+  }
+  const n = display.value.count
+  return `Live · ${n} label${n === 1 ? '' : 's'} resolved`
+})
+
 /* Facet palette: structure in cyan, annex and bibliography furniture in
    amber, floats (figures, tables, formulas) in magenta, notes and
    examples in soft chalk. */
@@ -266,7 +672,7 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
         v-for="preset in PRESETS"
         :key="preset.id"
         type="button"
-        @click="applyPreset(preset.id)"
+        @click="choosePreset(preset.id)"
         class="px-3.5 py-1.5 rounded-md border text-sm font-mono transition-colors"
         :class="preset.id === activeId
           ? 'border-facet-cyan text-facet-cyan bg-bench-panel'
@@ -277,16 +683,93 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
       </button>
     </div>
     <p class="mt-3 text-sm text-chalk-soft leading-relaxed max-w-3xl">
-      {{ activePreset.description }}
+      {{ activeDescription }}
     </p>
+
+    <!-- New profile from a template -->
+    <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="New profile">
+      <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">New profile</span>
+      <button
+        v-for="template in TEMPLATES"
+        :key="template.id"
+        type="button"
+        @click="applyTemplate(template.id)"
+        class="px-2.5 py-1 rounded-md border border-rule text-xs font-mono text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+        :class="template.id === templateId ? 'border-facet-cyan text-facet-cyan' : ''"
+        :aria-pressed="template.id === templateId"
+        :title="template.description"
+      >
+        {{ template.name }}
+      </button>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Save and share">
+      <button
+        type="button"
+        @click="copyShareLink"
+        class="px-2.5 py-1 rounded-md border border-rule text-xs font-mono text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+      >Copy share link</button>
+      <button
+        type="button"
+        @click="downloadProfile"
+        class="px-2.5 py-1 rounded-md border border-rule text-xs font-mono text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+      >Download profile</button>
+      <button
+        type="button"
+        @click="downloadBundle"
+        class="px-2.5 py-1 rounded-md border border-rule text-xs font-mono text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+      >Download bundle</button>
+      <label
+        class="px-2.5 py-1 rounded-md border border-rule text-xs font-mono text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors cursor-pointer"
+      >
+        Load file…
+        <input
+          type="file"
+          class="sr-only"
+          accept=".yaml,.yml,.lml,.ladl,.json"
+          @change="onFilePicked"
+        />
+      </label>
+      <button
+        v-if="canReset"
+        type="button"
+        @click="resetToLoaded"
+        class="px-2.5 py-1 rounded-md border border-facet-amber text-xs font-mono text-facet-amber hover:bg-bench-panel transition-colors"
+      >Reset to {{ activePreset ? 'preset' : 'template' }}</button>
+    </div>
+    <p
+      v-if="notice"
+      class="mt-2 text-xs text-facet-cyan leading-relaxed"
+      role="status"
+      aria-live="polite"
+    >{{ notice }}</p>
+    <p
+      v-if="shareStatus"
+      class="mt-2 text-xs text-chalk-soft leading-relaxed"
+      role="status"
+      aria-live="polite"
+    >{{ shareStatus }}</p>
 
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
       <!-- Editing panes -->
       <div class="space-y-5">
         <div class="block">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Profile — LADL, mn112/1</span>
+            <label
+              for="profile-input"
+              class="font-mono text-xs uppercase tracking-widest text-chalk-soft"
+            >Profile — LADL, mn112/1</label>
             <span class="flex items-center gap-2">
+              <span
+                v-if="isEdited"
+                class="font-mono text-[10px] uppercase tracking-widest text-facet-amber"
+              >edited</span>
+              <button
+                type="button"
+                @click="copyPane('profile')"
+                class="px-2 py-0.5 rounded border border-rule font-mono text-[10px] text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+              >{{ copiedPane === 'profile' ? 'copied' : 'copy' }}</button>
               <span
                 class="flex items-center rounded-md border border-rule overflow-hidden"
                 role="group"
@@ -294,7 +777,7 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
               >
                 <button
                   type="button"
-                  @click="profileFormat = 'yaml'"
+                  @click="switchFormat('yaml')"
                   class="px-2.5 py-1 font-mono text-xs transition-colors"
                   :class="profileFormat === 'yaml'
                     ? 'text-facet-cyan bg-bench-panel'
@@ -303,7 +786,7 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
                 >YAML</button>
                 <button
                   type="button"
-                  @click="profileFormat = 'lml'"
+                  @click="switchFormat('lml')"
                   title="LML parses through the WebAssembly parser, lazy-loaded (~1 MB) on first use"
                   class="px-2.5 py-1 font-mono text-xs transition-colors border-l border-rule"
                   :class="profileFormat === 'lml'
@@ -318,23 +801,56 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
               >loading parser…</span>
             </span>
           </div>
-          <textarea
-            v-model="profileText"
-            spellcheck="false"
-            rows="16"
-            class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
-          ></textarea>
+          <p
+            v-if="syntaxHint"
+            class="mt-1 text-xs text-facet-amber leading-relaxed"
+            role="status"
+            aria-live="polite"
+          >{{ syntaxHint }}</p>
+          <div class="code-pane mt-2 flex rounded-md overflow-hidden focus-within:border-facet-cyan">
+            <pre
+              ref="profileGutter"
+              aria-hidden="true"
+              class="select-none pointer-events-none text-right text-chalk-soft/40 py-4 pl-3 pr-2 m-0 overflow-hidden"
+            >{{ profileLineNumbers }}</pre>
+            <textarea
+              id="profile-input"
+              v-model="profileText"
+              spellcheck="false"
+              rows="16"
+              wrap="off"
+              @keydown="onProfileKeydown"
+              @scroll="syncProfileScroll"
+              class="flex-1 min-w-0 bg-transparent p-4 text-chalk resize-y outline-none"
+            ></textarea>
+          </div>
         </div>
         <div>
-          <label class="block">
-            <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Document tree</span>
-            <textarea
-              v-model="treeText"
-              spellcheck="false"
-              rows="13"
-              class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
-            ></textarea>
-          </label>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label
+              for="tree-input"
+              class="font-mono text-xs uppercase tracking-widest text-chalk-soft"
+            >Document tree</label>
+            <span class="flex items-center gap-2">
+              <button
+                type="button"
+                @click="copyPane('tree')"
+                class="px-2 py-0.5 rounded border border-rule font-mono text-[10px] text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+              >{{ copiedPane === 'tree' ? 'copied' : 'copy' }}</button>
+              <button
+                type="button"
+                @click="prettyTree"
+                class="px-2 py-0.5 rounded border border-rule font-mono text-[10px] text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+              >pretty-print</button>
+            </span>
+          </div>
+          <textarea
+            id="tree-input"
+            v-model="treeText"
+            spellcheck="false"
+            rows="13"
+            class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
+          ></textarea>
           <p
             v-if="!display.failure && display.count === 0"
             class="mt-2 text-xs text-facet-amber leading-relaxed"
@@ -345,28 +861,40 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
             serves.
           </p>
         </div>
-        <label class="block">
-          <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">
-            Vocabulary catalog — <span class="normal-case tracking-normal">engine labels argument</span>
-          </span>
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label
+              for="vocab-input"
+              class="font-mono text-xs uppercase tracking-widest text-chalk-soft"
+            >
+              Vocabulary catalog — <span class="normal-case tracking-normal">engine labels argument</span>
+            </label>
+            <button
+              type="button"
+              @click="copyPane('vocabulary')"
+              class="px-2 py-0.5 rounded border border-rule font-mono text-[10px] text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+            >{{ copiedPane === 'vocabulary' ? 'copied' : 'copy' }}</button>
+          </div>
           <textarea
+            id="vocab-input"
             v-model="vocabText"
             spellcheck="false"
             rows="9"
             class="code-pane mt-2 w-full rounded-md p-4 text-chalk resize-y outline-none focus:border-facet-cyan"
           ></textarea>
-        </label>
-        <p class="text-xs text-chalk-soft leading-relaxed px-1">
-          The catalog maps vocabulary keys to strings and is passed to the
-          engine as its labels argument. Fluent patterns such as
-          <code class="font-mono">"Note { $n } to entry"</code> resolve their
-          placeables during rendering; an empty catalog falls back to the
-          English default vocabulary.
-        </p>
+          <p class="mt-2 text-xs text-chalk-soft leading-relaxed px-1">
+            The catalog maps vocabulary keys to strings and is passed to the
+            engine as its labels argument. Fluent patterns such as
+            <code class="font-mono">"Note { $n } to entry"</code> resolve their
+            placeables during rendering; an empty catalog falls back to the
+            English default vocabulary.
+          </p>
+        </div>
       </div>
 
       <!-- Results -->
       <div class="space-y-5">
+        <p class="sr-only" role="status" aria-live="polite">{{ statusText }}</p>
         <div v-if="display.failure" class="code-pane rounded-md p-4" role="alert">
           <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">{{ display.failure.name }}</span>
           <p class="mt-1.5 text-facet-magenta leading-relaxed">{{ display.failure.message }}</p>
