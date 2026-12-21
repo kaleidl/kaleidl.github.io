@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro'
 import LanguageTabs from '../components/LanguageTabs.astro'
 import { QUICKSTART } from '../lib/quickstart'
+import { encodeShareToken } from '../lib/playground-share'
 import { rubyPane, pythonPane, rustPane, tsPane } from '../lib/highlight'
 
 /* Highlighting helpers, shared with the model pages: tok-g = comments,
@@ -40,7 +41,7 @@ const txtPane = (src: string) => esc(src)
 
 /* Lesson 1 — the minimal profile, verified against the engine
    (src/lib/kaleidl-engine.ts) with a two-clause document. */
-const miniProfile = yamlPane(`schema: mn112/1
+const miniProfileRaw = `schema: mn112/1
 instances:
 - name: MiniStyle
   type: LabelStyle
@@ -72,7 +73,8 @@ instances:
     sequence: {ref: DecimalNumericSequence}
     context: {ref: DocumentContext}
     type: "clause"
-    template: {ref: ClauseTemplate}`)
+    template: {ref: ClauseTemplate}`
+const miniProfile = yamlPane(miniProfileRaw)
 
 const miniOutput: [string, string, string][] = [
   ['c1', 'Clause 1', 'Clause 1'],
@@ -160,7 +162,7 @@ const demoOutput: [string, string, string][] = [
 
 /* Lesson 4 — the annex sequence profile, verified with AlphaUpper,
    Decimal and the declared UpperRomanSequence instance. */
-const annexProfile = yamlPane(`schema: mn112/1
+const annexProfileRaw = `schema: mn112/1
 instances:
 - name: AnnexStyle
   type: LabelStyle
@@ -200,13 +202,34 @@ instances:
     sequence: {ref: AlphaUpperNumericSequence}
     context: {ref: DocumentContext}
     type: "annex"
-    template: {ref: AnnexTemplate}`)
+    template: {ref: AnnexTemplate}`
+const annexProfile = yamlPane(annexProfileRaw)
 
 const annexOutput: [string, string][] = [
   ['ax1', 'Annex A'],
   ['ax2', 'Annex B'],
   ['ax3', 'Annex C'],
 ]
+
+/* Playground share links for the lesson profiles (the share codec is the
+   same one the playground's Copy share link uses). */
+const miniTree = JSON.stringify({
+  type: 'document', id: 'doc', context: 'DocumentContext',
+  children: [
+    { type: 'clause', id: 'c1' },
+    { type: 'clause', id: 'c2' },
+  ],
+})
+const annexTree = JSON.stringify({
+  type: 'document', id: 'doc', context: 'DocumentContext',
+  children: [
+    { type: 'annex', id: 'ax1' },
+    { type: 'annex', id: 'ax2' },
+    { type: 'annex', id: 'ax3' },
+  ],
+})
+const miniPlaygroundHref = `/playground#p=${await encodeShareToken({ format: 'yaml', profile: miniProfileRaw, tree: miniTree, vocabulary: '{}' })}`
+const annexPlaygroundHref = `/playground#p=${await encodeShareToken({ format: 'yaml', profile: annexProfileRaw, tree: annexTree, vocabulary: '{}' })}`
 
 /* Lesson 5 — the conditional note pair of the demo profile, verbatim. */
 const notePair = yamlPane(`- name: NoteSingleTemplate
@@ -401,6 +424,7 @@ const toc = [
 <Layout
   title="The guide — Kaleidl"
   description="Learn document labeling with Kaleidl in seven short lessons: the mental model, your first profile, labeling a document tree, sequences, hierarchical paths, conditional templates, and where to go next — every snippet executed against the engine, every output transcribed from a real run."
+  analytics
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -424,7 +448,7 @@ const toc = [
     <nav class="mt-8 grid gap-2 sm:grid-cols-2" aria-label="Lessons">
       {toc.map(([href, label], i) => (
         <a href={href} class="flex items-baseline gap-3 rounded-md border border-rule px-3.5 py-2.5 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
-          <span class="font-mono text-xs text-chalk-soft/60">{String(i + 1).padStart(2, '0')}</span>
+          <span class="font-mono text-xs text-chalk-soft">{String(i + 1).padStart(2, '0')}</span>
           <span>{label}</span>
         </a>
       ))}
@@ -452,6 +476,9 @@ const toc = [
       <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
         <pre set:html={miniProfile}></pre>
       </div>
+      <p class="mt-2">
+        <a href={miniPlaygroundHref} class="font-mono text-xs text-facet-cyan hover:underline">Open this profile in the playground →</a>
+      </p>
       <div class="mt-5 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
           <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
@@ -499,6 +526,9 @@ const toc = [
       <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
         <pre set:html={demoProfileExcerpt}></pre>
       </div>
+      <p class="mt-2">
+        <a href="/playground#preset=demo" class="font-mono text-xs text-facet-cyan hover:underline">Open the Compact demo preset in the playground →</a>
+      </p>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
         Engine output: loadProfile(DEMO_PROFILE) loads 17 instances — one
         style, six labellers, seven templates, three contexts, and no
@@ -584,6 +614,9 @@ const toc = [
       <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
         <pre set:html={annexProfile}></pre>
       </div>
+      <p class="mt-2">
+        <a href={annexPlaygroundHref} class="font-mono text-xs text-facet-cyan hover:underline">Open this profile in the playground →</a>
+      </p>
       <div class="mt-5 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
           <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
@@ -635,6 +668,9 @@ const toc = [
       <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
         <pre set:html={mixedJoinProfile}></pre>
       </div>
+      <p class="mt-2">
+        <a href="/playground#preset=mixed-join" class="font-mono text-xs text-facet-cyan hover:underline">Open the Mixed join preset in the playground →</a>
+      </p>
       <div class="mt-5 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
           <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
@@ -683,6 +719,9 @@ const toc = [
       <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
         <pre set:html={notePair}></pre>
       </div>
+      <p class="mt-2">
+        <a href="/playground#preset=iso" class="font-mono text-xs text-facet-cyan hover:underline">See conditional notes in the ISO/IEC preset →</a>
+      </p>
       <div class="mt-5 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
           <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">

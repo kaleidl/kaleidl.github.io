@@ -208,7 +208,7 @@ const statusClass: Record<Status, string> = {
             {rows.map((row) => (
               <tr class="align-top">
                 <td class="px-4 py-2.5 text-chalk whitespace-nowrap">{row.area}</td>
-                <td class="px-4 py-2.5 font-mono text-[11px] text-chalk-soft leading-relaxed">{row.surface}{row.delta && <span class="block mt-1 font-sans text-xs text-chalk-soft/80">{row.delta}</span>}</td>
+                <td class="px-4 py-2.5 font-mono text-[11px] text-chalk-soft leading-relaxed">{row.surface}{row.delta && <span class="block mt-1 font-sans text-xs text-chalk-soft">{row.delta}</span>}</td>
                 <td class={`px-4 py-2.5 font-mono text-xs ${statusClass.HAVE}`}>HAVE</td>
                 <td class={`px-4 py-2.5 font-mono text-xs ${statusClass[row.python]}`}>{row.python}</td>
                 <td class={`px-4 py-2.5 font-mono text-xs ${statusClass[row.rust]}`}>{row.rust}</td>

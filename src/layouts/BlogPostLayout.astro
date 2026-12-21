@@ -6,6 +6,7 @@ interface Frontmatter {
   description: string
   date: string | Date
   authors?: string[]
+  image?: string
 }
 
 interface Props {
@@ -17,11 +18,32 @@ const dateStr =
   frontmatter.date instanceof Date
     ? frontmatter.date.toISOString().slice(0, 10)
     : String(frontmatter.date).slice(0, 10)
+const canonical = new URL(Astro.url.pathname, Astro.site).toString()
+const blogPosting = {
+  '@type': 'BlogPosting',
+  headline: frontmatter.title,
+  description: frontmatter.description,
+  datePublished: dateStr,
+  dateModified: dateStr,
+  url: canonical,
+  mainEntityOfPage: canonical,
+  author: {
+    '@type': 'Organization',
+    name: frontmatter.authors && frontmatter.authors.length > 0 ? frontmatter.authors.join(', ') : 'Ribose Inc.',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Ribose Inc.',
+    url: 'https://www.ribose.com',
+  },
+}
 ---
 
 <Layout
   title={`${frontmatter.title} — Kaleidl`}
   description={frontmatter.description}
+  ogImage={frontmatter.image}
+  jsonLd={blogPosting}
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">
