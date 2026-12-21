@@ -12,6 +12,7 @@ import {
   type Profile,
 } from '../lib/kaleidl-engine'
 import { ensureLmlParser, loadLml } from '../lib/lml'
+import { profileToLml } from '../lib/lml-writer'
 import { PRESETS, type Preset } from '../lib/presets'
 import { TEMPLATES } from '../lib/templates'
 import {
@@ -83,6 +84,7 @@ type Snapshot = { format: Format; profile: string; tree: string; vocabulary: str
 
 const profileFormat = ref<Format>('yaml')
 const parserState = ref<'idle' | 'loading' | 'ready'>('idle')
+const converting = ref(false)
 
 const activeId = ref<string>(PRESETS[0].id)
 const templateId = ref<string | null>(null)
@@ -214,6 +216,33 @@ function switchFormat(next: Format) {
   // Custom text (not from a template): the toggle only changes the parser.
   profileFormat.value = next
   syntaxHint.value = null
+}
+
+/* Conversion: the YAML profile to the canonical LML realization (via the
+   vendored profileToLml), or an LML profile rewritten in canonical form. */
+async function convertProfile() {
+  if (converting.value) return
+  converting.value = true
+  try {
+    if (profileFormat.value === 'yaml') {
+      const lml = profileToLml(loadProfile(profileText.value))
+      profileText.value = lml
+      profileFormat.value = 'lml'
+      syntaxHint.value = null
+      notice.value = 'Converted the YAML profile to LML (canonical form).'
+    } else {
+      await ensureLmlParser()
+      parserState.value = 'ready'
+      const profile = await loadLml(profileText.value)
+      profileText.value = profileToLml(profile)
+      notice.value = 'Rewrote the LML profile in canonical form.'
+    }
+  } catch (e) {
+    const failure = failureOf(e)
+    notice.value = `Could not convert: ${failure.name}: ${failure.message}`
+  } finally {
+    converting.value = false
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -770,6 +799,15 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
                 @click="copyPane('profile')"
                 class="px-2 py-0.5 rounded border border-rule font-mono text-[10px] text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
               >{{ copiedPane === 'profile' ? 'copied' : 'copy' }}</button>
+              <button
+                type="button"
+                @click="convertProfile"
+                :disabled="converting"
+                :title="profileFormat === 'yaml'
+                  ? 'Convert this YAML profile to the canonical LML realization'
+                  : 'Rewrite this LML profile in canonical form'"
+                class="px-2 py-0.5 rounded border border-rule font-mono text-[10px] text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors disabled:opacity-50"
+              >{{ converting ? 'converting…' : profileFormat === 'yaml' ? 'convert → LML' : 'canonicalize' }}</button>
               <span
                 class="flex items-center rounded-md border border-rule overflow-hidden"
                 role="group"
