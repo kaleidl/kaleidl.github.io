@@ -10,6 +10,12 @@ interface Release {
 
 const releases: Release[] = [
   {
+    date: '2026-12-22',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.23 · kaleidl-ruby 0.1.25',
+    title: 'Profile#to_lml — the LML serializer',
+    body: 'Kaleidl::Profile#to_lml (with Kaleidl::Lml::Writer) in the pure-Ruby reference and profileToLml / writeInstance in kaleidl-ts write a loaded profile back to canonical LML — instance Name < Type headers, ref:(Name) references, quoted values and definition prose — output that parses back to the same instance data and the same labels. kaleidl-rs and kaleidl-py align at 0.1.23; kaleidl-ruby continues its 0.1.x line at 0.1.25.',
+  },
+  {
     date: '2026-12-20',
     versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.22 · kaleidl-ruby 0.1.24',
     title: 'The sealed LML grammar artifact, re-vendored from the ladl flavor — and the typed Ruby API',
@@ -78,10 +84,10 @@ const releases: Release[] = [
 ]
 
 const registries = [
-  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.24', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
-  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.22', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
-  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.22', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
-  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.22', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
+  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.25', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
+  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.23', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
+  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.23', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
+  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.23', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
 ]
 ---
 
@@ -93,8 +99,8 @@ const registries = [
     <h1 class="display-tight text-4xl sm:text-5xl">Releases</h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       The fleet moves in lockstep: one version number across the core crate
-      and the Python, TypeScript and Ruby runtimes (currently 0.1.22 for
-      the core and ports, 0.1.24 on the Ruby runtime gem — the bare-name
+      and the Python, TypeScript and Ruby runtimes (currently 0.1.23 for
+      the core and ports, 0.1.25 on the Ruby runtime gem — the bare-name
       gem record continues from the original pure-Ruby line). Every release
       publishes through the repository’s release workflow with OIDC trusted
       publishing.
@@ -128,7 +134,7 @@ const registries = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Pure-Ruby reference: kaleidl 0.1.22 · Vectors: kaleidl-testsuite v0.1.9.
+        Pure-Ruby reference: kaleidl 0.1.23 · Vectors: kaleidl-testsuite v0.1.9.
       </p>
     </div>
 
