@@ -249,7 +249,11 @@ const statusClass: Record<Status, string> = {
           objects per element. Sequence evaluation is{' '}
           <code class="font-mono text-xs text-facet-amber">Kaleidl.sequence_value</code> /{' '}
           <code class="font-mono text-xs text-facet-amber">Kaleidl.lookup_sequence</code>.
-          Engine failures raise Ruby errors from the core.
+          Engine failures raise Ruby errors from the core. The extension
+          registers itself Ractor-safe (
+          <code class="font-mono text-xs text-facet-amber">rb_ext_ractor_safe</code>), so
+          the loaders, <code class="font-mono text-xs text-facet-amber">Engine.label</code> and
+          sequence evaluation work inside non-main Ractors.
         </p>
       </div>
     </div>
