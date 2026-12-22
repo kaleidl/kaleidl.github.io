@@ -11,6 +11,12 @@ interface Release {
 const releases: Release[] = [
   {
     date: '2026-12-22',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.25 · kaleidl-ruby 0.1.27',
+    title: 'Ractor support across the Ruby runtimes — and Ruby 4.1 readiness',
+    body: 'kaleidl-ruby marks its magnus extension Ractor-safe (rb_ext_ractor_safe(true)) and adds specs covering loading, labeling, shared profiles, sequential workers and error propagation in non-main Ractors; the pure-Ruby reference follows with Rhoella.publish_ractor_state! at require, shareable builtin caches, and worker-side LML/YAML profile loading (lutaml 0.12.31). Ruby 4.1 joins the CI and release matrices as experimental, and kaleidl-py adds QEMU smoke legs for its 32-bit wheels. kaleidl-rs, kaleidl-py, kaleidl-ts and the pure-Ruby reference align at 0.1.25; kaleidl-ruby continues its line at 0.1.27.',
+  },
+  {
+    date: '2026-12-22',
     versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.24 · kaleidl-ruby 0.1.26',
     title: 'The complete wheel matrix, installable on every platform',
     body: 'kaleidl-py raises its parsanol requirement to ~=1.8.19.1 — parsanol 1.8.19.1 ships the 14-wheel matrix (manylinux2014 x86_64/i686/aarch64/armv7l/ppc64le/s390x, musllinux_1_2 x86_64/i686/aarch64/armv7l, macOS universal2, win32/win_amd64/win_arm64), making the musllinux x86_64/i686 and manylinux armv7l/i686 wheels pip-installable and lowering the manylinux floor to glibc 2.17. The wheels workflow now smoke-tests every built wheel on hosted runners including Alpine x86_64 and aarch64. kaleidl-rs and kaleidl-ts align at 0.1.24; kaleidl-ruby continues its line at 0.1.26.',
@@ -90,10 +96,10 @@ const releases: Release[] = [
 ]
 
 const registries = [
-  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
-  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.24', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
-  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.24', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
-  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.24', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
+  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.27', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
+  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.25', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
+  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.25', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
+  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.25', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
 ]
 ---
 
@@ -105,8 +111,8 @@ const registries = [
     <h1 class="display-tight text-4xl sm:text-5xl">Releases</h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       The fleet moves in lockstep: one version number across the core crate
-      and the Python, TypeScript and Ruby runtimes (currently 0.1.24 for
-      the core and ports, 0.1.26 on the Ruby runtime gem — the bare-name
+      and the Python, TypeScript and Ruby runtimes (currently 0.1.25 for
+      the core and ports, 0.1.27 on the Ruby runtime gem — the bare-name
       gem record continues from the original pure-Ruby line). Every release
       publishes through the repository’s release workflow with OIDC trusted
       publishing.
@@ -140,7 +146,7 @@ const registries = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Pure-Ruby reference: kaleidl 0.1.24 · Vectors: kaleidl-testsuite v0.1.9.
+        Pure-Ruby reference: kaleidl 0.1.25 · Vectors: kaleidl-testsuite v0.1.9.
       </p>
     </div>
 
