@@ -5,11 +5,18 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v4
@@ -17,6 +24,19 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      # Vendored provenance: the site's copies of the kaleidl-ts engine
+      # and LML modules must be byte-exact against the commits pinned in
+      # src/lib/VENDORED.json — stale copies ship wrong playground
+      # labels.
+      - name: Check out kaleidl-ts (full history, for the vendored pins)
+        uses: actions/checkout@v7
+        with:
+          repository: kaleidl/kaleidl-ts
+          fetch-depth: 0
+          path: kaleidl-ts
+      - run: npm run check:vendored
+        env:
+          KALEIDL_TS_DIR: ${{ github.workspace }}/kaleidl-ts
       - run: npm run check
       - run: npm test
       - run: test -f dist/news-data/newsml.xml

@@ -36,6 +36,11 @@ repositories. Change them at their source and re-vendor:
 - `src/lib/presets.ts` — the playground presets, copied from the
   kaleidl-ts conformance vectors.
 
+The copies are verified byte-for-byte against kaleidl-ts at the commits
+pinned in `src/lib/VENDORED.json` — `npm run check:vendored`, which CI
+runs against a fresh kaleidl-ts checkout. A drifted copy fails CI; fix
+the drift by re-vendoring, never by hand.
+
 Playground content follows the same rule: the default specimen and preset
 labels are engine output, not prose. Verify a changed specimen against the
 engine before committing it.
