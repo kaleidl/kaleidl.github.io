@@ -1,0 +1,34 @@
+{
+  "repo": "kaleidl/kaleidl-ts",
+  "commit": "7bfbd93f14a45659eeae4b07373282d0c8fa292f",
+  "files": [
+    {
+      "local": "src/lib/kaleidl-engine.ts",
+      "source": "src/index.ts",
+      "strip": "header"
+    },
+    {
+      "local": "src/lib/lml.ts",
+      "source": "src/lml.ts",
+      "region": ["type Span", "return new Profile(instances);\n}"]
+    },
+    {
+      "local": "src/lib/lml-artifact.ts",
+      "source": "src/lml-artifact.ts"
+    },
+    {
+      "local": "src/lib/builtins-data.ts",
+      "source": "src/builtins-data.ts"
+    },
+    {
+      "local": "src/lib/lml-writer.ts",
+      "source": "src/lml-writer.ts",
+      "strip": "header",
+      "commit": "68af82303543e5a9fed3fdd7c4eb8db181f09829",
+      "replace": [["from './kaleidl-engine';", "from \"./index.js\";"]]
+    }
+  ],
+  "generated": [
+    "src/lib/presets.ts — generated from the kaleidl-testsuite vectors; verified by the golden-label tests, not compared here"
+  ]
+}
