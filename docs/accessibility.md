@@ -69,3 +69,17 @@ npm run build && npx astro preview --port 4321
 CHROME_PATH="…/Google Chrome" npx --yes lighthouse@13 http://127.0.0.1:4321/playground \
   --only-categories=performance,accessibility,best-practices,seo
 ```
+
+## Scope
+
+This baseline covers the six pages named in #71. Pages added since —
+`/reference`, `/releases`, `/conformance`, `/faq`, `/examples` (+ per-standard
+pages), `/start`, `/about`, `/licensing`, `/privacy`, `/terms` and the
+`/fr` `/ja` `/zh` landings — are not in the Lighthouse table above. They share
+the same `Layout.astro` and the global fixes recorded here (link underlines at
+rest, `:focus-visible` outlines, full `text-chalk-soft` contrast), and the site
+checks they pass automatically are `astro check` (type + markup lint), the
+`node --test` suite (including the news, RSS and conformance checks) and
+`npm run check:conformance` (every href resolves). Extend the audit set by
+re-running the Lighthouse command above against those URLs and appending the
+rows to this table.

@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro'
 /* The public-API parity audit: the reference surface and the per-port
    status, published from kaleidl/kaleidl-testsuite docs/api-parity.md. */
 
-type Status = 'HAVE' | 'MISSING'
+type Status = 'HAVE' | 'PARTIAL' | 'MISSING'
 
 interface Row {
   area: string
@@ -29,6 +29,14 @@ const rows: Row[] = [
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
+  },
+  {
+    area: 'LML serialization',
+    surface: 'Kaleidl::Profile#to_lml — the canonical LML realization, the inverse of load_lml',
+    python: 'PARTIAL',
+    rust: 'PARTIAL',
+    ts: 'HAVE',
+    delta: 'TypeScript ships profileToLml / writeInstance today. The Rust core (profile_to_lml / write_instance), Python (profile_to_lml / Profile.to_lml) and the native Ruby runtime (Profile#to_lml) are merged on their main branches and ship in the next fleet release.',
   },
   {
     area: 'Profile',
@@ -107,9 +115,9 @@ const rows: Row[] = [
 ]
 
 const summary = [
-  { name: 'Python', have: 11, partial: 0, missing: 1, note: 'kaleidl-py 0.1.25 · native wheel + pure-Python fallback' },
-  { name: 'Rust', have: 11, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.25 · the conformance core' },
-  { name: 'TypeScript', have: 11, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.25 · browser-pure core + node loaders' },
+  { name: 'Python', have: 11, partial: 1, missing: 1, note: 'kaleidl-py 0.1.25 · native wheel + pure-Python fallback' },
+  { name: 'Rust', have: 11, partial: 1, missing: 1, note: 'kaleidl-rs 0.1.25 · the conformance core' },
+  { name: 'TypeScript', have: 12, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.25 · browser-pure core + node loaders' },
 ]
 
 const versions = [
@@ -129,10 +137,12 @@ const deltas = [
   'Engine inputs: every port accepts a Profile or an existing Resolver and exposes the resolver.',
   'Built-in sequences: all runtimes load the same thirty-four definitions from the shared builtins.json SSOT.',
   'LML loading: the gem ships a pure-Ruby parser; the ports parse through the sealed parsanol LML artifact (checksum-pinned). Both accept the same two header spellings and the isa body statement.',
+  'LML serialization: every runtime writes a loaded profile back to canonical LML — the pure-Ruby reference (Profile#to_lml, since 0.1.22) and TypeScript (profileToLml, since 0.1.23) ship it today; the Rust core, Python and the native Ruby runtime land it in the next fleet release.',
 ]
 
 const statusClass: Record<Status, string> = {
   HAVE: 'text-facet-cyan',
+  PARTIAL: 'text-facet-amber',
   MISSING: 'text-facet-amber',
 }
 ---

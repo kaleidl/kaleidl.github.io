@@ -31,6 +31,10 @@ const faqs: { q: string; a: string }[] = [
     a: `Yes. The <a href="/playground" class="text-facet-cyan hover:underline">playground</a> has sixteen presets, three starter templates, a YAML | LML switch, live validation and shareable links; the <a href="/guide" class="text-facet-cyan hover:underline">guide</a> teaches the language in seven lessons; the <a href="/labels/lml" class="text-facet-cyan hover:underline">LML quick reference</a> lists the constructs in one screen.`,
   },
   {
+    q: 'Can I run Kaleidl inside Ruby Ractors?',
+    a: `Yes — both Ruby runtimes are Ractor-ready. The native gem registers itself Ractor-safe (<code class="font-mono text-xs">rb_ext_ractor_safe</code>) before defining its methods and keeps no process-global mutable state, so the loaders, <code class="font-mono text-xs">Engine#label</code> and sequence evaluation run inside non-main Ractors — make a profile shareable with <code class="font-mono text-xs">Ractor.make_shareable</code> to hand it to a worker. The pure-Ruby reference publishes rhoella’s Ractor state at require time (<code class="font-mono text-xs">Rhoella.publish_ractor_state!</code>) and keeps its builtin caches shareable, so a shared profile labels in workers and <code class="font-mono text-xs">ProfileLoader.load_lml</code> / <code class="font-mono text-xs">.load_yaml</code> also work inside a worker (lutaml 0.12.31 or newer). On CRuby 4.0 run worker Ractors sequentially — parallel workers hit an upstream Ruby heap bug. Both runtimes document the pattern in their READMEs and on the <a href="/reference" class="text-facet-cyan hover:underline">reference page</a>.`,
+  },
+  {
     q: 'Which packages do I install?',
     a: `The bare name kaleidl on all four registries: the gem on RubyGems (the native Ruby runtime, continuing the original gem record), the wheel on PyPI, the crate on crates.io, and the npm package. See the <a href="/start" class="text-facet-cyan hover:underline">start page</a> for the three-step recipe in each language.`,
   },

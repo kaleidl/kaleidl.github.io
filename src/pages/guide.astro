@@ -786,6 +786,17 @@ const toc = [
         — paste a profile of your own into the playground, break one
         reference, and read the error the engine raises instead of guessing.
       </p>
+      <p class="mt-5 leading-relaxed text-chalk-soft">
+        In Ruby, both runtimes also run inside
+        <a href="https://docs.ruby-lang.org/en/3.4/ractor_rb.html" class="text-facet-cyan hover:underline">Ractors</a>:
+        the native gem registers itself Ractor-safe and the pure-Ruby
+        reference publishes rhoella’s Ractor state at require time, so a
+        shareable profile labels a tree inside a worker (and the pure
+        gem’s loaders work there too, from lutaml 0.12.31). On CRuby 4.0
+        run the workers sequentially. The{' '}
+        <a href="/faq" class="text-facet-cyan hover:underline">FAQ</a>{' '}
+        carries the details and the caveats.
+      </p>
     </div>
   </section>
 </Layout>

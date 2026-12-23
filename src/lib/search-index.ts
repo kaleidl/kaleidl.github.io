@@ -110,6 +110,18 @@ export const SEARCH_PAGES: SearchEntry[] = [
     keywords: ['license', 'mit', 'cc by', 'copyright'],
   },
   {
+    title: 'Privacy policy',
+    url: '/privacy',
+    description: 'Privacy policy for www.kaleidl.org: no tracking or advertising cookies, no sale of personal data.',
+    keywords: ['privacy', 'cookies', 'tracking', 'data'],
+  },
+  {
+    title: 'Terms of service',
+    url: '/terms',
+    description: 'Terms of service for www.kaleidl.org, governed by the Ribose Terms of Service.',
+    keywords: ['terms', 'service', 'legal'],
+  },
+  {
     title: 'Blog',
     url: '/blog',
     description: 'News and updates from Kaleidl.',
