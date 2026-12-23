@@ -31,6 +31,8 @@ repositories. Change them at their source and re-vendor:
 - `src/lib/lml.ts` — the LML parse-tree mapper, from kaleidl-ts `src/lml.ts`.
 - `src/lib/lml-artifact.ts` — the sealed parsanol `lml` grammar artifact,
   re-vendored from parsanol/grammars on a re-seal.
+- `src/lib/lml-writer.ts` — the LML serializer (`profileToLml`,
+  `writeInstance`), from kaleidl-ts `src/lml-writer.ts`.
 - `src/lib/presets.ts` — the playground presets, copied from the
   kaleidl-ts conformance vectors.
 
