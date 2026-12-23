@@ -788,12 +788,16 @@ const toc = [
       </p>
       <p class="mt-5 leading-relaxed text-chalk-soft">
         In Ruby, both runtimes also run inside
-        <a href="https://docs.ruby-lang.org/en/3.4/ractor_rb.html" class="text-facet-cyan hover:underline">Ractors</a>:
-        the native gem registers itself Ractor-safe and the pure-Ruby
-        reference publishes rhoella’s Ractor state at require time, so a
-        shareable profile labels a tree inside a worker (and the pure
-        gem’s loaders work there too, from lutaml 0.12.31). On CRuby 4.0
-        run the workers sequentially. The{' '}
+        <a href="https://docs.ruby-lang.org/en/3.4/ractor_rb.html" class="text-facet-cyan hover:underline">Ractors</a>,
+        under the same Context split: global read-only content is built in
+        the main Ractor and shared, a run’s profile and engine stay
+        per-Ractor Context unless made shareable. The native gem registers
+        itself Ractor-safe and the pure-Ruby reference publishes its global
+        tier at require time (<code class="font-mono text-xs">Kaleidl.publish_ractor_state!</code>),
+        so a shareable profile labels a tree inside a worker (and the pure
+        gem’s loaders work there too, with the lutaml release carrying
+        lutaml/lutaml#1853). On CRuby 4.0 run the workers sequentially.
+        The{' '}
         <a href="/faq" class="text-facet-cyan hover:underline">FAQ</a>{' '}
         carries the details and the caveats.
       </p>
