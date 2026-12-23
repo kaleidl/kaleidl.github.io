@@ -37,6 +37,33 @@ const EXPECTED_LABEL_COUNTS = {
   vocab: 7,
 };
 
+/* Preset → testsuite expected-label vector (tests/fixtures/testsuite-expected,
+   vendored from kaleidl-testsuite v0.1.9). `demo` is a site-only miniature
+   with no testsuite tree. */
+const EXPECTED_VECTORS = {
+  iso: "mn112a-tree-labels.json",
+  fr: "mn112a-tree-labels-fr.json",
+  gb: "gb-tree-labels.json",
+  jis: "jis-tree-labels.json",
+  "world-numerals": "numerals-2-tree-labels.json",
+  "cldr-plurals": "cldr-plurals-tree-labels.json",
+  "mixed-join": "mixed-join-tree-labels.json",
+  "iso-golden": "golden-tree-labels.json",
+  "isa-syntax": "golden-tree-labels.json",
+  "parent-separator": "parent-separator-tree-labels.json",
+  "chinese-ledger": "ledger-financial-tree-labels.json",
+  "i18n-sota": "i18n-sota-tree-labels.json",
+  "mn112-sequences": "sequences-tree-labels.json",
+  "sequence-zoo": "zoo-tree-labels.json",
+  vocab: "vocab-tree-labels.json",
+};
+
+const VECTOR_DIR = path.join(HERE, "fixtures", "testsuite-expected");
+
+function expectedVector(file) {
+  return JSON.parse(fs.readFileSync(path.join(VECTOR_DIR, file), "utf8"));
+}
+
 let PRESETS;
 let TEMPLATES;
 let loadProfile;
@@ -72,6 +99,14 @@ function labelMap(profile, preset) {
 
 function lmlProfile(preset) {
   return profileFromLmlTree(runtime.parseShape(preset.profileLml, "main"));
+}
+
+function goldenMap(profile, preset) {
+  const out = {};
+  for (const [id, label] of Object.entries(labelMap(profile, preset))) {
+    out[id] = { assignment: label.value, reference: label.reference };
+  }
+  return out;
 }
 
 /* The realization-equivalence projection: a bare {ref:} in a
@@ -179,6 +214,32 @@ describe("playground presets: dual realizations", () => {
         Object.keys(fromYaml).length,
         EXPECTED_LABEL_COUNTS[id],
         `${id}: label count`,
+      );
+    });
+  }
+});
+
+describe("playground presets: testsuite golden labels", () => {
+  it("every vector-backed preset has its expected map on disk", () => {
+    for (const [id, file] of Object.entries(EXPECTED_VECTORS)) {
+      assert.ok(PRESETS.some((p) => p.id === id), `unknown preset ${id}`);
+      assert.ok(fs.existsSync(path.join(VECTOR_DIR, file)), `missing vector ${file}`);
+    }
+  });
+
+  for (const [id, file] of Object.entries(EXPECTED_VECTORS)) {
+    it(`${id}: YAML and LML engine output equals ${file}`, () => {
+      const preset = PRESETS.find((p) => p.id === id);
+      const expected = expectedVector(file);
+      assert.deepEqual(
+        goldenMap(loadProfile(preset.profile), preset),
+        expected,
+        `${id}: YAML labels differ from ${file}`,
+      );
+      assert.deepEqual(
+        goldenMap(lmlProfile(preset), preset),
+        expected,
+        `${id}: LML labels differ from ${file}`,
       );
     });
   }

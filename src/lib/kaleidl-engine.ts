@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@c0249fee413968666078b17950c4b9758b604701 (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@7bfbd93f14a45659eeae4b07373282d0c8fa292f (src/index.ts) — the MN 112
  * labeling engine, browser-pure core. Do not edit here; re-vendor
  * from the runtime repo.
  */
@@ -1286,9 +1286,11 @@ export class Engine {
     // MN 112 Labeller#hierarchical_separator: the separator written
     // after the parent entry's labeller value in the hierarchical path
     // (default "."). A lettered-part labeller declares " ".
-    const sepValue = parent
-      ? parent.labeller.properties?.hierarchical_separator
-      : undefined;
+    // This labeller's own `parent_separator` overrides it, so an asset
+    // can join "1-1" under a clause whose subclauses stay "1.1".
+    const sepValue =
+      labeller.properties?.parent_separator ??
+      (parent ? parent.labeller.properties?.hierarchical_separator : undefined);
     const hierarchicalSeparator = sepValue == null ? "." : String(sepValue);
     // An element with an explicit number uses it verbatim as the
     // sequence value and takes no sequence position; an all-digit
@@ -1473,3 +1475,5 @@ export class Engine {
       .filter((t): t is Instance => t != null);
   }
 }
+
+export { profileToLml, writeInstance } from "./lml-writer.js";
