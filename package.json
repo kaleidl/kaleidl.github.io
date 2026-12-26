@@ -21,7 +21,7 @@
     "@fontsource-variable/spline-sans-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.14",
-    "js-yaml": "^4.1.0",
+    "js-yaml": "^5.6.1",
     "parsanol": "^1.8.180",
     "rhoella": "^0.3.0",
     "tailwindcss": "^4.3.5",
