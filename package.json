@@ -25,7 +25,7 @@
     "parsanol": "^1.8.180",
     "rhoella": "^0.3.0",
     "tailwindcss": "^4.3.5",
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
