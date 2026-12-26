@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import * as path from "node:path";
-import yaml from "js-yaml";
+import { load as yamlLoad } from "js-yaml";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BLOG = path.join(ROOT, "src", "pages", "blog");
@@ -97,7 +97,7 @@ for (const file of files) {
   const source = readFileSync(path.join(BLOG, file), "utf8");
   const match = source.match(/^---\n([\s\S]*?)\n---/);
   if (!match) continue;
-  const frontmatter = yaml.load(match[1]);
+  const frontmatter = yamlLoad(match[1]);
   if (!frontmatter || frontmatter.draft) continue;
   const date =
     frontmatter.date instanceof Date
