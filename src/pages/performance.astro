@@ -1,0 +1,109 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+/* Cross-runtime wall-clock timings, measured by
+   kaleidl-testsuite tools/bench.sh over the 20 vector documents
+   (kaleidl/kaleidl-rs#78). Reproduce with:
+
+     tools/bench.sh [--rounds N] ../kaleidl ../kaleidl-py \
+       ../kaleidl-rs ../kaleidl-ts ../kaleidl-ruby
+
+   and the in-process core numbers (no process start-up) with
+   `cargo run --release --bin bench` in kaleidl-rs. */
+
+interface Row {
+  runtime: string
+  note: string
+  mean: string
+  total: string
+}
+
+const rows: Row[] = [
+  { runtime: 'Rust core', note: 'gen_vectors bin', mean: '11.2', total: '447' },
+  { runtime: 'Python native', note: 'PyO3 extension · venv', mean: '105.3', total: '4211' },
+  { runtime: 'Python pure', note: 'fallback engine · venv', mean: '279.0', total: '11161' },
+  { runtime: 'TypeScript', note: 'node + tsx', mean: '327.8', total: '13110' },
+  { runtime: 'Native Ruby', note: 'magnus gem extension', mean: '733.6', total: '29345' },
+  { runtime: 'Pure-Ruby reference', note: 'bundle exec', mean: '2791.4', total: '111654' },
+]
+
+const measuredOn = '2026-12-26 · Apple Silicon (macOS arm64) · Ruby 4.0.7 · Python 3.10 · Node 24'
+---
+
+<Layout
+  title="Performance — Kaleidl"
+  description="Cross-runtime labeling timings: the same 20 testsuite vector documents labeled through each runtime of the fleet — wall-clock milliseconds per document, start-up included."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Same profile · same labels · every runtime
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Performance</h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Every row labels the same twenty vector documents (eighteen tree sets,
+      two with English and French runs) from the{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl-testsuite</a>.
+      Each number is the mean wall-clock time of one <em>process
+      invocation</em> through the runtime's own runner — process start-up,
+      profile load and label included, averaged over the twenty documents
+      and over repeated rounds. It measures what a caller pays per run, not
+      the engine in isolation.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 pb-16 space-y-10">
+    <div>
+      <h2 class="display text-2xl text-facet-cyan">Wall-clock per document, start-up included</h2>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Runtime</th>
+              <th class="px-4 py-2.5 text-left font-medium">Runner</th>
+              <th class="px-4 py-2.5 text-right font-medium">Mean ms / document</th>
+              <th class="px-4 py-2.5 text-right font-medium">Total ms (20 documents)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {rows.map((r) => (
+              <tr>
+                <td class="px-4 py-2 text-chalk whitespace-nowrap">{r.runtime}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r.note}</td>
+                <td class="px-4 py-2 text-right font-mono text-xs text-facet-cyan">{r.mean}</td>
+                <td class="px-4 py-2 text-right font-mono text-xs text-chalk-soft">{r.total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Measured {measuredOn}.
+      </p>
+    </div>
+
+    <div>
+      <h2 class="display text-2xl text-facet-cyan">In-process engine numbers</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Without process start-up, the core's <code class="font-mono text-xs">bench</code> bin times
+        the same vector documents phase by phase — YAML realization load, LML realization load
+        (the parsanol grammar), <code class="font-mono text-xs">Engine::new</code> + <code class="font-mono text-xs">label</code> on a fresh engine,
+        and the whole YAML / LML paths:
+      </p>
+      <pre class="mt-3 overflow-x-auto rounded-md border border-rule bg-bench-panel p-4 font-mono text-xs text-chalk-soft">cargo run --release --bin bench
+cargo run --release --bin bench -- --iterations 50 --filter golden</pre>
+    </div>
+
+    <div>
+      <h2 class="display text-2xl text-facet-cyan">Reproduce</h2>
+      <pre class="mt-3 overflow-x-auto rounded-md border border-rule bg-bench-panel p-4 font-mono text-xs text-chalk-soft">tools/bench.sh [--rounds N] ../kaleidl ../kaleidl-py \
+  ../kaleidl-rs ../kaleidl-ts ../kaleidl-ruby</pre>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        A runtime whose toolchain is missing reports SKIP with the reason.
+        The comparison is a development-checkout measurement, not a tuned
+        benchmark: a single-threaded run per row, and the pure-Ruby and
+        TypeScript rows pay the most start-up.
+      </p>
+    </div>
+  </section>
+</Layout>
