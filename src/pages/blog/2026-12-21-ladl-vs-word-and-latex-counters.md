@@ -62,6 +62,63 @@ the same in every runtime.
   GB/T 1.1—2020 and JIS Z 8301:2019 — with the label table computed by
   the engine.
 
+## The labeling walk in four steps
+
+What a LaTeX class scatters across a package is, in LADL, one fixed
+procedure. The engine walks the content tree depth-first and resolves each
+element in four steps:
+
+1. finds the element's applicable context — the element's own declared
+   association first, then the declared associations of its ancestors,
+   nearest first;
+2. skips any association whose context binds no labeller for the element's
+   type, because such an association scopes the element's descendants
+   without labeling the element itself;
+3. applies the labeller bound to that context and type: the counter
+   increments, the sequence produces the value at the new position, and
+   the first template whose condition holds renders the string; and
+4. keys the counter on the element that declared the context, the
+   labeller, and the parent hierarchical value, so like-labeled elements
+   under different carriers number independently.
+
+Step 2 is where a counter macro usually ends up with a special case. In
+the MN 112 worked document, a terminological entry is declared in the
+term-entry context; that context binds a note labeller but no subclause
+labeller, so the entry itself falls through to the enclosing clause
+context and is labeled `1.3` by the subclause labeller — while its note
+resolves the term-entry context as its nearest association and is labeled
+`Note 1 to entry`. In a Word template the same behaviour is an `if`
+around a field code; here it is the absence of a binding.
+
+Step 4 is the restart rule: because counters are keyed on the declaring
+carrier element, numbering restarts wherever a new carrier begins. Annexes
+A and B each number their clauses, figures and tables from one, and a list
+under the next clause numbers its items from `a)` again.
+
+## Every label carries its provenance
+
+Word gives you a number. LADL gives you the record behind it: for every
+labeled element the engine produces an `assignment` (the label printed on
+the element), a `reference` (how another element cites it), the
+`hierarchical` path, the `sequence_value` the counter produced, the
+1-based `position` among like-labeled siblings, and the `labeller_id` that
+assigned it — in document order, the same in every runtime. A
+cross-reference that reads "Clause 5.2, NOTE 1" is therefore not a string
+a macro assembled; it is the reference form of the same evaluation that
+produced the note's own label.
+
+## When the profile is wrong, the engine says so
+
+Counters in a Word template or a LaTeX class print what they compute and
+leave you to notice when the scheme is wrong. A LADL profile that does not
+hold fails at load: an unresolved reference raises `ResolutionError`, a
+bad shape a `ParseError`, a `CharacterSequence` with `expansion_rule: none`
+asked for a position past its characters a `SequenceExhaustedError`. A
+template that uses `%pn` where no parent labeller is bound raises rather
+than rendering an empty piece of the address, and a `{key}` absent from
+both the host catalog and the default vocabulary does the same. The
+[specification page](/labels/spec) lists the error cases.
+
 ## Try it
 
 The [playground](/playground) runs the engine in your browser: pick a

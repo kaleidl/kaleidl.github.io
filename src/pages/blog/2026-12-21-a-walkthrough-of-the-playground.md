@@ -9,9 +9,32 @@ authors:
 ---
 
 The <a href="/playground">playground</a> is the fastest way to see what a
-labeling profile does. Every edit re-runs the full labeling walk in your
-browser through `kaleidl-ts` — the same engine the npm package ships —
-with nothing sent to a server.
+labeling profile does. Every edit re-labels the document in your browser
+with nothing sent to a server — through the conformance core itself, the
+kaleidl-rs engine compiled to WebAssembly, with the kaleidl-ts TypeScript
+port as the fallback where WebAssembly is unavailable. The badge beside the
+label count names the engine that served the walk and the core version.
+
+## The engine behind the page
+
+A playground that approximated the engine would be a demo. This one runs
+the engine the runtimes ship. The badge reads `wasm · core 0.1.25` when the
+WebAssembly core served the walk, or `ts` when the TypeScript port took it.
+
+Two paths keep the edits instant. A profile is compiled once per distinct
+profile text, and every document-tree edit labels from the compiled form —
+the compiled load is the one the performance page measures at 0.16 ms
+against 16.69 ms for parsing the LML realization. And an edit that
+replaces one subtree is **relabeled**: only that subtree is walked again,
+the labels that moved are rendered again, and the rest keep their labels.
+The badge says `relabeled` when that path served the edit.
+
+When the profile or the tree cannot be read, the playground refuses instead
+of rendering a guess: the failure pane shows the error name and message the
+engine raised, and an element that reaches no context appears in the tree
+pane as `unlabeled` rather than disappearing quietly from the label table.
+Give an element no reachable context and it stays unlabeled — that is the
+engine's answer, shown as such.
 
 ## Sixteen profiles, each in both realizations
 
@@ -65,6 +88,12 @@ that round-trips all fourteen vector pairs in the reference gem and the
 TypeScript port) and switched into the LML view. An LML profile is
 rewritten in canonical form.
 
+The writer is the one the runtimes carry — `profileToLml` in the
+TypeScript port, `Profile#to_lml` in the Ruby reference — so converting in
+the browser is a round trip, not a rewrite. Parse the output again through
+the sealed grammar and the instance data and the computed labels are
+unchanged.
+
 ## Learn while you poke
 
 Below the edit panes the page shows the label table (element, label,
@@ -73,6 +102,20 @@ instance summary of the loaded profile, and a **Use this profile** panel
 with copyable Ruby, Python, Rust and TypeScript snippets. At the foot of
 the page the **sequence explorer** lists positions 1–12 of all
 thirty-four built-in sequences.
+
+The label table is the same two-form record the conformance vectors pin:
+each row is an element, its **label** — the assignment printed on the
+element — and its **reference**, the form another element cites it by. The
+tree pane prints the computed label beside each element as the tree is
+edited, and the instance summary counts what the loaded profile declares.
+The **Use this profile** panel prints the three-step driver — load the
+profile, label the tree, read the table — in all four languages, against
+the profile text the pane currently holds.
+
+The sequence explorer is a useful thing to leave open: it is where you can
+see that the katakana iroha runs to 47 positions, that the ledger numerals
+begin 壹 贰 叁, and that the circled numerals are ① ② ③ — the whole
+thirty-four, without writing a profile to find out.
 
 The <a href="/guide">guide</a> teaches the profile language in seven
 lessons, the <a href="/labels/lml">LML quick reference</a> covers the

@@ -29,6 +29,61 @@ pure-Ruby gem, the Rust core, the Python port and the TypeScript port — and
 the TypeScript build regenerates its module from the JSON and fails when the
 two drift. No sequence table is hard-coded anywhere.
 
+## What the file actually contains
+
+The counts are worth stating, because they are what the runtimes no longer
+each carry by hand. The `sequences` table is the thirty-four built-ins, by
+name: decimal; the Arabic numeric sequence; Arabic-Indic; Roman upper and
+lower; alphabetic upper and lower; Chinese, Japanese and Korean; the
+enclosed circled, parenthesized and circled-CJK numerals; the positional
+Thai, Devanagari, Bengali, Khmer, Lao, Myanmar and Extended Arabic-Indic;
+Armenian, Georgian and Ethiopic; the Chinese ledger and its financial form;
+the Cyrillic, Greek and Hebrew character sequences; and the four national
+character sequences — katakana iroha (47), katakana (46), hangul (14) and
+the right-to-left Arabic abjad (28).
+
+The `formats` table is twenty-four entries in seven kinds: one `decimal`;
+four `additive` (Roman upper and lower, Armenian, Georgian); two
+`bijective_alpha`; eight `positional` (the Arabic-Indic, Extended Arabic,
+Devanagari, Bengali, Myanmar, Thai, Lao and Khmer digits); three `enclosed`
+(circled, parenthesized, CJK circled); one `ethiopic`; and five `cjk`
+(Chinese, Japanese, Korean, and the two ledger forms). An `additive`
+format carries its table — a list of value/string pairs — so Roman
+numerals are data, not code; a `positional` format carries its zero and
+digit table; an `enclosed` format its range; a `cjk` format its compound
+tables. The `label_vocabulary` is the default English term catalogue
+(twenty keys: clause, subclause, annex, appendix, section, figure, table,
+formula, inequality, note, note_xref, note_to_entry, note_to_entry_xref,
+example, example_xref, termexample, list, introduction, norm_annex,
+inform_annex), each a Fluent message pattern. And `profile_instance_types`
+is the eight model types the profile schema's `type` enum is built from.
+
+The vocabulary is data for the same reason the sequences are. A template
+writes `{note}` or `{note_to_entry}`, not the word: the default English
+table resolves `note_to_entry` to the Fluent message `Note { $n } to
+entry`, and a host can hand the engine its own catalog — the French table
+turns it into `Note { $n } à l'article`. One default table, shared and
+vendored like the sequences, is what keeps `Clause`, `Figure` and `NOTE`
+spelled the same way in every runtime.
+
+Vendoring is a byte identity, not a resemblance. Each runtime loads the
+JSON at startup and builds its lookup tables from it — the Ruby
+`Sequences::Registry` defaults, the Rust core's built-in sequence table,
+the Python and TypeScript registries — so the thirty-four sequences are
+the same definitions in every process, and a change to the file is a
+change to every runtime at once.
+
+## Where the file sits in each repository
+
+Each runtime vendors the same bytes under its own tree: the core reads
+`src/builtins.json`; the TypeScript port builds `src/builtins-data.ts`
+from `src/builtins.json` with `scripts/sync-builtins.mjs`, and its build
+checks the sync so a hand edit to the generated module fails; the Python
+and pure-Ruby ports carry it as `python/kaleidl/builtins.json` and
+`lib/kaleidl/builtins.json`. The testsuite's schema gate validates
+`data/builtins.json` itself, so a malformed sequence or an undefined
+format name fails there first.
+
 ## The schema is tied to the same file
 
 The profile schema's closed enums cannot drift either. `profile.schema.json`
@@ -37,7 +92,11 @@ now takes its instance `type` enum from the shared
 the shared `formats` table, and its `schema` constant from
 `profile_schema`. The schema gate (`tools/validate_schemas.rb`) checks those
 links directly, so changing the shared data without updating the schema —
-or the reverse — fails CI.
+or the reverse — fails CI. The gate reads the three links out of the
+schema document — the `schema` const, the instance `type` enum and the
+`format` enum — and compares them with `profile_schema`,
+`profile_instance_types` and the `formats` keys respectively, reporting the
+drift by name rather than leaving it to a validation failure later.
 
 ## Verified across six rows
 
@@ -53,6 +112,12 @@ The shared definitions make cross-runtime agreement testable end to end:
   TypeScript port and the native Ruby runtime. A seed either agrees on the
   labels or is refused by every runtime alike; anything else is a
   divergence saved with its reproducing case.
+
+The fuzzer's `--amended-sequences` switch draws each labeller's sequence
+from all thirty-four built-ins, and case N starts at built-in N mod 34 — so
+thirty-four consecutive seeds exercise every one of them, and a runtime
+that got a single sequence's table wrong shows up as a divergence rather
+than as a quiet typo in a numbered list.
 
 Recent sweeps are clean: catalog-message rounds of 30 seeds, amended-sequence
 and explicit-number rounds of 30 seeds each, a 50-seed combined sweep, and
