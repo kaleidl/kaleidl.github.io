@@ -137,6 +137,7 @@ const deltas = [
   'Engine inputs: every port accepts a Profile or an existing Resolver and exposes the resolver.',
   'Built-in sequences: all runtimes load the same thirty-four definitions from the shared builtins.json SSOT.',
   'LML loading: the gem ships a pure-Ruby parser; the ports parse through the sealed parsanol LML artifact (checksum-pinned). Both accept the same two header spellings and the isa body statement.',
+  'Incremental relabel: the Rust core (Engine::relabel, Session), the native Ruby runtime (Engine#relabel), Python (Engine.relabel, both backends), TypeScript (Engine#relabel, WasmCore#session) and the wasm core (Session) relabel one replaced subtree after a label — the same labels as a full label of the edited tree, which the testsuite\u2019s relabel fuzz pass holds them to. The pure-Ruby reference has no relabel: its full label of the edited tree is the oracle.',
   'LML serialization: every runtime writes a loaded profile back to canonical LML — the pure-Ruby reference (Profile#to_lml, since 0.1.22) and TypeScript (profileToLml, since 0.1.23) ship it today; the Rust core, Python and the native Ruby runtime land it in the next fleet release.',
 ]
 
