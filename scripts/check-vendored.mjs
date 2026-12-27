@@ -4,8 +4,12 @@
    failure mode this exists for is drift: a stale vendored engine that
    ships wrong labels from the playground (see the parent_separator
    incident). CI checks out kaleidl-ts and runs this after every PR;
-   locally it defaults to a ../kaleidl-ts sibling checkout. */
+   locally it defaults to a ../kaleidl-ts sibling checkout. Built
+   artifacts that cannot be reproduced byte-for-byte (the kaleidl-wasm
+   package, kaleidl/kaleidl-rs wasm/) are pinned by sha256 instead and
+   listed under `built`; the site tests hold them to the TS engine. */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -99,6 +103,23 @@ for (const entry of manifest.files) {
 
 for (const note of manifest.generated ?? []) {
   console.log(`note ${note}`);
+}
+
+/* Built artifacts pinned by sha256: the local bytes hash to the recorded
+   value. */
+for (const entry of manifest.built ?? []) {
+  const sha = createHash("sha256")
+    .update(readFileSync(path.join(ROOT, entry.local)))
+    .digest("hex");
+  if (sha === entry.sha256) {
+    console.log(`ok   ${entry.local} sha256 ${sha.slice(0, 16)}… — ${entry.source}`);
+  } else {
+    console.error(
+      `FAIL ${entry.local}: sha256 ${sha} differs from VENDORED.json ` +
+        `${entry.sha256} (${entry.source}) — re-vendor, never hand-edit`,
+    );
+    failures += 1;
+  }
 }
 
 if (failures > 0) {

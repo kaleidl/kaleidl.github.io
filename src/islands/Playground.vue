@@ -12,6 +12,8 @@ import {
   type Profile,
 } from '../lib/kaleidl-engine'
 import { ensureLmlParser, loadLml } from '../lib/lml'
+import { loadWasmCore } from '../lib/wasm-engine'
+import type { WasmCore } from '../lib/kaleidl-engine'
 import { profileToLml } from '../lib/lml-writer'
 import { profileRecipes, type ProfileRecipe } from '../lib/profile-recipes'
 import { PRESETS, type Preset } from '../lib/presets'
@@ -50,6 +52,30 @@ async function ensureCldr() {
 }
 void ensureCldr()
 
+/* The conformance core in the browser (kaleidl/kaleidl.github.io#115):
+   the kaleidl-rs engine compiled to WebAssembly, loaded on mount. When
+   it is ready the label pass runs through it; the TypeScript port
+   stays the fallback where WebAssembly is unavailable. */
+const coreState = ref<'loading' | 'ready' | 'unavailable'>('loading')
+const coreVersion = ref('')
+let wasmCore: WasmCore | null = null
+void loadWasmCore().then((core) => {
+  if (!core) {
+    coreState.value = 'unavailable'
+    return
+  }
+  wasmCore = core
+  coreVersion.value = core.version
+  coreState.value = 'ready'
+})
+const engineBadge = computed(() =>
+  coreState.value === 'ready'
+    ? `wasm · core ${coreVersion.value}`
+    : coreState.value === 'loading'
+      ? 'ts (loading wasm core)'
+      : 'ts',
+)
+
 interface Row {
   id: string
   type: string
@@ -75,6 +101,8 @@ interface Result {
   failure: Failure | null
   count: number
   profileSummary: string
+  /** The engine that served this walk: `wasm · core x.y.z` or `ts`. */
+  engine?: string
 }
 
 type Format = 'yaml' | 'lml'
@@ -576,8 +604,16 @@ function flattenView(
 }
 
 /* The shared walk: one engine, one label pass, for either profile
-   syntax. Only profile *loading* differs between YAML and LML. */
-function labelWithProfile(profile: Profile, treeJson: string, vocabJson: string): Result {
+   syntax. Only profile *loading* differs between YAML and LML. When the
+   wasm core is ready (kaleidl/kaleidl.github.io#115) the label pass runs
+   through it — the kaleidl-rs engine compiled to WebAssembly, the same
+   code every runtime ships — with the TypeScript port as the fallback. */
+function labelWithProfile(
+  profile: Profile,
+  treeJson: string,
+  vocabJson: string,
+  profileSource?: string,
+): Result {
   const rows: Row[] = []
   const view: ViewRow[] = []
   const vocabulary: Record<string, string> = {}
@@ -597,15 +633,38 @@ function labelWithProfile(profile: Profile, treeJson: string, vocabJson: string)
   }
   const types = new Map<string, string>()
   const tree = toElement(JSON.parse(treeJson), types)
-  const engine = new Engine(
-    profile,
-    Object.keys(vocabulary).length ? vocabulary : undefined,
-  )
-  engine.label(tree)
-  for (const [id, label] of engine.labels) {
+  let labels: Map<string, Label> | null = null
+  let engineUsed = 'ts'
+  if (wasmCore && profileSource !== undefined) {
+    try {
+      const walk = wasmCore.label(profileSource, tree, vocabulary)
+      labels = new Map()
+      for (const label of walk) {
+        if (label.contentElement) labels.set(label.contentElement, label)
+      }
+      engineUsed = `wasm · core ${coreVersion.value}`
+    } catch (e) {
+      // The wasm core carries no CLDR plural tables (rhoella reads them
+      // from a directory, which a browser does not have): a catalog
+      // selector that needs them throws CldrError, and the walk falls
+      // back to the TypeScript port, which reads the site's fetched
+      // tables. Every other failure is the profile's own error.
+      if (!String(e).includes('CLDR')) throw e
+      labels = null
+    }
+  }
+  if (labels === null) {
+    const engine = new Engine(
+      profile,
+      Object.keys(vocabulary).length ? vocabulary : undefined,
+    )
+    engine.label(tree)
+    labels = engine.labels as Map<string, Label>
+  }
+  for (const [id, label] of labels) {
     rows.push({ id, type: types.get(id) ?? '', value: label.value, reference: label.reference })
   }
-  flattenView(tree, 0, engine.labels, view)
+  flattenView(tree, 0, labels, view)
   const order = [
     'LabelStyle', 'LabelContext', 'Labeller', 'LabelTemplate',
     'NumericSequence', 'CharacterSequence', 'ContentElement', 'Label',
@@ -624,16 +683,23 @@ function labelWithProfile(profile: Profile, treeJson: string, vocabJson: string)
     .map(([type, n]) => `${n} ${type}${n === 1 ? '' : 's'}`)
   const total = Object.keys(profile.instances).length
   const profileSummary = `${total} instance${total === 1 ? '' : 's'} — ${parts.join(', ')}`
-  return { rows, view, failure: null, count: rows.length, profileSummary }
+  return { rows, view, failure: null, count: rows.length, profileSummary, engine: engineUsed }
 }
 
 /* YAML profiles parse in-process, synchronously. */
 const result = computed<Result>(() => {
   // Re-evaluate when the CLDR data lands so a plural selector that failed
-  // before the fetch resolves once the tables are attached.
+  // before the fetch resolves once the tables are attached, and when the
+  // wasm core finishes loading so the walk re-runs through it.
   void cldrReady.value
+  void coreState.value
   try {
-    return labelWithProfile(loadProfile(profileText.value), treeText.value, vocabText.value)
+    return labelWithProfile(
+      loadProfile(profileText.value),
+      treeText.value,
+      vocabText.value,
+      profileText.value,
+    )
   } catch (e) {
     return { rows: [], view: [], failure: failureOf(e), count: 0, profileSummary: '' }
   }
@@ -646,7 +712,7 @@ const result = computed<Result>(() => {
 const lmlResult = ref<Result>({ rows: [], view: [], failure: null, count: 0, profileSummary: '' })
 
 let lmlRun = 0
-watch([profileFormat, profileText, treeText, vocabText], async ([format]) => {
+watch([profileFormat, profileText, treeText, vocabText, coreState], async ([format]) => {
   if (format !== 'lml') return
   const run = ++lmlRun
   if (parserState.value !== 'ready') parserState.value = 'loading'
@@ -655,7 +721,12 @@ watch([profileFormat, profileText, treeText, vocabText], async ([format]) => {
     parserState.value = 'ready'
     const profile = await loadLml(profileText.value)
     if (run === lmlRun) {
-      lmlResult.value = labelWithProfile(profile, treeText.value, vocabText.value)
+      lmlResult.value = labelWithProfile(
+        profile,
+        treeText.value,
+        vocabText.value,
+        profileText.value,
+      )
     }
   } catch (e) {
     if (parserState.value !== 'ready') parserState.value = 'idle'
@@ -989,7 +1060,14 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
           <div>
             <div class="flex items-baseline justify-between px-1">
               <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Labels</span>
-              <span class="font-mono text-xs text-chalk-soft">{{ display.count }} resolved</span>
+              <span class="flex items-baseline gap-3">
+                <span
+                  class="font-mono text-[10px] uppercase tracking-widest"
+                  :class="display.engine?.startsWith('wasm') ? 'text-facet-cyan' : 'text-chalk-soft'"
+                  data-engine-badge
+                >engine: {{ display.engine || engineBadge }}</span>
+                <span class="font-mono text-xs text-chalk-soft">{{ display.count }} resolved</span>
+              </span>
             </div>
             <div v-if="display.rows.length" class="mt-2 border border-rule rounded-md overflow-hidden">
               <table class="w-full text-sm">
@@ -1044,9 +1122,12 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
           </div>
         </template>
         <p class="text-xs text-chalk-soft leading-relaxed px-1">
-          Rendered live by the same engine that ships to
-          <span class="font-mono">kaleidl-ts</span> — the TypeScript port of the
-          Ruby reference. The label column carries the element's local value;
+          Rendered live by the conformance core itself — the kaleidl-rs
+          engine compiled to WebAssembly (the badge above names its
+          version), the same code behind every runtime — with the
+          <span class="font-mono">kaleidl-ts</span> TypeScript port as the
+          fallback where WebAssembly is unavailable; the two produce the
+          same labels. The label column carries the element's local value;
           the reference column carries the global cross-reference form.
         </p>
         <details class="rounded-md border border-rule bg-bench-panel p-4">

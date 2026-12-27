@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@50573c119f385d30224b609051731d71961cded8 (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@403c8bb03039b7bedadc6384880fcba8fde9e045 (src/index.ts) — the MN 112
  * labeling engine, browser-pure core. Do not edit here; re-vendor
  * from the runtime repo.
  */
@@ -1526,3 +1526,4 @@ export class Engine {
 }
 
 export { profileToLml, writeInstance } from "./lml-writer.js";
+export { WasmCore, type WasmPkg } from "./wasm-core.js";
