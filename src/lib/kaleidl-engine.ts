@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@7bfbd93f14a45659eeae4b07373282d0c8fa292f (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@50573c119f385d30224b609051731d71961cded8 (src/index.ts) — the MN 112
  * labeling engine, browser-pure core. Do not edit here; re-vendor
  * from the runtime repo.
  */
@@ -215,6 +215,34 @@ export interface Label {
   labellerId?: string | null;
   /** The id of the labeled content element (the gem's content_element). */
   contentElement?: string | null;
+}
+
+/**
+ * One label's explainable-labels record (kaleidl/kaleidl-rs#85): the
+ * full provenance as the wire-shaped object the core's `manifest` bin
+ * prints — `assignment` (the label's `value`), `reference`,
+ * `hierarchical` (the ancestor-chain path), `sequence_value`,
+ * `position` and `labeller_id`, null when absent.
+ */
+export interface ManifestEntry {
+  assignment: string;
+  reference: string;
+  hierarchical: string | null;
+  sequence_value: string | null;
+  position: number | null;
+  labeller_id: string | null;
+}
+
+// A label's manifest record; the key order is the core's.
+export function labelManifest(label: Label): ManifestEntry {
+  return {
+    assignment: label.value,
+    reference: label.reference,
+    hierarchical: label.hierarchical ?? null,
+    sequence_value: label.sequenceValue ?? null,
+    position: label.position ?? null,
+    labeller_id: label.labellerId ?? null,
+  };
 }
 
 // Error taxonomy mirroring Kaleidl::Error and its subclasses
@@ -1122,6 +1150,27 @@ export class Result {
       if (entry.element && entry.element.id) out[entry.element.id] = entry.label;
     }
     return out;
+  }
+
+  // The label manifest (kaleidl/kaleidl-rs#85): every labeled
+  // element's full ManifestEntry keyed by element id, in document
+  // order — the provenance behind each label, not only its two
+  // rendered forms. Elements without an id are omitted; a repeated id
+  // keeps its first position and takes the last label.
+  manifest(): Record<string, ManifestEntry> {
+    const out: Record<string, ManifestEntry> = {};
+    for (const entry of this.entries) {
+      if (entry.element && entry.element.id) {
+        out[entry.element.id] = labelManifest(entry.label);
+      }
+    }
+    return out;
+  }
+
+  // The manifest as pretty-printed JSON with a trailing newline — the
+  // text the core's `manifest` bin prints.
+  manifestJson(): string {
+    return JSON.stringify(this.manifest(), null, 2) + "\n";
   }
 }
 

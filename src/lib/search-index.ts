@@ -50,6 +50,18 @@ export const SEARCH_PAGES: SearchEntry[] = [
     keywords: ['lml', 'lutaml', 'syntax', 'reference', 'isa', 'cheat sheet'],
   },
   {
+    title: 'Explainable labels — the label manifest',
+    url: '/labels/explained',
+    description: 'The provenance behind every label: hierarchical path, sequence value, position and assigning labeller, printed as one record per element in every runtime.',
+    keywords: ['manifest', 'explainable', 'provenance', 'audit', 'hierarchical', 'sequence value', 'position', 'labeller id'],
+  },
+  {
+    title: 'Performance',
+    url: '/performance',
+    description: 'Cross-runtime labeling timings: the same twenty testsuite vector documents through each runtime of the fleet.',
+    keywords: ['performance', 'benchmark', 'speed', 'timing', 'runtimes'],
+  },
+  {
     title: 'API reference — parity matrix',
     url: '/reference',
     description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences and errors.',
