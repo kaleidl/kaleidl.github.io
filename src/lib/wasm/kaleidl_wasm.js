@@ -219,6 +219,26 @@ export function label_compiled(compiled, document_json, labels_json) {
 }
 
 /**
+ * Installs the rhoella-cldr package's manifest for the in-memory source
+ * (kaleidl/kaleidl-rs#102): a host without a filesystem — the browser —
+ * fetches the artifacts it needs and registers each with
+ * [`set_cldr_artifact`], keyed by its manifest path. Every read stays
+ * checksum-verified against the manifest, exactly like the directory
+ * source the native runtimes read (`RHOELLA_CLDR_DATA`). The whole
+ * package is 84 MB of JSON, so it is not embedded in the binary: the
+ * core ships the loader, the host ships the bytes.
+ * @param {string} manifest
+ */
+export function load_cldr_data_text(manifest) {
+    const ptr0 = passStringToWasm0(manifest, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.load_cldr_data_text(ptr0, len0);
+    if (ret[1]) {
+        throw takeFromExternrefTable0(ret[0]);
+    }
+}
+
+/**
  * The label manifest of a labeled document — every labeled element's
  * full record (`assignment`, `reference`, `hierarchical`,
  * `sequence_value`, `position`, `labeller_id`) keyed by element id, in
@@ -325,6 +345,28 @@ export function profile_to_lml(profile_source) {
     } finally {
         wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
+}
+
+/**
+ * Registers one artifact's JSON text for the in-memory CLDR source
+ * (see [`load_cldr_data_text`]) — `"plural-rules.json"`,
+ * `"units/en.json"`, … — seal-verified on first read.
+ * @param {string} path
+ * @param {string} text
+ */
+export function set_cldr_artifact(path, text) {
+    let ptr0, len0, ptr1, len1;
+    try {
+        ptr0 = passStringToWasm0(path, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        len0 = WASM_VECTOR_LEN;
+        ptr1 = passStringToWasm0(text, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        len1 = WASM_VECTOR_LEN;
+    } catch (e) {
+        if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+        if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+        throw e;
+    }
+    wasm.set_cldr_artifact(ptr0, len0, ptr1, len1);
 }
 
 /**

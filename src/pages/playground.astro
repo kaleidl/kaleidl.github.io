@@ -30,7 +30,11 @@ const fluentPattern = '"Note { $n } à l\'article"'
       — only that subtree is walked again, the labels that moved are
       rendered again, and the rest keep their labels; the badge says
       <code class="font-mono text-sm text-facet-amber">relabeled</code> when
-      that path served the edit.
+      that path served the edit. The CLDR plural tables the catalog
+      selectors resolve through are fetched once and registered with the
+      core from memory, so every preset — the plural ones included — runs
+      through the conformance core; the TypeScript port stays the fallback
+      only where WebAssembly is unavailable or the tables have not landed.
     </p>
     <p class="mt-3 max-w-5xl text-chalk-soft leading-relaxed">
       Sixteen presets cover the range — the ISO/IEC Directives Part 2 and

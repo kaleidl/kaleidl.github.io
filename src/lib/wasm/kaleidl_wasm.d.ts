@@ -52,6 +52,18 @@ export function label(profile: string, document_json: string, labels_json?: stri
 export function label_compiled(compiled: string, document_json: string, labels_json?: string | null): string;
 
 /**
+ * Installs the rhoella-cldr package's manifest for the in-memory source
+ * (kaleidl/kaleidl-rs#102): a host without a filesystem — the browser —
+ * fetches the artifacts it needs and registers each with
+ * [`set_cldr_artifact`], keyed by its manifest path. Every read stays
+ * checksum-verified against the manifest, exactly like the directory
+ * source the native runtimes read (`RHOELLA_CLDR_DATA`). The whole
+ * package is 84 MB of JSON, so it is not embedded in the binary: the
+ * core ships the loader, the host ships the bytes.
+ */
+export function load_cldr_data_text(manifest: string): void;
+
+/**
  * The label manifest of a labeled document — every labeled element's
  * full record (`assignment`, `reference`, `hierarchical`,
  * `sequence_value`, `position`, `labeller_id`) keyed by element id, in
@@ -70,6 +82,13 @@ export function manifest_compiled(compiled: string, document_json: string, label
 export function profile_to_lml(profile_source: string): string;
 
 /**
+ * Registers one artifact's JSON text for the in-memory CLDR source
+ * (see [`load_cldr_data_text`]) — `"plural-rules.json"`,
+ * `"units/en.json"`, … — seal-verified on first read.
+ */
+export function set_cldr_artifact(path: string, text: string): void;
+
+/**
  * The core version.
  */
 export function version(): string;
@@ -82,12 +101,14 @@ export interface InitOutput {
     readonly compile_profile: (a: number, b: number) => [number, number, number, number];
     readonly label: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly label_compiled: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly load_cldr_data_text: (a: number, b: number) => [number, number];
     readonly manifest: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly manifest_compiled: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly profile_to_lml: (a: number, b: number) => [number, number, number, number];
     readonly session_manifest: (a: number) => [number, number];
     readonly session_new: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly session_relabel: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+    readonly set_cldr_artifact: (a: number, b: number, c: number, d: number) => void;
     readonly version: () => [number, number];
     readonly parsanol_c_last_error: () => number;
     readonly parsanol_c_last_failure: () => number;

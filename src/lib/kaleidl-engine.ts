@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@a1660b2990c9671b69dc2a528a500654b64bafc3 (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@f5ca1c7289ab9e19b992d8547f08be6f63352b4b (src/index.ts) — the MN 112
  * labeling engine, browser-pure core. Do not edit here; re-vendor
  * from the runtime repo.
  */

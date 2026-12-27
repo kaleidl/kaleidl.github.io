@@ -4,6 +4,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createJiti } from "jiti";
+import { useCldrData } from "rhoella";
 
 /* The playground's wasm core (kaleidl/kaleidl.github.io#115): the vendored
    kaleidl-wasm package — the kaleidl-rs core compiled to WebAssembly —
@@ -49,6 +50,8 @@ async function loadCore() {
           manifest_compiled: pkg.manifest_compiled,
           compile_profile: pkg.compile_profile,
           Session: pkg.Session,
+          load_cldr_data_text: pkg.load_cldr_data_text,
+          set_cldr_artifact: pkg.set_cldr_artifact,
           version: pkg.version,
         },
         { module_or_path: response },
@@ -56,6 +59,20 @@ async function loadCore() {
     })();
   }
   return corePromise;
+}
+
+/* The two CLDR artifacts the playground fetches (public/rhoella-cldr/),
+   attached to the TypeScript port's rhoella reader as the playground does
+   and registered with the wasm core from memory (kaleidl/kaleidl-rs#102),
+   so the plural-selector presets run through both engines. */
+let cldrInstalled = false;
+function installCldr(core) {
+  if (cldrInstalled) return;
+  cldrInstalled = true;
+  const read = (name) => fs.readFileSync(path.join(ROOT, "public", "rhoella-cldr", name), "utf8");
+  const texts = { "manifest.json": read("manifest.json"), "plural-rules.json": read("plural-rules.json") };
+  useCldrData((artifact) => texts[artifact] ?? "");
+  core.loadCldrData(texts["manifest.json"], { "plural-rules.json": texts["plural-rules.json"] });
 }
 
 describe("the playground's wasm core", () => {
@@ -81,20 +98,32 @@ describe("the playground's wasm core", () => {
     );
   });
 
-  /* The two presets whose catalogs reach CLDR plural categories: the
-     wasm core carries no CLDR data (rhoella reads it from a directory,
-     which a browser does not have), so it throws CldrError and the
-     playground falls back to the TypeScript port, which reads the site's
-     fetched tables. Documented gap, asserted below. */
+  /* The two presets whose catalogs reach CLDR plural categories: before
+     the package is registered the wasm core throws CldrError (the
+     playground falls back to the TypeScript port); once the two artifacts
+     the site fetches are installed from memory (kaleidl/kaleidl-rs#102),
+     the conformance core labels them itself, identically to the port. */
   const CLDR_SELECTOR_PRESETS = new Set(["cldr-plurals", "i18n-sota"]);
+
+  it("before the CLDR package is installed the core reports the missing data", async () => {
+    const core = await loadCore();
+    const preset = PRESETS.find((p) => CLDR_SELECTOR_PRESETS.has(p.id));
+    const tree = toElement(JSON.parse(preset.tree));
+    const vocabulary = JSON.parse(preset.vocabulary || "{}");
+    assert.throws(() => core.label(preset.profile, tree, vocabulary), /CLDR data/);
+    installCldr(core);
+  });
 
   for (const preset of PRESETS) {
     if (CLDR_SELECTOR_PRESETS.has(preset.id)) {
-      it(`${preset.id}: the wasm core reports the missing CLDR data (the TS fallback serves it)`, async () => {
+      it(`${preset.id}: the wasm core and the TypeScript engine label the preset identically through the installed CLDR package`, async () => {
         const core = await loadCore();
+        installCldr(core);
         const tree = toElement(JSON.parse(preset.tree));
         const vocabulary = JSON.parse(preset.vocabulary || "{}");
-        assert.throws(() => core.label(preset.profile, tree, vocabulary), /CLDR data/);
+        const wasmResult = core.label(preset.profile, tree, vocabulary);
+        const pureResult = new Engine(loadProfile(preset.profile), vocabulary).label(tree).result;
+        assert.deepEqual([...wasmResult], [...pureResult]);
       });
       continue;
     }
