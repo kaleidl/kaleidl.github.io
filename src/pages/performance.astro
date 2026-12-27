@@ -28,11 +28,46 @@ const rows: Row[] = [
 ]
 
 const measuredOn = '2026-12-26 · Apple Silicon (macOS arm64) · Ruby 4.0.7 · Python 3.10 · Node 24'
+
+/* kaleidl against Asciidoctor's own :sectnums:, measured by
+   kaleidl-testsuite tools/bench-external.sh (kaleidl/kaleidl-testsuite#84)
+   over a synthetic 200-clause standard — each clause a figure, a table,
+   a note, an ordered list and a subclause, plus an annex; 1,803 labels.
+   Reproduce with:
+
+     tools/bench-external.sh ../kaleidl-ruby
+
+   The in-process rows convert the same AsciiDoc in the same Ruby process;
+   only the numbering engine differs. */
+
+interface ExternalRow {
+  row: string
+  note: string
+  mean: string
+  produced: string
+}
+
+const externalInProcess: ExternalRow[] = [
+  { row: 'Asciidoctor, :sectnums:', note: 'built-in numbering', mean: '58.2', produced: 'section titles and captions' },
+  { row: 'Asciidoctor, kaleidl profile', note: 'ISO/IEC profile through the Asciidoctor adapter', mean: '91.7', produced: '1,803 labels' },
+  { row: 'kaleidl labeling alone', note: 'native Ruby runtime, tree loaded', mean: '16.2', produced: '1,803 labels' },
+  { row: 'kaleidl labeling alone', note: 'Python native extension, tree loaded', mean: '12.7', produced: '1,803 labels' },
+]
+
+const externalProcess: Row[] = [
+  { runtime: 'asciidoctor -a sectnums', note: 'html5, to /dev/null', mean: '506', total: '' },
+  { runtime: 'kaleidl-ruby runner', note: 'yaml profile → labels', mean: '523', total: '' },
+  { runtime: 'kaleidl-py runner', note: 'yaml profile → labels', mean: '96', total: '' },
+  { runtime: 'kaleidl-rs manifest bin', note: 'lml profile → label manifest', mean: '38', total: '' },
+]
+
+const externalMeasuredOn = '2026-12-27 · Apple Silicon (macOS arm64) · Ruby 4.0.7 · Asciidoctor 2.0.26 · Python 3.10'
+const externalDelta = '34'
 ---
 
 <Layout
   title="Performance — Kaleidl"
-  description="Cross-runtime labeling timings: the same 20 testsuite vector documents labeled through each runtime of the fleet — wall-clock milliseconds per document, start-up included."
+  description="Cross-runtime labeling timings: the same 20 testsuite vector documents through each runtime of the fleet, and the same synthetic standard numbered by Asciidoctor's built-in sectnums and by a kaleidl profile — wall-clock milliseconds per document, with the methodology."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -92,6 +127,87 @@ const measuredOn = '2026-12-26 · Apple Silicon (macOS arm64) · Ruby 4.0.7 · P
       </p>
       <pre class="mt-3 overflow-x-auto rounded-md border border-rule bg-bench-panel p-4 font-mono text-xs text-chalk-soft">cargo run --release --bin bench
 cargo run --release --bin bench -- --iterations 50 --filter golden</pre>
+    </div>
+
+    <div id="alternatives">
+      <h2 class="display text-2xl text-facet-cyan">Compared with the alternatives</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The rows above compare kaleidl with itself. This one asks what a
+        labeling engine costs next to a converter’s built-in numbering: the
+        same synthetic standard — 200 clauses, each a figure, a table, a
+        note, an ordered list and a subclause, plus an annex (1,803 labels) —
+        goes through Asciidoctor twice in the same Ruby process, once with
+        its own <code class="font-mono text-xs">:sectnums:</code> counters and
+        once numbered by the ISO/IEC profile through the Asciidoctor
+        adapter. Parse and HTML5 render are common to both rows; only the
+        numbering engine differs.
+      </p>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Row</th>
+              <th class="px-4 py-2.5 text-left font-medium">What runs</th>
+              <th class="px-4 py-2.5 text-right font-medium">Mean ms / document</th>
+              <th class="px-4 py-2.5 text-left font-medium">Produced</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {externalInProcess.map((r) => (
+              <tr>
+                <td class="px-4 py-2 text-chalk whitespace-nowrap">{r.row}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r.note}</td>
+                <td class="px-4 py-2 text-right font-mono text-xs text-facet-cyan">{r.mean}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r.produced}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        In this run profile-driven numbering added {externalDelta} ms to a
+        document that Asciidoctor converts in 58 ms; across five runs of the
+        script the addition was 14–34 ms. The labeling walk itself is the
+        16 ms row — the remainder is the adapter deriving the element tree
+        from the Asciidoctor document and writing 1,803 labels back onto
+        titles, captions and xrefs, a prototype path and not a tuned one.
+        What the walk buys is the part Asciidoctor has no row for: one
+        profile decides the numbering, the same labels come out of every
+        runtime, and every label carries its{' '}
+        <a href="/labels/explained" class="text-facet-cyan hover:underline">provenance</a>.
+      </p>
+      <h3 class="display text-xl text-chalk mt-8">One command per run — not the same work</h3>
+      <p class="mt-2 text-chalk-soft leading-relaxed">
+        What a single invocation costs, start-up included. Read it for what
+        it is: Asciidoctor parses and renders a whole document; the kaleidl
+        rows label an already-parsed tree. A fair end-to-end comparison
+        would need an AsciiDoc importer on the kaleidl side.
+      </p>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Command</th>
+              <th class="px-4 py-2.5 text-left font-medium">Does</th>
+              <th class="px-4 py-2.5 text-right font-medium">Mean wall-clock ms</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {externalProcess.map((r) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk whitespace-nowrap">{r.runtime}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r.note}</td>
+                <td class="px-4 py-2 text-right font-mono text-xs text-facet-cyan">{r.mean}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Measured {externalMeasuredOn}; mean over 10 in-process runs after a warm-up, over 5 process rounds; run-to-run variation on a laptop is roughly ±25 %.
+      </p>
+      <pre class="mt-3 overflow-x-auto rounded-md border border-rule bg-bench-panel p-4 font-mono text-xs text-chalk-soft">kaleidl-testsuite/tools/bench-external.sh [--clauses N] [--rounds R] [--iterations I] \
+  ../kaleidl-ruby</pre>
     </div>
 
     <div>
