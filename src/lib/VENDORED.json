@@ -1,6 +1,6 @@
 {
   "repo": "kaleidl/kaleidl-ts",
-  "commit": "403c8bb03039b7bedadc6384880fcba8fde9e045",
+  "commit": "81a34a163e92bb4bb12806aa24255f946b3533d2",
   "files": [
     {
       "local": "src/lib/kaleidl-engine.ts",
@@ -10,7 +10,10 @@
     {
       "local": "src/lib/lml.ts",
       "source": "src/lml.ts",
-      "region": ["type Span", "return new Profile(instances);\n}"]
+      "region": [
+        "type Span",
+        "return new Profile(instances);\n}"
+      ]
     },
     {
       "local": "src/lib/lml-artifact.ts",
@@ -25,33 +28,43 @@
       "source": "src/lml-writer.ts",
       "strip": "header",
       "commit": "68af82303543e5a9fed3fdd7c4eb8db181f09829",
-      "replace": [["from './kaleidl-engine';", "from \"./index.js\";"]]
+      "replace": [
+        [
+          "from './kaleidl-engine';",
+          "from \"./index.js\";"
+        ]
+      ]
     },
     {
       "local": "src/lib/wasm-core.ts",
       "source": "src/wasm-core.ts",
       "strip": "header",
-      "replace": [["from './kaleidl-engine'", "from \"./index.js\""]]
+      "replace": [
+        [
+          "from './kaleidl-engine'",
+          "from \"./index.js\""
+        ]
+      ]
     }
   ],
   "generated": [
-    "src/lib/presets.ts — generated from the kaleidl-testsuite vectors; verified by the golden-label tests, not compared here"
+    "src/lib/presets.ts \u2014 generated from the kaleidl-testsuite vectors; verified by the golden-label tests, not compared here"
   ],
   "built": [
     {
       "local": "src/lib/wasm/kaleidl_wasm.js",
-      "sha256": "f40504d9e6d728ee4cafcb3b7efc569c4bcf772ca3c4f6d52ac18f51a49c01db",
-      "source": "kaleidl-rs@e9a10c8 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
+      "sha256": "ea1eb9b06c0d7f56f92a9e04d91a8d72a6474860e0a7ae2dd91a13a68eb4468e",
+      "source": "kaleidl-rs@ce4bacb wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm_bg.wasm",
-      "sha256": "4d233eb2b18ee1f68b2cee18a16819557a768584bd01ea04cc24225da1c46a94",
-      "source": "kaleidl-rs@e9a10c8 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
+      "sha256": "30a2bc435a32eb19a6420402a5a0d69837828a174e835ba08b4d24ffe8b63f5e",
+      "source": "kaleidl-rs@ce4bacb wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm.d.ts",
-      "sha256": "0927cfe5b48030a7a15889071859c977b59b8e4a5b184d5d230406133467aa25",
-      "source": "kaleidl-rs@e9a10c8 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web)"
+      "sha256": "ab3ed9793e3afc45a8cbf3d682e44f4105d6b16dff07fa6e90af46d41dd91e89",
+      "source": "kaleidl-rs@ce4bacb wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web)"
     }
   ]
 }

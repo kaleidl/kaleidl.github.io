@@ -59,6 +59,9 @@ void ensureCldr()
 const coreState = ref<'loading' | 'ready' | 'unavailable'>('loading')
 const coreVersion = ref('')
 let wasmCore: WasmCore | null = null
+/* Profile text -> its compiled form, so an edit of the document tree (or a
+ * re-render of the same profile) never pays the grammar again. */
+const compiledProfiles = new Map<string, string>()
 void loadWasmCore().then((core) => {
   if (!core) {
     coreState.value = 'unavailable'
@@ -637,7 +640,16 @@ function labelWithProfile(
   let engineUsed = 'ts'
   if (wasmCore && profileSource !== undefined) {
     try {
-      const walk = wasmCore.label(profileSource, tree, vocabulary)
+      // The profile is compiled once per distinct text (kaleidl/kaleidl-rs#92):
+      // every later edit of the tree — or re-render of the same profile —
+      // labels from the compiled form and skips the grammar.
+      let compiled = compiledProfiles.get(profileSource)
+      if (compiled === undefined) {
+        compiled = wasmCore.compileProfile(profileSource)
+        if (compiledProfiles.size >= 64) compiledProfiles.clear()
+        compiledProfiles.set(profileSource, compiled)
+      }
+      const walk = wasmCore.label(compiled, tree, vocabulary)
       labels = new Map()
       for (const label of walk) {
         if (label.contentElement) labels.set(label.contentElement, label)
