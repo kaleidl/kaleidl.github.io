@@ -28,10 +28,24 @@ import { useCldrData } from 'rhoella'
 // The sealed CLDR plural tables the catalog selectors resolve through:
 // the two artifacts the playground needs (the manifest seal and the
 // plural rules) are served from public/rhoella-cldr/. Fetched once and
-// attached through rhoella's reader; a selector that needs a category
-// before the fetch lands fails loudly (CldrError), never silently.
+// attached through rhoella's reader — and, when the wasm core is ready,
+// registered with it from memory (kaleidl/kaleidl-rs#102), so the
+// conformance core resolves the plural selectors itself instead of
+// falling back. A selector that needs a category before the fetch lands
+// fails loudly (CldrError), never silently.
 const cldrReady = ref(false)
 const CLDR_ARTIFACTS = ['manifest.json', 'plural-rules.json']
+let cldrTexts: Record<string, string> | null = null
+function attachCldrToCore(core: WasmCore | null) {
+  if (!core || !cldrTexts) return
+  try {
+    core.loadCldrData(cldrTexts['manifest.json'], {
+      'plural-rules.json': cldrTexts['plural-rules.json'],
+    })
+  } catch {
+    // A package predating the loader: the TS fallback serves those presets.
+  }
+}
 async function ensureCldr() {
   if (cldrReady.value) return
   try {
@@ -44,6 +58,8 @@ async function ensureCldr() {
       }),
     )
     useCldrData((artifact: string) => texts[artifact] ?? '')
+    cldrTexts = texts
+    attachCldrToCore(wasmCore)
     cldrReady.value = true
   } catch {
     // Leave the loader detached: the engine raises CldrError naming the
@@ -119,6 +135,7 @@ void loadWasmCore().then((core) => {
   }
   wasmCore = core
   coreVersion.value = core.version
+  attachCldrToCore(core)
   coreState.value = 'ready'
 })
 const engineBadge = computed(() =>
@@ -727,11 +744,12 @@ function labelWithProfile(
       }
       engineUsed = `wasm · core ${coreVersion.value}${relabeled ? ' · relabeled' : ''}`
     } catch (e) {
-      // The wasm core carries no CLDR plural tables (rhoella reads them
-      // from a directory, which a browser does not have): a catalog
-      // selector that needs them throws CldrError, and the walk falls
-      // back to the TypeScript port, which reads the site's fetched
-      // tables. Every other failure is the profile's own error.
+      // The CLDR package is registered with the core from the site's
+      // fetched tables once they land (kaleidl/kaleidl-rs#102); a plural
+      // selector that needs them before that — or on a package predating
+      // the loader — throws CldrError, and the walk falls back to the
+      // TypeScript port, which reads the same fetched tables. Every other
+      // failure is the profile's own error.
       if (!String(e).includes('CLDR')) throw e
       labels = null
     }
