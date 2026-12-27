@@ -96,4 +96,20 @@ describe("playground Convert to LML", () => {
       assert.deepEqual(labelMap(reparsed, preset), labelMap(source, preset), `${preset.id}: labels`);
     });
   }
+  // A document of blank lines — the canonical LML the writer produces for
+  // the empty profile — is the empty profile, as the reference reads it
+  // (kaleidl/kaleidl-rs#113; the vendored mapper mirrors the fix).
+  it("a document of blank lines is the empty profile and round-trips", () => {
+    for (const text of ["", "\n", "  \n\n"]) {
+      const profile = profileFromLmlTree(runtime.parseShape(text, "main"));
+      assert.equal(Object.keys(profile.instances).length, 0, JSON.stringify(text));
+    }
+    const empty = profileFromLmlTree(runtime.parseShape("", "main"));
+    const rendered = profileToLml(empty);
+    assert.equal(rendered, "\n");
+    assert.equal(
+      Object.keys(profileFromLmlTree(runtime.parseShape(rendered, "main")).instances).length,
+      0,
+    );
+  });
 });
