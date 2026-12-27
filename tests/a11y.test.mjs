@@ -19,7 +19,14 @@ function pages(dir, out = []) {
   return out;
 }
 
-const built = fs.existsSync(DIST) ? pages(DIST) : [];
+/* Static redirects declared in astro.config.mts (the folded 0.1 release
+   notes) build to a bare meta-refresh stub: no html/head/body chrome to
+   check. They are not content pages, so the sweep skips them. */
+function isRedirectStub(file) {
+  return /<meta http-equiv="refresh"/i.test(fs.readFileSync(file, "utf8"));
+}
+
+const built = fs.existsSync(DIST) ? pages(DIST).filter((file) => !isRedirectStub(file)) : [];
 
 describe("built pages carry the structural accessibility basics", () => {
   it("found the built pages (npm run build has run)", () => {
