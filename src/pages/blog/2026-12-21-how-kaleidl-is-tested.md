@@ -84,6 +84,45 @@ results pairwise across the four independent implementations. A failure
 is a seed that can be replayed. The fuzzer is deliberately manual; the
 corpus is the gate.
 
+Two more passes reach past the label map. `--manifest` diffs the full
+label record — the hierarchical path, the sequence value, the position and
+the labeller id — in document order, so provenance is held to agreement
+and not only the two rendered strings. `--relabel` replaces one subtree,
+relabels it through each runtime's incremental relabel, and compares the
+result with a full label of the edited tree: a runtime cannot pass by
+relabelling everything.
+
+## The real-standards corpus
+
+Hand-written vectors pin the contract on documents the corpus authors
+wrote. Five published documents pin it on documents standards bodies
+published: the IEC 17301-1:2016 rice sample in English and French from
+`metanorma/mn-samples-iec`, and the ISO guide, technical-specification and
+technical-report samples from `metanorma/mn-samples-iso`. Each was imported
+to a content tree, labeled with the ISO/IEC profile, and compared with the
+numbering its published HTML carries.
+
+The result is a check against reality, not against ourselves. The IEC rice
+documents reproduce all 62 published numbered headings, in order — clauses
+1–9, every subclause, annexes A–E and every annex clause — and both
+tables; the ISO guide reproduces all 15 published headings and `Figure 1`;
+the ISO technical specification and technical report all 17 headings and
+`Figure 1` each. Two divergences are recorded rather than hidden: both
+concern what the sample does (a titled example block rendered as a figure;
+an appendix run-in heading) rather than a number. The corpus is not part
+of the conformance matrix — the vectors are the exact map, the corpus is
+the evidence — and CI runs `kaleidl verify` over every document.
+
+## The profile lint
+
+The corpus also refuses to carry a profile that declares a labeller no
+vector document exercises — the coverage bin fails the job. The lint bin
+goes the other way: it reads a profile and reports the things no path
+reaches — an instance the style does not reference, a context no labeller
+labels in, a labeller without a template, duplicate labeller ids, a
+sequence that shadows a built-in. The contract workflow runs it over every
+vector profile and fails on an error finding.
+
 ## Run it yourself
 
 ```sh

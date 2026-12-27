@@ -169,6 +169,31 @@ turns `Figure` into `Figure` and `Clause` into `Article`; a Japanese table
 turns the whole scheme into 図, 表, 附属書, 注記. One profile, every
 language edition — and the words belong to the translators, not the code.
 
+## The model: three trees
+
+MN 112 models a labeling scheme as three instance trees, and every part
+of the model lives in one of them.
+
+The **content tree** arrives from the host and describes the elements
+being labeled — clauses, annexes, figures, notes, list items — each with
+a type and an identity. It is the host's data, not the profile's: the
+same profile labels any document family that supplies a tree of the same
+element types.
+
+The **context tree** comes from the profile and describes where labeling
+scopes begin, with contexts linked by a parent reference the way the
+document itself nests. An element that has children to be labeled carries
+an association to a context — a clause carries the clause context, an
+annex clause carries the annex clause context — and the engine resolves
+an element's applicable context by walking from the element through its
+ancestors to the nearest declared association. The engine never infers
+this structure from the shape of the tree; the host declares it, which is
+what lets the same profile label an arbitrary document family.
+
+The **labeller tree** binds the two: each labeller serves one element type
+within one context, draws its value from a sequence, and may name a parent
+labeller so that subclauses know the clause they hang from.
+
 ## Kaleidl: the engine
 
 A language needs an engine, and documents are processed everywhere — so
@@ -209,6 +234,32 @@ watch the labels recompute as you type. Work through the
 [guide](/guide) to write your first profile. Read the
 [model](/labels) and the [specification](/labels/spec) if you want every
 declaration the language offers.
+
+## What exists today
+
+The fleet is early, and it states its status plainly. The runtimes ship
+under one name on all four registries: the pure-Ruby reference
+implementation — the fixture source for the shared corpus — the Rust core
+that is the conformance reference, a Python package on native wheels with
+a pure-Python fallback, a TypeScript port that runs in Node and in the
+browser, and the native Ruby runtime gem. Every one is held to the same
+corpus: eighteen vector tree sets and twenty expected maps, run by six
+runtime rows, with a seeded differential fuzzer over seven rows besides.
+
+Thirty-four built-in sequences ship with the engine, and profiles can
+declare their own. The shared builtins live in one `builtins.json` that
+every runtime vendors byte-identically; the LML grammar is one sealed
+artifact with the same checksum in every runtime. The corpus is published,
+the [conformance page](/conformance) lists the pins and the
+`kaleidl-testsuite` snapshot the releases are verified against, and every
+expected map is regenerated from the Rust core on each change.
+
+Each label also carries its provenance, not only its text: the
+**assignment** (the label printed on the element) and the **reference**
+(how another element cites it), but also the hierarchical path, the raw
+sequence value, the 1-based position among like-labeled siblings, and the
+labeller that produced it — the same record, in the same document order,
+in every runtime.
 
 ## How it differs
 
