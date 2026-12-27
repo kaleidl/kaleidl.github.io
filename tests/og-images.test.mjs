@@ -15,7 +15,9 @@ describe("per-post Open Graph images", () => {
       .readdirSync(BLOG)
       .filter((name) => /^\d{4}-\d{2}-\d{2}-.+\.md$/.test(name))
       .sort();
-    assert.ok(posts.length >= 12);
+    // Eight posts: the 0.1 release notes were folded into the 0.1.11–0.1.27
+    // digest and archived under src/content/blog-archive/.
+    assert.ok(posts.length >= 8);
     for (const name of posts) {
       const slug = name.replace(/\.md$/, "");
       const text = fs.readFileSync(path.join(BLOG, name), "utf8");
