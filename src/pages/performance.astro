@@ -63,6 +63,24 @@ const externalProcess: Row[] = [
 
 const externalMeasuredOn = '2026-12-27 · Apple Silicon (macOS arm64) · Ruby 4.0.7 · Asciidoctor 2.0.26 · Python 3.10'
 const externalDelta = '34'
+
+/* The core's in-process phases (cargo run --release --bin bench), two of
+   the twenty vector rows; the compiled load is the cache form
+   (kaleidl/kaleidl-rs#86). */
+interface CoreRow {
+  vector: string
+  yaml: string
+  lml: string
+  compiled: string
+  engine: string
+}
+
+const coreRows: CoreRow[] = [
+  { vector: 'iso_iec_label_style → golden-tree', yaml: '1.33 ms', lml: '16.69 ms', compiled: '0.16 ms', engine: '0.14 ms' },
+  { vector: 'jis_2019_label_style → jis-tree', yaml: '0.50 ms', lml: '5.91 ms', compiled: '0.07 ms', engine: '0.09 ms' },
+]
+
+const coreMeasuredOn = '2026-12-27 · Apple Silicon (macOS arm64) · kaleidl-rs bench bin'
 ---
 
 <Layout
@@ -122,8 +140,45 @@ const externalDelta = '34'
       <p class="mt-3 text-chalk-soft leading-relaxed">
         Without process start-up, the core's <code class="font-mono text-xs">bench</code> bin times
         the same vector documents phase by phase — YAML realization load, LML realization load
-        (the parsanol grammar), <code class="font-mono text-xs">Engine::new</code> + <code class="font-mono text-xs">label</code> on a fresh engine,
-        and the whole YAML / LML paths:
+        (the parsanol grammar), the compiled-profile load (the cache form
+        <code class="font-mono text-xs">profile_to_compiled</code> writes, no grammar),
+        <code class="font-mono text-xs">Engine::new</code> + <code class="font-mono text-xs">label</code> on a fresh engine,
+        and the whole YAML / LML paths. Two of the twenty rows:
+      </p>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Vector</th>
+              <th class="px-4 py-2.5 text-right font-medium">YAML load</th>
+              <th class="px-4 py-2.5 text-right font-medium">LML load</th>
+              <th class="px-4 py-2.5 text-right font-medium">Compiled load</th>
+              <th class="px-4 py-2.5 text-right font-medium">Engine + label</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {coreRows.map((r) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk">{r.vector}</td>
+                <td class="px-4 py-2 text-right font-mono text-xs text-chalk-soft">{r.yaml}</td>
+                <td class="px-4 py-2 text-right font-mono text-xs text-chalk-soft">{r.lml}</td>
+                <td class="px-4 py-2 text-right font-mono text-xs text-facet-cyan">{r.compiled}</td>
+                <td class="px-4 py-2 text-right font-mono text-xs text-chalk-soft">{r.engine}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The LML grammar is the slowest phase of a cold run — parsing the ISO/IEC
+        profile takes 16.7 ms against 0.16 ms for its compiled form, about 100×.
+        A profile that does not change between runs is compiled once
+        (<code class="font-mono text-xs">kaleidl compile PROFILE</code> in the Ruby CLI,
+        <code class="font-mono text-xs">profile_to_compiled</code> in the core) and loaded
+        without the grammar; a compiled load costs less than the labeling itself.
+      </p>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Measured {coreMeasuredOn}; mean of 20 runs after 3 warm-ups.
       </p>
       <pre class="mt-3 overflow-x-auto rounded-md border border-rule bg-bench-panel p-4 font-mono text-xs text-chalk-soft">cargo run --release --bin bench
 cargo run --release --bin bench -- --iterations 50 --filter golden</pre>
