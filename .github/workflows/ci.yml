@@ -38,6 +38,10 @@ jobs:
         env:
           KALEIDL_TS_DIR: ${{ github.workspace }}/kaleidl-ts
       - run: npm run check
+      # The tests and the conformance check read the BUILT site (dist/ is
+      # not in git — the tests assert built pages and the NewsML feed),
+      # so build first (kaleidl/kaleidl.github.io#123).
+      - run: npm run build
       - run: npm test
       - run: test -f dist/news-data/newsml.xml
       - run: npm run check:conformance

@@ -10,6 +10,48 @@ interface Release {
 
 const releases: Release[] = [
   {
+    date: '2026-12-27',
+    versions: 'kaleidl-ruby 0.1.35',
+    title: 'The Windows binaries back on a load-order-safe toolchain — and the kaleidl CLI',
+    body: 'The Windows (x64-mingw-ucrt and aarch64-mingw-ucrt) binaries are built with the cross-build Rust pinned to 1.100.0 again (kaleidl/kaleidl#107): Rust 1.101 switched the windows-gnu targets to the native static-TLS thread_local! implementation, which aborted a host that loaded the extension after its worker threads existed (0.1.33 and 0.1.34 carried it). The release workflow pins the toolchain and the Windows CI legs now load the extension after a thread exists and label from it. The same gem ships the `kaleidl` command line (label, compile, to-lml, validate and verify — an audit of a rendered document against a profile), the compiled-profile cache (compile once, load without the grammar), the per-label provenance manifest and the Asciidoctor adapter (`kaleidl/asciidoctor_numbering`).',
+  },
+  {
+    date: '2026-12-26',
+    versions: 'kaleidl-ruby 0.1.34',
+    title: 'Ruby 4.1 binaries against 4.1.0 final, on every platform',
+    body: 'Every platform’s Ruby 4.1 binary is built against Ruby 4.1.0 final (0.1.29–0.1.33 built against the preview2 cross ruby, whose ABI the final keeps loading), on the stable rake-compiler-dock 1.13.0 image — the derived image that rebuilt the cross rubies on the rc2 base is dropped.',
+  },
+  {
+    date: '2026-12-26',
+    versions: 'kaleidl-ruby 0.1.33',
+    title: 'Windows Ruby 4.1: the vendored magnus length-type patch',
+    body: 'The mingw-ucrt Ruby 4.1 extension is built against the 4.1.0-preview2 cross ruby — the 64-bit rb_len_t Windows ABI that 4.1.0 final keeps. magnus 0.9.4 casts lengths as 32-bit c_long there, so the gem builds against a vendored magnus 0.9.4 carrying the length-type patch (kaleidl/kaleidl-ruby#95) until an upstream release does. The rb-sys dock downloads retry for up to three minutes on raw.githubusercontent.com outages.',
+  },
+  {
+    date: '2026-12-25',
+    versions: 'kaleidl-ruby 0.1.32',
+    title: 'Ruby 4.1.0 final status — and a hardened release pipeline',
+    body: 'The 4.1 platform gems (ABI version 8) load on the final Ruby 4.1.0 and the suite passes on it; the Windows 4.1 binary stays the preview1 build until the rb_len_t patch lands (0.1.33). The release workflow’s rb-sys downloads retry on transient raw.githubusercontent.com failures.',
+  },
+  {
+    date: '2026-12-25',
+    versions: 'kaleidl-ruby 0.1.31',
+    title: 'Frozen, Ractor-shareable results — and a per-Ractor Context',
+    body: 'Every value the API returns is frozen and Ractor-shareable (profiles and their instances, labels, sequence specs); a profile loaded once is handed to worker Ractors as-is. The default Context is per Ractor, not per thread or fiber, so a sequence registered in one is visible to that Ractor’s threads (kaleidl/kaleidl-ruby#86).',
+  },
+  {
+    date: '2026-12-24',
+    versions: 'kaleidl-ruby 0.1.30',
+    title: 'Kaleidl::Context — the operating state of a run',
+    body: 'A Context carries the sequence registry and the engine builder for a run; Kaleidl.context keeps the calling Ractor’s default and every module-level operation accepts an explicit context:.',
+  },
+  {
+    date: '2026-12-24',
+    versions: 'kaleidl-ruby 0.1.29 · 0.1.28',
+    title: 'Profile#to_lml, typed errors — and the 4.1 cross-build fixed',
+    body: 'Kaleidl::Profile#to_lml writes the canonical LML realization (the inverse of load_lml, matching the pure-Ruby reference and kaleidl-ts); core failures raise the typed Kaleidl::Error hierarchy (ParseError, ResolutionError, SequenceExhaustedError); the Linux glibc platform gems are published as -linux-gnu so a musl host no longer resolves to them. The Ruby 4.1 prebuilt extension is rebuilt against 4.1.0-preview2 so it loads on the current preview, and the darwin images install `file` so the osxcross wrappers get their shebang.',
+  },
+  {
     date: '2026-12-22',
     versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.25 · kaleidl-ruby 0.1.27',
     title: 'Ractor support across the Ruby runtimes — and Ruby 4.1 readiness',

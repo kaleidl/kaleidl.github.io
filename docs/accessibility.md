@@ -83,3 +83,13 @@ checks they pass automatically are `astro check` (type + markup lint), the
 `npm run check:conformance` (every href resolves). Extend the audit set by
 re-running the Lighthouse command above against those URLs and appending the
 rows to this table.
+
+## Structural checks across every route (2026-12-27)
+
+`Layout.astro` now carries a skip-to-content link (visible on focus,
+targeting `<main id="main" tabindex="-1">`), and `tests/a11y.test.mjs`
+checks the structural basics on **every** built page under `dist/` rather
+than the six Lighthouse rows: `html[lang]`, a non-empty `<title>` and meta
+description, exactly one `<h1>`, the `main` landmark and the skip link.
+The Lighthouse numbers above remain the performance baseline for the six
+routes they cover; re-run that table for a page when its layout changes.

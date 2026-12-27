@@ -43,8 +43,8 @@ const runtimeRepos = [
   { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.25', href: 'https://github.com/kaleidl/kaleidl-rs' },
   { name: 'Python', repo: 'kaleidl-py', version: '0.1.25', href: 'https://github.com/kaleidl/kaleidl-py' },
   { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.25', href: 'https://github.com/kaleidl/kaleidl-ts' },
-  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.27', href: 'https://github.com/kaleidl/kaleidl-ruby' },
-  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.25', href: 'https://github.com/kaleidl/kaleidl' },
+  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.35', href: 'https://github.com/kaleidl/kaleidl-ruby' },
+  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.27', href: 'https://github.com/kaleidl/kaleidl' },
 ]
 ---
 
@@ -175,7 +175,10 @@ cd kaleidl-testsuite && bundle install && bundle exec ruby tools/validate_schema
           <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
             LML profiles parse through a sealed parsanol artifact compiled
             from the parsanol/grammars <code class="font-mono text-xs text-facet-amber">ladl</code> flavor
-            with parsanol 1.8.18.2 — checksum-pinned in every runtime:
+            with parsanol 1.8.18.2. Its checksum is pinned in every runtime —
+            the artifact is shared even where a runtime's own parsanol
+            engine version differs (the versions are on the{' '}
+            <a href="/reference" class="text-facet-cyan hover:underline">reference page</a>):
           </p>
           <p class="mt-2 font-mono text-[11px] text-facet-amber break-all">sha256:96883b51d784aafc914a7cc1cfe0e5635382946a8ad27c972eb4370e5cb1d479</p>
         </div>
