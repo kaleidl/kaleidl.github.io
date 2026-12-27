@@ -174,8 +174,12 @@ const coreMeasuredOn = '2026-12-27 · Apple Silicon (macOS arm64) · kaleidl-rs 
         profile takes 16.7 ms against 0.16 ms for its compiled form, about 100×.
         A profile that does not change between runs is compiled once
         (<code class="font-mono text-xs">kaleidl compile PROFILE</code> in the Ruby CLI,
-        <code class="font-mono text-xs">profile_to_compiled</code> in the core) and loaded
+        <code class="font-mono text-xs">profile_to_compiled</code> in the core, the wasm
+        <code class="font-mono text-xs">compile_profile</code> in the browser) and loaded
         without the grammar; a compiled load costs less than the labeling itself.
+        The <a href="/playground" class="text-facet-cyan hover:underline">playground</a> works the
+        same way: a profile is compiled once per distinct text and every document-tree edit labels
+        from the compiled form.
       </p>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
         Measured {coreMeasuredOn}; mean of 20 runs after 3 warm-ups.

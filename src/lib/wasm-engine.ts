@@ -19,7 +19,13 @@ export function loadWasmCore(): Promise<WasmCore | null> {
   pending = (async () => {
     if (typeof WebAssembly === 'undefined') return null
     try {
-      const wasm = { init, manifest: pkg.manifest, version: pkg.version }
+      const wasm = {
+        init,
+        manifest: pkg.manifest,
+        manifest_compiled: pkg.manifest_compiled,
+        compile_profile: pkg.compile_profile,
+        version: pkg.version,
+      }
       return await WasmCore.load(wasm)
     } catch {
       return null

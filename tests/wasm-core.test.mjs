@@ -17,7 +17,9 @@ const jiti = createJiti(fileURLToPath(import.meta.url));
 const { WasmCore } = await jiti.import(path.join(ROOT, "src", "lib", "wasm-core.ts"));
 const { PRESETS } = await jiti.import(path.join(ROOT, "src", "lib", "presets.ts"));
 const { labelsForPreset } = await jiti.import(path.join(ROOT, "src", "lib", "gallery.ts"));
-const { Engine, loadProfile } = await jiti.import(path.join(ROOT, "src", "lib", "kaleidl-engine.ts"));
+const { Engine, loadProfile, profileToCompiled, loadProfileCompiled } = await jiti.import(
+  path.join(ROOT, "src", "lib", "kaleidl-engine.ts"),
+);
 
 const PKG_JS = path.join(ROOT, "src", "lib", "wasm", "kaleidl_wasm.js");
 const PKG_WASM = path.join(ROOT, "src", "lib", "wasm", "kaleidl_wasm_bg.wasm");
@@ -41,7 +43,13 @@ async function loadCore() {
       const bytes = fs.readFileSync(PKG_WASM);
       const response = new Response(bytes, { headers: { "Content-Type": "application/wasm" } });
       return WasmCore.load(
-        { init: pkg.default, manifest: pkg.manifest, version: pkg.version },
+        {
+          init: pkg.default,
+          manifest: pkg.manifest,
+          manifest_compiled: pkg.manifest_compiled,
+          compile_profile: pkg.compile_profile,
+          version: pkg.version,
+        },
         { module_or_path: response },
       );
     })();
@@ -98,6 +106,19 @@ describe("the playground's wasm core", () => {
       assert.deepEqual([...wasmResult], [...pureResult]);
     });
   }
+
+  it("compiles a profile once — the bytes equal the pure engine's — and labels from the compiled form identically", async () => {
+    const core = await loadCore();
+    const preset = PRESETS.find((p) => p.id === "iso-golden");
+    const tree = toElement(JSON.parse(preset.tree));
+    const compiled = core.compileProfile(preset.profile);
+    assert.equal(compiled, profileToCompiled(loadProfile(preset.profile)));
+    assert.deepEqual(loadProfileCompiled(compiled).instances, loadProfile(preset.profile).instances);
+    const fromSource = core.label(preset.profile, tree, {});
+    const fromCompiled = core.label(compiled, tree, {});
+    assert.deepEqual([...fromCompiled], [...fromSource]);
+    assert.equal(core.manifestJson(compiled, tree, {}), core.manifestJson(preset.profile, tree, {}));
+  });
 
   it("carries the full label record and the core's manifest bytes", async () => {
     const core = await loadCore();

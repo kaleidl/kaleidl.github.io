@@ -2,11 +2,24 @@
 /* eslint-disable */
 
 /**
+ * A compiled profile for the browser (kaleidl/kaleidl-rs#86,
+ * kaleidl/kaleidl-rs#92): the cache form of the profile source — the
+ * grammar is skipped on every later [`label_compiled`] /
+ * [`manifest_compiled`] call.
+ */
+export function compile_profile(profile_source: string): string;
+
+/**
  * Labels the document tree with the profile: the profile source (LML
  * or YAML), the document JSON (`{ "root": element }` or a bare
  * element), and an optional host label catalog JSON.
  */
 export function label(profile: string, document_json: string, labels_json?: string | null): string;
+
+/**
+ * [`label`] from a compiled profile (see [`compile_profile`]).
+ */
+export function label_compiled(compiled: string, document_json: string, labels_json?: string | null): string;
 
 /**
  * The label manifest of a labeled document — every labeled element's
@@ -15,6 +28,11 @@ export function label(profile: string, document_json: string, labels_json?: stri
  * document order (kaleidl/kaleidl-rs#85); same inputs as [`label`].
  */
 export function manifest(profile: string, document_json: string, labels_json?: string | null): string;
+
+/**
+ * [`manifest`] from a compiled profile (see [`compile_profile`]).
+ */
+export function manifest_compiled(compiled: string, document_json: string, labels_json?: string | null): string;
 
 /**
  * The canonical LML realization of a profile.
@@ -30,8 +48,11 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly compile_profile: (a: number, b: number) => [number, number, number, number];
     readonly label: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly label_compiled: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly manifest: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
+    readonly manifest_compiled: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly profile_to_lml: (a: number, b: number) => [number, number, number, number];
     readonly version: () => [number, number];
     readonly parsanol_c_last_error: () => number;

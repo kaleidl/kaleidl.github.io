@@ -1,9 +1,38 @@
 /* @ts-self-types="./kaleidl_wasm.d.ts" */
 /*
- * Vendored from kaleidl/kaleidl-rs@e9a10c8c6781bfba43b562f7eafba871c74e5d59 wasm/ — the kaleidl-wasm
+ * Vendored from kaleidl/kaleidl-rs@ce4bacb1849eed304c17573cfb8f93f5915216a5 wasm/ — the kaleidl-wasm
  * package (the conformance core built by wasm-bindgen 0.2.131 --target web).
  * Built artifact: VENDORED.json pins its sha256; do not edit, re-vendor.
  */
+
+/**
+ * A compiled profile for the browser (kaleidl/kaleidl-rs#86,
+ * kaleidl/kaleidl-rs#92): the cache form of the profile source — the
+ * grammar is skipped on every later [`label_compiled`] /
+ * [`manifest_compiled`] call.
+ * @param {string} profile_source
+ * @returns {string}
+ */
+export function compile_profile(profile_source) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(profile_source, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.compile_profile(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
 
 /**
  * Labels the document tree with the profile: the profile source (LML
@@ -48,6 +77,46 @@ export function label(profile, document_json, labels_json) {
 }
 
 /**
+ * [`label`] from a compiled profile (see [`compile_profile`]).
+ * @param {string} compiled
+ * @param {string} document_json
+ * @param {string | null} [labels_json]
+ * @returns {string}
+ */
+export function label_compiled(compiled, document_json, labels_json) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(compiled, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(document_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = isLikeNone(labels_json) ? 0 : passStringToWasm0(labels_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.label_compiled(ptr0, len0, ptr1, len1, ptr2, len2);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
+        if (ret[3]) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
  * The label manifest of a labeled document — every labeled element's
  * full record (`assignment`, `reference`, `hierarchical`,
  * `sequence_value`, `position`, `labeller_id`) keyed by element id, in
@@ -76,6 +145,46 @@ export function manifest(profile, document_json, labels_json) {
             throw e;
         }
         const ret = wasm.manifest(ptr0, len0, ptr1, len1, ptr2, len2);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
+        if (ret[3]) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * [`manifest`] from a compiled profile (see [`compile_profile`]).
+ * @param {string} compiled
+ * @param {string} document_json
+ * @param {string | null} [labels_json]
+ * @returns {string}
+ */
+export function manifest_compiled(compiled, document_json, labels_json) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(compiled, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(document_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = isLikeNone(labels_json) ? 0 : passStringToWasm0(labels_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.manifest_compiled(ptr0, len0, ptr1, len1, ptr2, len2);
         var ptr4 = ret[0];
         var len4 = ret[1];
         if (ret[3]) {
