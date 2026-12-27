@@ -254,6 +254,41 @@ labelManifest(labels["fig_a1_a"]);   // one label's record`),
       </p>
     </div>
 
+    <div id="verify">
+      <h2 class="display text-2xl text-facet-cyan">Verify a document</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The manifest turns the record into an audit. A host hands{' '}
+        <code class="font-mono text-xs">kaleidl verify</code> the document
+        tree and the labels the rendered document carries — each element’s{' '}
+        <code class="font-mono text-xs">label</code> (or{' '}
+        <code class="font-mono text-xs">kaleidl-assignment</code> /{' '}
+        <code class="font-mono text-xs">kaleidl-reference</code>) field, or a{' '}
+        <code class="font-mono text-xs">{'{id: label}'}</code> map — and the
+        CLI re-labels the tree with the profile. Every element whose label
+        differs is reported with the label found, the label expected and the
+        expected label’s provenance; any drift exits 1. The same command
+        gates the real-standards corpus in the testsuite CI.
+      </p>
+      <pre class="mt-3 overflow-x-auto rounded-md border border-rule bg-bench-panel p-4 font-mono text-xs text-chalk-soft">kaleidl verify iso_iec_label_style.yaml golden-tree.json --labels rendered.json</pre>
+      <pre class="mt-3 overflow-x-auto rounded-md border border-rule bg-bench-panel p-4 font-mono text-xs text-chalk-soft">changed	general	found=1.99	expected=1.1	found_reference=1.1	expected_reference=1.1	labeller=subclause_labeller	hierarchical=1.1	sequence_value=1	position=1
+drift	1 of 17 labels</pre>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        One label in this document was altered — <code class="font-mono text-xs">general</code>{' '}
+        carries <code class="font-mono text-xs">1.99</code> where the profile gives
+        it <code class="font-mono text-xs">1.1</code> — and the audit names the
+        element, both labels and the labeller
+        (<code class="font-mono text-xs">subclause_labeller</code>, path{' '}
+        <code class="font-mono text-xs">1.1</code>, sequence value 1,
+        position 1) that produced the expected one. On a clean document the
+        command prints <code class="font-mono text-xs">{'ok\t17 labels'}</code> and
+        exits 0; <code class="font-mono text-xs">--format json</code> prints the
+        same report as <code class="font-mono text-xs">{'{ok, checked, drift}'}</code>.
+        Missing labels (the profile labels an element, the document carries
+        none) and unexpected ones (the document carries a label the profile
+        does not give) are drifts too.
+      </p>
+    </div>
+
     <div id="every-runtime">
       <h2 class="display text-2xl text-facet-cyan">Ask any runtime</h2>
       <p class="mt-3 text-chalk-soft leading-relaxed">
