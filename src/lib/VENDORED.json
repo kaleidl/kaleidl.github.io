@@ -1,6 +1,6 @@
 {
   "repo": "kaleidl/kaleidl-ts",
-  "commit": "81a34a163e92bb4bb12806aa24255f946b3533d2",
+  "commit": "a1660b2990c9671b69dc2a528a500654b64bafc3",
   "files": [
     {
       "local": "src/lib/kaleidl-engine.ts",
@@ -45,26 +45,37 @@
           "from \"./index.js\""
         ]
       ]
+    },
+    {
+      "local": "src/lib/lint.ts",
+      "source": "src/lint.ts",
+      "strip": "header",
+      "replace": [
+        [
+          "from './kaleidl-engine'",
+          "from \"./index.js\""
+        ]
+      ]
     }
   ],
   "generated": [
-    "src/lib/presets.ts \u2014 generated from the kaleidl-testsuite vectors; verified by the golden-label tests, not compared here"
+    "src/lib/presets.ts — generated from the kaleidl-testsuite vectors; verified by the golden-label tests, not compared here"
   ],
   "built": [
     {
       "local": "src/lib/wasm/kaleidl_wasm.js",
-      "sha256": "ea1eb9b06c0d7f56f92a9e04d91a8d72a6474860e0a7ae2dd91a13a68eb4468e",
-      "source": "kaleidl-rs@ce4bacb wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
+      "sha256": "f46268acc3055a58af0d0ae904c2d863cffaf074d3ef2c78fa5d921b2318edc4",
+      "source": "kaleidl-rs@4baa933 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm_bg.wasm",
-      "sha256": "30a2bc435a32eb19a6420402a5a0d69837828a174e835ba08b4d24ffe8b63f5e",
-      "source": "kaleidl-rs@ce4bacb wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
+      "sha256": "99547683b765abac75d4c26aabb147612238d1d1d9eb1f1705c8a1b3a7c28deb",
+      "source": "kaleidl-rs@4baa933 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm.d.ts",
-      "sha256": "ab3ed9793e3afc45a8cbf3d682e44f4105d6b16dff07fa6e90af46d41dd91e89",
-      "source": "kaleidl-rs@ce4bacb wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web)"
+      "sha256": "f1ec1916df5dc803680ea070b4d259d86f28eb2ada1b86da3130a15cf7654c20",
+      "source": "kaleidl-rs@4baa933 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web)"
     }
   ]
 }

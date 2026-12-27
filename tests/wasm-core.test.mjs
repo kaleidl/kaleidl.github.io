@@ -48,6 +48,7 @@ async function loadCore() {
           manifest: pkg.manifest,
           manifest_compiled: pkg.manifest_compiled,
           compile_profile: pkg.compile_profile,
+          Session: pkg.Session,
           version: pkg.version,
         },
         { module_or_path: response },
@@ -135,5 +136,35 @@ describe("the playground's wasm core", () => {
       labeller_id: "clause_labeller",
     });
     assert.equal(result.manifestJson(), core.manifestJson(preset.profile, tree, {}));
+  });
+  // The playground's relabel path (kaleidl/kaleidl-rs#91): a session over
+  // a preset labels the tree once; replacing one subtree relabels to the
+  // full wasm label of the edited tree, and a second relabel on the same
+  // session stays equal too.
+  it("relabels a replaced subtree to the full labeling through a session", async () => {
+    const core = await loadCore();
+    const presets = PRESETS.filter((p) => !CLDR_SELECTOR_PRESETS.has(p.id)).slice(0, 4);
+    for (const preset of presets) {
+      const vocabulary = JSON.parse(preset.vocabulary || "{}");
+      const session = core.session(preset.profile, toElement(JSON.parse(preset.tree)), vocabulary);
+      const full = () => [...core.label(preset.profile, session.document, vocabulary)];
+      assert.deepEqual([...session.result()], full(), preset.id);
+      const root = session.document;
+      const path = root.children.length ? [0] : [];
+      const node = root.children.length ? root.children[0] : root;
+      const edited = { ...node, children: [...node.children] };
+      edited.children.push({
+        type: node.type,
+        id: `${node.id}-added`,
+        context: node.context ?? null,
+        definition: null,
+        number: null,
+        children: [],
+      });
+      const relabeled = session.relabel(path, edited);
+      assert.deepEqual([...relabeled], full(), `${preset.id} relabeled`);
+      const twice = { ...edited, children: edited.children.slice(0, -1) };
+      assert.deepEqual([...session.relabel(path, twice)], full(), `${preset.id} relabeled twice`);
+    }
   });
 });

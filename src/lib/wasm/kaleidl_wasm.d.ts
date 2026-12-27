@@ -2,6 +2,36 @@
 /* eslint-disable */
 
 /**
+ * A stateful labeling session (kaleidl/kaleidl-rs#91): labels a
+ * document once from a compiled profile, then [`Session::relabel`]
+ * splices a replacement subtree in — the core's `Session` (an `Engine`
+ * whose tree stays alive), so the browser relabels a changed subtree
+ * without re-walking the whole document.
+ */
+export class Session {
+    free(): void;
+    [Symbol.dispose](): void;
+    /**
+     * The manifest JSON of the document as last labeled or relabeled.
+     */
+    manifest(): string;
+    /**
+     * Labels the document from a compiled profile (see
+     * [`compile_profile`]); [`Session::relabel`] then edits that
+     * labeling.
+     */
+    constructor(compiled: string, document_json: string, labels_json?: string | null);
+    /**
+     * Relabels the subtree at `path` (a child-index path from the tree
+     * root) with the new subtree JSON; returns the manifest JSON of
+     * the edited document (the shape [`manifest`] returns). Equal to a
+     * full [`manifest`] of the edited tree; the edit is remembered for
+     * the next relabel.
+     */
+    relabel(path: Uint32Array | number[], subtree_json: string): string;
+}
+
+/**
  * A compiled profile for the browser (kaleidl/kaleidl-rs#86,
  * kaleidl/kaleidl-rs#92): the cache form of the profile source — the
  * grammar is skipped on every later [`label_compiled`] /
@@ -48,12 +78,16 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly __wbg_session_free: (a: number, b: number) => void;
     readonly compile_profile: (a: number, b: number) => [number, number, number, number];
     readonly label: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly label_compiled: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly manifest: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly manifest_compiled: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
     readonly profile_to_lml: (a: number, b: number) => [number, number, number, number];
+    readonly session_manifest: (a: number) => [number, number];
+    readonly session_new: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
+    readonly session_relabel: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
     readonly version: () => [number, number];
     readonly parsanol_c_last_error: () => number;
     readonly parsanol_c_last_failure: () => number;

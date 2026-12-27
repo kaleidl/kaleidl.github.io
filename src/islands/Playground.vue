@@ -13,7 +13,7 @@ import {
 } from '../lib/kaleidl-engine'
 import { ensureLmlParser, loadLml } from '../lib/lml'
 import { loadWasmCore } from '../lib/wasm-engine'
-import type { WasmCore } from '../lib/kaleidl-engine'
+import type { WasmCore, WasmSession } from '../lib/kaleidl-engine'
 import { profileToLml } from '../lib/lml-writer'
 import { profileRecipes, type ProfileRecipe } from '../lib/profile-recipes'
 import { PRESETS, type Preset } from '../lib/presets'
@@ -62,6 +62,56 @@ let wasmCore: WasmCore | null = null
 /* Profile text -> its compiled form, so an edit of the document tree (or a
  * re-render of the same profile) never pays the grammar again. */
 const compiledProfiles = new Map<string, string>()
+
+/* The relabel sessions (kaleidl/kaleidl-rs#91): one per profile + vocabulary,
+ * each holding the document it last labeled as JSON. An edit of the tree
+ * that changes one subtree is handed to the session's `relabel` — only
+ * that subtree is walked again — and a new profile, vocabulary or shape
+ * starts a fresh session. The TypeScript port's engine relabels the same
+ * way when the wasm core is unavailable. */
+interface RelabelSession {
+  session: WasmSession
+  treeJson: string
+}
+const wasmSessions = new Map<string, RelabelSession>()
+const tsEngines = new Map<string, { engine: Engine; treeJson: string }>()
+const SESSION_CAP = 8
+
+/* The one subtree that changed between two trees (kaleidl/kaleidl-rs#91):
+ * the child-index path of the deepest node that differs alone among its
+ * siblings, or null when the trees are the same. Several changes at once
+ * replace their common ancestor, which relabel handles like any subtree. */
+function findEdit(
+  before: any,
+  after: any,
+): { path: number[]; subtree: any } | null {
+  if (JSON.stringify(before) === JSON.stringify(after)) return null
+  const path: number[] = []
+  let x = before
+  let y = after
+  for (;;) {
+    const xc: any[] = Array.isArray(x?.children) ? x.children : []
+    const yc: any[] = Array.isArray(y?.children) ? y.children : []
+    if (xc.length === yc.length) {
+      const changed = xc
+        .map((child, index) => (JSON.stringify(child) === JSON.stringify(yc[index]) ? -1 : index))
+        .filter((index) => index >= 0)
+      if (changed.length === 1) {
+        path.push(changed[0])
+        x = xc[changed[0]]
+        y = yc[changed[0]]
+        continue
+      }
+    }
+    return { path, subtree: y }
+  }
+}
+
+function elementAt(tree: Element, path: number[]): Element {
+  let node = tree
+  for (const index of path) node = node.children[index]
+  return node
+}
 void loadWasmCore().then((core) => {
   if (!core) {
     coreState.value = 'unavailable'
@@ -635,9 +685,12 @@ function labelWithProfile(
     Object.assign(vocabulary, parsed)
   }
   const types = new Map<string, string>()
-  const tree = toElement(JSON.parse(treeJson), types)
+  const parsedTree = JSON.parse(treeJson)
+  const tree = toElement(parsedTree, types)
+  const sessionKey = `${profileSource ?? ''}\u0000${vocabJson}`
   let labels: Map<string, Label> | null = null
   let engineUsed = 'ts'
+  let relabeled = false
   if (wasmCore && profileSource !== undefined) {
     try {
       // The profile is compiled once per distinct text (kaleidl/kaleidl-rs#92):
@@ -649,12 +702,30 @@ function labelWithProfile(
         if (compiledProfiles.size >= 64) compiledProfiles.clear()
         compiledProfiles.set(profileSource, compiled)
       }
-      const walk = wasmCore.label(compiled, tree, vocabulary)
+      // A session over the same profile and vocabulary relabels the one
+      // subtree that changed (kaleidl/kaleidl-rs#91); anything else labels
+      // the whole tree and starts a session.
+      let walk
+      const held = wasmSessions.get(sessionKey)
+      const edit = held && findEdit(JSON.parse(held.treeJson), parsedTree)
+      if (held && edit === null) {
+        walk = held.session.result()
+        relabeled = true
+      } else if (held && edit) {
+        walk = held.session.relabel(edit.path, toElement(edit.subtree, types))
+        held.treeJson = treeJson
+        relabeled = true
+      } else {
+        const session = wasmCore.session(compiled, tree, vocabulary)
+        if (wasmSessions.size >= SESSION_CAP) wasmSessions.clear()
+        wasmSessions.set(sessionKey, { session, treeJson })
+        walk = session.result()
+      }
       labels = new Map()
       for (const label of walk) {
         if (label.contentElement) labels.set(label.contentElement, label)
       }
-      engineUsed = `wasm · core ${coreVersion.value}`
+      engineUsed = `wasm · core ${coreVersion.value}${relabeled ? ' · relabeled' : ''}`
     } catch (e) {
       // The wasm core carries no CLDR plural tables (rhoella reads them
       // from a directory, which a browser does not have): a catalog
@@ -666,11 +737,28 @@ function labelWithProfile(
     }
   }
   if (labels === null) {
-    const engine = new Engine(
-      profile,
-      Object.keys(vocabulary).length ? vocabulary : undefined,
-    )
-    engine.label(tree)
+    // The TypeScript port relabels the same way: the engine keeps the tree
+    // it labeled, so an edit of one subtree is `relabel(path, subtree)`.
+    const held = tsEngines.get(sessionKey)
+    const edit = held && findEdit(JSON.parse(held.treeJson), parsedTree)
+    let engine: Engine
+    if (held && edit === null) {
+      engine = held.engine
+      relabeled = true
+    } else if (held && edit) {
+      held.engine.relabel(edit.path, elementAt(tree, edit.path))
+      held.treeJson = treeJson
+      engine = held.engine
+      relabeled = true
+    } else {
+      engine = new Engine(
+        profile,
+        Object.keys(vocabulary).length ? vocabulary : undefined,
+      )
+      engine.label(tree)
+      if (tsEngines.size >= SESSION_CAP) tsEngines.clear()
+      tsEngines.set(sessionKey, { engine, treeJson })
+    }
     labels = engine.labels as Map<string, Label>
   }
   for (const [id, label] of labels) {

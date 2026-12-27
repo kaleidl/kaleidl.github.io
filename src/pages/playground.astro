@@ -17,14 +17,20 @@ const fluentPattern = '"Note { $n } à l\'article"'
     <p class="mt-4 max-w-3xl text-chalk-soft leading-relaxed">
       The playground is a workbench for labeling profiles. Each preset
       loads a profile in YAML, a document tree in JSON and a vocabulary
-      catalog into three editing panes, and every edit re-runs the full
-      labeling walk in the browser through the conformance core itself — the{' '}
+      catalog into three editing panes, and every edit re-labels the document
+      in the browser through the conformance core itself — the{' '}
       <a href="https://github.com/kaleidl/kaleidl-rs" class="text-facet-cyan hover:underline">kaleidl-rs</a>{' '}
       engine compiled to WebAssembly — with the{' '}
       <code class="font-mono text-sm text-facet-amber">kaleidl-ts</code>{' '}
       TypeScript port as the fallback where WebAssembly is unavailable. The
       badge beside the label count names the engine that served the walk and
-      the core version.
+      the core version. A profile is compiled once per distinct text, and an
+      edit of the document tree that changes one subtree is{' '}
+      <a href="https://github.com/kaleidl/kaleidl-rs/issues/91" class="text-facet-cyan hover:underline">relabeled</a>{' '}
+      — only that subtree is walked again, the labels that moved are
+      rendered again, and the rest keep their labels; the badge says
+      <code class="font-mono text-sm text-facet-amber">relabeled</code> when
+      that path served the edit.
     </p>
     <p class="mt-3 max-w-5xl text-chalk-soft leading-relaxed">
       Sixteen presets cover the range — the ISO/IEC Directives Part 2 and

@@ -24,6 +24,7 @@ export function loadWasmCore(): Promise<WasmCore | null> {
         manifest: pkg.manifest,
         manifest_compiled: pkg.manifest_compiled,
         compile_profile: pkg.compile_profile,
+        Session: pkg.Session,
         version: pkg.version,
       }
       return await WasmCore.load(wasm)
