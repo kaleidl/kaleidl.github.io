@@ -1,0 +1,284 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import LanguageTabs from '../../components/LanguageTabs.astro'
+import { PRESETS } from '../../lib/presets'
+import { manifestForPreset, type ManifestRow } from '../../lib/gallery'
+import { jsonPane, rubyPane, pythonPane, rustPane, tsPane } from '../../lib/highlight'
+
+/* The manifest the page shows is the vendored engine's own output at
+   build time (kaleidl/kaleidl-rs#85): the same entries, in the same
+   order, as the Rust `manifest` bin, the Ruby CLI's --format manifest,
+   the Python port's Result.manifest() and the testsuite's
+   golden-tree-manifest.json — tests/site-content.test.mjs pins it. */
+const preset = PRESETS.find((p) => p.id === 'iso-golden')!
+const rows = manifestForPreset(preset)
+const byId = (id: string) => rows.find((row) => row.id === id)!
+const subfigure = byId('fig_a1_a')
+const note = byId('note_single')
+const annexFigure = byId('fig_a1')
+
+const record = (row: ManifestRow) => JSON.stringify({ [row.id]: row.entry }, null, 2)
+const show = (value: string | number | null) => (value === null ? '—' : String(value))
+
+const FIELDS = [
+  {
+    name: 'assignment',
+    reads: 'The label as assigned on the element — what the reader sees on the clause, figure or note.',
+    why: 'The rendered local form; the expected labels map’s `assignment`.',
+  },
+  {
+    name: 'reference',
+    reads: 'How other elements cite it.',
+    why: 'The rendered reference form (the ISO rule puts the term word on first-level references only); the expected map’s `reference`.',
+  },
+  {
+    name: 'hierarchical',
+    reads: 'The ancestor-chain path the label chains through.',
+    why: 'Each ancestor labeller’s sequence value, joined with its `hierarchical_separator` (default `.`). `%h` renders it; descendants chain through it with `%pn`.',
+  },
+  {
+    name: 'sequence_value',
+    reads: 'The raw value the labeller’s sequence produced at this position.',
+    why: 'Before the template: `1`, `IV`, `a`, `ア`. Null when the labeller carries no sequence.',
+  },
+  {
+    name: 'position',
+    reads: 'The 1-based position among the element’s like-labeled siblings.',
+    why: 'The counter value the labeller keeps for its declaring carrier — the number the template sees as `%n`.',
+  },
+  {
+    name: 'labeller_id',
+    reads: 'The labeller that assigned the label.',
+    why: 'The `id` property of the Labeller instance in the profile; null when it declares no id.',
+  },
+]
+
+const panes = [
+  {
+    id: 'rust',
+    label: 'Rust',
+    html: rustPane(`// The core crate: the record of one label, and of the whole run.
+let result = engine.result();
+result.manifest();            // serde_json::Value keyed by element id
+result.manifest_json();       // the same map as pretty JSON
+
+// Or from the shell, no code:
+//   manifest iso_iec_label_style.lml golden-tree.json`),
+    note: 'The `manifest` bin is what generates the testsuite’s manifest vector.',
+  },
+  {
+    id: 'ruby',
+    label: 'Ruby',
+    html: rubyPane(`labels = Kaleidl::Engine.new(profile).label(tree).labels_by_element_id
+labels["fig_a1_a"].hierarchical   # => "A.1.a"
+labels["fig_a1_a"].labeller_id    # => "subfigure_labeller"
+
+# The command line prints the whole manifest, in document order:
+#   kaleidl label iso_iec_label_style.yaml golden-tree.json --format manifest`),
+    note: 'Every Kaleidl::Label carries the record; the CLI prints it as JSON.',
+  },
+  {
+    id: 'python',
+    label: 'Python',
+    html: pythonPane(`result = engine.label(tree).result
+
+result.manifest()["fig_a1_a"]
+# {"assignment": "Figure A.1 a)", "reference": "Figure A.1 a)",
+#  "hierarchical": "A.1.a", "sequence_value": "a", "position": 1,
+#  "labeller_id": "subfigure_labeller"}
+result.manifest_json()   # the same map as pretty JSON`),
+    note: 'Label.manifest() is one record; Result.manifest() the whole document, in document order.',
+  },
+  {
+    id: 'ts',
+    label: 'TypeScript',
+    html: tsPane(`const result = engine.label(tree).result;
+
+result.manifest()["fig_a1_a"];
+// { assignment: "Figure A.1 a)", reference: "Figure A.1 a)",
+//   hierarchical: "A.1.a", sequence_value: "a", position: 1,
+//   labeller_id: "subfigure_labeller" }
+result.manifestJson();   // the same map as pretty JSON
+labelManifest(labels["fig_a1_a"]);   // one label's record`),
+    note: 'The same shapes in the browser (the wasm core exposes manifest() too).',
+  },
+]
+
+---
+
+<Layout
+  title="Explainable labels — Kaleidl"
+  description="The provenance behind every label: which labeller assigned it, from which sequence, at which position, under which hierarchical path — printed as one record per element, the same in every runtime."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      The label manifest · one record per element
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Explainable <span class="display-em text-facet-cyan">labels</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      A reader sees two strings — the label on the element and the form
+      other elements cite it by. A standards deliverable has to be
+      checkable: a reviewer, a validation tool or an audit log wants to
+      know <em>why</em> an element reads “Figure A.1 a)” — which labeller
+      assigned it, from which sequence, at which position, under which
+      path. Kaleidl computes that record for every label and prints it
+      as the <strong class="text-chalk font-medium">label manifest</strong>,
+      identical in every runtime.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div id="a-label-is-a-record">
+      <h2 class="display text-2xl text-facet-cyan">A label is a record</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The MN 112 walk does not go straight from an element to a string.
+        It resolves the labeller through the element’s context chain, takes
+        the next value from that labeller’s sequence, joins the ancestor
+        path, then renders the template. Every intermediate value is kept:
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Field</th>
+              <th class="px-4 py-2.5 text-left font-medium">What it reads</th>
+              <th class="px-4 py-2.5 text-left font-medium">Where it comes from</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {FIELDS.map((field) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-facet-cyan align-top whitespace-nowrap">{field.name}</td>
+                <td class="px-4 py-2 text-chalk-soft align-top">{field.reads}</td>
+                <td class="px-4 py-2 text-xs text-chalk-soft leading-relaxed align-top">{field.why}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 font-mono text-xs text-chalk-soft">
+        The six members are always present; the nilable ones are null when absent.
+      </p>
+    </div>
+
+    <div id="worked-example">
+      <h2 class="display text-2xl text-facet-cyan">A worked example</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Take the subfigure under the first figure of Annex A in the
+        ISO/IEC golden document. Its record, straight from the engine that
+        built this page:
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre set:html={jsonPane(record(subfigure))}></pre>
+      </div>
+      <ul class="mt-4 space-y-2 text-sm text-chalk-soft leading-relaxed list-none">
+        <li>
+          <span class="font-mono text-xs text-facet-cyan">labeller_id</span>
+          — the <code class="font-mono text-xs text-facet-amber">subfigure_labeller</code>
+          of the profile assigned it: the element is a
+          <code class="font-mono text-xs text-facet-amber">subfigure</code>, and the figure’s context binds that type to that labeller.
+        </li>
+        <li>
+          <span class="font-mono text-xs text-facet-cyan">position</span> and
+          <span class="font-mono text-xs text-facet-cyan">sequence_value</span>
+          — it is the first subfigure under its parent figure, and the labeller’s
+          lowercase alphabetic sequence renders 1 as
+          <code class="font-mono text-xs text-facet-amber">a</code>.
+        </li>
+        <li>
+          <span class="font-mono text-xs text-facet-cyan">hierarchical</span>
+          — <code class="font-mono text-xs text-facet-amber">A.1.a</code> is the chain:
+          Annex A (<code class="font-mono text-xs text-facet-amber">A</code>, the annex labeller’s sequence) → its first annex clause
+          (<code class="font-mono text-xs text-facet-amber">A.1</code>) → the subfigure’s own
+          <code class="font-mono text-xs text-facet-amber">a</code>.
+          The figure one level up carries <code class="font-mono text-xs text-facet-amber">A.1</code> and reads
+          <code class="font-mono text-xs text-facet-amber">{annexFigure.entry.assignment}</code>;
+          the subfigure’s template <code class="font-mono text-xs text-facet-amber">Figure %pn %n)</code> fills in
+          the parent’s path and its own sequence value, so it reads
+          <code class="font-mono text-xs text-facet-amber">{subfigure.entry.assignment}</code>.
+        </li>
+        <li>
+          <span class="font-mono text-xs text-facet-cyan">reference</span>
+          — for a figure the two forms coincide. For the note in clause 2 they do not:
+          <code class="font-mono text-xs text-facet-amber">{note.entry.assignment}</code> on the element,
+          <code class="font-mono text-xs text-facet-amber">{note.entry.reference}</code> when cited — the note labeller’s global template names its clause,
+          while its <code class="font-mono text-xs text-facet-cyan">hierarchical</code>
+          is <code class="font-mono text-xs text-facet-amber">{note.entry.hierarchical}</code>, the path of the clause it sits in.
+        </li>
+      </ul>
+    </div>
+
+    <div id="the-manifest">
+      <h2 class="display text-2xl text-facet-cyan">The manifest of the golden document</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        One entry per labeled element, keyed by element id, in document
+        order — the whole provenance of the ISO/IEC golden document
+        ({rows.length} labels), computed by the vendored engine at build
+        time. The testsuite carries this record as{' '}
+        <code class="font-mono text-xs text-facet-amber">golden-tree-manifest.json</code>{' '}
+        and its fuzzer diffs the manifest across all six runtime rows.
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-3 py-2 text-left font-medium">Element</th>
+              <th class="px-3 py-2 text-left font-medium">Type</th>
+              <th class="px-3 py-2 text-left font-medium">Assignment</th>
+              <th class="px-3 py-2 text-left font-medium">Reference</th>
+              <th class="px-3 py-2 text-left font-medium">Path</th>
+              <th class="px-3 py-2 text-right font-medium">Seq.</th>
+              <th class="px-3 py-2 text-right font-medium">Pos.</th>
+              <th class="px-3 py-2 text-left font-medium">Labeller</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {rows.map((row) => (
+              <tr>
+                <td class="px-3 py-1.5 font-mono text-xs text-chalk whitespace-nowrap">{row.id}</td>
+                <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft">{row.type}</td>
+                <td class="px-3 py-1.5 font-mono text-xs text-facet-amber whitespace-nowrap">{row.entry.assignment}</td>
+                <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft whitespace-nowrap">{row.entry.reference}</td>
+                <td class="px-3 py-1.5 font-mono text-xs text-facet-cyan">{show(row.entry.hierarchical)}</td>
+                <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft text-right">{show(row.entry.sequence_value)}</td>
+                <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft text-right">{show(row.entry.position)}</td>
+                <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft">{show(row.entry.labeller_id)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Path = hierarchical; Seq. = sequence_value. The same bytes from every runtime.
+      </p>
+    </div>
+
+    <div id="every-runtime">
+      <h2 class="display text-2xl text-facet-cyan">Ask any runtime</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The manifest is a first-class output of the fleet, not a
+        debugging aid: the same document produces the same entries, in
+        the same order, in the Rust core, the Ruby gem and CLI, the
+        Python port (native and pure), the TypeScript port and the wasm
+        build. The table above is this page’s engine printing it.
+      </p>
+      <LanguageTabs panes={panes} name="explained-manifest" label="The manifest by language" />
+    </div>
+
+    <div id="where-next">
+      <h2 class="display text-2xl text-facet-cyan">Where next</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The{' '}
+        <a href="/labels" class="text-facet-cyan hover:underline">model overview</a>{' '}
+        explains the three trees behind the walk, the{' '}
+        <a href="/labels/spec" class="text-facet-cyan hover:underline">specification page</a>{' '}
+        the labeller, its sequence and its templates, and the{' '}
+        <a href="/conformance" class="text-facet-cyan hover:underline">conformance page</a>{' '}
+        how the testsuite holds every runtime to the same record. The{' '}
+        <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
+        runs the same engine in your browser.
+      </p>
+    </div>
+  </section>
+</Layout>

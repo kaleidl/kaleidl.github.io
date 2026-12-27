@@ -18,7 +18,8 @@ const jiti = createJiti(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 
 const { LML_EXAMPLES } = await jiti.import(path.join(ROOT, "src", "lib", "lml-examples.ts"));
-const { GALLERY, labelsForPreset, galleryPreset } = await jiti.import(
+const { PRESETS } = await jiti.import(path.join(ROOT, "src", "lib", "presets.ts"));
+const { GALLERY, labelsForPreset, manifestForPreset, galleryPreset } = await jiti.import(
   path.join(ROOT, "src", "lib", "gallery.ts"),
 );
 const { loadProfile, Engine } = await jiti.import(path.join(ROOT, "src", "lib", "kaleidl-engine.ts"));
@@ -104,4 +105,77 @@ describe("examples gallery", () => {
       }
     });
   }
+});
+
+/* The explainable-labels page (kaleidl/kaleidl-rs#85) prints the engine's
+   own manifest of the ISO/IEC golden document. The record is pinned to the
+   testsuite's vectors/expected/golden-tree-manifest.json: the same entries,
+   in the same document order, as every runtime prints. */
+describe("explainable labels — the label manifest", () => {
+  const MEMBERS = [
+    "assignment",
+    "reference",
+    "hierarchical",
+    "sequence_value",
+    "position",
+    "labeller_id",
+  ];
+
+  for (const standard of GALLERY) {
+    it(`${standard.slug}: every labeled element carries its full record, in document order`, () => {
+      const preset = galleryPreset(standard);
+      const labels = labelsForPreset(preset);
+      const manifest = manifestForPreset(preset);
+      assert.deepEqual(
+        manifest.map((row) => row.id),
+        labels.map((row) => row.id),
+        `${standard.slug}: the manifest covers the label table, in its order`,
+      );
+      for (const row of manifest) {
+        assert.deepEqual(Object.keys(row.entry), MEMBERS, `${standard.slug}: ${row.id} members`);
+        const label = labels.find((candidate) => candidate.id === row.id);
+        assert.equal(row.entry.assignment, label.value, `${standard.slug}: ${row.id} assignment`);
+        assert.equal(row.entry.reference, label.reference, `${standard.slug}: ${row.id} reference`);
+      }
+    });
+  }
+
+  it("the ISO/IEC golden document's manifest matches the testsuite vector", () => {
+    const preset = PRESETS.find((candidate) => candidate.id === "iso-golden");
+    const manifest = manifestForPreset(preset);
+    // vectors/expected/golden-tree-manifest.json key order.
+    assert.deepEqual(
+      manifest.map((row) => row.id),
+      [
+        "scope", "general", "requirements", "fig_arch", "tab_params", "form_load",
+        "list_config", "li_a", "note_single", "compliance", "example_1", "annex_a",
+        "annex_a_intro", "fig_a1", "fig_a1_a", "tab_a1", "annex_b",
+      ],
+    );
+    const byId = Object.fromEntries(manifest.map((row) => [row.id, row.entry]));
+    assert.deepEqual(byId.scope, {
+      assignment: "1",
+      reference: "Clause 1",
+      hierarchical: "1",
+      sequence_value: "1",
+      position: 1,
+      labeller_id: "clause_labeller",
+    });
+    assert.deepEqual(byId.fig_a1_a, {
+      assignment: "Figure A.1 a)",
+      reference: "Figure A.1 a)",
+      hierarchical: "A.1.a",
+      sequence_value: "a",
+      position: 1,
+      labeller_id: "subfigure_labeller",
+    });
+    assert.deepEqual(byId.note_single, {
+      assignment: "NOTE",
+      reference: "Clause 2, NOTE",
+      hierarchical: "1",
+      sequence_value: "1",
+      position: 1,
+      labeller_id: "note_labeller",
+    });
+  });
 });

@@ -3,7 +3,13 @@
  * styles the playground's presets encode, with their label tables
  * computed by the vendored engine at build time.
  */
-import { Engine, loadProfile, type Element, type Label } from './kaleidl-engine'
+import {
+  Engine,
+  loadProfile,
+  type Element,
+  type Label,
+  type ManifestEntry,
+} from './kaleidl-engine'
 import { PRESETS, type Preset } from './presets'
 
 export interface GalleryStandard {
@@ -86,8 +92,8 @@ function toElement(node: any): Element {
   } as Element
 }
 
-/** Engine-computed labels for a preset, in depth-first tree order. */
-export function labelsForPreset(preset: Preset): GalleryLabelRow[] {
+/** A preset labeled by the vendored engine: the tree and the finished engine. */
+function labeledPreset(preset: Preset): { tree: Element; engine: Engine } {
   const vocabulary = JSON.parse(preset.vocabulary || '{}')
   const engine = new Engine(
     loadProfile(preset.profile),
@@ -95,6 +101,12 @@ export function labelsForPreset(preset: Preset): GalleryLabelRow[] {
   )
   const tree = toElement(JSON.parse(preset.tree))
   engine.label(tree)
+  return { tree, engine }
+}
+
+/** Engine-computed labels for a preset, in depth-first tree order. */
+export function labelsForPreset(preset: Preset): GalleryLabelRow[] {
+  const { tree, engine } = labeledPreset(preset)
   const labels: Map<string, Label> = engine.labels as Map<string, Label>
   const rows: GalleryLabelRow[] = []
   const walk = (el: Element, depth: number) => {
@@ -107,6 +119,34 @@ export function labelsForPreset(preset: Preset): GalleryLabelRow[] {
         value: label.value,
         reference: label.reference,
       })
+    }
+    for (const child of el.children ?? []) walk(child, depth + 1)
+  }
+  walk(tree, 0)
+  return rows
+}
+
+export interface ManifestRow {
+  id: string
+  type: string
+  depth: number
+  entry: ManifestEntry
+}
+
+/**
+ * The label manifest of a preset (kaleidl/kaleidl-rs#85): every labeled
+ * element's full record — the two forms plus the provenance — in
+ * document order. The same entries, in the same order, as the Rust
+ * `manifest` bin, the Ruby CLI's `--format manifest`, the Python port's
+ * `Result.manifest()` and the testsuite's `golden-tree-manifest.json`.
+ */
+export function manifestForPreset(preset: Preset): ManifestRow[] {
+  const { tree, engine } = labeledPreset(preset)
+  const manifest = engine.result.manifest()
+  const rows: ManifestRow[] = []
+  const walk = (el: Element, depth: number) => {
+    if (el.id && manifest[el.id]) {
+      rows.push({ id: el.id, type: el.type, depth, entry: manifest[el.id] })
     }
     for (const child of el.children ?? []) walk(child, depth + 1)
   }
