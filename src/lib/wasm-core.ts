@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@5a5d7b64997cccb3c92667efe06eccff4eebc964 (src/wasm-core.ts) — the wrapper
+ * Vendored from kaleidl/kaleidl-ts@c59b198e3e5b27f20842de75df47b1bc1f56ca76 (src/wasm-core.ts) — the wrapper
  * over the kaleidl-wasm package. Do not edit here; re-vendor from the
  * runtime repo.
  */
