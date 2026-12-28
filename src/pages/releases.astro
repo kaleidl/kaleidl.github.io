@@ -10,6 +10,12 @@ interface Release {
 
 const releases: Release[] = [
   {
+    date: '2026-12-28',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.26 · kaleidl-ruby 0.1.36 · pure-Ruby 0.1.28',
+    title: 'LML modules, cross-references — and the wasm core in the bare kaleidl npm package',
+    body: 'LML profiles can be modules: a top-level `import "path"` adopts another LML file’s instances and an `override` prefix replaces the same-named imported instance at its position (kaleidl/kaleidl-rs#87) — imports resolve relative to the importing file, a diamond loads once and a cycle is an error, with a testsuite module vector set and a `fuzz.sh --modules` pass holding every runtime to the flattened form. Content elements gain `target` — another element of the same content tree — and templates read its label through the `%target`, `%target_assignment`, `%target_h` and `%target_parent` placeholders (kaleidl/kaleidl-rs#103, the collection vector set). The wasm core now ships inside the bare `kaleidl` npm package as the `kaleidl/wasm` export (kaleidl/kaleidl-ts#94, published via npm Trusted Publishing with provenance), the `ladl` artifact is re-vendored from parsanol/grammars’ capture-token seal with a `decapture` mapper pass, the YAML loader moves to serde_yaml_ng, and the MN 112 amendment covering both language extensions is merged (metanorma/docs#32). kaleidl-rs, kaleidl-py and kaleidl-ts align at 0.1.26; kaleidl-ruby continues its line at 0.1.36; the pure-Ruby reference tags v0.1.28.',
+  },
+  {
     date: '2026-12-27',
     versions: 'kaleidl-ruby 0.1.35',
     title: 'The Windows binaries back on a load-order-safe toolchain — and the kaleidl CLI',
@@ -138,10 +144,10 @@ const releases: Release[] = [
 ]
 
 const registries = [
-  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.27', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
-  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.25', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
-  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.25', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
-  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.25', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
+  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.36', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
+  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
+  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
+  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
 ]
 ---
 
@@ -153,8 +159,8 @@ const registries = [
     <h1 class="display-tight text-4xl sm:text-5xl">Releases</h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       The fleet moves in lockstep: one version number across the core crate
-      and the Python, TypeScript and Ruby runtimes (currently 0.1.25 for
-      the core and ports, 0.1.27 on the Ruby runtime gem — the bare-name
+      and the Python, TypeScript and Ruby runtimes (currently 0.1.26 for
+      the core and ports, 0.1.36 on the Ruby runtime gem — the bare-name
       gem record continues from the original pure-Ruby line). Every release
       publishes through the repository’s release workflow with OIDC trusted
       publishing.
@@ -188,7 +194,7 @@ const registries = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Pure-Ruby reference: kaleidl 0.1.25 · Vectors: kaleidl-testsuite v0.1.9.
+        Pure-Ruby reference: kaleidl 0.1.28 · Vectors: kaleidl-testsuite v0.1.9.
       </p>
     </div>
 
