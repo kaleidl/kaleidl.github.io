@@ -43,7 +43,8 @@ describe("built pages carry the structural accessibility basics", () => {
       const h1s = html.match(/<h1\b/g) ?? [];
       assert.equal(h1s.length, 1, `exactly one h1 (found ${h1s.length})`);
       assert.match(html, /<main[^>]*\bid="main"/, "main landmark");
-      assert.match(html, /href="#main"/, "skip-to-content link");
+      const skipLinks = html.match(/href="#main"/g) ?? [];
+      assert.equal(skipLinks.length, 1, `exactly one skip-to-content link (found ${skipLinks.length})`);
     });
   }
 });
