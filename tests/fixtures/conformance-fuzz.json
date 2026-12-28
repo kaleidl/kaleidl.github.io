@@ -1,0 +1,27 @@
+{
+ "schema": "kaleidl-fuzz-status/1",
+ "generated_at": "2026-12-27T23:58:14Z",
+ "suite_commit": null,
+ "cases": 3,
+ "seed": null,
+ "identical": 3,
+ "refused_by_all": 0,
+ "divergent": 0,
+ "runtimes": [
+  "gem",
+  "py",
+  "py-pure",
+  "rs",
+  "ruby",
+  "ts",
+  "wasm"
+ ],
+ "modes": {
+  "explicit_numbers": false,
+  "amended_sequences": false,
+  "catalog_messages": false,
+  "manifest": false,
+  "relabel": false
+ },
+ "overall": "pass"
+}

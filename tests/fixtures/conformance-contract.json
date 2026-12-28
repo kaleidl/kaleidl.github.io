@@ -1,0 +1,222 @@
+{
+ "schema": "kaleidl-conformance/1",
+ "generated_at": "2026-12-27T23:55:04Z",
+ "suite": {
+  "version": "0.1.9",
+  "commit": null
+ },
+ "core": {
+  "rev": "d034d212a29cce9ec796acbe815586c255fb4065"
+ },
+ "lint": {
+  "profiles": 14,
+  "status": "pass"
+ },
+ "realizations": [
+  {
+   "profile": "chinese_ledger_financial_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "cldr_plurals_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "gb_2020_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "i18n_sota_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "isa_syntax_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "iso_iec_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "jis_2019_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "mixed_join_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "mn112-sequences",
+   "status": "equivalent"
+  },
+  {
+   "profile": "mn112a-label-style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "numerals_2_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "parent_separator_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "sequence_zoo_label_style",
+   "status": "equivalent"
+  },
+  {
+   "profile": "vocab-label-style",
+   "status": "equivalent"
+  }
+ ],
+ "vectors": [
+  {
+   "profile": "iso_iec_label_style",
+   "document": "golden-tree.json",
+   "expected": "golden-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "iso_iec_label_style",
+   "document": "multi-annex-tree.json",
+   "expected": "multi-annex-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "iso_iec_label_style",
+   "document": "list-levels-tree.json",
+   "expected": "list-levels-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "iso_iec_label_style",
+   "document": "directives-rules-tree.json",
+   "expected": "directives-rules-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "vocab-label-style",
+   "document": "vocab-tree.json",
+   "expected": "vocab-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "vocab-label-style",
+   "document": "vocab-tree.json",
+   "expected": "vocab-tree-labels-fr.json",
+   "catalog": "labels-fr.json",
+   "status": "identical"
+  },
+  {
+   "profile": "mn112a-label-style",
+   "document": "mn112a-tree.json",
+   "expected": "mn112a-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "mn112a-label-style",
+   "document": "mn112a-tree.json",
+   "expected": "mn112a-tree-labels-fr.json",
+   "catalog": "labels-fr.json",
+   "status": "identical"
+  },
+  {
+   "profile": "mn112-sequences",
+   "document": "sequences-tree.json",
+   "expected": "sequences-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "sequence_zoo_label_style",
+   "document": "zoo-tree.json",
+   "expected": "zoo-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "gb_2020_label_style",
+   "document": "gb-tree.json",
+   "expected": "gb-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "gb_2020_label_style",
+   "document": "gb-terms-tree.json",
+   "expected": "gb-terms-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "jis_2019_label_style",
+   "document": "jis-tree.json",
+   "expected": "jis-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "iso_iec_label_style",
+   "document": "explicit-number-tree.json",
+   "expected": "explicit-number-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "numerals_2_label_style",
+   "document": "numerals-2-tree.json",
+   "expected": "numerals-2-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "chinese_ledger_financial_label_style",
+   "document": "ledger-financial-tree.json",
+   "expected": "ledger-financial-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "cldr_plurals_label_style",
+   "document": "cldr-plurals-tree.json",
+   "expected": "cldr-plurals-tree-labels.json",
+   "catalog": "cldr-plurals-labels.json",
+   "status": "identical"
+  },
+  {
+   "profile": "i18n_sota_label_style",
+   "document": "i18n-sota-tree.json",
+   "expected": "i18n-sota-tree-labels.json",
+   "catalog": "i18n-sota-labels.json",
+   "status": "identical"
+  },
+  {
+   "profile": "mixed_join_label_style",
+   "document": "mixed-join-tree.json",
+   "expected": "mixed-join-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  },
+  {
+   "profile": "parent_separator_label_style",
+   "document": "parent-separator-tree.json",
+   "expected": "parent-separator-tree-labels.json",
+   "catalog": null,
+   "status": "identical"
+  }
+ ],
+ "manifest": {
+  "status": "identical"
+ },
+ "isa_parity": {
+  "status": "identical"
+ },
+ "overall": "pass"
+}
