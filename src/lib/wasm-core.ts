@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@c59b198e3e5b27f20842de75df47b1bc1f56ca76 (src/wasm-core.ts) — the wrapper
+ * Vendored from kaleidl/kaleidl-ts@8b2bafc1b7bd48ee4da72f98de6416cf1980cb84 (src/wasm-core.ts) — the wrapper
  * over the kaleidl-wasm package. Do not edit here; re-vendor from the
  * runtime repo.
  */
@@ -69,6 +69,7 @@ function elementJson(element: Element): Record<string, unknown> {
   if (element.context) out.context = element.context;
   if (element.definition) out.definition = element.definition;
   if (element.number) out.number = element.number;
+  if (element.target) out.target = element.target;
   out.children = (element.children ?? []).map(elementJson);
   return out;
 }

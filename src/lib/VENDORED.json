@@ -1,6 +1,6 @@
 {
   "repo": "kaleidl/kaleidl-ts",
-  "commit": "c59b198e3e5b27f20842de75df47b1bc1f56ca76",
+  "commit": "8b2bafc1b7bd48ee4da72f98de6416cf1980cb84",
   "files": [
     {
       "local": "src/lib/kaleidl-engine.ts",
