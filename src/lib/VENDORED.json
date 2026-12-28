@@ -1,6 +1,6 @@
 {
   "repo": "kaleidl/kaleidl-ts",
-  "commit": "5a5d7b64997cccb3c92667efe06eccff4eebc964",
+  "commit": "c59b198e3e5b27f20842de75df47b1bc1f56ca76",
   "files": [
     {
       "local": "src/lib/kaleidl-engine.ts",
@@ -59,23 +59,23 @@
     }
   ],
   "generated": [
-    "src/lib/presets.ts — generated from the kaleidl-testsuite vectors; verified by the golden-label tests, not compared here"
+    "src/lib/presets.ts \u2014 generated from the kaleidl-testsuite vectors; verified by the golden-label tests, not compared here"
   ],
   "built": [
     {
       "local": "src/lib/wasm/kaleidl_wasm.js",
       "sha256": "9b18c27ccc4289a76d4c9064dd41d7ac814b95197e2885de09a0c95a0971565d",
-      "source": "kaleidl-rs@d034d21 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
+      "source": "kaleidl-rs@482f820 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm_bg.wasm",
-      "sha256": "f18dacf7ec081a14d882bc120e8281506ed5059cb644039514335e20218a9509",
-      "source": "kaleidl-rs@d034d21 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
+      "sha256": "4d2d7dd741c1c2c0e14927d986cc5e9f8c42fe666c978f09d3e1fef23ec26e62",
+      "source": "kaleidl-rs@482f820 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm.d.ts",
       "sha256": "becf631c9082ec2671348fcf06bf2f7bf56db2f970503c823b66ae2bc47aab72",
-      "source": "kaleidl-rs@d034d21 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web)"
+      "source": "kaleidl-rs@482f820 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web)"
     }
   ]
 }

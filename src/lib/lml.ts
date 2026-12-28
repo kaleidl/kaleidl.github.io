@@ -1,7 +1,7 @@
 /**
  * LML (LutaML) profile loading for the playground — the textual MN 112
  * realization — through the sealed parsanol `ladl` grammar artifact.
- * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@7bfbd93f14a45659eeae4b07373282d0c8fa292f
+ * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@c59b198e3e5b27f20842de75df47b1bc1f56ca76
  * (src/lml.ts; profileFromLmlTree returns the Profile class, matching
  * kaleidl-engine.ts); the browser wasm glue below it is local to this
  * site. The quoted-name header form (Type "Name")
@@ -10,7 +10,7 @@
  *
  * Provenance: parsanol/grammars grammars/ladl.parg (the `ladl` flavor,
  * the MN 112 LADL labeling-profile realization), artifact
- * sha256:96883b51d784aafc914a7cc1cfe0e5635382946a8ad27c972eb4370e5cb1d479,
+ * sha256:1b1e67d30004c56b6dffc487ba901b95e9629a3d840c695462ec5ce4ba48e018,
  * compiled with parsanol 1.8.18.2. Re-vendor from parsanol/grammars when
  * its seal changes — never hand-edit the artifact.
  */
@@ -18,7 +18,7 @@ import { LML_ARTIFACT } from './lml-artifact'
 import { ParseError, Profile, validateProfileEntries, type Instance } from './kaleidl-engine'
 
 export { LML_ARTIFACT } from "./lml-artifact.js";
-export const LML_ARTIFACT_CHECKSUM = "sha256:96883b51d784aafc914a7cc1cfe0e5635382946a8ad27c972eb4370e5cb1d479";
+export const LML_ARTIFACT_CHECKSUM = "sha256:1b1e67d30004c56b6dffc487ba901b95e9629a3d840c695462ec5ce4ba48e018";
 
 type Span = { value: string };
 type ProseNode = { value?: string; definition_text?: Span };
@@ -75,7 +75,6 @@ function mapValue(node: ValueNode): any {
   throw new Error("unreachable LML value kind");
 }
 
-/** Map a parsanol `lml` parse tree to the Profile the engine consumes. */
 // A bare span node holding only whitespace — the parse tree of a
 // document of blank lines, which carries no instance.
 function isBlankSpan(node: any): boolean {
@@ -88,9 +87,38 @@ function isBlankSpan(node: any): boolean {
   );
 }
 
-export function profileFromLmlTree(tree: any): Profile {
-  const entries: { name: string; type: string; properties: Record<string, any> }[] = [];
+/** One parsed instance declaration: its mapped data and whether the
+ * `override` keyword preceded it (kaleidl/kaleidl-rs#87). */
+export interface LmlInstanceDecl {
+  instance: { name: string; type: string; properties: Record<string, any> };
+  override: boolean;
+}
+
+/** One LML source's top-level statements (kaleidl/kaleidl-rs#87): its
+ * `import "path"` directives in file order, and the instances it
+ * declares. */
+export interface LmlModule {
+  imports: string[];
+  instances: LmlInstanceDecl[];
+}
+
+/** Map a parsanol `lml` parse tree to the module it declares (no
+ * validation, no import resolution — `profileFromLmlTree` and the
+ * node file loaders do that). */
+export function lmlModuleFromTree(tree: any): LmlModule {
+  const imports: string[] = [];
+  const instances: LmlInstanceDecl[] = [];
   for (const node of items(tree)) {
+    if (node?.import !== undefined && node?.import !== null) {
+      const raw = node.import?.string?.value;
+      if (typeof raw !== "string") {
+        throw new ParseError('LML parse tree: missing span "string"');
+      }
+      const path = unquote(raw);
+      if (path === "") throw new ParseError("LML import: the path is empty");
+      imports.push(path);
+      continue;
+    }
     const inst = node?.instance;
     if (!inst) {
       // Comments are captured by the `ladl` artifact wherever `sp` appears;
@@ -118,8 +146,32 @@ export function profileFromLmlTree(tree: any): Profile {
     }
     const type = inst.type?.value ?? isaType;
     if (!name || !type) throw new ParseError("LML parse tree: instance needs name and type");
-    entries.push({ name, type, properties });
+    instances.push({
+      instance: { name, type, properties },
+      override: inst.override !== undefined && inst.override !== null,
+    });
   }
+  return { imports, instances };
+}
+
+/** Map a parsanol `lml` parse tree to the Profile the engine consumes.
+ * The tree is one LML source without a file path: an `import` in it is
+ * an error (only the file loaders resolve imports — use `loadLmlFile`
+ * or `loadLmlWithBase`). */
+export function profileFromLmlTree(tree: any): Profile {
+  const module = lmlModuleFromTree(tree);
+  if (module.imports.length > 0) {
+    throw new ParseError(
+      `LML import ${JSON.stringify(module.imports[0])} requires a base path: load the profile from a file (load_lml_file) or pass its directory (load_lml_with_base)`,
+    );
+  }
+  const decl = module.instances.find((entry) => entry.override);
+  if (decl) {
+    throw new ParseError(
+      `override of instance ${JSON.stringify(decl.instance.name)}: no imported base instance to replace`,
+    );
+  }
+  const entries = module.instances.map((entry) => entry.instance);
   validateProfileEntries(entries);
   const instances: Record<string, Instance> = {};
   for (const entry of entries) instances[entry.name] = entry;
