@@ -11,7 +11,7 @@
  * Provenance: parsanol/grammars grammars/ladl.parg (the `ladl` flavor,
  * the MN 112 LADL labeling-profile realization), artifact
  * sha256:8589c19b551a97bdd94c20320c14bf45a4d0bb3b23ada2b47d69dfba9a6e8608,
- * compiled with parsanol 1.8.18.2. Re-vendor from parsanol/grammars when
+ * compiled with parsanol 1.8.18.3. Re-vendor from parsanol/grammars when
  * its seal changes — never hand-edit the artifact.
  */
 import { LML_ARTIFACT } from './lml-artifact'
