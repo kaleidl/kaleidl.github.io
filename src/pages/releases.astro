@@ -11,6 +11,12 @@ interface Release {
 const releases: Release[] = [
   {
     date: '2026-12-29',
+    versions: 'kaleidl-ruby 0.1.38 · testsuite v0.1.10',
+    title: 'magnus 0.9.5 — the Windows Ruby 4.1 fix upstream — and testsuite v0.1.10',
+    body: 'kaleidl-ruby builds against magnus 0.9.5, which casts the length-taking C API argument as `rb_len_t` on Ruby 4.1 — the 64-bit type Windows Ruby 4.1 uses — so the temporary vendored magnus 0.9.4 patch and its `[patch.crates-io]` override are retired (kaleidl/kaleidl-ruby#95). The gem syncs its vendored vectors to kaleidl-testsuite v0.1.10: the snapshot since v0.1.9 adds the LML module set (`import`/`override`), the collection cross-reference set (`target`, the `%target` placeholders), the label manifest and the published conformance status, and the fleet pins `TESTSUITE_REF` v0.1.10 (kaleidl-rs, kaleidl-py, kaleidl-ts and kaleidl-ruby). kaleidl-ruby continues its line at 0.1.38.',
+  },
+  {
+    date: '2026-12-29',
     versions: 'kaleidl-ruby 0.1.37 · pure-Ruby 0.1.29',
     title: 'Precono — diagnostics as API data and declared channels',
     body: 'kaleidl-ruby adopts Precono (Precono P4): failures and lint findings are `Precono::Diagnostic` values with stable `KALEIDL_*` codes from the `kaleidl` profile fragment (`lib/kaleidl/diagnostics/profile.json`), and telemetry goes to declared channels rather than ad-hoc logging — the `kaleidl.profile` channel carries profile-load events. `Kaleidl::Diagnostics` provides a per-Ractor diagnostic sink (default `StderrHandler`, host-configurable) and a per-Ractor `ChannelLogger` (default `NullHandler`), with `Kaleidl.precono_profile` / `Kaleidl.precono_channels` exposing the fragment for host aggregation. CLI and Asciidoctor warnings emit `Precono::Diagnostic` values, `Kaleidl.lint_diagnostics(profile)` returns one diagnostic per lint finding, and `warm!` resolves the Precono classes for worker Ractors. The `precono` (~> 0.1) gem joins the runtime dependencies. The pure-Ruby reference adopts the same Precono contract at 0.1.29: `Kaleidl.precono_profile` / `Kaleidl.precono_channels` (source `kaleidl`, the `KALEIDL_*` codes and the declared `kaleidl.profile` channel), `Kaleidl::Error#diagnostic` / `Kaleidl.diagnostic_for(error)` as `Precono::Diagnostic` values, and a per-Ractor `Kaleidl.channel_logger` emitting `Precono::LogEvent` values to an installed handler (`NullHandler` by default) on profile load.',
@@ -150,7 +156,7 @@ const releases: Release[] = [
 ]
 
 const registries = [
-  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.37', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
+  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.38', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
   { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
   { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
   { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
@@ -166,7 +172,7 @@ const registries = [
     <p class="mt-5 text-chalk-soft leading-relaxed">
       The fleet moves in lockstep: one version number across the core crate
       and the Python, TypeScript and Ruby runtimes (currently 0.1.26 for
-      the core and ports, 0.1.37 on the Ruby runtime gem — the bare-name
+      the core and ports, 0.1.38 on the Ruby runtime gem — the bare-name
       gem record continues from the original pure-Ruby line). Every release
       publishes through the repository’s release workflow with OIDC trusted
       publishing.
@@ -200,7 +206,7 @@ const registries = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Pure-Ruby reference: kaleidl 0.1.29 · Vectors: kaleidl-testsuite v0.1.9.
+        Pure-Ruby reference: kaleidl 0.1.29 · Vectors: kaleidl-testsuite v0.1.10.
       </p>
     </div>
 
