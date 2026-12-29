@@ -191,6 +191,10 @@ const placeholders: [string, string][] = [
   ['%h', 'The hierarchical path of the label — the ancestor path joined with the element\'s own value, each join using the hierarchical_separator of the labeller whose value precedes it (default ".").'],
   ['%parent', 'The rendered global label of the context element that anchors the labeller\'s counter frame — the enclosing section a reference points from.'],
   ['%self', 'The element\'s own local label, bound inside global templates so a reference can combine the section with the local form.'],
+  ['%target', 'The rendered global (reference) label of the content element named by the element\'s target attribute: with a clause whose global label is "Clause 2.1", the pattern "see %target" renders "see Clause 2.1".'],
+  ['%target_assignment', 'The rendered local (assignment) label of the target.'],
+  ['%target_h', 'The hierarchical path of the target — the value %h resolves for the target.'],
+  ['%target_parent', 'The rendered global label of the target\'s parent carrier — the value %parent resolves for the target. With the target a clause of Part 1 whose carrier labels "Part 1", the pattern "see %target of %target_parent" renders "see Clause 1.2 of Part 1".'],
   ['{key}', 'A label vocabulary key, resolved through the host document\'s i18n table with the English default vocabulary as the fallback.'],
 ]
 
@@ -584,7 +588,12 @@ const toc = [
         <strong class="text-chalk">content tree</strong> arrives from the host
         and describes the elements being labeled: each element carries an
         identity, a type that decides which labeller can label it, its
-        children, and — where it has children to be labeled — a declared
+        children, an optional{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">target</code>{' '}
+        naming another element of the same tree — a cross-reference whose
+        label a template renders through the{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">%target</code>{' '}
+        placeholders — and, where it has children to be labeled, a declared
         association naming the context that scopes them. The{' '}
         <strong class="text-chalk">context tree</strong> comes from the
         profile: LabelContext instances linked by a parent reference, the
@@ -679,7 +688,7 @@ const toc = [
       <p class="mt-3 leading-relaxed text-chalk-soft">
         A pattern is a string that mixes fixed text with placeholders, and
         the renderer substitutes each placeholder with a value bound from
-        the element's labeling state. Six placeholders exist, and the
+        the element's labeling state. Ten placeholders exist, and the
         table states each one's binding.
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
@@ -711,6 +720,17 @@ const toc = [
         <code class="font-mono text-[0.85em] text-facet-amber">%parent</code>{' '}
         and <code class="font-mono text-[0.85em] text-facet-amber">%self</code>{' '}
         placeholders render as the empty string when no value is bound.
+      </p>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        The target placeholders are resolved from the element's{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">target</code>{' '}
+        identifier after every content element of the tree has a label, so a
+        reference to an element labeled later in the document resolves
+        identically. A target that is itself a reference resolves
+        recursively; a cycle is an error. A target placeholder on an element
+        that declares no target is an error, and so is{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">%target_h</code>{' '}
+        where the target carries no hierarchical label.
       </p>
       <p class="mt-3 leading-relaxed text-chalk-soft">
         Every labeller may carry a{' '}
@@ -1352,6 +1372,25 @@ const toc = [
         built-in sequences, and a reference to anything else is a load
         error, not a runtime surprise.
       </p>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        An LML realization may be a module. A top-level{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">import "path"</code>{' '}
+        directive adopts the instances of the LML realization at{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">path</code>,
+        resolved relative to the directory of the importing file. An{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">override</code>{' '}
+        prefix on an instance replaces the instance of the same name at its
+        position; the type of the replacement shall be the type of the
+        instance it replaces. Imported instances come before the module's
+        own instances, in import order; the module's own instances follow in
+        declaration order. A file imported more than once contributes its
+        instances once. An import cycle is an error;{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">override</code>{' '}
+        shall name an instance declared by an import, and an import path
+        shall not be empty. The composed instance list is the realization's
+        instance list: its flattened form is the LML realization of those
+        instances, and a YAML realization is always a single document.
+      </p>
       <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1">
         <a href="/playground#preset=iso" class="font-mono text-xs text-facet-cyan hover:underline">Try the ISO/IEC profile in the playground →</a>
         <a href="/playground#preset=isa-syntax" class="font-mono text-xs text-facet-cyan hover:underline">Try the isa-syntax profile →</a>
@@ -1370,9 +1409,9 @@ const toc = [
         <a href="https://github.com/parsanol/grammars" class="text-facet-cyan hover:underline">parsanol/grammars</a>{' '}
         (<code class="font-mono text-[0.85em] text-facet-amber">grammars/ladl.parg</code>, grammar{' '}
         <code class="font-mono text-[0.85em] text-facet-amber">Ladl</code> version 1.0.0, edition 2, at commit{' '}
-        <code class="font-mono text-[0.85em] text-facet-amber">3325643</code>); the compiled artifact it seals carries checksum{' '}
-        <code class="font-mono text-[0.85em] text-facet-amber">sha256:96883b51…479</code>{' '}
-        (compiler 1.8.18.2) — the same checksum embedded in the Ruby, TypeScript, Rust and
+        <code class="font-mono text-[0.85em] text-facet-amber">1cd5ddb</code>); the compiled artifact it seals carries checksum{' '}
+        <code class="font-mono text-[0.85em] text-facet-amber">sha256:8589c19b…608</code>{' '}
+        (compiler 1.8.18.3) — the same checksum embedded in the Ruby, TypeScript, Rust and
         Python runtimes. The raw file is served at{' '}
         <a href="/grammars/ladl.parg" class="text-facet-cyan hover:underline">/grammars/ladl.parg</a>.
         A generated EBNF rendering of the same rules is tracked in{' '}

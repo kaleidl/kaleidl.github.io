@@ -33,10 +33,9 @@ const rows: Row[] = [
   {
     area: 'LML serialization',
     surface: 'Kaleidl::Profile#to_lml — the canonical LML realization, the inverse of load_lml',
-    python: 'PARTIAL',
-    rust: 'PARTIAL',
+    python: 'HAVE',
+    rust: 'HAVE',
     ts: 'HAVE',
-    delta: 'TypeScript ships profileToLml / writeInstance today. The Rust core (profile_to_lml / write_instance), Python (profile_to_lml / Profile.to_lml) and the native Ruby runtime (Profile#to_lml) are merged on their main branches and ship in the next fleet release.',
   },
   {
     area: 'Profile',
@@ -55,7 +54,7 @@ const rows: Row[] = [
   },
   {
     area: 'ContentElement',
-    surface: 'ContentElement — id, type, label_context, children, definition, number; add_child, depth-first each',
+    surface: 'ContentElement — id, type, label_context, children, definition, number, target; add_child, depth-first each',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
@@ -100,7 +99,7 @@ const rows: Row[] = [
   },
   {
     area: 'Renderer',
-    surface: 'Runtime::Renderer.render(pattern, bindings) — %n %pn %parent %self + {key} Fluent catalog (rhoella semantics, CLDR plural categories)',
+    surface: 'Runtime::Renderer.render(pattern, bindings) — %n %pn %h %parent %self and the %target placeholders (%target, %target_assignment, %target_h, %target_parent) + {key} Fluent catalog (rhoella semantics, CLDR plural categories)',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
@@ -115,8 +114,8 @@ const rows: Row[] = [
 ]
 
 const summary = [
-  { name: 'Python', have: 11, partial: 1, missing: 1, note: 'kaleidl-py 0.1.26 · native wheel + pure-Python fallback' },
-  { name: 'Rust', have: 11, partial: 1, missing: 1, note: 'kaleidl-rs 0.1.26 · the conformance core' },
+  { name: 'Python', have: 12, partial: 0, missing: 1, note: 'kaleidl-py 0.1.26 · native wheel + pure-Python fallback' },
+  { name: 'Rust', have: 12, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.26 · the conformance core' },
   { name: 'TypeScript', have: 12, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.26 · browser-pure core + node loaders' },
 ]
 
@@ -138,7 +137,7 @@ const deltas = [
   'Built-in sequences: all runtimes load the same thirty-four definitions from the shared builtins.json SSOT.',
   'LML loading: the gem ships a pure-Ruby parser; the ports parse through the sealed parsanol LML artifact (checksum-pinned). Both accept the same two header spellings and the isa body statement.',
   'Incremental relabel: the Rust core (Engine::relabel, Session), the native Ruby runtime (Engine#relabel), Python (Engine.relabel, both backends), TypeScript (Engine#relabel, WasmCore#session) and the wasm core (Session) relabel one replaced subtree after a label — the same labels as a full label of the edited tree, which the testsuite\u2019s relabel fuzz pass holds them to. The pure-Ruby reference has no relabel: its full label of the edited tree is the oracle.',
-  'LML serialization: every runtime writes a loaded profile back to canonical LML — the pure-Ruby reference (Profile#to_lml, since 0.1.22) and TypeScript (profileToLml, since 0.1.23) ship it today; the Rust core, Python and the native Ruby runtime land it in the next fleet release.',
+  'LML serialization: every runtime writes a loaded profile back to canonical LML — the pure-Ruby reference (Profile#to_lml, since 0.1.22), TypeScript (profileToLml, since 0.1.23), the Rust core (profile_to_lml), Python (profile_to_lml / Profile.to_lml) and the native Ruby runtime (Profile#to_lml).',
 ]
 
 const statusClass: Record<Status, string> = {
@@ -265,6 +264,22 @@ const statusClass: Record<Status, string> = {
           <code class="font-mono text-xs text-facet-amber">rb_ext_ractor_safe</code>), so
           the loaders, <code class="font-mono text-xs text-facet-amber">Engine.label</code> and
           sequence evaluation work inside non-main Ractors.
+        </p>
+        <p class="mt-2">
+          Diagnostics follow Precono (Precono P4): CLI and Asciidoctor warnings are{' '}
+          <code class="font-mono text-xs text-facet-amber">Precono::Diagnostic</code> values with
+          stable <code class="font-mono text-xs text-facet-amber">KALEIDL_*</code> codes from the{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl</code> profile fragment
+          (<code>Kaleidl.precono_profile</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl.precono_channels</code>), and{' '}
+          <code>Kaleidl.lint_diagnostics(profile)</code> returns one diagnostic per lint finding.
+          A per-Ractor diagnostic sink (default{' '}
+          <code class="font-mono text-xs text-facet-amber">StderrHandler</code>) and a per-Ractor
+          channel logger (default <code class="font-mono text-xs text-facet-amber">NullHandler</code>{' '}
+          — silent unless a host installs a handler) carry the events; profile loading emits
+          telemetry on the declared{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl.profile</code> channel. The
+          pure-Ruby reference carries the same contract.
         </p>
       </div>
     </div>
