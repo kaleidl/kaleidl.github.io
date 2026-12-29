@@ -28,8 +28,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'The guide',
     url: '/guide',
-    description: 'Seven short lessons on document labeling with Kaleidl: profiles, trees, sequences, hierarchical paths and conditional templates.',
-    keywords: ['tutorial', 'learn', 'lessons', 'profile', 'labeller', 'template', 'context', 'sequence'],
+    description: 'Nine short lessons on document labeling with Kaleidl: profiles, trees, sequences, hierarchical paths, conditional templates, LML modules and cross-references.',
+    keywords: ['tutorial', 'learn', 'lessons', 'profile', 'labeller', 'template', 'context', 'sequence', 'modules', 'cross-references', 'target'],
   },
   {
     title: 'Labels — the model overview',
