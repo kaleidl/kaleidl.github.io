@@ -655,12 +655,15 @@ function toElement(node: any, types: Map<string, string>): Element {
     )
   }
   types.set(node.id, node.type)
-  return {
+  const element: Element = {
     type: node.type,
     id: node.id,
     context: node.context,
     children: (node.children ?? []).map((child: any) => toElement(child, types)),
   }
+  if (node.number != null) element.number = node.number
+  if (node.target != null) element.target = node.target
+  return element
 }
 
 function flattenView(

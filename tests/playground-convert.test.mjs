@@ -40,12 +40,15 @@ function toElement(node) {
   if (node == null || typeof node !== "object" || Array.isArray(node)) {
     throw new Error("every document tree node must be an object");
   }
-  return {
+  const element = {
     type: node.type,
     id: node.id,
     context: node.context,
     children: (node.children ?? []).map(toElement),
   };
+  if (node.number != null) element.number = node.number;
+  if (node.target != null) element.target = node.target;
+  return element;
 }
 
 function records(profile) {
