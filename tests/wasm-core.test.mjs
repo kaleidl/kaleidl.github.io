@@ -32,6 +32,7 @@ function toElement(node) {
     context: node.context ?? null,
     definition: node.definition ?? null,
     number: node.number ?? null,
+    target: node.target ?? null,
     children: (node.children ?? []).map(toElement),
   };
 }

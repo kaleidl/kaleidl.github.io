@@ -35,10 +35,11 @@ const EXPECTED_LABEL_COUNTS = {
   "mn112-sequences": 37,
   "sequence-zoo": 18,
   vocab: 7,
+  collection: 9,
 };
 
 /* Preset → testsuite expected-label vector (tests/fixtures/testsuite-expected,
-   vendored from kaleidl-testsuite v0.1.9). `demo` is a site-only miniature
+   vendored from kaleidl-testsuite v0.1.10). `demo` is a site-only miniature
    with no testsuite tree. */
 const EXPECTED_VECTORS = {
   iso: "mn112a-tree-labels.json",
@@ -56,6 +57,7 @@ const EXPECTED_VECTORS = {
   "mn112-sequences": "sequences-tree-labels.json",
   "sequence-zoo": "zoo-tree-labels.json",
   vocab: "vocab-tree-labels.json",
+  collection: "collection-tree-labels.json",
 };
 
 const VECTOR_DIR = path.join(HERE, "fixtures", "testsuite-expected");
@@ -75,12 +77,15 @@ function toElement(node) {
   if (node == null || typeof node !== "object" || Array.isArray(node)) {
     throw new Error("every document tree node must be an object");
   }
-  return {
+  const element = {
     type: node.type,
     id: node.id,
     context: node.context,
     children: (node.children ?? []).map(toElement),
   };
+  if (node.number != null) element.number = node.number;
+  if (node.target != null) element.target = node.target;
+  return element;
 }
 
 function labelMap(profile, preset) {
@@ -168,6 +173,28 @@ describe("playground presets: dual realizations", () => {
       assert.ok(preset.profile && preset.profile.length > 0, `${preset.id}: profile`);
       assert.ok(preset.profileLml && preset.profileLml.length > 0, `${preset.id}: profileLml`);
     }
+  });
+
+  it("a tree node carrying an explicit number labels with that number", () => {
+    const demo = PRESETS.find((p) => p.id === "demo");
+    const preset = {
+      ...demo,
+      tree: JSON.stringify({
+        type: "document",
+        id: "doc",
+        context: "DocumentContext",
+        children: [
+          {
+            type: "clause",
+            id: "c1",
+            children: [{ type: "clause", id: "c1a", number: "2bis" }],
+          },
+        ],
+      }),
+    };
+    const labels = labelMap(loadProfile(demo.profile), preset);
+    assert.equal(labels.c1a.value, "Clause 2bis");
+    assert.equal(labels.c1a.reference, "Clause 2bis");
   });
 
   it("every preset is in the expected label-count table", () => {

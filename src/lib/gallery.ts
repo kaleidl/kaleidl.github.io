@@ -84,12 +84,15 @@ function toElement(node: any): Element {
   if (node == null || typeof node !== 'object' || Array.isArray(node)) {
     throw new Error('every document tree node must be an object carrying string "type" and "id" fields')
   }
-  return {
+  const element: Element = {
     type: node.type,
     id: node.id,
     context: node.context,
     children: (node.children ?? []).map(toElement),
   } as Element
+  if (node.number != null) element.number = node.number
+  if (node.target != null) element.target = node.target
+  return element
 }
 
 /** A preset labeled by the vendored engine: the tree and the finished engine. */
