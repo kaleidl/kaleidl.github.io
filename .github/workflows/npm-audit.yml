@@ -1,0 +1,30 @@
+name: npm-audit
+
+# Audits the locked npm dependency set against the npm advisory database
+# on every pull request and default-branch push, plus weekly on a
+# schedule so new advisories surface without a code change.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Audit the locked dependencies
+        run: npm audit --package-lock-only --audit-level=high
