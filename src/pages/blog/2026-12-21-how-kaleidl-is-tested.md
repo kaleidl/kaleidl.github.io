@@ -66,12 +66,14 @@ lists the tree sets, the profiles and the pinned revisions.
 - **API parity.** Passing the same vectors is not enough if the public
   surface differs. The
   [api-parity audit](https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/api-parity.md)
-  compares the Ruby reference's public API with the ports across twelve
-  areas — loaders, `Profile` lookups, `ContentElement`, `Engine`, `Label`,
-  `Result`, `Resolver`, renderer, sequences, errors. The ports score 11
-  HAVE, 0 PARTIAL, 1 MISSING: the typed model classes are reference-only,
-  and the ports model the same data as instance records. The whole matrix
-  is published on the <a href="/reference">API reference page</a>.
+  compares the Ruby reference's public API with the ports across fourteen
+  areas — profile entry, LML loading and serialization, the `Profile`
+  lookups, the typed core models, `ContentElement`, `Label`, sequences,
+  the `Engine`, `Result` and `Resolver`, the renderer, errors, and the
+  Precono diagnostics. The ports score 13 HAVE, 0 PARTIAL, 1 MISSING: the
+  typed model classes are reference-only, and the ports model the same
+  data as instance records. The whole matrix is published on the
+  <a href="/reference">API reference page</a>.
 
 ## The seeded differential fuzzer
 
