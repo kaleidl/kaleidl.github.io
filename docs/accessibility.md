@@ -72,17 +72,18 @@ CHROME_PATH="…/Google Chrome" npx --yes lighthouse@13 http://127.0.0.1:4321/pl
 
 ## Scope
 
-This baseline covers the six pages named in #71. Pages added since —
-`/reference`, `/releases`, `/conformance`, `/faq`, `/examples` (+ per-standard
-pages), `/start`, `/about`, `/licensing`, `/privacy`, `/terms` and the
-`/fr` `/ja` `/zh` landings — are not in the Lighthouse table above. They share
-the same `Layout.astro` and the global fixes recorded here (link underlines at
-rest, `:focus-visible` outlines, full `text-chalk-soft` contrast), and the site
-checks they pass automatically are `astro check` (type + markup lint), the
-`node --test` suite (including the news, RSS and conformance checks) and
+This baseline originally covered the six pages named in #71. The audit set
+now also covers `/reference`, `/releases`, `/conformance`, `/faq`,
+`/examples`, `/start`, `/labels/lml` and `/licensing` (table below). Pages
+still outside the Lighthouse table — `/about`, `/privacy`, `/terms`, the
+`/fr` `/ja` `/zh` landings, `/examples/asciidoctor` and `/404` — share the
+same `Layout.astro` and the global fixes recorded here (link underlines at
+rest, `:focus-visible` outlines, full `text-chalk-soft` contrast), and the
+site checks they pass automatically are `astro check` (type + markup lint),
+the `node --test` suite (including the news, RSS and conformance checks) and
 `npm run check:conformance` (every href resolves). Extend the audit set by
-re-running the Lighthouse command above against those URLs and appending the
-rows to this table.
+re-running the Lighthouse command above against those URLs and appending
+the rows to the table.
 
 ## Structural checks across every route (2026-12-27)
 
@@ -93,3 +94,31 @@ than the six Lighthouse rows: `html[lang]`, a non-empty `<title>` and meta
 description, exactly one `<h1>`, the `main` landmark and the skip link.
 The Lighthouse numbers above remain the performance baseline for the six
 routes they cover; re-run that table for a page when its layout changes.
+
+## Newer pages (2026-12-30)
+
+Same method as the baseline above: Lighthouse 13 (`npx lighthouse@13`,
+headless Chrome, `--headless=new`), mobile viewport, simulated throttling
+(Lighthouse defaults), run 2026-12-30 against `npx astro preview` of a
+production build.
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `/reference` | 100 | 100 | 100 | 100 | 772 ms | 0.000 | 0 ms |
+| `/releases` | 100 | 100 | 100 | 100 | 764 ms | 0.000 | 0 ms |
+| `/conformance` | 100 | 100 | 100 | 100 | 756 ms | 0.000 | 0 ms |
+| `/faq` | 100 | 100 | 100 | 100 | 756 ms | 0.001 | 0 ms |
+| `/examples` | 90 | 100 | 100 | 100 | 756 ms | 0.208 | 0 ms |
+| `/start` | 100 | 100 | 100 | 100 | 756 ms | 0.000 | 0 ms |
+| `/labels/lml` | 100 | 100 | 100 | 100 | 767 ms | 0.001 | 0 ms |
+| `/licensing` | 100 | 100 | 100 | 100 | 760 ms | 0.000 | 0 ms |
+
+Findings:
+
+- `/examples` CLS 0.208 (performance 90) — the example cards shift when the
+  web fonts land (Lighthouse attributes the shift to Fraunces and Spline
+  Sans Mono), reproduced on four consecutive runs. Accessibility, best
+  practices and SEO are 100; the other seven pages have CLS at or below
+  0.001.
+- Accessibility is 100 on all eight pages; no axe-core violations were
+  reported.
