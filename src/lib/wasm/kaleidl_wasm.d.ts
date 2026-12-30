@@ -98,18 +98,18 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_session_free: (a: number, b: number) => void;
-    readonly compile_profile: (a: number, b: number) => [number, number, number, number];
-    readonly label: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
-    readonly label_compiled: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
-    readonly load_cldr_data_text: (a: number, b: number) => [number, number];
-    readonly manifest: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
-    readonly manifest_compiled: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number, number];
-    readonly profile_to_lml: (a: number, b: number) => [number, number, number, number];
-    readonly session_manifest: (a: number) => [number, number];
-    readonly session_new: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
-    readonly session_relabel: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+    readonly compile_profile: (a: number, b: number, c: number) => void;
+    readonly label: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly label_compiled: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly load_cldr_data_text: (a: number, b: number, c: number) => void;
+    readonly manifest: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly manifest_compiled: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly profile_to_lml: (a: number, b: number, c: number) => void;
+    readonly session_manifest: (a: number, b: number) => void;
+    readonly session_new: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly session_relabel: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly set_cldr_artifact: (a: number, b: number, c: number, d: number) => void;
-    readonly version: () => [number, number];
+    readonly version: (a: number) => void;
     readonly parsanol_c_last_error: () => number;
     readonly parsanol_c_last_failure: () => number;
     readonly parsanol_c_parse: (a: bigint, b: number, c: number, d: number) => number;
@@ -124,6 +124,7 @@ export interface InitOutput {
     readonly parsanol_mask_free: (a: number) => void;
     readonly parsanol_mask_open: (a: number, b: number, c: number) => number;
     readonly parsanol_mask_step: (a: number, b: number, c: number, d: number, e: number) => number;
+    readonly parsanol_mask_step_into: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
     readonly parsanol_parg_apply_bindings: (a: number, b: number, c: number) => number;
     readonly parsanol_parg_artifact_envelope_json: (a: number) => number;
     readonly parsanol_parg_artifact_free: (a: number) => void;
@@ -160,15 +161,17 @@ export interface InitOutput {
     readonly parsanol_result_error: (a: number) => number;
     readonly parsanol_result_free: (a: number) => void;
     readonly parsanol_result_success: (a: number) => number;
-    readonly parsanol_version: () => number;
     readonly parsanol_string_free: (a: number) => void;
-    readonly __wbindgen_exn_store: (a: number) => void;
-    readonly __externref_table_alloc: () => number;
+    readonly parsanol_version: () => number;
+    readonly parsanol_c_shutdown_parser_worker: () => void;
+    readonly __wbindgen_export: (a: number) => void;
+    readonly __wbindgen_export2: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
-    readonly __wbindgen_malloc: (a: number, b: number) => number;
-    readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
-    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
-    readonly __externref_table_dealloc: (a: number) => void;
+    readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
+    readonly __wbindgen_export3: (a: number, b: number) => number;
+    readonly __wbindgen_export4: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export5: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export6: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

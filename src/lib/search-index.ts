@@ -92,6 +92,12 @@ export const SEARCH_PAGES: SearchEntry[] = [
     keywords: ['jis', 'japan', '附属書', '図', '表', 'example'],
   },
   {
+    title: 'Asciidoctor numbering — example',
+    url: '/examples/asciidoctor',
+    description: 'The kaleidl-ruby Asciidoctor adapter numbering a small document from an MN 112 profile: the snippet, the exact computed labels and the rendered output.',
+    keywords: ['asciidoctor', 'adapter', 'extension', 'ruby', 'asciidoc', 'numbering', 'example'],
+  },
+  {
     title: 'Playground',
     url: '/playground',
     description: 'Edit a profile, a document tree and a vocabulary catalog in the browser and watch the engine compute every label.',

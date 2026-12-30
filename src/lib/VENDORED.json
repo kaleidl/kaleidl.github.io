@@ -1,6 +1,6 @@
 {
   "repo": "kaleidl/kaleidl-ts",
-  "commit": "ed9ac6c707ad5e1a43c817b07f7b9d11a631779f",
+  "commit": "adc087503aa313563d15cf090eedaee071469837",
   "files": [
     {
       "local": "src/lib/kaleidl-engine.ts",
@@ -64,18 +64,18 @@
   "built": [
     {
       "local": "src/lib/wasm/kaleidl_wasm.js",
-      "sha256": "9b18c27ccc4289a76d4c9064dd41d7ac814b95197e2885de09a0c95a0971565d",
-      "source": "kaleidl-rs@482f820 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
+      "sha256": "fd89f934f94005b7ac544859391da2e52410b8754a99764a480275634177190d",
+      "source": "npm kaleidl@0.1.28 wasm/ — built by the kaleidl-ts 0.1.28 release workflow from kaleidl-rs@8f0c630 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm_bg.wasm",
-      "sha256": "4d2d7dd741c1c2c0e14927d986cc5e9f8c42fe666c978f09d3e1fef23ec26e62",
-      "source": "kaleidl-rs@482f820 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web); the site tests hold it to the TS engine"
+      "sha256": "354be4e8a2a5a8c4dcd3209f475e2ce3f254fb02e2ed91db9009e854f58e4f53",
+      "source": "npm kaleidl@0.1.28 wasm/ — built by the kaleidl-ts 0.1.28 release workflow from kaleidl-rs@8f0c630 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); 2,626,342 bytes raw / 994,830 bytes gzip -9 (the previous 4,440,374-byte asset was 1,299,693 gzip -9); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm.d.ts",
-      "sha256": "becf631c9082ec2671348fcf06bf2f7bf56db2f970503c823b66ae2bc47aab72",
-      "source": "kaleidl-rs@482f820 wasm/ (cargo build --release --target wasm32-unknown-unknown; wasm-bindgen 0.2.131 --target web)"
+      "sha256": "c0fb300ee16195f89e694587c565cb9db7bfb5e5e1e7fca268800900c413dc40",
+      "source": "npm kaleidl@0.1.28 wasm/ — built by the kaleidl-ts 0.1.28 release workflow from kaleidl-rs@8f0c630 with the size-optimized release profile and wasm-opt -Oz"
     }
   ]
 }

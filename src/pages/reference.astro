@@ -111,20 +111,28 @@ const rows: Row[] = [
     rust: 'HAVE',
     ts: 'HAVE',
   },
+  {
+    area: 'Diagnostics (Precono)',
+    surface: 'Kaleidl.precono_profile / precono_channels, diagnostic_for(error), lint_diagnostics(profile), Kaleidl.lint(profile) — Precono::Diagnostic values with KALEIDL_* codes, data classification and a Fix on unreachable_instance; SARIF 2.1.0 through Precono.to_sarif',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'The ports spell the entry points in their own idiom (Python precono_profile / diagnostic_for_finding / diagnostics_sarif / lint_sarif; Rust precono_profile / Finding::diagnostic / diagnostics_sarif / lint_sarif; TypeScript preconoProfile / diagnosticForFinding / lintDiagnostics and the kaleidl/sarif export) with the same schema 0.3.0 fragment and Precono 0.1.2 classification and fix fields.',
+  },
 ]
 
 const summary = [
-  { name: 'Python', have: 12, partial: 0, missing: 1, note: 'kaleidl-py 0.1.27 · native wheel + pure-Python fallback' },
-  { name: 'Rust', have: 12, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.27 · the conformance core' },
-  { name: 'TypeScript', have: 12, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.27 · browser-pure core + node loaders' },
+  { name: 'Python', have: 13, partial: 0, missing: 1, note: 'kaleidl-py 0.1.28 · native wheel + pure-Python fallback' },
+  { name: 'Rust', have: 13, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.28 · the conformance core' },
+  { name: 'TypeScript', have: 13, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.28 · browser-pure core + node loaders' },
 ]
 
 const versions = [
-  ['Reference implementation', 'kaleidl', '0.1.29', 'https://github.com/kaleidl/kaleidl'],
-  ['Rust', 'kaleidl-rs', '0.1.27', 'https://github.com/kaleidl/kaleidl-rs'],
-  ['Python', 'kaleidl-py', '0.1.27', 'https://github.com/kaleidl/kaleidl-py'],
-  ['TypeScript', 'kaleidl-ts', '0.1.27', 'https://github.com/kaleidl/kaleidl-ts'],
-  ['Native Ruby', 'kaleidl-ruby', '0.1.38', 'https://github.com/kaleidl/kaleidl-ruby'],
+  ['Reference implementation', 'kaleidl', '0.1.30', 'https://github.com/kaleidl/kaleidl'],
+  ['Rust', 'kaleidl-rs', '0.1.28', 'https://github.com/kaleidl/kaleidl-rs'],
+  ['Python', 'kaleidl-py', '0.1.28', 'https://github.com/kaleidl/kaleidl-py'],
+  ['TypeScript', 'kaleidl-ts', '0.1.28', 'https://github.com/kaleidl/kaleidl-ts'],
+  ['Native Ruby', 'kaleidl-ruby', '0.1.39', 'https://github.com/kaleidl/kaleidl-ruby'],
 ]
 
 const deltas = [
@@ -190,7 +198,7 @@ const statusClass: Record<Status, string> = {
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Vectors: kaleidl-testsuite v0.1.9. The fleet versions move in lockstep;
+        Vectors: kaleidl-testsuite v0.1.10. The fleet versions move in lockstep;
         see <a href="/releases" class="text-facet-cyan hover:underline">releases</a>.
       </p>
     </div>
@@ -246,7 +254,7 @@ const statusClass: Record<Status, string> = {
         ))}
       </div>
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5 text-sm text-chalk-soft leading-relaxed">
-        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.38</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.39</p>
         <p class="mt-2">
           The magnus extension over the Rust core exposes the runtime
           contract: the loaders return a typed{' '}
@@ -266,20 +274,58 @@ const statusClass: Record<Status, string> = {
           sequence evaluation work inside non-main Ractors.
         </p>
         <p class="mt-2">
-          Diagnostics follow Precono (Precono P4): CLI and Asciidoctor warnings are{' '}
+          Diagnostics follow Precono 0.1.2 (schema 0.3.0) in all five runtimes — the
+          native Ruby runtime, the pure-Ruby reference, kaleidl-rs, kaleidl-py and
+          kaleidl-ts. CLI and Asciidoctor warnings are{' '}
           <code class="font-mono text-xs text-facet-amber">Precono::Diagnostic</code> values with
           stable <code class="font-mono text-xs text-facet-amber">KALEIDL_*</code> codes from the{' '}
           <code class="font-mono text-xs text-facet-amber">kaleidl</code> profile fragment
           (<code>Kaleidl.precono_profile</code> /{' '}
-          <code class="font-mono text-xs text-facet-amber">Kaleidl.precono_channels</code>), and{' '}
-          <code>Kaleidl.lint_diagnostics(profile)</code> returns one diagnostic per lint finding.
-          A per-Ractor diagnostic sink (default{' '}
-          <code class="font-mono text-xs text-facet-amber">StderrHandler</code>) and a per-Ractor
-          channel logger (default <code class="font-mono text-xs text-facet-amber">NullHandler</code>{' '}
-          — silent unless a host installs a handler) carry the events; profile loading emits
-          telemetry on the declared{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl.precono_channels</code>),
+          each carrying its data <code class="font-mono text-xs text-facet-amber">classification</code>{' '}
+          (the profile fragment declares the{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl.profile</code> channel and the{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl.path</code> extension{' '}
+          <code class="font-mono text-xs text-facet-amber">internal</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl.instance</code>{' '}
+          <code class="font-mono text-xs text-facet-amber">public</code>);{' '}
+          <code>Kaleidl.lint_diagnostics(profile)</code> returns one diagnostic per lint finding
+          and an <code class="font-mono text-xs text-facet-amber">unreachable_instance</code>{' '}
+          finding carries a machine-applicable{' '}
+          <code class="font-mono text-xs text-facet-amber">Fix</code> — a safe deletion anchored on
+          an abstract <code class="font-mono text-xs text-facet-amber">Location</code> symbol — and
+          diagnostics project to SARIF 2.1.0 through Precono’s{' '}
+          <code class="font-mono text-xs text-facet-amber">to_sarif</code>. A per-Ractor diagnostic
+          sink (default <code class="font-mono text-xs text-facet-amber">StderrHandler</code>) and a
+          per-Ractor channel logger (default{' '}
+          <code class="font-mono text-xs text-facet-amber">NullHandler</code> — silent unless a host
+          installs a handler) carry the events; profile loading emits telemetry on the declared{' '}
           <code class="font-mono text-xs text-facet-amber">kaleidl.profile</code> channel. The
-          pure-Ruby reference carries the same contract.
+          pure-Ruby reference carries the same contract, and profile lint is now in Python
+          (<code class="font-mono text-xs text-facet-amber">lint(profile)</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">Profile.lint()</code>) and pure Ruby
+          (<code class="font-mono text-xs text-facet-amber">Kaleidl.lint(profile)</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">Profile#lint</code>) as well as the Rust
+          core, TypeScript and native Ruby.
+        </p>
+        <p class="mt-2">
+          The unified <code class="font-mono text-xs text-facet-amber">kaleidl</code> command line
+          ships in Ruby, the Rust core, Python and TypeScript; all four carry{' '}
+          <code class="font-mono text-xs text-facet-amber">label</code> (JSON, text or the
+          provenance manifest; <code class="font-mono text-xs text-facet-amber">--catalog</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">--compiled</code>),{' '}
+          <code class="font-mono text-xs text-facet-amber">verify</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">compile</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">to-lml</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">validate</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">lint</code> (text or JSON; SARIF 2.1.0
+          via <code class="font-mono text-xs text-facet-amber">--sarif</code> in the Ruby, Python and
+          TypeScript CLIs and the core’s <code class="font-mono text-xs text-facet-amber">lint</code>{' '}
+          bin), <code class="font-mono text-xs text-facet-amber">version</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">help</code>, and the Rust bin adds{' '}
+          <code class="font-mono text-xs text-facet-amber">manifest</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">relabel</code>. The pure-Ruby reference
+          gem ships no CLI.
         </p>
       </div>
     </div>

@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@ed9ac6c707ad5e1a43c817b07f7b9d11a631779f (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@adc087503aa313563d15cf090eedaee071469837 (src/index.ts) — the MN 112
  * labeling engine, browser-pure core. Do not edit here; re-vendor
  * from the runtime repo.
  */
@@ -28,7 +28,9 @@
  * iteration).
  */
 import * as yaml from "js-yaml";
+import type { Classification, Diagnostic, Fix, Level, LogEvent } from "precono";
 import { BUILTINS_DATA } from "./builtins-data.js";
+import type { Finding } from "./lint.js";
 
 export interface Instance {
   name: string;
@@ -255,7 +257,13 @@ export function labelManifest(label: Label): ManifestEntry {
 // Error taxonomy mirroring Kaleidl::Error and its subclasses
 // (lib/kaleidl/errors.rb): every LADL failure derives from the common
 // base, so callers can catch the family or discriminate the kind.
-export class KaleidlError extends Error {}
+export class KaleidlError extends Error {
+  /** This failure as a Precono `Diagnostic` ([diagnosticFor]),
+   * kaleidl/kaleidl-ts#102. */
+  get diagnostic(): Diagnostic {
+    return diagnosticFor(this);
+  }
+}
 export class ParseError extends KaleidlError {}
 export class ResolutionError extends KaleidlError {}
 
@@ -2138,3 +2146,459 @@ export class Engine {
 export { profileToLml, writeInstance } from "./lml-writer.js";
 export { lint, type Finding } from "./lint.js";
 export { WasmCore, WasmSession, type WasmPkg, type WasmSessionPkg } from "./wasm-core.js";
+
+// ---------------------------------------------------------------------------
+// Precono diagnostics and channels (kaleidl/kaleidl-ts#102)
+//
+// Precono (precono.org) is the shared diagnostics-and-channels data
+// model: a failure is a `Diagnostic` value carrying a stable `KALEIDL_*`
+// code declared by the `kaleidl` profile fragment, and telemetry is
+// emitted on the declared channels to a handler the host installs. The
+// default `NullHandler` discards every event — the library prints nothing.
+//
+// Precono 0.1.2 (schema 0.3.0, kaleidl/kaleidl-ts#107): every diagnostic
+// and event carries a `classification` (messages carrying the profile
+// path are `internal`, everything else `public`), lint diagnostics whose
+// finding has a machine-applicable remedy carry a `Fix` (an
+// `unreachable_instance` is deleted through an abstract `Location`
+// symbol), and the profile declares the channel and extension
+// classifications. The SARIF projection over the SDK's `toSarif` lives
+// in `sarif.ts` (`kaleidl/sarif`): `precono` is ESM-only, so this pure
+// entry imports it for types only.
+// ---------------------------------------------------------------------------
+
+/** The `source` value of the kaleidl diagnostics and channels. */
+export const PRECONO_SOURCE = "kaleidl";
+
+/** The Precono schema version the profile fragment and messages target —
+ * mirrors `precono.SCHEMA_VERSION` (precono 0.1.2); the tests hold the
+ * two equal. Kept a local constant so the pure entry imports `precono`
+ * for types only (the entry stays platform-free, and the CJS build does
+ * not require an ESM-only package). */
+export const PRECONO_SCHEMA_VERSION = "0.3.0";
+
+/** The Precono log levels, least severe first — mirrors `precono.LEVELS`. */
+export const PRECONO_LEVELS: readonly Level[] = [
+  "trace",
+  "debug",
+  "info",
+  "warn",
+  "error",
+  "fatal",
+];
+
+/** The declared channel profile-loading telemetry is emitted on. */
+export const PRECONO_PROFILE_CHANNEL = "kaleidl.profile";
+
+export interface PreconoCodeEntry {
+  source: string;
+  default_severity: "error" | "warning" | "info" | "hint";
+  summary: string;
+  doc_url?: string;
+}
+
+export interface PreconoExtensionEntry {
+  type: string;
+  description?: string;
+  applies_to?: string[];
+  classification?: Classification;
+}
+
+export interface PreconoChannelEntry {
+  name: string;
+  level: Level;
+  source: string;
+  description?: string;
+  classification?: Classification;
+}
+
+export interface PreconoProfileFragment {
+  profile: string;
+  profile_version: string;
+  schema_version: string;
+  source: string;
+  description: string;
+  code_prefixes: string[];
+  codes: Record<string, PreconoCodeEntry>;
+  extensions: Record<string, PreconoExtensionEntry>;
+  channels: PreconoChannelEntry[];
+}
+
+function preconoCode(summary: string, defaultSeverity: "error" | "warning"): PreconoCodeEntry {
+  return {
+    source: PRECONO_SOURCE,
+    default_severity: defaultSeverity,
+    summary,
+    doc_url: "https://www.precono.org/docs/",
+  };
+}
+
+/** The classification ranks, least restrictive first — the order of
+ * `precono.CLASSIFICATIONS` (mirrored locally, like [PRECONO_LEVELS], so
+ * the pure entry imports `precono` for types only). */
+const CLASSIFICATION_RANK: Record<Classification, number> = {
+  public: 0,
+  internal: 1,
+  private: 2,
+  secret: 3,
+};
+
+/** The most restrictive classification the profile declares for any of
+ * `keys` — the extension attributes a message carries (only keys the
+ * profile declares as extensions carry a label) — floored at `fallback`.
+ * A message carrying the profile path is therefore at least `internal`,
+ * everything else keeps the floor (usually `public`). */
+function classificationWith(keys: Iterable<string>, fallback: Classification): Classification {
+  let result = fallback;
+  for (const key of keys) {
+    const label = PRECONO_PROFILE.extensions[key]?.classification;
+    if (label !== undefined && CLASSIFICATION_RANK[label] > CLASSIFICATION_RANK[result]) {
+      result = label;
+    }
+  }
+  return result;
+}
+
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === "object") {
+    for (const nested of Object.values(value as Record<string, unknown>)) deepFreeze(nested);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/**
+ * The `kaleidl` Precono profile fragment: source `kaleidl`, the
+ * `KALEIDL_*` diagnostic codes the port raises and its lint findings map
+ * to, the `kaleidl.*` extension attributes with their data
+ * classifications, and the declared `kaleidl.profile` channel. Validated
+ * by `precono.validateProfile`; a host aggregates it into a
+ * `precono.Registry` ([preconoProfile] returns a copy the host cannot
+ * corrupt).
+ */
+export const PRECONO_PROFILE: PreconoProfileFragment = deepFreeze({
+  profile: PRECONO_SOURCE,
+  profile_version: "0.1.0",
+  schema_version: PRECONO_SCHEMA_VERSION,
+  source: PRECONO_SOURCE,
+  description:
+    "Kaleidl — the MN 112 (LADL) labeling engine: LADL profile loading, " +
+    "linting and labeling of content trees.",
+  code_prefixes: ["KALEIDL_"],
+  codes: {
+    KALEIDL_ERROR: preconoCode(
+      "A Kaleidl failure that is not otherwise classified.",
+      "error",
+    ),
+    KALEIDL_PARSE_ERROR: preconoCode("A profile document could not be parsed.", "error"),
+    KALEIDL_RESOLUTION_ERROR: preconoCode(
+      "A profile references an instance that is not declared.",
+      "error",
+    ),
+    KALEIDL_SEQUENCE_EXHAUSTED: preconoCode(
+      "A sequence cannot produce the requested position.",
+      "error",
+    ),
+    KALEIDL_UNREACHABLE_INSTANCE: preconoCode(
+      "A profile instance is not reachable from the label style.",
+      "warning",
+    ),
+    KALEIDL_CONTEXT_WITHOUT_LABELLER: preconoCode(
+      "A label context has no labeller.",
+      "warning",
+    ),
+    KALEIDL_LABELLER_WITHOUT_TEMPLATE: preconoCode(
+      "A labeller has no label template.",
+      "warning",
+    ),
+    KALEIDL_DUPLICATE_LABELLER_ID: preconoCode(
+      "More than one labeller shares the same model id.",
+      "warning",
+    ),
+    KALEIDL_SEQUENCE_SHADOWS_BUILTIN: preconoCode(
+      "A profile sequence shadows a built-in MN 112 sequence.",
+      "warning",
+    ),
+  },
+  extensions: {
+    "kaleidl.instance": {
+      type: "string",
+      description:
+        "Profile instance name involved in the diagnostic, e.g. a lint " +
+        "finding's instance.",
+      applies_to: ["Diagnostic"],
+      classification: "public",
+    },
+    "kaleidl.path": {
+      type: "string",
+      description: "Profile file path involved in the diagnostic or event.",
+      applies_to: ["Diagnostic", "LogEvent"],
+      classification: "internal",
+    },
+  },
+  channels: [
+    {
+      name: PRECONO_PROFILE_CHANNEL,
+      level: "info",
+      source: PRECONO_SOURCE,
+      description: "Profile loading and linting telemetry.",
+      classification: "internal",
+    },
+  ],
+});
+
+/** The channels the profile declares. */
+export const PRECONO_CHANNELS: readonly PreconoChannelEntry[] = PRECONO_PROFILE.channels;
+
+/** The `kaleidl` profile fragment as a copy — the declarations belong to
+ * the library, not the host. */
+export function preconoProfile(): PreconoProfileFragment {
+  return JSON.parse(JSON.stringify(PRECONO_PROFILE));
+}
+
+/** The channels the `kaleidl` profile declares, as a copy. */
+export function preconoChannels(): PreconoChannelEntry[] {
+  return JSON.parse(JSON.stringify(PRECONO_PROFILE.channels));
+}
+
+/** The profile lint check code to the `KALEIDL_*` profile code. */
+const LINT_CODES: Record<string, string> = {
+  unreachable_instance: "KALEIDL_UNREACHABLE_INSTANCE",
+  context_without_labeller: "KALEIDL_CONTEXT_WITHOUT_LABELLER",
+  labeller_without_template: "KALEIDL_LABELLER_WITHOUT_TEMPLATE",
+  duplicate_labeller_id: "KALEIDL_DUPLICATE_LABELLER_ID",
+  sequence_shadows_builtin: "KALEIDL_SEQUENCE_SHADOWS_BUILTIN",
+};
+
+function makeDiagnostic(
+  code: string,
+  severity: "error" | "warning" | "info" | "hint",
+  message: string,
+  metadata?: Record<string, unknown>,
+  fix?: Fix,
+): Diagnostic {
+  const diagnostic: Diagnostic = {
+    schema_version: PRECONO_SCHEMA_VERSION,
+    code,
+    severity,
+    message,
+    source: PRECONO_SOURCE,
+    classification: classificationWith(
+      metadata === undefined ? [] : Object.keys(metadata),
+      "public",
+    ),
+    unmapped: {},
+  };
+  if (metadata !== undefined) diagnostic.metadata = metadata;
+  if (fix !== undefined) diagnostic.fix = fix;
+  return diagnostic;
+}
+
+/**
+ * The Precono `Diagnostic` for a failure: the code by error kind —
+ * `KALEIDL_PARSE_ERROR` for `ParseError`, `KALEIDL_RESOLUTION_ERROR` for
+ * `ResolutionError`, `KALEIDL_SEQUENCE_EXHAUSTED` for
+ * `SequenceExhaustedError`, `KALEIDL_ERROR` otherwise (including a plain
+ * `KaleidlError` or a non-Kaleidl error) — severity `error`, source
+ * `kaleidl`, and the error's message.
+ */
+export function diagnosticFor(error: unknown): Diagnostic {
+  let code = "KALEIDL_ERROR";
+  if (error instanceof ParseError) code = "KALEIDL_PARSE_ERROR";
+  else if (error instanceof ResolutionError) code = "KALEIDL_RESOLUTION_ERROR";
+  else if (error instanceof SequenceExhaustedError) code = "KALEIDL_SEQUENCE_EXHAUSTED";
+  const message = error instanceof Error ? error.message : String(error);
+  return makeDiagnostic(code, "error", message);
+}
+
+/**
+ * The machine-applicable fix for a lint finding, when one exists.
+ *
+ * An `unreachable_instance` finding deletes the instance: the edit is
+ * anchored on an abstract `Location` carrying the instance name as its
+ * `symbol`, and carries no replacement (deletion). Nothing in the style
+ * reaches the instance, so deleting it changes no label. The other lint
+ * findings have no single deterministic edit — a missing template, an
+ * ambiguous labeller id or a shadowed sequence needs a human choice —
+ * and carry no fix.
+ */
+function findingFix(finding: Finding): Fix | undefined {
+  if (finding.code !== "unreachable_instance" || finding.instance == null) return undefined;
+  const instance = JSON.stringify(finding.instance);
+  return {
+    applicability: "safe",
+    confidence: 0.9,
+    rationale:
+      `Instance ${instance} is not reachable from the label style — no context, ` +
+      "labeller or template references it — so deleting it changes no label.",
+    edits: [
+      {
+        location: { symbol: finding.instance, unmapped: {} },
+        unmapped: {},
+      },
+    ],
+    links: ["https://www.precono.org/docs/"],
+    unmapped: {},
+  };
+}
+
+/** The Precono `Diagnostic` for a lint finding: its check code mapped to
+ * the `KALEIDL_*` profile code, the finding's severity and message, its
+ * instance carried as the `kaleidl.instance` metadata extension, and a
+ * `Fix` where a machine-applicable remediation exists. */
+export function diagnosticForFinding(finding: Finding): Diagnostic {
+  const code = LINT_CODES[finding.code] ?? "KALEIDL_ERROR";
+  const metadata =
+    finding.instance == null ? undefined : { "kaleidl.instance": finding.instance };
+  return makeDiagnostic(
+    code,
+    finding.severity === "error" ? "error" : "warning",
+    finding.message,
+    metadata,
+    findingFix(finding),
+  );
+}
+
+/** The Precono `Diagnostic` for every finding of a `lint` run. */
+export function lintDiagnostics(findings: Finding[]): Diagnostic[] {
+  return findings.map(diagnosticForFinding);
+}
+
+/** The host-installed sink for channel telemetry. */
+export interface ChannelHandler {
+  handle(event: LogEvent): void;
+}
+
+/** The default channel handler: drops every event. The library prints
+ * nothing unless a host installs a handler ([setChannelHandler]). */
+export class NullHandler implements ChannelHandler {
+  handle(_event: LogEvent): void {}
+}
+
+const NULL_HANDLER = Object.freeze(new NullHandler());
+let installedChannelHandler: ChannelHandler | null = null;
+
+/** The installed channel handler; the default `NullHandler` while a host
+ * has not installed one. */
+export function channelHandler(): ChannelHandler {
+  return installedChannelHandler ?? NULL_HANDLER;
+}
+
+/** Installs the host's channel handler (profile loading and [log]
+ * deliver events to it); `null` restores the default `NullHandler`.
+ * Returns the installed handler. */
+export function setChannelHandler(handler: ChannelHandler | null): ChannelHandler {
+  installedChannelHandler = handler;
+  return channelHandler();
+}
+
+/** Runs `fn` with `handler` installed, restoring the previous handler. */
+export function withChannelHandler<T>(handler: ChannelHandler | null, fn: () => T): T {
+  const previous = installedChannelHandler;
+  installedChannelHandler = handler;
+  try {
+    return fn();
+  } finally {
+    installedChannelHandler = previous;
+  }
+}
+
+/**
+ * The declared-channel logger: accepts only channels the profile
+ * declares, drops events below the channel's declared minimum level, and
+ * hands `LogEvent` values to the handler. With the default `NullHandler`
+ * no event is constructed.
+ */
+export class ChannelLogger {
+  private readonly channels: Map<
+    string,
+    { minimum: number; classification: Classification }
+  >;
+  readonly handler: ChannelHandler;
+
+  constructor(
+    channels: readonly PreconoChannelEntry[] = PRECONO_CHANNELS,
+    handler: ChannelHandler = channelHandler(),
+  ) {
+    this.channels = new Map(
+      channels.map((channel) => [
+        channel.name,
+        {
+          minimum: PRECONO_LEVELS.indexOf(channel.level),
+          classification: channel.classification ?? "public",
+        },
+      ]),
+    );
+    this.handler = handler;
+  }
+
+  /** The declared channel names. */
+  channelNames(): string[] {
+    return [...this.channels.keys()];
+  }
+
+  /** Whether `name` is a declared channel. */
+  declared(name: string): boolean {
+    return this.channels.has(name);
+  }
+
+  /** Emits `level` on a declared `channel`; returns the `LogEvent`, or
+   * null when the channel is not declared, the level is below the
+   * channel's declared minimum (or not a Precono level), or the handler
+   * is the null handler. The event's `classification` is the most
+   * restrictive label the profile declares for the channel and the
+   * extension attributes it carries (the profile-load event, carrying
+   * the path, is `internal`). */
+  log(
+    channel: string,
+    level: Level,
+    message?: string,
+    attributes?: Record<string, unknown>,
+  ): LogEvent | null {
+    const declared = this.channels.get(channel);
+    if (declared === undefined) return null;
+    const rank = PRECONO_LEVELS.indexOf(level);
+    if (rank < 0 || rank < declared.minimum) return null;
+    if (this.handler instanceof NullHandler) return null;
+    const event: LogEvent = {
+      schema_version: PRECONO_SCHEMA_VERSION,
+      timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+      channel,
+      level,
+      classification: classificationWith(
+        attributes === undefined ? [] : Object.keys(attributes),
+        declared.classification,
+      ),
+      unmapped: {},
+    };
+    if (message !== undefined) event.message = message;
+    if (attributes !== undefined) event.attributes = { ...attributes };
+    this.handler.handle(event);
+    return event;
+  }
+}
+
+/** The channel logger over the profile's declared channels and the
+ * installed channel handler. */
+export function channelLogger(): ChannelLogger {
+  return new ChannelLogger(PRECONO_CHANNELS, channelHandler());
+}
+
+/** Emits a telemetry event on a declared channel to the installed
+ * channel handler. Returns the `LogEvent`, or null when the event is
+ * dropped (undeclared channel, level below the channel's declared
+ * minimum, or the null handler). */
+export function log(
+  channel: string,
+  level: Level = "info",
+  message?: string,
+  attributes?: Record<string, unknown>,
+): LogEvent | null {
+  return channelLogger().log(channel, level, message, attributes);
+}
+
+/** Emits the profile-load telemetry event on the declared
+ * `kaleidl.profile` channel. */
+export function logProfileLoaded(path: string, instances: number): LogEvent | null {
+  return log(PRECONO_PROFILE_CHANNEL, "info", "Loaded profile", { path, instances });
+}
