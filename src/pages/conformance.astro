@@ -57,11 +57,11 @@ const runtimes = [
 ]
 
 const runtimeRepos = [
-  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.27', href: 'https://github.com/kaleidl/kaleidl-rs' },
-  { name: 'Python', repo: 'kaleidl-py', version: '0.1.27', href: 'https://github.com/kaleidl/kaleidl-py' },
-  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.27', href: 'https://github.com/kaleidl/kaleidl-ts' },
-  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.38', href: 'https://github.com/kaleidl/kaleidl-ruby' },
-  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.29', href: 'https://github.com/kaleidl/kaleidl' },
+  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.28', href: 'https://github.com/kaleidl/kaleidl-rs' },
+  { name: 'Python', repo: 'kaleidl-py', version: '0.1.28', href: 'https://github.com/kaleidl/kaleidl-py' },
+  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.28', href: 'https://github.com/kaleidl/kaleidl-ts' },
+  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.39', href: 'https://github.com/kaleidl/kaleidl-ruby' },
+  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.30', href: 'https://github.com/kaleidl/kaleidl' },
 ]
 ---
 
@@ -79,7 +79,7 @@ const runtimeRepos = [
       <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/RUNTIME-CONTRACT.md" class="text-facet-cyan hover:underline">runtime contract</a>{' '}
       and its worked corpus in the{' '}
       <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl-testsuite</a>{' '}
-      (snapshot v0.1.9). The corpus is eighteen vector tree sets with twenty
+      (snapshot v0.1.10). The corpus is eighteen vector tree sets with twenty
       expected maps, and the same profile, tree and dictionary must produce
       the same labels everywhere.
     </p>
@@ -305,7 +305,7 @@ npm audit signatures</pre>
           {runtimeRepos.map((r) => (
             <p><a href={r.href} class="text-facet-cyan hover:underline">{r.repo}</a> {r.version}</p>
           ))}
-          <p>kaleidl-testsuite v0.1.9</p>
+          <p>kaleidl-testsuite v0.1.10</p>
         </div>
       </div>
     </div>

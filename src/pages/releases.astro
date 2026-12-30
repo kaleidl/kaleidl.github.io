@@ -11,6 +11,12 @@ interface Release {
 const releases: Release[] = [
   {
     date: '2026-12-30',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.28 · kaleidl-ruby 0.1.39 · pure-Ruby 0.1.30',
+    title: 'Precono 0.1.2 everywhere, the unified CLI and the size-optimized wasm core',
+    body: 'Precono 0.1.2 (schema 0.3.0) now reaches all five runtimes: the profile fragment declares the `classification` of the `kaleidl.profile` channel (`internal`) and the `kaleidl.path` (`internal`) / `kaleidl.instance` (`public`) extensions, so every diagnostic and log event carries its data classification; an `unreachable_instance` lint finding carries a machine-applicable Precono `Fix` — a safe deletion anchored on an abstract `Location` symbol; and diagnostics project to SARIF 2.1.0 through the SDK’s `to_sarif` — `diagnostics_sarif` / `lint_sarif` in kaleidl-rs and kaleidl-py, the `kaleidl/sarif` subpath (`diagnosticsSarif` / `lintSarif`) in kaleidl-ts, `Precono.to_sarif` in both Ruby runtimes, and `lint --sarif` on the Ruby, Python and TypeScript CLIs and the core’s `lint` bin (kaleidl/kaleidl-rs#127, kaleidl/kaleidl-ts#107, kaleidl/kaleidl-ruby#143, kaleidl/kaleidl-py#103, kaleidl/kaleidl#118). The unified `kaleidl` command line lands in the Rust core, TypeScript and Python, joining Ruby — `label`, `verify`, `compile`, `to-lml`, `validate`, `lint`, `version` and `help`, with `manifest` and `relabel` in the Rust bin; the pure-Ruby reference gem ships no CLI (kaleidl/kaleidl-rs#130, kaleidl/kaleidl-ts#109, kaleidl/kaleidl-py#104). The TypeScript language server adds code actions from the Precono `fix`, formatting to canonical LML, references/rename of instance names and semantic tokens, and a new workflow packages `editors/vscode` as a `.vsix` artifact (never published to a marketplace) (kaleidl/kaleidl-ts#108). The wasm core is built size-optimized — `opt-level = "z"`, LTO, one codegen unit, `panic = "abort"`, strip, plus `wasm-opt -Oz` — from kaleidl-rs@8f0c630; measured on the 0.1.27 core the artifact goes from 5,049,383 bytes raw / 1,476,114 `gzip -9` to 2,642,383 / 1,003,432, and the published 0.1.28 asset measures 2,626,342 bytes raw / 994,830 `gzip -9`. Profile lint joins Python (`lint(profile)` / `Profile.lint()`) and pure Ruby (`Kaleidl.lint(profile)` / `Profile#lint`), so all five runtimes compute the same five findings; kaleidl-py ships `py.typed`. The fleet adds supply-chain gates: cargo-deny (kaleidl-rs), pip-audit (kaleidl-py), npm audit (kaleidl-ts), bundler-audit (kaleidl-ruby and pure Ruby), OpenSSF Scorecard across the five repositories and CycloneDX SBOM workflows in the four package repositories. The vectors stay at kaleidl-testsuite v0.1.10.',
+  },
+  {
+    date: '2026-12-30',
     versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.27',
     title: 'Precono in the core and every port — and the flatten example',
     body: 'Precono (Precono P4) reaches kaleidl-rs and kaleidl-py, joining kaleidl-ts and the Ruby runtimes: each exposes the `kaleidl` Precono profile fragment, `KALEIDL_*` diagnostics (`diagnostic_for(error)` / `error.diagnostic`, lint findings mapped to their codes) and declared-channel logging (`kaleidl.profile`, a `NullHandler` by default), following precono 0.1.2 (schema 0.3.0 — the Rust core builds its diagnostics and events through the SDK’s validated constructors so it compiles across the whole 0.1 range). kaleidl-rs 0.1.27 adds `examples/flatten.rs` (`cargo run --example flatten -- profile.lml` prints a module’s canonical flattened LML), and kaleidl-ts 0.1.27 adds VS Code language support for LML modules and the `%target` cross-reference placeholders. All three sync their vectors to kaleidl-testsuite v0.1.10; kaleidl-ruby stays at 0.1.38 and the pure-Ruby reference at 0.1.29 — both run unchanged on precono 0.1.4.',
@@ -162,10 +168,10 @@ const releases: Release[] = [
 ]
 
 const registries = [
-  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.38', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
-  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.27', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
-  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.27', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
-  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.27', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
+  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.39', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
+  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.28', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
+  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.28', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
+  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.28', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
 ]
 ---
 
@@ -177,8 +183,8 @@ const registries = [
     <h1 class="display-tight text-4xl sm:text-5xl">Releases</h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       The fleet moves in lockstep: one version number across the core crate
-      and the Python, TypeScript and Ruby runtimes (currently 0.1.27 for
-      the core and ports, 0.1.38 on the Ruby runtime gem — the bare-name
+      and the Python, TypeScript and Ruby runtimes (currently 0.1.28 for
+      the core and ports, 0.1.39 on the Ruby runtime gem — the bare-name
       gem record continues from the original pure-Ruby line). Every release
       publishes through the repository’s release workflow with OIDC trusted
       publishing.
@@ -212,7 +218,7 @@ const registries = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Pure-Ruby reference: kaleidl 0.1.29 · Vectors: kaleidl-testsuite v0.1.10.
+        Pure-Ruby reference: kaleidl 0.1.30 · Vectors: kaleidl-testsuite v0.1.10.
       </p>
     </div>
 
