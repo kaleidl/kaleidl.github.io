@@ -1,0 +1,220 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { txtPane } from '../../lib/highlight'
+
+/* The Asciidoctor adapter in kaleidl-ruby (lib/kaleidl/asciidoctor_numbering.rb):
+   the rows, titles and rendered fragments below are the adapter's output on
+   the snippet, computed by running it locally against the testsuite's
+   iso_iec_label_style profile — not transcribed by hand. */
+
+const adoc = `= Application note
+:sectnums!:
+
+[[scope]]
+== Scope
+
+[[general]]
+=== General
+
+[[fig_arch]]
+.Architecture
+image::arch.png[alt=Architecture]
+
+[[params]]
+.Parameters
+|===
+| Parameter | Value
+|===
+
+[[requirements]]
+== Requirements
+
+See <<scope>>, <<params>> and <<annex_a>>.
+
+NOTE: Applies throughout.
+
+[appendix]
+[[annex_a]]
+== Details
+
+[[fig_detail]]
+.Details figure
+image::detail.png[alt=Details figure]`
+
+const rows = [
+  { kind: 'section', id: 'scope', assignment: '1', reference: 'Clause 1' },
+  { kind: 'section', id: 'general', assignment: '1.1', reference: '1.1' },
+  { kind: 'image', id: 'fig_arch', assignment: 'Figure 1', reference: 'Figure 1' },
+  { kind: 'table', id: 'params', assignment: 'Table 1', reference: 'Table 1' },
+  { kind: 'section', id: 'requirements', assignment: '2', reference: 'Clause 2' },
+  { kind: 'admonition', id: '—', assignment: 'NOTE', reference: 'Clause 2, NOTE' },
+  { kind: 'section', id: 'annex_a', assignment: 'Annex A', reference: 'Annex A' },
+  { kind: 'image', id: 'fig_detail', assignment: 'Figure A.1', reference: 'Figure A.1' },
+]
+
+const titles = ['1 Scope', '1.1 General', '2 Requirements', 'Annex A Details']
+
+const htmlFragments = [
+  '<h2 id="scope">1 Scope</h2>',
+  '<h3 id="general">1.1 General</h3>',
+  '<h2 id="requirements">2 Requirements</h2>',
+  '<h2 id="annex_a">Appendix A: Annex A Details</h2>',
+  '<div class="title">Figure 1. Architecture</div>',
+  '<div class="title">Note</div>',
+  '<div class="title">Figure A.1. Details figure</div>',
+  '<a href="#scope">Clause 1</a>',
+  '<a href="#params">Table 1</a>',
+  '<a href="#annex_a">Annex A</a>',
+]
+---
+
+<Layout
+  title="Asciidoctor numbering — examples — Kaleidl"
+  description="The kaleidl-ruby Asciidoctor adapter numbering a small document from an MN 112 profile: the snippet, the exact computed labels and the rendered output."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">
+      <a href="/examples" class="hover:underline">Examples</a>
+      <span class="text-chalk-soft"> / </span>
+      Asciidoctor adapter
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Asciidoctor numbering</h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      <code class="font-mono text-xs text-facet-amber">kaleidl/asciidoctor_numbering</code>{' '}
+      is the Asciidoctor extension in{' '}
+      <a href="https://github.com/kaleidl/kaleidl-ruby/blob/main/lib/kaleidl/asciidoctor_numbering.rb" class="text-facet-cyan hover:underline">kaleidl-ruby</a>:
+      it maps an Asciidoctor document onto the MN 112 element vocabulary,
+      labels the tree with a profile through the engine, and writes the
+      labels back onto the document. Sections become clauses and subclauses,
+      appendix sections become annexes, a titled image block a figure, and
+      tables, examples, notes and lists their profile types. Every labelled
+      node gets <code class="font-mono text-xs text-facet-amber">kaleidl-assignment</code>{' '}
+      and <code class="font-mono text-xs text-facet-amber">kaleidl-reference</code>{' '}
+      attributes, section titles are prefixed with the assignment, block
+      captions are replaced, and <code class="font-mono text-xs text-facet-amber">&lt;&lt;id&gt;&gt;</code>{' '}
+      xrefs render with the target’s reference label.
+    </p>
+    <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+      The adapter requires Asciidoctor (a development dependency of
+      kaleidl-ruby, never a dependency of the gem). The profile used below
+      is the testsuite’s{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/v0.1.10/vectors/profiles/iso_iec_label_style.yaml" class="text-facet-cyan hover:underline">iso_iec_label_style.yaml</a>.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 pb-16 space-y-12">
+    <div id="source">
+      <h2 class="display text-2xl text-facet-cyan">The AsciiDoc document</h2>
+      <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+        A small document with a clause, a subclause, a figure, a table, a
+        note, an appendix with its own figure, and xrefs to the clause, the
+        table and the annex. <code class="font-mono text-xs text-facet-amber">:sectnums!:</code>{' '}
+        turns off Asciidoctor’s own section numbering.
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre set:html={txtPane(adoc)}></pre>
+      </div>
+    </div>
+
+    <div id="labels">
+      <h2 class="display text-2xl text-facet-cyan">The labels the adapter computes</h2>
+      <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+        The rows <code class="font-mono text-xs text-facet-amber">KaleidlAsciidoctor.rows(document)</code>{' '}
+        returns after the numbering treeprocessor runs — in document order,
+        with the assignment form written onto the node and the reference
+        form used for citations.
+      </p>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Kind</th>
+              <th class="px-4 py-2.5 text-left font-medium">Id</th>
+              <th class="px-4 py-2.5 text-left font-medium">Assignment</th>
+              <th class="px-4 py-2.5 text-left font-medium">Reference</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {rows.map((row) => (
+              <tr>
+                <td class="px-4 py-1.5 font-mono text-xs text-chalk-soft">{row.kind}</td>
+                <td class="px-4 py-1.5 font-mono text-xs text-chalk-soft">{row.id}</td>
+                <td class="px-4 py-1.5 font-mono text-xs text-facet-amber whitespace-nowrap">{row.assignment}</td>
+                <td class="px-4 py-1.5 font-mono text-xs text-chalk-soft whitespace-nowrap">{row.reference}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        An id of “—” is a node with no Asciidoctor id (the adapter assigns a
+        synthetic one internally); the note has no explicit id in the source.
+      </p>
+    </div>
+
+    <div id="titles">
+      <h2 class="display text-2xl text-facet-cyan">Section titles after numbering</h2>
+      <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+        The adapter rewrites each section’s title to
+        <code class="font-mono text-xs text-facet-amber">assignment + title</code>:
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre set:html={txtPane(titles.join('\n'))}></pre>
+      </div>
+    </div>
+
+    <div id="rendered">
+      <h2 class="display text-2xl text-facet-cyan">Rendered HTML fragments</h2>
+      <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+        From <code class="font-mono text-xs text-facet-amber">Asciidoctor.convert(source, extension_registry: KaleidlAsciidoctor.registry(profile))</code>:
+        the numbered headings, the replaced captions, and the xrefs carrying
+        the target’s reference label. Asciidoctor’s appendix converter still
+        adds its own “Appendix A:” prefix in front of the adapter’s title.
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre set:html={txtPane(htmlFragments.join('\n'))}></pre>
+      </div>
+    </div>
+
+    <div id="run">
+      <h2 class="display text-2xl text-facet-cyan">Run it</h2>
+      <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+        In Ruby code, with the profile path:
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre set:html={txtPane(`require "kaleidl/asciidoctor_numbering"
+
+registry = KaleidlAsciidoctor.registry("iso_iec_label_style.yaml")
+Asciidoctor.convert(source, extension_registry: registry)`)}></pre>
+      </div>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        Or from the command line, naming the profile with the{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-profile</code>{' '}
+        document attribute (a path relative to the document):
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre set:html={txtPane(`asciidoctor -r kaleidl/asciidoctor_numbering \\
+  -a kaleidl-profile=iso_iec_label_style.yaml document.adoc`)}></pre>
+      </div>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        The table and outputs on this page were computed by running the
+        adapter in a kaleidl-ruby checkout on the 2026-12-30 source tree,
+        with the vendored testsuite v0.1.10 profile — the labels above are
+        the engine’s output, not hand-written. See the{' '}
+        <a href="https://github.com/kaleidl/kaleidl-ruby#asciidoctor-numbering" class="text-facet-cyan hover:underline">kaleidl-ruby README</a>{' '}
+        for the full adapter reference, including what the profile expresses
+        that Asciidoctor’s own numbering cannot.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <a href="/examples" class="rounded-md border border-rule px-4 py-2 text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+        All examples →
+      </a>
+      <a href="/labels/lml" class="rounded-md border border-rule px-4 py-2 text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+        LML quick reference
+      </a>
+    </div>
+  </section>
+</Layout>
