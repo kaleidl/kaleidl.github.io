@@ -10,6 +10,12 @@ interface Release {
 
 const releases: Release[] = [
   {
+    date: '2026-12-30',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.27',
+    title: 'Precono in the core and every port — and the flatten example',
+    body: 'Precono (Precono P4) reaches kaleidl-rs and kaleidl-py, joining kaleidl-ts and the Ruby runtimes: each exposes the `kaleidl` Precono profile fragment, `KALEIDL_*` diagnostics (`diagnostic_for(error)` / `error.diagnostic`, lint findings mapped to their codes) and declared-channel logging (`kaleidl.profile`, a `NullHandler` by default), following precono 0.1.2 (schema 0.3.0 — the Rust core builds its diagnostics and events through the SDK’s validated constructors so it compiles across the whole 0.1 range). kaleidl-rs 0.1.27 adds `examples/flatten.rs` (`cargo run --example flatten -- profile.lml` prints a module’s canonical flattened LML), and kaleidl-ts 0.1.27 adds VS Code language support for LML modules and the `%target` cross-reference placeholders. All three sync their vectors to kaleidl-testsuite v0.1.10; kaleidl-ruby stays at 0.1.38 and the pure-Ruby reference at 0.1.29 — both run unchanged on precono 0.1.4.',
+  },
+  {
     date: '2026-12-29',
     versions: 'kaleidl-ruby 0.1.38 · testsuite v0.1.10',
     title: 'magnus 0.9.5 — the Windows Ruby 4.1 fix upstream — and testsuite v0.1.10',
@@ -157,9 +163,9 @@ const releases: Release[] = [
 
 const registries = [
   { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.38', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
-  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
-  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
-  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.26', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
+  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.27', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
+  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.27', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
+  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.27', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
 ]
 ---
 
@@ -171,7 +177,7 @@ const registries = [
     <h1 class="display-tight text-4xl sm:text-5xl">Releases</h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       The fleet moves in lockstep: one version number across the core crate
-      and the Python, TypeScript and Ruby runtimes (currently 0.1.26 for
+      and the Python, TypeScript and Ruby runtimes (currently 0.1.27 for
       the core and ports, 0.1.38 on the Ruby runtime gem — the bare-name
       gem record continues from the original pure-Ruby line). Every release
       publishes through the repository’s release workflow with OIDC trusted
