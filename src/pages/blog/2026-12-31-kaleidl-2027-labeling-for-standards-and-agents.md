@@ -1,9 +1,9 @@
 ---
 layout: ../../layouts/BlogPostLayout.astro
-title: "Kaleidl in 2027: one profile, every label — for standards bodies, publishers, and AI agents"
+title: "Kaleidl in 2027: one profile, every label — the 2026 review and the programme for the year"
 date: 2026-12-31
 image: /og/blog/2026-12-31-kaleidl-2027-labeling-for-standards-and-agents.png
-description: "Document labeling is becoming machine-readable at both ends: standards are moving to standards-as-data, and documentation is read by agents through MCP, llms.txt and Agent Skills. Here is how Kaleidl fits the 2027 landscape — the JSON-LD manifest export, the hosted MCP endpoint, the Agent Skill, the new site IA and agent-readable surfaces, and the Directives Part 2 clause-prefixed variant."
+description: "The Kaleidl team thanks the community and wishes a happy New Year. The year 2026 took LADL (MN 112) from a published specification to an engine that ships natively in Rust, Python, TypeScript and Ruby, with a shared conformance corpus, Fluent label catalogs through rhoella and CLDR plurals, a JSON-LD label manifest, a twelve-tool MCP server and an agent-readable site. The first day of 2027 added Wave 7: the MCP 2026-07-28 revision and structured output, the JSON-LD conformance-kit runner mode and the canonical schema $ids. The 2027 programme covers the hosted API at api.kaleidl.org, the MCP Registry entry, the OpenSSF badge and Zenodo DOI, and the ISO/IEC Directives Part 2 edition expected in 2027."
 keywords:
   - kaleidl
   - 2027
@@ -20,142 +20,108 @@ authors:
   - Kaleidl Team
 ---
 
-Two shifts are converging on the same artifact: the label — the "Clause 1", "Annex A", "Figure 1-1", "(A.1)" that a document hangs its cross-references on.
+As 2026 closes and 2027 begins, the Kaleidl team thanks everyone who used the engines, tried the playground, read the specification, tested a release and reported a problem during the year, and wishes the community a happy New Year. The year 2026 took LADL, the Label Auto-assignment Definition Language published as MN 112, from a published specification to an engine that ships natively in Rust, Python, TypeScript and Ruby, with a shared conformance corpus, a sealed LML grammar, label catalogs in every language, a JSON-LD manifest export and an agent-readable site. The first day of 2027 added Wave 7: the MCP 2026-07-28 revision and structured output, the JSON-LD label manifest as a conformance-kit runner mode, the canonical schema `$id`s and the trust surfaces. This post reviews what shipped in 2026, states the programme for 2027, and records the boundaries that remain.
 
-On one side, standards are moving toward **standards-as-data**: the ISO/IEC Directives single aligned edition (2026), online standards development (OSD) as the authoring platform, the SMART Information Model 2.0 (May 2026) and the SMART Content API. In that world a label cannot be only a rendered string in a PDF — it has to be structured, addressable data that a pipeline can export, link and re-check.
+## The year 2026 has made the labeling scheme a profile
 
-On the other, documentation is increasingly **written for agents as much as for people**: Model Context Protocol (MCP) servers that expose tools, `llms.txt` indexes and Markdown twins instead of HTML chrome, and Agent Skills that teach a coding assistant a workflow. An agent that cites a clause needs the same thing a standards pipeline needs — a deterministic label with a stable address, computed the same way every time.
+Kaleidl was introduced on 2026-12-09, when the [MN 112 specification](/labels/spec) and the engines were first published. The premise is one sentence: a labeling convention is data. A profile declares its labellers, templates and contexts — what gets a label, from which sequence, in which words, and what resets when — and every runtime computes the assignment form, the reference form, the anchor and the manifest record from that declaration. The same profile gives the same labels in Rust, Python, TypeScript, native Ruby, the pure-Ruby reference and the WebAssembly build.
 
-Kaleidl is built for both. One declarative MN 112 (LADL) profile, authored once in LML or YAML, computes every label, cross-reference form, anchor and manifest record identically in Rust, Python, TypeScript and Ruby — and the published [MN 112 specification](/labels/spec) is the contract every runtime is measured against. This post is the 2027 picture: what Kaleidl is, what shipped this cycle, and how to adopt it.
+Three catalogs ship with the engines. Thirty-four built-in sequences cover the numeric, alphabetic and national-tradition character sequences; seven convention profiles (IETF RFC, IEEE-SA, legal, patents, academic, book and Markdown documentation) and thirty-six Metanorma flavor profiles are catalogued as `kaleidl-conventions/1` and `kaleidl-flavors/1` and are live-labeled on the [conventions](/examples/conventions) and [flavors](/flavors) pages. Label words are not baked into a profile: a template writes `{clause} %n`, and the host supplies the catalog for its language. From 0.1.18 every runtime delegates that layer to [rhoella](https://github.com/rhoella/rhoella), the Fluent engine, and CLDR cardinal plural categories select the form per locale — the Russian catalog reads 1 пункт, 2 пункта, 5 пунктов, 21 пункт.
 
-Kaleidl is an independent open source project. It is not affiliated with, endorsed by, or approved by ISO or IEC; MN 112 is a published specification in the Metanorma documentation series, not an ISO or IEC standard. ISO, IEC, OSD and SMART are named only to describe the landscape the project is designed for.
+A broken profile refuses instead of guessing. An unknown catalog message, a cyclic chain, a chain nested past the bound or a malformed Fluent pattern raises a `ResolutionError`; the loaders enforce MN 112's validation rejection list for wrong schema keys, duplicate instance names, unresolved references and YAML aliases. Profiles can be stored in either realization — LML or YAML — and since 0.1.23 they round-trip: `Profile#to_lml` in Ruby and `profileToLml` in TypeScript write canonical LML that parses back to the same labels.
 
-## The USP: one profile, every label
+## The 0.1 release train has shipped one engine on every platform
 
-A labeling scheme lives in exactly one place. Contexts say where a scheme applies, labellers say what gets a label and from which sequence, templates say what the label looks like, and conditions select between templates from the final sibling counts. The engine plans and counts first, then renders the assignment form and the reference form — "Clause 1" on first-level references, bare "1.1" below — and the same profile carries 34 built-in sequences, CLDR-pluralised label words through Fluent catalogs, and user-declared sequences and expansion rules.
+The 0.1 release train ran from 2026-12-10 to 2026-12-31 and closed at `kaleidl-rs`, `kaleidl-py` and `kaleidl-ts` 0.1.31, `kaleidl-ruby` 0.1.42, the pure-Ruby reference 0.1.33 and kaleidl-testsuite v0.1.14. Wave 7, released on 2027-01-01, moves the fleet to `kaleidl-rs`, `kaleidl-py` and `kaleidl-ts` 0.1.32, `kaleidl-ruby` 0.1.43, the pure-Ruby reference 0.1.34 and kaleidl-testsuite v0.1.15; the [releases page](/releases) carries the timeline and the [0.1.11–0.1.27 digest](/blog/2026-12-28-kaleidl-0-1-11-to-0-1-27-digest) records the middle of the train.
 
-What makes it usable as infrastructure:
+The same engine installs from each package registry, with no Rust toolchain needed for the prebuilt packages:
 
-- **Explainable.** Every label carries a manifest record — hierarchical path, sequence value, position, labeller id and anchor — so a citation can be audited and an export can address the element by a stable fragment.
-- **Conformance-verified.** Every runtime is checked against the same corpus: 66 vector tree sets and 71 expected artifacts at kaleidl-testsuite v0.1.13, across six built-in runtimes (the Rust core, Python, TypeScript, native Ruby, the pure-Ruby reference and the WebAssembly build), with no skips — plus a seeded differential fuzzer that diffs every runtime row pairwise.
-- **Catalogue-backed.** Seven convention profiles (`kaleidl-conventions/1`: IETF RFC, IEEE-SA, legal, patents, academic, book and Markdown documentation) and 36 Metanorma flavor profiles (`kaleidl-flavors/1`) ship with the runtimes and are live-labeled on the site's [conventions](/examples/conventions) and [flavors](/flavors) pages.
-- **Embedded everywhere.** Native packages on npm, PyPI, crates.io and RubyGems, a WebAssembly build, a stable C ABI, a unified CLI, an LSP, a twelve-tool MCP server and a self-hostable Worker API.
-
-See [Why Kaleidl](/why) for the full comparison with hand-maintained counters, and the [solutions pages](/solutions) for what this means per audience: [standards bodies](/solutions/standards-bodies), [enterprise documentation](/solutions/enterprise-documentation), [publishing and tooling](/solutions/publishing-tooling), and [AI and agents](/solutions/ai-agents).
-
-## What shipped
-
-### JSON-LD label manifest: the label as addressable data
-
-The label manifest already recorded, for every labeled element, its assignment, reference, hierarchical path, sequence value, position, labeller id and anchor. The new export projects that same record into a JSON-LD envelope, schema **`kaleidl-label-manifest-jsonld/1`**, so standards pipelines and agents get a machine-readable addressing layer:
-
-```json
-{
-  "@context": {
-    "@vocab": "https://www.kaleidl.org/ns#",
-    "labels": { "@container": "@list" }
-  },
-  "@type": "LabelManifest",
-  "schema": "kaleidl-label-manifest-jsonld/1",
-  "labels": [
-    {
-      "@type": "ElementLabel",
-      "element": "scope",
-      "assignment": "1",
-      "reference": "Clause 1",
-      "hierarchical": "1",
-      "sequence_value": "1",
-      "position": 1,
-      "labeller_id": "clause_labeller",
-      "anchor": null
-    }
-  ]
-}
-```
-
-Each entry is a typed node in the kaleidl vocabulary, and `anchor` doubles as a stable fragment identifier — W3C Web Annotation / SMART Information Model 2.0 style targeting. The projection is **derived only**: it adds no labeling semantics and re-shapes the existing manifest deterministically. It is not yet a conformance-kit runner mode; instead it is pinned per runtime against the committed fixtures (`golden-tree-manifest-jsonld.json` and `anchors-tree-manifest-jsonld.json`) and the schema (`schemas/label-manifest-jsonld.schema.json`), both generated from the manifest maps by `tools/build_jsonld_manifest.py --check` in kaleidl-testsuite ([kaleidl/kaleidl-testsuite#152](https://github.com/kaleidl/kaleidl-testsuite/pull/152)).
-
-It is merged on the main branch of all five runtimes, ahead of the next fleet release:
-
-- Rust core: `result.manifest_jsonld()` / `manifest_jsonld_json()`, the wasm `manifest_jsonld` export, and `kaleidl label --format jsonld` ([kaleidl/kaleidl-rs#162](https://github.com/kaleidl/kaleidl-rs/pull/162))
-- TypeScript: `result.manifestJsonLd()` / `manifestJsonLdJson()`, `WasmCore#manifestJsonLd`, and `--format jsonld` ([kaleidl/kaleidl-ts#158](https://github.com/kaleidl/kaleidl-ts/pull/158))
-- Python: `manifest_jsonld()` / `manifest_jsonld_json()` and `--format jsonld` ([kaleidl/kaleidl-py#131](https://github.com/kaleidl/kaleidl-py/pull/131))
-- Native Ruby runtime: `Result#manifest_jsonld` / `#manifest_jsonld_json`, `Engine#manifest_jsonld`, `Kaleidl::ManifestJsonld` and `--format jsonld` ([kaleidl/kaleidl-ruby#170](https://github.com/kaleidl/kaleidl-ruby/pull/170))
-- Pure-Ruby reference: `Kaleidl::ManifestJsonld` and `--format jsonld` ([kaleidl/kaleidl#135](https://github.com/kaleidl/kaleidl/pull/135))
-
-The schema, fixtures and documentation live in kaleidl-testsuite (`docs/jsonld.md`).
-
-### The hosted MCP endpoint
-
-`kaleidl mcp` has shipped a stdio Model Context Protocol server in the npm package: newline-delimited JSON-RPC 2.0, no SDK, no network, twelve read-only tools (`validate_profile`, `lint_profile`, `label_document`, `format_lml`, `list_sequences`, `explain_label`, `lint_document`, `label_report`, `list_conventions`, `get_convention`, `list_flavors`, `get_flavor`).
-
-The Worker in kaleidl-ts now serves the same twelve tools over MCP Streamable HTTP at **`POST /mcp`** ([kaleidl/kaleidl-ts#157](https://github.com/kaleidl/kaleidl-ts/pull/157)): stateless JSON-RPC 2.0 on one endpoint, sharing the `kaleidl mcp` tool registry, negotiating the MCP protocol revisions 2025-11-25, 2025-06-18 and 2025-03-26, with no `Mcp-Session-Id` and no SSE stream. `GET` and `DELETE /mcp` answer 405 with `Allow: POST`.
-
-To be precise about availability: the Worker source is self-hostable — `cd worker && npx wrangler dev` serves it at `http://localhost:8787/mcp`, and `npx wrangler deploy` puts it on your own account. The `api.kaleidl.org` hostname is **not deployed yet**. The same goes for the REST routes (`/label`, `/lint`, `/lint-document`, `/label-report`, `/compile`, `/validate`, `/sarif`, `/conventions`, `/flavors`), all described by the OpenAPI 3.1 document at `worker/openapi.json`.
-
-### Agent distribution: Agent Skill, AGENTS.md, MCP Registry manifest
-
-[kaleidl/kaleidl-ts#156](https://github.com/kaleidl/kaleidl-ts/pull/156) added the files an agent or coding assistant needs to discover and use Kaleidl:
-
-- **Agent Skill** — [`skills/kaleidl-labeling/SKILL.md`](https://github.com/kaleidl/kaleidl-ts/blob/main/skills/kaleidl-labeling/SKILL.md) in the open SKILL.md format: when to use Kaleidl, installing and running the CLI, the twelve MCP tools, TypeScript library usage, pitfalls and a verification step. It is included in the npm package's published `files` (it lands with the next npm release) and can be installed straight from the repository with `npx skills add kaleidl/kaleidl-ts`.
-- **AGENTS.md** — the repository guide for coding agents working on Kaleidl itself: layout, build and test commands, and conventions.
-- **MCP Registry manifest** — [`server.json`](https://github.com/kaleidl/kaleidl-ts/blob/main/server.json) for the npm stdio server: name `io.github.kaleidl/kaleidl`, npm package `kaleidl`, `npx -y kaleidl mcp`. The manifest is published to the MCP Registry once the matching npm version is live.
-- **docs/agents.md** — the index of every agent surface with install and reach instructions.
-
-### The site: new IA and agent-readable surfaces
-
-The site itself was rebuilt around reader goals ([kaleidl/kaleidl.github.io#172](https://github.com/kaleidl/kaleidl.github.io/issues/172)): a seven-item top navigation, a grouped footer, and new pages for [Why](/why), [Solutions](/solutions), [Docs](/docs) and [Agents](/agents), with breadcrumb, Organization, SoftwareApplication and FAQPage structured data and a search index covering every page.
-
-This update ([kaleidl/kaleidl.github.io#173](https://github.com/kaleidl/kaleidl.github.io/issues/173)) makes the site readable by agents without scraping HTML chrome:
-
-- [`/llms.txt`](/llms.txt) — the llmstxt.org index: summary, key facts and every page grouped by task.
-- [`/llms-full.txt`](/llms-full.txt) — every documentation page's Markdown twin in one document, each preceded by its source URL.
-- **Markdown twins** — every documented page served as Markdown at the same path with a `.md` suffix (for example [`/why.md`](/why.md), [`/agents.md`](/agents.md), [`/labels/spec.md`](/labels/spec.md)), generated deterministically from the built HTML so they never drift, with a `<link rel="alternate" type="text/markdown">` head link on each mapped page.
-- [`/openapi.json`](/openapi.json) — the OpenAPI 3.1 description of the Worker API, vendored from kaleidl-ts `worker/openapi.json` (now including `POST /mcp`).
-- [`/catalog/conventions.json`](/catalog/conventions.json) and [`/catalog/flavors.json`](/catalog/flavors.json) — the 7 convention profiles and 36 Metanorma flavor profiles as JSON.
-- `robots.txt` now carries explicit `Allow: /` groups for the major AI crawlers alongside the sitemap.
-
-The [Agents](/agents#machine-readable) page lists all of them.
-
-### The Directives Part 2 clause-prefixed variant
-
-The 2021 edition of the ISO/IEC Directives, Part 2 permits an alternative clause-prefixed numbering system for figures, tables and formulae (27.3, 28.3.1, 29.3): a clause-number prefix, a hyphen separator and the sequence within the clause — Figure 1-1, Table 1-1, Formula (1-1). kaleidl-testsuite main now carries the variant profile and its vectors ([kaleidl/kaleidl-testsuite#154](https://github.com/kaleidl/kaleidl-testsuite/pull/154)): `iso_iec_clause_prefixed_label_style` (LML and YAML) and the `clause-prefixed-tree` document with its expected labels, alongside the updated validation matrix in `docs/directives-part2-validation.md`.
-
-The same document records the edition status: Amendment 1 to Part 2:2021 (2026), "Management system standards", replaces Clause 35 and does not change the numbering rules; Part 1:2026 is in force from 2026-10-05; and a new Part 2 edition is expected in 2027. On testsuite main the corpus is now 67 vector tree sets and 74 expected artifacts (the clause-prefixed labels plus the two JSON-LD fixtures) ahead of the next testsuite tag; the site's [conformance page](/conformance) is built against the tagged v0.1.13 snapshot (66 and 71).
-
-## How to adopt
-
-Start with the [quickstart](/start) or the [guide](/guide), or try the [playground](/playground) in the browser.
-
-Install the runtime that fits your stack — the fleet moves in lockstep (currently `kaleidl-rs`, `kaleidl-py` and `kaleidl-ts` at 0.1.30, `kaleidl-ruby` at 0.1.41, the pure-Ruby reference at 0.1.32, and kaleidl-testsuite at v0.1.13):
-
-```
-gem install kaleidl        # Ruby — native magnus runtime, prebuilt gems
-pip install kaleidl        # Python — PyO3 wheels, pure-Python fallback
-cargo add kaleidl          # Rust  — the core engine crate
+```sh
+gem install kaleidl        # Ruby — native magnus runtime, prebuilt platform gems
+pip install kaleidl        # Python — PyO3 abi3 wheels, pure-Python fallback
+cargo add kaleidl          # Rust — the core engine crate
 npm install kaleidl        # TypeScript — browser and Node
 ```
 
-Pick a profile from the catalogues with `kaleidl profile list` (or `--flavors` for the 36 Metanorma flavors) and start one with `kaleidl init <convention>` or `kaleidl init --flavor <id>`. If you answer to a standards body, read the [standards bodies solution page](/solutions/standards-bodies) for the Directives Part 2 validation matrix; if you build authoring or publishing tools, see [publishing and tooling](/solutions/publishing-tooling).
+The Ruby gem ships prebuilt platform gems over the Rust core for Linux (glibc and musl), macOS and Windows, and its Ruby 4.1 binaries are built against Ruby 4.1.0 final on every platform. The Python package ships fourteen wheels plus the sdist — `manylinux2014` on x86_64, i686, aarch64, armv7l, ppc64le and s390x; `musllinux_1_2` on x86_64, i686, aarch64 and armv7l; macOS `universal2`; Windows `win32`, `win_amd64` and `win_arm64` — with the manylinux floor at glibc 2.17. The TypeScript package builds ESM and CommonJS and carries the WebAssembly core inside the bare `kaleidl` package as the `kaleidl/wasm` export; the site's vendored wasm asset is 2,848,031 bytes raw and 1,081,950 bytes `gzip -9`. The Rust core also exposes a stable C ABI with Java, Go and .NET bindings and a `wasm32-wasip1` CLI build.
 
-For agents and agent builders:
+Feature by feature, the train added the sealed LML grammar artifact (grammar `Ladl` 1.0.0, edition 2, checksum `sha256:96883b51d784aafc914a7cc1cfe0e5635382946a8ad27c972eb4370e5cb1d479`, served at [/grammars/ladl.parg](/grammars/ladl.parg)); `Labeller.parent_separator` for hyphenated asset numbers (`1-1`, `1-1-1`) while clauses stay dotted; LML modules with `import` and `override`; `%target` cross-reference placeholders; labeller anchors made document-unique with `base-2`, `base-3` suffixes; the profile-free document lint with the `KALEIDL_*` diagnostic codes; the error-tolerant `label_report`; the Precono diagnostic and SARIF layer; the unified `kaleidl` command line; the LSP server, the VS Code extension source and the tree-sitter LML grammar; the `kaleidl/remark` Markdown numbering plugin, the composite GitHub Action and the `kaleidl-verify` pre-commit hook; and Ractor-safe Ruby runtimes with a typed `Kaleidl::Profile` / `Instance` / `Label` API.
+
+## The conformance corpus has kept every runtime to the same contract
+
+The claim behind Kaleidl is that the same profile gives the same labels everywhere, so the project measures it. At kaleidl-testsuite v0.1.15 the shared corpus is **68 vector tree sets and 75 expected artifacts** — 67 label maps (the 21 golden maps, the seven convention maps, the 36 Metanorma flavor maps, collection, modules and anchors), two label manifests, the two JSON-LD label manifests, the anchors map, the document-lint findings and the two label reports. All six built-in runtime rows (the Rust core, Python native and pure-Python, TypeScript, native Ruby, the pure-Ruby reference) check every expected artifact with no skips, and a WebAssembly row joins the seeded differential fuzzer.
+
+Four mechanisms hold that in place, and the [conformance page](/conformance) documents each. Realization equivalence proves every LML/YAML profile pair derives identical instance data. The expected maps regenerate byte-identically from the Rust core's `gen_vectors` bin in the testsuite contract workflow. A seeded differential fuzzer writes a schema-valid random profile and tree per seed and diffs every runtime row pairwise, including the full manifest record, the error-tolerant report and the LML module mode. The conformance kit's `--manifest-jsonld` runner mode checks the two JSON-LD label manifests on all six built-in runtimes by exact JSON equality, key order included, and reports the results in the result JSON's additive `jsonld` section (kaleidl/kaleidl-testsuite#163). And a real-standards corpus checks the IEC 17301-1 rice sample (English and French, 62 published headings) and three ISO samples (15, 17 and 17 headings), with `kaleidl verify` run over each in CI.
+
+The schemas are public artifacts. The nine JSON Schemas (draft 2020-12) validate every profile, document and expected map and are served at their canonical `$id` URLs (`https://www.kaleidl.org/schemas/<file>`) with the catalogue at [/schemas](/schemas) and [/schemas/index.json](/schemas/index.json). An external conformance kit — `tools/conformance.py` and `tools/badge.py` in kaleidl-testsuite — checks any independent runtime against the same vectors and writes the deterministic `kaleidl-conformant.svg` badge.
+
+## The end of 2026 added the JSON-LD manifest, the agent surface and the clause-prefixed variant
+
+Wave 6, released on 2026-12-31, closed the year, and Wave 7 on 2027-01-01 completed the conformance and MCP surfaces.
+
+The **JSON-LD label manifest** projects the existing manifest record into a typed JSON-LD envelope, schema `kaleidl-label-manifest-jsonld/1`: a fixed `@context` over the kaleidl vocabulary, `@type: LabelManifest`, one `ElementLabel` per manifest record in document order, and an `anchor` that doubles as a stable fragment identifier. The projection is derived only — it adds no labeling semantics — and every runtime exports it in 0.1.31 (`Result::manifest_jsonld()` in Rust, `manifestJsonLd()` in TypeScript, `manifest_jsonld()` in Python, `Kaleidl::ManifestJsonld` in native Ruby, `Result#manifest_jsonld` in the pure-Ruby reference, and `--format jsonld` on the command lines). The fixtures are generated from the manifest maps by `tools/build_jsonld_manifest.py --check` in kaleidl-testsuite and validated against `schemas/label-manifest-jsonld.schema.json`. In kaleidl-testsuite v0.1.15 the projection became a conformance-kit runner mode: `--manifest-jsonld` checks the two committed fixtures (`golden-tree-manifest-jsonld.json` and `anchors-tree-manifest-jsonld.json`) by exact JSON equality, key order included, on all six built-in runtimes, and the result JSON gains an additive `jsonld` section.
+
+The **agent surface** is a twelve-tool Model Context Protocol server that ships in the npm package (`npx -y kaleidl mcp`), over stdio and, in the Worker source, as stateless MCP Streamable HTTP at `POST /mcp`. Wave 6 shipped the MCP Registry manifest `server.json` for `io.github.kaleidl/kaleidl`, the open-format Agent Skill at `skills/kaleidl-labeling/SKILL.md` in the npm package's published `files`, `AGENTS.md`, and `docs/agents.md` as the index of every surface. Wave 7 moves the server to the stateless **2026-07-28** revision alongside the legacy initialize-based revisions (2025-11-25, 2025-06-18, 2025-03-26): modern requests carry their protocol version and client information in `_meta`, the server implements `server/discover`, every modern result carries `resultType: "complete"` and list results carry `ttlMs`/`cacheScope`, an unsupported version answers `UnsupportedProtocolVersionError` (-32022), and Streamable HTTP validates the `Mcp-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers. Every tool now declares a `title`, a JSON Schema 2020-12 `outputSchema` and read-only annotations, and `tools/call` returns `structuredContent`; the server adds `resources/list`, `resources/templates/list` and `resources/read` for `kaleidl://sequences`, `kaleidl://conventions[/{id}]` and `kaleidl://flavors[/{id}]`, and `prompts/list` / `prompts/get` with the `label-document`, `validate-profile` and `choose-profile` prompts. Agent distribution conformance adds `metadata.author` and `metadata.version` to `SKILL.md`, ships `server.json` in the npm tarball, and validates the skill with the Agent Skills reference validator and `server.json` against the pinned MCP Registry schema in CI; every repository in the fleet now carries `AGENTS.md`.
+
+The **clause-prefixed variant** of the ISO/IEC Directives, Part 2:2021 numbering system is the profile `iso_iec_clause_prefixed_label_style` with its `clause-prefixed-tree` vector: a clause-number prefix, a hyphen separator and the sequence within the clause — Figure 1-1, Table 1-1, Formula (1-1), restart per clause, annexes unchanged. The validation matrix in `docs/directives-part2-validation.md` records the edition status: Amendment 1 to Part 2:2021 replaces Clause 35 without changing the numbering rules, Part 1:2026 is in force from 2026-10-05, and a new Part 2 edition is expected in 2027.
+
+## The site is now readable by people and by agents
+
+The site was rebuilt around reader goals in December: a seven-item top navigation, a grouped footer, and pages for [Why](/why), [Solutions](/solutions), [Docs](/docs) and [Agents](/agents), with breadcrumb, `Organization`, `SoftwareApplication` and `FAQPage` structured data and a search index covering every page. The guide is translated into French, Japanese and Chinese at [/fr/guide](/fr/guide), [/ja/guide](/ja/guide) and [/zh/guide](/zh/guide).
+
+Agent-readable surfaces were added alongside. [`/llms.txt`](/llms.txt) is the llmstxt.org index; [`/llms-full.txt`](/llms-full.txt) is every documentation page's Markdown twin in one document; every documented page is served as Markdown at the same path with a `.md` suffix (for example [`/why.md`](/why.md) and [`/labels/spec.md`](/labels/spec.md)), generated deterministically from the built HTML; `/openapi.json` is the OpenAPI 3.1 description of the Worker API; and [/catalog/conventions.json](/catalog/conventions.json) and [/catalog/flavors.json](/catalog/flavors.json) serve the profile catalogues as JSON. The playground runs the vendored engine in the browser with 24 presets in both YAML and LML, starter templates, share links and Convert to LML.
+
+The trust surfaces are live: the canonical JSON Schemas at their `$id` URLs with [/schemas](/schemas), the JSON-LD vocabulary at [/ns](/ns), and `/.well-known/security.txt`.
+
+## The programme for 2027
+
+The programme is the work the project's own records name as open. Each item below is tracked in the repository's issue tracker; a feature ships when its acceptance criteria pass in continuous integration and its documentation lands in the same change.
+
+### Hosted API and MCP endpoint at api.kaleidl.org (kaleidl/kaleidl-ts#164)
+
+The Worker source in `worker/` already serves the full route set — `/label`, `/lint`, `/lint-document`, `/label-report`, `/compile`, `/validate`, `/sarif`, `/conventions`, `/conventions/{id}`, `/flavors`, `/flavors/{id}`, `/mcp`, `/openapi.json` and `/health` — described by the vendored OpenAPI 3.1 document. The issue is owner-gated and covers the DNS record and the `wrangler deploy` to `api.kaleidl.org`. Acceptance: the deployed hostname answers each route as `/openapi.json` describes, and `POST /mcp` exposes the twelve read-only tools, structured output, resources and prompts over the 2026-07-28 and legacy revisions.
+
+### MCP Registry entry and agent-skill discovery (kaleidl/kaleidl-ts#159)
+
+`server.json` is in the repository and in the npm tarball, and CI validates it against the pinned MCP Registry schema; the registry entry is published once the matching npm version is live. The issue also covers the repository metadata that points an agent at the package. Acceptance: the MCP Registry entry for `io.github.kaleidl/kaleidl` resolves to the published npm package, and the Agent Skill installs from `npx skills add kaleidl/kaleidl-ts`.
+
+### OpenSSF Best Practices badge and Zenodo DOI (kaleidl/kaleidl-rs#166)
+
+Both are owner-gated registrations. Acceptance: the OpenSSF Best Practices badge is registered and shown on the repository, and a Zenodo DOI is minted so the specification and the testsuite can be cited.
+
+### ISO/IEC Directives, Part 2: the edition expected in 2027
+
+A new Part 2 edition is expected in 2027. The work is to track the published edition and update `docs/directives-part2-validation.md` and the clause-prefixed profile and vectors only if its numbering rules change. Acceptance: the validation matrix records the new edition, and any numbering change arrives with a vector that every runtime reproduces.
+
+## Boundaries: what remains outside the current work
+
+The project states the limits beside the claims.
+
+- **`api.kaleidl.org` is not deployed yet.** The Worker is self-hostable: `cd worker && npx wrangler dev` serves it at `http://localhost:8787/mcp`, and `npx wrangler deploy` puts it on your own account. The REST routes and `POST /mcp` answer on your host, not on the project hostname, until kaleidl/kaleidl-ts#164 lands.
+- **The JSON-LD manifest is a derived view.** It re-shapes the manifest record and adds no labeling semantics; its fixtures are generated from the manifest maps and checked by exact JSON equality, so a change to the projection is a testsuite change. The `--manifest-jsonld` runner mode is part of testsuite v0.1.15.
+- **The MCP Registry entry is not published.** `server.json` lives in the repository and in the npm tarball, and the registry publication waits on the matching npm version; `npx -y kaleidl mcp` over stdio is the working path today.
+- **The VS Code extension is a build artifact.** The workflow packages `editors/vscode` as a `.vsix` artifact and does not publish it to a marketplace.
+- **The conformance page reports a tagged snapshot, not the main branch.** The site is built against testsuite v0.1.15; the testsuite's own contract and fuzz workflows publish the live status the page reads at build time.
+- **Kaleidl is an independent open source project.** It is not affiliated with, endorsed by, or approved by ISO or IEC. MN 112 is a published specification in the Metanorma documentation series, not an ISO or IEC standard; ISO, IEC, OSD and SMART are named only to describe the landscape the project is designed for.
+
+## The Kaleidl team thanks the community and wishes a happy New Year
+
+Kaleidl is a young project, and a month of it belongs to many hands: everyone who read the specification, ran the playground, opened an issue, tested a release against their own documents and sent a pull request across the engines, the regression corpus and this site. The team wishes the community a happy New Year and a productive 2027. The work will continue with the same rule that has guided the first month: one profile, every label, computed identically by every runtime and checked against the same corpus.
+
+## Where to start
 
 ```sh
-npx -y kaleidl mcp                              # the stdio MCP server, twelve tools
-claude mcp add kaleidl -- npx -y kaleidl mcp    # register it with Claude Code
-npx skills add kaleidl/kaleidl-ts               # the Agent Skill
+gem install kaleidl        # Ruby
+pip install kaleidl        # Python
+cargo add kaleidl          # Rust
+npm install kaleidl        # TypeScript
 ```
 
-A remote client can point at the Worker's `/mcp` route once you self-host it (`npx wrangler dev` in `kaleidl-ts/worker`); an agent reading the site should fetch [`/llms.txt`](/llms.txt) and the Markdown twins first.
-
-For standards-as-data pipelines, `kaleidl label --format jsonld PROFILE DOCUMENT` emits the JSON-LD manifest with one `ElementLabel` per labeled element, in document order, its `anchor` ready to serve as a fragment identifier. The schema and fixtures are in kaleidl-testsuite, and every runtime's export is pinned to them.
-
-And if you are implementing a labeling engine yourself, the conformance kit — `tools/conformance.py` and `tools/badge.py` in kaleidl-testsuite — checks any runtime row against the same corpus and writes the deterministic `kaleidl-conformant.svg` badge. See [Conformance](/conformance) and [Integrations](/integrations).
-
-## Looking at 2027
-
-The 2027 question for standards bodies, publishers and agents is the same question: when a document says "see 4.2", where does "4.2" come from, and can a machine check it? Kaleidl's answer is to make that scheme a profile: authored once, computed identically by every runtime, explainable to a manifest record, exportable as JSON-LD, and reachable by an agent through MCP, a Markdown twin and `llms.txt`.
+- Start with the [quickstart](/start) or the [guide](/guide), or try the [playground](/playground) in the browser.
+- Pick a profile: `kaleidl profile list` lists the conventions, `kaleidl profile list --flavors` the 36 Metanorma flavors; `kaleidl init <convention>` or `kaleidl init --flavor <id>` writes one to a file.
+- For agents: `npx -y kaleidl mcp` runs the stdio MCP server, `npx skills add kaleidl/kaleidl-ts` installs the Agent Skill, and an agent reading the site should fetch [`/llms.txt`](/llms.txt) and the Markdown twins first.
+- For standards-as-data pipelines: `kaleidl label --format jsonld PROFILE DOCUMENT` emits the JSON-LD manifest with one `ElementLabel` per labeled element in document order.
+- Read the contract: the [MN 112 specification](/labels/spec), the [conformance page](/conformance), the [conformance kit notes](https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/conformance-kit.md) and the [releases page](/releases).
+- Source: [kaleidl-rs](https://github.com/kaleidl/kaleidl-rs), [kaleidl-py](https://github.com/kaleidl/kaleidl-py), [kaleidl-ts](https://github.com/kaleidl/kaleidl-ts), [kaleidl-ruby](https://github.com/kaleidl/kaleidl-ruby), the [pure-Ruby reference](https://github.com/kaleidl/kaleidl) and [kaleidl-testsuite](https://github.com/kaleidl/kaleidl-testsuite).
 
 One profile, every label — for the committee editor, the publishing pipeline and the agent citing a clause.
-
-Current versions, changelogs and the release timeline are on the [releases page](/releases); licensing is on the [licensing page](/licensing).
