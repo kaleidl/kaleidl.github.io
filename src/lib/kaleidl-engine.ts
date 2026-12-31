@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@a6dd8c379fa7ba83b3b172e1e176cfe1a80099a8 (src/index.ts) — the MN 112
+ * Vendored from kaleidl/kaleidl-ts@b3a16a0faa8740cf56023e047e487c64d87a0867 (src/index.ts) — the MN 112
  * labeling engine, browser-pure core.
  * Do not edit here; re-vendor from the runtime repo.
  */
@@ -30,6 +30,8 @@
 import * as yaml from "js-yaml";
 import type { Classification, Diagnostic, Fix, Level, LogEvent } from "precono";
 import { BUILTINS_DATA } from "./builtins-data.js";
+import { CONVENTIONS_DATA } from "./conventions-data.js";
+import { FLAVORS_DATA } from "./flavors-data.js";
 import type { DocumentFinding, Finding } from "./lint.js";
 
 export interface Instance {
@@ -294,6 +296,115 @@ export class KaleidlError extends Error {
 }
 export class ParseError extends KaleidlError {}
 export class ResolutionError extends KaleidlError {}
+
+// ---------------------------------------------------------------------------
+// Built-in profile catalogues (kaleidl/kaleidl-testsuite#121,
+// kaleidl/kaleidl-testsuite#133): the convention profile library and the
+// Metanorma flavor profile corpus, embedded verbatim from the testsuite's
+// data/conventions.json (kaleidl-conventions/1) and data/flavors.json
+// (kaleidl-flavors/1) and generated into conventions-data.ts /
+// flavors-data.ts by scripts/sync-conventions.mjs / sync-flavors.mjs.
+// The accessors hand out frozen arrays of frozen records, so a caller
+// cannot mutate the embedded catalogue.
+// ---------------------------------------------------------------------------
+
+/** The schema tag the convention profile catalogue carries. */
+export const CONVENTIONS_SCHEMA = "kaleidl-conventions/1";
+
+/** One convention profile from the built-in convention library: its
+ * catalogue `id`, `title` and `description`, and the profile source in
+ * both realizations — `lml` (the source of truth) and `yaml` (the
+ * realization deriving the same instance data). */
+export interface Convention {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly lml: string;
+  readonly yaml: string;
+}
+
+/** The schema tag the Metanorma flavor profile catalogue carries. */
+export const FLAVORS_SCHEMA = "kaleidl-flavors/1";
+
+/** One Metanorma flavor profile from the built-in flavor corpus: its
+ * catalogue `id`, `title` and `description`, and the profile source in
+ * both realizations — `lml` (the source of truth) and `yaml` (the
+ * realization deriving the same instance data). */
+export interface Flavor {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly lml: string;
+  readonly yaml: string;
+}
+
+/** The five catalogue fields of one profile record, frozen: the
+ * catalogue's extra metadata (a flavor's upstream/home provenance) stays
+ * in the data module and out of the library record. */
+function frozenProfileRecord(entry: Convention): Convention {
+  return Object.freeze({
+    id: entry.id,
+    title: entry.title,
+    description: entry.description,
+    lml: entry.lml,
+    yaml: entry.yaml,
+  });
+}
+
+const CONVENTIONS: readonly Convention[] = (() => {
+  const data = CONVENTIONS_DATA as { schema: unknown; conventions: Convention[] };
+  if (data.schema !== CONVENTIONS_SCHEMA) {
+    throw new KaleidlError(
+      `conventions: unsupported catalogue schema ${JSON.stringify(data.schema)} (want ${JSON.stringify(CONVENTIONS_SCHEMA)})`,
+    );
+  }
+  return Object.freeze(data.conventions.map(frozenProfileRecord));
+})();
+
+const CONVENTIONS_BY_ID: ReadonlyMap<string, Convention> = new Map(
+  CONVENTIONS.map((entry) => [entry.id, entry]),
+);
+
+const FLAVORS: readonly Flavor[] = (() => {
+  const data = FLAVORS_DATA as { schema: unknown; flavors: Convention[] };
+  if (data.schema !== FLAVORS_SCHEMA) {
+    throw new KaleidlError(
+      `flavors: unsupported catalogue schema ${JSON.stringify(data.schema)} (want ${JSON.stringify(FLAVORS_SCHEMA)})`,
+    );
+  }
+  return Object.freeze(data.flavors.map(frozenProfileRecord));
+})();
+
+const FLAVORS_BY_ID: ReadonlyMap<string, Flavor> = new Map(
+  FLAVORS.map((entry) => [entry.id, entry]),
+);
+
+/** The convention profile library (kaleidl/kaleidl-testsuite#121):
+ * ready-made profiles for common document conventions —
+ * `ietf-rfc`, `ieee-sa`, `legal`, `patents`, `academic`, `book` and
+ * `markdown-docs` — in catalogue order, as a frozen array of frozen
+ * [Convention] records. */
+export function conventions(): readonly Convention[] {
+  return CONVENTIONS;
+}
+
+/** The convention with the given `id`, or `undefined`. */
+export function convention(id: string): Convention | undefined {
+  return CONVENTIONS_BY_ID.get(id);
+}
+
+/** The Metanorma flavor profile corpus (kaleidl/kaleidl-testsuite#133):
+ * the 36 real flavor profiles (`bipm`, `bsh`, `bsi`, … `wmo`) in stable
+ * id order, as a frozen array of frozen [Flavor] records. */
+export function flavors(): readonly Flavor[] {
+  return FLAVORS;
+}
+
+/** The flavor with the given `id`, or `undefined`. */
+export function flavor(id: string): Flavor | undefined {
+  return FLAVORS_BY_ID.get(id);
+}
+
 
 const BUILTINS = BUILTINS_DATA as {
   profile_schema: string;

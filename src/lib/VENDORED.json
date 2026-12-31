@@ -1,6 +1,6 @@
 {
   "repo": "kaleidl/kaleidl-ts",
-  "commit": "a6dd8c379fa7ba83b3b172e1e176cfe1a80099a8",
+  "commit": "b3a16a0faa8740cf56023e047e487c64d87a0867",
   "files": [
     {
       "local": "src/lib/kaleidl-engine.ts",
@@ -27,7 +27,6 @@
       "local": "src/lib/lml-writer.ts",
       "source": "src/lml-writer.ts",
       "strip": "header",
-      "commit": "68af82303543e5a9fed3fdd7c4eb8db181f09829",
       "replace": [
         [
           "from './kaleidl-engine';",
@@ -59,38 +58,44 @@
     }
   ],
   "generated": [
-    "src/lib/presets.ts \u2014 generated from the kaleidl-testsuite vectors; verified by the golden-label tests, not compared here"
+    "src/lib/presets.ts \u2014 generated from the kaleidl-testsuite vectors; verified by the golden-label tests, not compared here",
+    "src/lib/conventions-data.ts and src/lib/flavors-data.ts \u2014 site bindings that expose the pinned src/lib/conventions.json / src/lib/flavors.json catalogues as the CONVENTIONS_DATA / FLAVORS_DATA modules the vendored engine imports; the catalogue content equals kaleidl-ts src/conventions-data.ts and src/flavors-data.ts at the pinned commit (verified by the site tests)"
   ],
   "built": [
     {
       "local": "src/lib/wasm/kaleidl_wasm.js",
-      "sha256": "fd89f934f94005b7ac544859391da2e52410b8754a99764a480275634177190d",
-      "source": "npm kaleidl@0.1.29 wasm/ \u2014 built by the kaleidl-ts 0.1.29 release workflow from kaleidl-rs@375fa10 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); the site tests hold it to the TS engine"
+      "sha256": "f1c34df78c6f40321c1c0be64be22aa9eb6b9c9f799bfb235b88ed92128e4d6f",
+      "source": "npm kaleidl@0.1.30 wasm/ \u2014 built by the kaleidl-ts 0.1.30 release workflow from kaleidl-rs@00d4fe6 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm_bg.wasm",
-      "sha256": "8293184357b781cb4f93f2800b09071e37b85d465113ec91de088a9f3aec923a",
-      "source": "npm kaleidl@0.1.29 wasm/ \u2014 built by the kaleidl-ts 0.1.29 release workflow from kaleidl-rs@375fa10 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); 2,676,013 bytes raw / 1,015,682 bytes gzip -9 (the previous 2,626,342-byte asset was 994,830 gzip -9); the site tests hold it to the TS engine"
+      "sha256": "55f179b4f93c64a56100951208d6e6f1f12c84aecb2191451cc50547bdc9f505",
+      "source": "npm kaleidl@0.1.30 wasm/ \u2014 built by the kaleidl-ts 0.1.30 release workflow from kaleidl-rs@00d4fe6 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); 2,697,271 bytes raw / 1,025,369 bytes gzip -9 (the previous 2,676,013-byte asset was 1,015,682 gzip -9); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm.d.ts",
-      "sha256": "6c06c75942e1d40240bf95dbdcd4ec5c2e5e362bee9f559199c0a0c4e9df7ed2",
-      "source": "npm kaleidl@0.1.29 wasm/ \u2014 built by the kaleidl-ts 0.1.29 release workflow from kaleidl-rs@375fa10 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
+      "sha256": "9b034a981ef115f00a5b44fc19c1da18842ebdac7c01d3347ae8ade3eefc478b",
+      "source": "npm kaleidl@0.1.30 wasm/ \u2014 built by the kaleidl-ts 0.1.30 release workflow from kaleidl-rs@00d4fe6 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
+    },
+    {
+      "local": "src/lib/wasm/kaleidl_wasm_bg.wasm.d.ts",
+      "sha256": "351e530bfb0e2b49a8f99ff55a58e4edb86aff4b798ad47647a57bdf83e3766b",
+      "source": "npm kaleidl@0.1.30 wasm/ \u2014 built by the kaleidl-ts 0.1.30 release workflow from kaleidl-rs@00d4fe6 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
     },
     {
       "local": "src/lib/conventions.json",
       "sha256": "8e5071588ead2b3551d97e42fdbab864391c126bf11d0fbce4d852f5e714ef0f",
-      "source": "kaleidl-testsuite v0.1.11 data/conventions.json \u2014 the kaleidl-conventions/1 convention profile catalogue (seven conventions with their LML and YAML profile sources), byte-exact from the tag; the convention showcase and playground presets read it"
+      "source": "kaleidl-testsuite v0.1.13 (a540e1b0dcbe24c8393dea319f2cc81214148dd2) data/conventions.json \u2014 the kaleidl-conventions/1 convention profile catalogue (seven conventions with their LML and YAML profile sources), byte-exact from the tag; the convention showcase and playground presets read it"
     },
     {
       "local": "src/lib/flavors.json",
       "sha256": "45283090685312bdf15cdd2bce476a06d9d1a9010aba159235d236e4162fdf07",
-      "source": "kaleidl-testsuite main@390de0f5d34e1de5a5a13d13cbb690708c775d2f (the merge commit of PR #136, after v0.1.12; file commit 58823db2a8499d8306c528010034d665524f0f70) data/flavors.json \u2014 the kaleidl-flavors/1 Metanorma flavor profile catalogue: 36 flavors with title, description, upstream, home and their LML and YAML profile sources, byte-exact from data/flavors.json; the /flavors showcase and the lazy playground flavor presets read it"
+      "source": "kaleidl-testsuite v0.1.13 (a540e1b0dcbe24c8393dea319f2cc81214148dd2) data/flavors.json \u2014 the kaleidl-flavors/1 Metanorma flavor profile catalogue: 36 flavors with title, description, upstream, home and their LML and YAML profile sources, byte-exact from data/flavors.json; the /flavors showcase and the lazy playground flavor presets read it"
     },
     {
       "local": "src/lib/flavor-trees.json",
       "sha256": "5617456845a5463e8818fdbcc4b11b40091b1e389b509e91e6ee206a53451efb",
-      "source": "kaleidl-testsuite v0.1.12 (bbd2fdc33d78b0e9395ccaf3d578db4819bb88bc) vectors/documents/flavors/<id>-tree.json \u2014 the 36 Metanorma flavor probe trees (name, description and root), keyed by flavor id and pinned by sha256; the /flavors previews and the playground flavor presets label them, and the site tests hold every walk to the expected maps in tests/fixtures/testsuite-expected/flavors/"
+      "source": "kaleidl-testsuite v0.1.13 (a540e1b0dcbe24c8393dea319f2cc81214148dd2) vectors/documents/flavors/<id>-tree.json \u2014 the 36 Metanorma flavor probe trees (name, description and root), keyed by flavor id and pinned by sha256; the /flavors previews and the playground flavor presets label them, and the site tests hold every walk to the expected maps in tests/fixtures/testsuite-expected/flavors/"
     }
   ]
 }

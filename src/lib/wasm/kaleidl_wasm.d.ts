@@ -40,9 +40,27 @@ export class Session {
 export function compile_profile(profile_source: string): string;
 
 /**
- * Labels the document tree with the profile: the profile source (LML
- * or YAML), the document JSON (`{ "root": element }` or a bare
- * element), and an optional host label catalog JSON.
+ * A compiled profile from LML modules held in memory
+ * (kaleidl/kaleidl-rs#154): [`compile_profile`] for an entry source
+ * whose `import "path"` directives resolve against `files_json`, a
+ * JSON object mapping POSIX-style paths relative to `base_path` to LML
+ * source text (e.g. `{"base.lml": "…", "sub/x.lml": "…"}`). `base_path`
+ * is the virtual directory of the entry source (`"."` when the keys
+ * are relative to the entry file's directory). Imports resolve relative
+ * to the importing file's directory, depth-first in file order,
+ * normalized lexically; a diamond loads once, a cycle is an error, and
+ * an `override` replaces the same-named instance in place. Returns the
+ * same `kaleidl-profile-compiled/1` envelope [`compile_profile`]
+ * returns, so [`label_compiled`], [`manifest_compiled`], `Session`
+ * and [`label_report_json`] work on it unchanged.
+ */
+export function compile_profile_with_imports(profile_source: string, base_path: string, files_json: string): string;
+
+/**
+ * Labels the document tree with the profile: the profile source (LML,
+ * the YAML realization or a compiled profile envelope), the document
+ * JSON (`{ "root": element }` or a bare element), and an optional host
+ * label catalog JSON.
  */
 export function label(profile: string, document_json: string, labels_json?: string | null): string;
 
@@ -50,6 +68,28 @@ export function label(profile: string, document_json: string, labels_json?: stri
  * [`label`] from a compiled profile (see [`compile_profile`]).
  */
 export function label_compiled(compiled: string, document_json: string, labels_json?: string | null): string;
+
+/**
+ * Error-tolerant labeling (kaleidl/kaleidl-rs#148): the
+ * `Engine::label_report` outcome `{ "labels", "anchors", "errors" }` —
+ * the labels and anchors of the elements that rendered, keyed by
+ * element id in document order, and the errors in document/plan order —
+ * the exact shape of `vectors/expected/label-report.json`; same inputs
+ * as [`label`], accepting a compiled profile envelope (including one
+ * compiled with [`compile_profile_with_imports`]) beside the LML and
+ * YAML sources (kaleidl/kaleidl-rs#154).
+ */
+export function label_report_json(profile_source: string, document_json: string, labels_json?: string | null): string;
+
+/**
+ * Lints a content tree without a profile (kaleidl/kaleidl-rs#148): the
+ * `lint_document` findings array — `{code, severity, element, message}`
+ * — in depth-first pre-order and the core's per-element rule order, the
+ * exact shape and order of the testsuite's
+ * `vectors/expected/document-lint.json`. The document is the same
+ * `{ "root": element }` (or bare element) JSON [`label`] takes.
+ */
+export function lint_document_json(document_json: string): string;
 
 /**
  * Installs the rhoella-cldr package's manifest for the in-memory source
@@ -66,8 +106,9 @@ export function load_cldr_data_text(manifest: string): void;
 /**
  * The label manifest of a labeled document — every labeled element's
  * full record (`assignment`, `reference`, `hierarchical`,
- * `sequence_value`, `position`, `labeller_id`) keyed by element id, in
- * document order (kaleidl/kaleidl-rs#85); same inputs as [`label`].
+ * `sequence_value`, `position`, `labeller_id`, `anchor`) keyed by
+ * element id, in document order (kaleidl/kaleidl-rs#85, #136); same
+ * inputs as [`label`] (including a compiled profile envelope).
  */
 export function manifest(profile: string, document_json: string, labels_json?: string | null): string;
 
@@ -77,7 +118,8 @@ export function manifest(profile: string, document_json: string, labels_json?: s
 export function manifest_compiled(compiled: string, document_json: string, labels_json?: string | null): string;
 
 /**
- * The canonical LML realization of a profile.
+ * The canonical LML realization of a profile (LML, the YAML realization
+ * or a compiled profile envelope).
  */
 export function profile_to_lml(profile_source: string): string;
 
@@ -99,8 +141,11 @@ export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_session_free: (a: number, b: number) => void;
     readonly compile_profile: (a: number, b: number, c: number) => void;
+    readonly compile_profile_with_imports: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly label: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly label_compiled: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly label_report_json: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly lint_document_json: (a: number, b: number, c: number) => void;
     readonly load_cldr_data_text: (a: number, b: number, c: number) => void;
     readonly manifest: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly manifest_compiled: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;

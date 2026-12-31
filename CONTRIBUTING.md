@@ -33,8 +33,24 @@ repositories. Change them at their source and re-vendor:
   re-vendored from parsanol/grammars on a re-seal.
 - `src/lib/lml-writer.ts` — the LML serializer (`profileToLml`,
   `writeInstance`), from kaleidl-ts `src/lml-writer.ts`.
+- `src/lib/builtins-data.ts` — the built-in sequence data, generated from
+  the shared `builtins.json` by kaleidl-ts `scripts/sync-builtins.mjs`.
+- `src/lib/lint.ts` — the profile and document lint, from kaleidl-ts
+  `src/lint.ts`.
+- `src/lib/wasm-core.ts` — the `WasmCore` / `WasmSession` wrappers over
+  the wasm package, from kaleidl-ts `src/wasm-core.ts`.
 - `src/lib/presets.ts` — the playground presets, copied from the
   kaleidl-ts conformance vectors.
+- `src/lib/conventions-data.ts` and `src/lib/flavors-data.ts` — site
+  bindings that expose the pinned `conventions.json` / `flavors.json`
+  catalogues as the `CONVENTIONS_DATA` / `FLAVORS_DATA` modules the
+  vendored engine imports (the catalogue content equals kaleidl-ts
+  `src/conventions-data.ts` / `src/flavors-data.ts`).
+
+The wasm package (`src/lib/wasm/`, from the npm `kaleidl` tarball) and the
+testsuite data (`src/lib/conventions.json`, `src/lib/flavors.json`,
+`src/lib/flavor-trees.json`) are pinned by sha256 in `src/lib/VENDORED.json`
+under `built`; re-vendor them from the released artifacts, never edit them.
 
 The copies are verified byte-for-byte against kaleidl-ts at the commits
 pinned in `src/lib/VENDORED.json` — `npm run check:vendored`, which CI

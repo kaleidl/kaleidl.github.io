@@ -2,14 +2,14 @@
 
 The `*-labels*.json` files here — and the golden-tree label manifest
 `golden-tree-manifest.json` — are byte-identical copies of
-`kaleidl-testsuite/vectors/expected/` at tag `v0.1.11`
-(commit `9db0acb58b5965174e5a5ccfa99169ed806c0928`), including the seven
+`kaleidl-testsuite/vectors/expected/` at tag `v0.1.13`
+(commit `a540e1b0dcbe24c8393dea319f2cc81214148dd2`), including the seven
 convention label maps under `conventions/`.
 
 The 36 Metanorma flavor expected maps under `flavors/` are
 byte-identical copies of `kaleidl-testsuite/vectors/expected/flavors/`
-at tag `v0.1.12` (commit
-`bbd2fdc33d78b0e9395ccaf3d578db4819bb88bc`); their profiles come from
+at tag `v0.1.13` (commit
+`a540e1b0dcbe24c8393dea319f2cc81214148dd2`); their profiles come from
 `src/lib/flavors.json` (the testsuite's `data/flavors.json`) and their
 probe trees from `src/lib/flavor-trees.json` (the testsuite's
 `vectors/documents/flavors/`).
