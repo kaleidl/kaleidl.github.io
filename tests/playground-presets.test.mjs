@@ -36,10 +36,17 @@ const EXPECTED_LABEL_COUNTS = {
   "sequence-zoo": 18,
   vocab: 7,
   collection: 9,
+  "ietf-rfc": 16,
+  "ieee-sa": 17,
+  legal: 17,
+  patents: 15,
+  academic: 15,
+  book: 20,
+  "markdown-docs": 15,
 };
 
 /* Preset → testsuite expected-label vector (tests/fixtures/testsuite-expected,
-   vendored from kaleidl-testsuite v0.1.10). `demo` is a site-only miniature
+   vendored from kaleidl-testsuite v0.1.11). `demo` is a site-only miniature
    with no testsuite tree. */
 const EXPECTED_VECTORS = {
   iso: "mn112a-tree-labels.json",
@@ -58,6 +65,13 @@ const EXPECTED_VECTORS = {
   "sequence-zoo": "zoo-tree-labels.json",
   vocab: "vocab-tree-labels.json",
   collection: "collection-tree-labels.json",
+  "ietf-rfc": "conventions/ietf-rfc-labels.json",
+  "ieee-sa": "conventions/ieee-sa-labels.json",
+  legal: "conventions/legal-labels.json",
+  patents: "conventions/patents-labels.json",
+  academic: "conventions/academic-labels.json",
+  book: "conventions/book-labels.json",
+  "markdown-docs": "conventions/markdown-docs-labels.json",
 };
 
 const VECTOR_DIR = path.join(HERE, "fixtures", "testsuite-expected");
@@ -299,4 +313,28 @@ describe("playground starter templates", () => {
       assert.equal(Object.keys(fromYaml).length, EXPECTED_TEMPLATE_LABELS[id], `${id}: count`);
     });
   }
+});
+
+/* The convention profile library: the seven presets carry the catalogue's
+   profile sources verbatim (src/lib/conventions.json, the testsuite's
+   data/conventions.json), and each vector-backed preset is exercised above
+   against its expected labels map. */
+describe("playground presets: convention profile library", () => {
+  it("the catalogue's seven conventions are presets with the same profile sources", () => {
+    const catalogue = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "src", "lib", "conventions.json"), "utf8"),
+    );
+    assert.equal(catalogue.schema, "kaleidl-conventions/1");
+    assert.deepEqual(
+      catalogue.conventions.map((c) => c.id),
+      ["ietf-rfc", "ieee-sa", "legal", "patents", "academic", "book", "markdown-docs"],
+    );
+    for (const convention of catalogue.conventions) {
+      const preset = PRESETS.find((p) => p.id === convention.id);
+      assert.ok(preset, `missing preset ${convention.id}`);
+      assert.equal(preset.profile, convention.yaml, `${convention.id}: YAML source`);
+      assert.equal(preset.profileLml, convention.lml, `${convention.id}: LML source`);
+      assert.ok(preset.name.startsWith(convention.title), `${convention.id}: name`);
+    }
+  });
 });

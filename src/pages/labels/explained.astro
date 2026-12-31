@@ -51,6 +51,11 @@ const FIELDS = [
     reads: 'The labeller that assigned the label.',
     why: 'The `id` property of the Labeller instance in the profile; null when it declares no id.',
   },
+  {
+    name: 'anchor',
+    reads: 'The element’s document-unique anchor, when the labeller declares one.',
+    why: 'The labeller’s optional `anchor` inline template pattern rendered with the label bindings and made unique across the document (base, base-2, …); null when the labeller declares no anchor or it renders empty.',
+  },
 ]
 
 const panes = [
@@ -85,7 +90,7 @@ labels["fig_a1_a"].labeller_id    # => "subfigure_labeller"
 result.manifest()["fig_a1_a"]
 # {"assignment": "Figure A.1 a)", "reference": "Figure A.1 a)",
 #  "hierarchical": "A.1.a", "sequence_value": "a", "position": 1,
-#  "labeller_id": "subfigure_labeller"}
+#  "labeller_id": "subfigure_labeller", "anchor": null}
 result.manifest_json()   # the same map as pretty JSON`),
     note: 'Label.manifest() is one record; Result.manifest() the whole document, in document order.',
   },
@@ -97,7 +102,7 @@ result.manifest_json()   # the same map as pretty JSON`),
 result.manifest()["fig_a1_a"];
 // { assignment: "Figure A.1 a)", reference: "Figure A.1 a)",
 //   hierarchical: "A.1.a", sequence_value: "a", position: 1,
-//   labeller_id: "subfigure_labeller" }
+//   labeller_id: "subfigure_labeller", anchor: null }
 result.manifestJson();   // the same map as pretty JSON
 labelManifest(labels["fig_a1_a"]);   // one label's record`),
     note: 'The same shapes in the browser (the wasm core exposes manifest() too).',
@@ -158,7 +163,7 @@ labelManifest(labels["fig_a1_a"]);   // one label's record`),
         </table>
       </div>
       <p class="mt-3 font-mono text-xs text-chalk-soft">
-        The six members are always present; the nilable ones are null when absent.
+        The seven members are always present; the nilable ones are null when absent.
       </p>
     </div>
 
@@ -231,6 +236,7 @@ labelManifest(labels["fig_a1_a"]);   // one label's record`),
               <th class="px-3 py-2 text-right font-medium">Seq.</th>
               <th class="px-3 py-2 text-right font-medium">Pos.</th>
               <th class="px-3 py-2 text-left font-medium">Labeller</th>
+              <th class="px-3 py-2 text-left font-medium">Anchor</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-rule-soft">
@@ -244,13 +250,14 @@ labelManifest(labels["fig_a1_a"]);   // one label's record`),
                 <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft text-right">{show(row.entry.sequence_value)}</td>
                 <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft text-right">{show(row.entry.position)}</td>
                 <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft">{show(row.entry.labeller_id)}</td>
+                <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft">{show(row.entry.anchor)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Path = hierarchical; Seq. = sequence_value. The same bytes from every runtime.
+        Path = hierarchical; Seq. = sequence_value; Anchor is the labeller’s optional anchor pattern (null when absent — the golden profile declares none). The same bytes from every runtime.
       </p>
     </div>
 

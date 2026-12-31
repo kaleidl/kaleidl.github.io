@@ -1,7 +1,7 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@adc087503aa313563d15cf090eedaee071469837 (src/wasm-core.ts) — the wrapper
- * over the kaleidl-wasm package. Do not edit here; re-vendor from the
- * runtime repo.
+ * Vendored from kaleidl/kaleidl-ts@a6dd8c379fa7ba83b3b172e1e176cfe1a80099a8 (src/wasm-core.ts) — the wrapper
+ * over the kaleidl-wasm package.
+ * Do not edit here; re-vendor from the runtime repo.
  */
 /**
  * The conformance core in the browser (kaleidl/kaleidl.github.io#115): a
@@ -84,6 +84,8 @@ function labelFrom(id: string, entry: ManifestEntry): Label {
     position: entry.position ?? undefined,
     labellerId: entry.labeller_id,
     contentElement: id,
+    // A core predating anchors omits the member; treat it as absent.
+    anchor: entry.anchor ?? null,
   };
 }
 

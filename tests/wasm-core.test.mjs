@@ -164,6 +164,7 @@ describe("the playground's wasm core", () => {
       sequence_value: "1",
       position: 1,
       labeller_id: "clause_labeller",
+      anchor: null,
     });
     assert.equal(result.manifestJson(), core.manifestJson(preset.profile, tree, {}));
   });
