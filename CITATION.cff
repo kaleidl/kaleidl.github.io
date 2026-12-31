@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use the kaleidl website or its content, please cite it using the metadata in this file."
+title: "kaleidl.github.io"
+type: software
+authors:
+  - name: "Ribose Inc."
+repository-code: "https://github.com/kaleidl/kaleidl.github.io"
+url: "https://www.kaleidl.org"
+license: MIT
+version: 1.0.0
