@@ -302,7 +302,7 @@ describe("Metanorma flavors showcase", () => {
   });
 });
 
-/* The vendored engine's catalogue accessors (kaleidl-ts 0.1.31): the
+/* The vendored engine's catalogue accessors (kaleidl-ts 0.1.32): the
    convention and Metanorma flavor libraries over CONVENTIONS_DATA /
    FLAVORS_DATA — the site bindings over the pinned testsuite catalogues. */
 describe("the vendored engine's convention and flavor catalogues", () => {

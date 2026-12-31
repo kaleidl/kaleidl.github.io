@@ -10,6 +10,12 @@ interface Release {
 
 const releases: Release[] = [
   {
+    date: '2027-01-01',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.32 · kaleidl-ruby 0.1.43 · pure-Ruby 0.1.34 · kaleidl-testsuite v0.1.15',
+    title: 'Wave 7: MCP 2026-07-28 and structured output, the JSON-LD conformance-kit mode and the trust surfaces',
+    body: 'The MCP server speaks the stateless 2026-07-28 revision alongside the legacy initialize-based revisions (kaleidl/kaleidl-ts#161): modern requests carry their protocol version and client information in `_meta`, the server implements `server/discover`, every modern result carries `resultType: "complete"` and `_meta["io.modelcontextprotocol/serverInfo"]`, list results carry `ttlMs`/`cacheScope`, an unsupported version answers `UnsupportedProtocolVersionError` (-32022), Streamable HTTP validates the `Mcp-Protocol-Version`, `Mcp-Method` and `Mcp-Name` headers (400 `HeaderMismatch` -32020 on a mismatch, 404 for an unknown modern method, 405 on GET/DELETE), and stdio also negotiates 2025-11-25. Every tool declares a `title`, a JSON Schema 2020-12 `outputSchema` and `readOnlyHint`/`idempotentHint`/`openWorldHint` annotations, and `tools/call` returns `structuredContent` equal to the JSON text item (errors keep `isError` and the text item; kaleidl/kaleidl-ts#162). The server gains `resources/list`, `resources/templates/list` and `resources/read` for `kaleidl://sequences`, `kaleidl://conventions[/{id}]` and `kaleidl://flavors[/{id}]`, and `prompts/list` / `prompts/get` with the `label-document`, `validate-profile` and `choose-profile` prompts. Agent distribution conformance (kaleidl/kaleidl-ts#163) adds `metadata.author` and `metadata.version` to `SKILL.md`, ships `server.json` in the npm tarball, and validates the skill with the Agent Skills reference validator (`skills-ref`) and `server.json` against the pinned MCP Registry schema in a new CI job; every repository — kaleidl-rs, kaleidl-py, kaleidl-ts, kaleidl-ruby, the pure-Ruby reference, kaleidl-testsuite and this site — now carries `AGENTS.md`. kaleidl-testsuite v0.1.15 makes the JSON-LD label manifest a conformance-kit runner mode (kaleidl/kaleidl-testsuite#163): the `--manifest-jsonld` mode checks the two committed fixtures (`golden-tree-manifest-jsonld.json`, `anchors-tree-manifest-jsonld.json`) by exact JSON equality, key order included, on all six built-in runtimes (`rs`, `py`, `ts`, `ruby`, `pure`, `wasm`); the result JSON (`kaleidl-conformance/1`) gains the additive `jsonld` section; the expected-artifact count is 75. The snapshot also adds the canonical schema `$id`s (`https://www.kaleidl.org/schemas/<file>`) and the `schemas/index.json` catalogue (`kaleidl-schemas/1`, kaleidl/kaleidl-testsuite#164), and the repository guide `AGENTS.md`. The conformance kit now checks all 75 expected artifacts (61 profiles, 68 documents; 65 vector runs — 21 golden runs, the anchors vector, seven conventions and 36 flavors — plus the two JSON-LD label manifests) on every built-in runtime with no skips. The Rust core 0.1.32 adds `AGENTS.md` and pins the testsuite at v0.1.15; kaleidl-ts 0.1.32 moves its core pin `WASM_CORE_REF` to kaleidl-rs 0.1.32 (`f946b959`) and `TESTSUITE_REF` to v0.1.15; kaleidl-py 0.1.32 and kaleidl-ruby 0.1.43 move the same pins and add `AGENTS.md`; the pure-Ruby reference tags v0.1.34 with `AGENTS.md`. The site re-vendors the engine from kaleidl-ts 0.1.32 (wasm built from core `f946b959`: 2,848,031 bytes raw / 1,081,950 bytes `gzip -9`), the OpenAPI description to the 0.1.32 worker (the dual-era MCP endpoint, structured output, resources and prompts), and the testsuite data and schemas to v0.1.15 (`conformance.schema.json` and `schemas/index.json` carry the JSON-LD mode), documents the wave-7 surfaces — MCP 2026-07-28, structured output, resources and prompts, the JSON-LD conformance-kit mode, the canonical schema `$id`s with `/schemas`, `/ns` and `/.well-known/security.txt` (live since kaleidl/kaleidl.github.io#178), `AGENTS.md` across the fleet and `npx skills add kaleidl/kaleidl-ts` — and refreshes the versions and counts.',
+  },
+  {
     date: '2026-12-31',
     versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.31 · kaleidl-ruby 0.1.42 · pure-Ruby 0.1.33 · kaleidl-testsuite v0.1.14',
     title: 'Wave 6: JSON-LD label manifests, the clause-prefixed ISO/IEC profile and the agent surface',
@@ -186,10 +192,10 @@ const releases: Release[] = [
 ]
 
 const registries = [
-  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.42', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
-  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.31', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
-  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.31', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
-  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.31', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
+  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.43', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
+  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.32', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
+  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.32', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
+  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.32', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
 ]
 ---
 
@@ -201,8 +207,8 @@ const registries = [
     <h1 class="display-tight text-4xl sm:text-5xl">Releases</h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       The fleet moves in lockstep: one version number across the core crate
-      and the Python, TypeScript and Ruby runtimes (currently 0.1.31 for
-      the core and ports, 0.1.42 on the Ruby runtime gem — the bare-name
+      and the Python, TypeScript and Ruby runtimes (currently 0.1.32 for
+      the core and ports, 0.1.43 on the Ruby runtime gem — the bare-name
       gem record continues from the original pure-Ruby line). Every release
       publishes through the repository’s release workflow with OIDC trusted
       publishing.
@@ -236,7 +242,7 @@ const registries = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Pure-Ruby reference: kaleidl 0.1.33 · Vectors: kaleidl-testsuite v0.1.14.
+        Pure-Ruby reference: kaleidl 0.1.34 · Vectors: kaleidl-testsuite v0.1.15.
       </p>
     </div>
 

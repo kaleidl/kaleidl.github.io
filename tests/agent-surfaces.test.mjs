@@ -170,9 +170,9 @@ describe("the mapped routes and the single source of truth", () => {
     assert.equal(FLAVOR_COUNT, 36, "36 Metanorma flavor profiles");
     assert.equal(FLAVORS_SCHEMA, "kaleidl-flavors/1");
     assert.equal(BUILTIN_SEQUENCE_COUNT, 34, "34 built-in sequences");
-    assert.equal(SITE_FACTS.testsuite.tag, "v0.1.14");
+    assert.equal(SITE_FACTS.testsuite.tag, "v0.1.15");
     assert.equal(SITE_FACTS.testsuite.vectorTreeSets, 68);
-    assert.equal(SITE_FACTS.testsuite.expectedArtifacts, 73);
+    assert.equal(SITE_FACTS.testsuite.expectedArtifacts, 75);
 
     const releases = fs.readFileSync(path.join(ROOT, "src", "pages", "releases.astro"), "utf8");
     for (const entry of SITE_FACTS.versions) {
@@ -185,7 +185,7 @@ describe("the mapped routes and the single source of truth", () => {
 
     const conformance = fs.readFileSync(path.join(ROOT, "src", "pages", "conformance.astro"), "utf8");
     assert.ok(conformance.includes("68 vector tree sets"), "/conformance prints 68 vector tree sets");
-    assert.ok(conformance.includes("73 expected artifacts"), "/conformance prints 73 expected artifacts");
+    assert.ok(conformance.includes("75 expected artifacts"), "/conformance prints 75 expected artifacts");
 
     const why = fs.readFileSync(path.join(ROOT, "src", "pages", "why.astro"), "utf8");
     assert.ok(why.includes("34 built-in sequences"), "/why prints 34 built-in sequences");

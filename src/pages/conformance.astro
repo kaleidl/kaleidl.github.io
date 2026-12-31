@@ -27,7 +27,7 @@ interface VectorSet {
   note: string
 }
 
-/* The 36 Metanorma flavor vector sets of the testsuite snapshot (kaleidl-testsuite v0.1.14):
+/* The 36 Metanorma flavor vector sets of the testsuite snapshot (kaleidl-testsuite v0.1.15):
    vectors/documents/flavors/<id>-tree.json over vectors/profiles/<id>_label_style.lml. */
 const flavorVectorSets: VectorSet[] = FLAVORS_DATA.flavors.map((flavor) => ({
   name: `${flavor.id}-tree`,
@@ -74,11 +74,11 @@ const vectorSets: VectorSet[] = [
 const runtimes = ['Pure-Ruby ref', 'Rust core', 'Py native', 'Py pure', 'TypeScript', 'Native Ruby']
 
 const runtimeRepos = [
-  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.31', href: 'https://github.com/kaleidl/kaleidl-rs' },
-  { name: 'Python', repo: 'kaleidl-py', version: '0.1.31', href: 'https://github.com/kaleidl/kaleidl-py' },
-  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.31', href: 'https://github.com/kaleidl/kaleidl-ts' },
-  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.42', href: 'https://github.com/kaleidl/kaleidl-ruby' },
-  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.33', href: 'https://github.com/kaleidl/kaleidl' },
+  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.32', href: 'https://github.com/kaleidl/kaleidl-rs' },
+  { name: 'Python', repo: 'kaleidl-py', version: '0.1.32', href: 'https://github.com/kaleidl/kaleidl-py' },
+  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.32', href: 'https://github.com/kaleidl/kaleidl-ts' },
+  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.43', href: 'https://github.com/kaleidl/kaleidl-ruby' },
+  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.34', href: 'https://github.com/kaleidl/kaleidl' },
 ]
 ---
 
@@ -96,11 +96,12 @@ const runtimeRepos = [
       <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/RUNTIME-CONTRACT.md" class="text-facet-cyan hover:underline">runtime contract</a>{' '}
       and its worked corpus in the{' '}
       <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl-testsuite</a>{' '}
-      (snapshot v0.1.14). The corpus is sixty-eight vector tree sets with
-      seventy-three expected artifacts — sixty-seven label maps (the twenty-one
+      (snapshot v0.1.15). The corpus is sixty-eight vector tree sets with
+      seventy-five expected artifacts — sixty-seven label maps (the twenty-one
       golden maps, the seven convention maps, the thirty-six Metanorma flavor
-      maps, collection, modules and anchors), two label manifests, the anchors
-      map, the document-lint findings and the two label reports — and the same
+      maps, collection, modules and anchors), two label manifests, the two
+      JSON-LD label manifests, the anchors map, the document-lint findings
+      and the two label reports — and the same
       profile, tree and dictionary must produce the same labels everywhere.
     </p>
     <div class="prism-edge mt-8"></div>
@@ -186,12 +187,15 @@ const runtimeRepos = [
         tree sets — the nineteen golden sets, the collection and module sets,
         the seven convention profiles, the thirty-six Metanorma flavor
         profiles, the anchors vector, document lint and the two label-report
-        vectors (the error-tolerant report and the render-error report). All
+        vectors (the error-tolerant report and the render-error report), plus
+        the JSON-LD label manifest runner mode (<code class="font-mono text-xs">--manifest-jsonld</code>)
+        over the golden-tree and anchors-tree fixtures. All
         six built-in runtimes check every expected artifact with no skips: the
         wasm row compiles the LML module through the package’s{' '}
         <code class="font-mono text-xs">compile_profile_with_imports</code> and runs the document
         lint and label report through <code class="font-mono text-xs">lint_document_json</code> and{' '}
-        <code class="font-mono text-xs">label_report_json</code>. Rows: the pure-Ruby reference
+        <code class="font-mono text-xs">label_report_json</code>, and prints the JSON-LD manifest
+        through its <code class="font-mono text-xs">manifest_jsonld</code> exports. Rows: the pure-Ruby reference
         implementation, the Rust core, the Python native extension and
         pure-Python fallback, the TypeScript port and the native Ruby runtime.
       </p>
@@ -223,7 +227,7 @@ const runtimeRepos = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        68 tree sets · 73 expected artifacts — 67 label maps (the 21 golden maps — vocab-tree and mn112a-tree each carry an English and a French run — the seven convention maps, the 36 Metanorma flavor maps, collection, modules and anchors), two label manifests, the anchors map, the document-lint findings and the two label reports · 6 runtime rows · no built-in runtime skips a vector.
+        68 tree sets · 75 expected artifacts — 67 label maps (the 21 golden maps — vocab-tree and mn112a-tree each carry an English and a French run — the seven convention maps, the 36 Metanorma flavor maps, collection, modules and anchors), two label manifests, the two JSON-LD label manifests, the anchors map, the document-lint findings and the two label reports · 6 runtime rows · no built-in runtime skips a vector.
       </p>
     </div>
 
@@ -231,7 +235,7 @@ const runtimeRepos = [
       <h2 class="display text-2xl text-facet-cyan">What is checked</h2>
       <ul class="mt-4 space-y-2 text-sm text-chalk-soft leading-relaxed list-disc pl-5">
         <li><strong class="text-chalk">Realization equivalence.</strong> Every LML/YAML profile pair derives identical instance data — check_realization over all sixty-one pairs, the seven convention profiles, the 36 Metanorma flavor profiles, the anchors profile and the clause-prefixed ISO/IEC variant included.</li>
-        <li><strong class="text-chalk">Expected maps regenerate.</strong> Every expected label map regenerates byte-identically from the Rust core’s gen_vectors bin in the testsuite contract workflow; the label manifests come from the core’s manifest bin, the anchors map from the manifest’s non-null anchor members, the document-lint findings from the core CLI and the label reports from the core’s label_report API. The JSON-LD manifest fixtures (kaleidl-label-manifest-jsonld/1) are generated from the manifest maps by tools/build_jsonld_manifest.py, gated by its --check and validated against schemas/label-manifest-jsonld.schema.json — a derived view, not a conformance-kit runner mode.</li>
+        <li><strong class="text-chalk">Expected maps regenerate.</strong> Every expected label map regenerates byte-identically from the Rust core’s gen_vectors bin in the testsuite contract workflow; the label manifests come from the core’s manifest bin, the anchors map from the manifest’s non-null anchor members, the document-lint findings from the core CLI and the label reports from the core’s label_report API. The JSON-LD manifest fixtures (kaleidl-label-manifest-jsonld/1) are generated from the manifest maps by tools/build_jsonld_manifest.py, gated by its --check and validated against schemas/label-manifest-jsonld.schema.json; the conformance kit checks them on all six built-in runtimes through its <code class="font-mono text-xs">--manifest-jsonld</code> runner mode — exact JSON equality, key order included — and reports the results in the result JSON’s <code class="font-mono text-xs">jsonld</code> section (kaleidl/kaleidl-testsuite#163).</li>
         <li><strong class="text-chalk">Labeller coverage.</strong> Every declared labeller in every profile is exercised by the vector documents — the coverage bin fails the job on an unused labeller — and every profile passes the profile lint with no error finding.</li>
         <li><strong class="text-chalk">Golden parity per runtime.</strong> Each runtime repository runs the same vector sets — the Rust core, Python (native and pure), TypeScript, native Ruby and the pure-Ruby reference — and checks every label value and reference. The port suites discover every expected labels map dynamically (<code class="font-mono text-xs">vectors/expected/**/*-labels*.json</code>), so a new vector tranche needs no test-list edit.</li>
         <li><strong class="text-chalk">Differential fuzzing.</strong> Seeded, schema-valid random profiles and trees are labeled by every runtime through tools/runners/ — seven rows, the core’s WebAssembly build included — and diffed pairwise; in <code class="font-mono text-xs">--manifest</code> mode the full label record is diffed, key order kept; in <code class="font-mono text-xs">--relabel</code> mode every runtime relabels one replaced subtree through its incremental relabel and the result is diffed against the reference's full label of the edited tree. <code class="font-mono text-xs">--flavors</code> sweeps the 36 Metanorma flavor profiles, <code class="font-mono text-xs">--lint-document</code> and <code class="font-mono text-xs">--label-report</code> diff the document-lint findings and error-tolerant reports over faulted trees and the <code class="font-mono text-xs">%target</code> case, and <code class="font-mono text-xs">--modules</code> includes the wasm row.</li>
@@ -284,6 +288,7 @@ python3 tools/conformance.py --runtime rs \
         <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
           <code class="font-mono text-xs text-facet-amber">tools/conformance.py</code> checks one runtime against
           the whole vector suite in one command — every expected labels map, label manifest,
+          JSON-LD label manifest (through the <code class="font-mono text-xs text-facet-amber">--manifest-jsonld</code> runner mode),
           anchors map, document-lint finding set and label report — prints the{' '}
           <code class="font-mono text-xs text-facet-amber">kaleidl-conformance/1</code> result JSON, and writes
           the deterministic <code class="font-mono text-xs text-facet-amber">kaleidl-conformant.svg</code> badge:
@@ -365,7 +370,7 @@ npm audit signatures</pre>
           {runtimeRepos.map((r) => (
             <p><a href={r.href} class="text-facet-cyan hover:underline">{r.repo}</a> {r.version}</p>
           ))}
-          <p>kaleidl-testsuite v0.1.14</p>
+          <p>kaleidl-testsuite v0.1.15</p>
         </div>
       </div>
     </div>

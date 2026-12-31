@@ -38,7 +38,7 @@ const workerRoutes = [
   { method: 'GET', path: '/conventions/<id>', note: 'one convention profile with its lml and yaml realizations' },
   { method: 'GET', path: '/flavors', note: 'the Metanorma flavor catalogue (id, title, description)' },
   { method: 'GET', path: '/flavors/<id>', note: 'one flavor profile with its lml and yaml realizations' },
-  { method: 'POST', path: '/mcp', note: 'the hosted MCP endpoint: MCP Streamable HTTP (stateless JSON-RPC 2.0) sharing the same twelve read-only tools' },
+  { method: 'POST', path: '/mcp', note: 'the hosted MCP endpoint: dual-era MCP Streamable HTTP (stateless JSON-RPC 2.0 — the 2026-07-28 revision and the legacy initialize-based revisions) sharing the same twelve read-only tools, structured output, resources and prompts' },
   { method: 'GET', path: '/openapi.json', note: 'the OpenAPI 3.1 description' },
 ]
 
@@ -53,33 +53,34 @@ const commands = [
   { command: 'kaleidl compile PROFILE [OUT]', note: 'compile the profile to the cache form — loads without the grammar' },
 ]
 
-/* The agent distribution files in kaleidl-ts 0.1.31 (kaleidl-ts#153) and
-   the JSON-LD label manifest docs and schema in kaleidl-testsuite v0.1.14. */
+/* The agent distribution files in kaleidl-ts 0.1.32 (kaleidl-ts#153, #163)
+   and the JSON-LD label manifest docs and schema in kaleidl-testsuite v0.1.15
+   (now a conformance-kit runner mode). AGENTS.md ships in every repository. */
 const agentDistribution = [
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/skills/kaleidl-labeling/SKILL.md',
     label: 'skills/kaleidl-labeling/SKILL.md',
-    note: 'the Agent Skill in the open SKILL.md format (frontmatter + workflow); shipped in the kaleidl npm package; install with npx skills add kaleidl/kaleidl-ts',
+    note: 'the Agent Skill in the open SKILL.md format (frontmatter + workflow, with metadata.author and metadata.version); shipped in the kaleidl npm package; install with npx skills add kaleidl/kaleidl-ts',
   },
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/AGENTS.md',
     label: 'AGENTS.md',
-    note: 'the repository guide for coding agents working on Kaleidl itself: layout, build and test commands, and the contribution conventions',
+    note: 'the repository guide for coding agents working on Kaleidl itself: layout, build and test commands, and the contribution conventions — every repository (kaleidl-rs, kaleidl-py, kaleidl-ts, kaleidl-ruby, the pure-Ruby reference, kaleidl-testsuite and this site) carries one',
   },
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/server.json',
     label: 'server.json',
-    note: 'the MCP Registry manifest for io.github.kaleidl/kaleidl — the npm package, npx -y kaleidl mcp over stdio, version-synced with package.json',
+    note: 'the MCP Registry manifest for io.github.kaleidl/kaleidl — the npm package, npx -y kaleidl mcp over stdio, version-synced with package.json; validated against the pinned MCP Registry schema in CI',
   },
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/docs/agents.md',
     label: 'docs/agents.md',
-    note: 'the agent surface overview: skill, repository guide, stdio and hosted MCP, CLI, MCP Registry and the TypeScript library',
+    note: 'the agent surface overview: skill, repository guide, stdio and hosted MCP (2026-07-28 and legacy revisions), CLI, MCP Registry and the TypeScript library',
   },
   {
     href: 'https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/jsonld.md',
     label: 'docs/jsonld.md',
-    note: 'the JSON-LD label manifest format (kaleidl-label-manifest-jsonld/1): envelope, ElementLabel fields, fixtures and the --check generator',
+    note: 'the JSON-LD label manifest format (kaleidl-label-manifest-jsonld/1): envelope, ElementLabel fields, fixtures, the --check generator and the conformance-kit --manifest-jsonld runner mode',
   },
   {
     href: 'https://github.com/kaleidl/kaleidl-testsuite/blob/main/schemas/label-manifest-jsonld.schema.json',
@@ -91,7 +92,7 @@ const agentDistribution = [
 
 <Layout
   title="Agents — Kaleidl"
-  description="The Kaleidl agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) and hosted POST /mcp route, the Agent Skill and AGENTS.md, the self-hostable Worker API routes, the CLI commands for labeling, manifest, JSON-LD and lint reports, and the LML language server."
+  description="The Kaleidl agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, resources and prompts, the hosted POST /mcp route, the Agent Skill and AGENTS.md in every repository, the self-hostable Worker API routes, the CLI commands for labeling, manifest, JSON-LD and lint reports, and the LML language server."
   jsonLd={breadcrumbJsonLd}
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
@@ -181,11 +182,40 @@ const agentDistribution = [
         Protocol server over newline-delimited JSON-RPC 2.0 on stdin/stdout. It
         ships in the <code class="font-mono text-xs text-facet-amber">kaleidl</code> npm package itself —
         no SDK, no extra dependencies, no network: everything runs locally over
-        the same engine and loaders as the CLI. Every tool is read-only and
-        side-effect free, declares a JSON Schema{' '}
+        the same engine and loaders as the CLI. The server is <strong class="text-chalk">dual-era</strong>:
+        it serves the stateless <strong class="text-chalk">2026-07-28</strong> revision alongside the
+        legacy initialize-based revisions (<code class="font-mono text-xs text-facet-amber">2025-11-25</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">2025-06-18</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">2025-03-26</code>; stdio also{' '}
+        <code class="font-mono text-xs text-facet-amber">2024-11-05</code>). A modern request carries its
+        protocol version and client information in per-request{' '}
+        <code class="font-mono text-xs text-facet-amber">_meta</code>, the server implements{' '}
+        <code class="font-mono text-xs text-facet-amber">server/discover</code>, every modern result carries{' '}
+        <code class="font-mono text-xs text-facet-amber">resultType: "complete"</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">_meta["io.modelcontextprotocol/serverInfo"]</code>,
+        the list and read results carry <code class="font-mono text-xs text-facet-amber">ttlMs</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">cacheScope</code>, an unsupported version answers{' '}
+        <code class="font-mono text-xs text-facet-amber">UnsupportedProtocolVersionError</code> (-32022),
+        and over Streamable HTTP the <code class="font-mono text-xs text-facet-amber">MCP-Protocol-Version</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">Mcp-Method</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">Mcp-Name</code> headers are validated against the
+        body (400 <code class="font-mono text-xs text-facet-amber">HeaderMismatch</code> -32020; an
+        unknown modern method is 404, GET/DELETE 405).
+      </p>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Every tool is read-only and side-effect free, declares a{' '}
+        <code class="font-mono text-xs text-facet-amber">title</code>, a JSON Schema 2020-12{' '}
         <code class="font-mono text-xs text-facet-amber">inputSchema</code> with{' '}
-        <code class="font-mono text-xs text-facet-amber">additionalProperties: false</code>, and returns
-        its payload as one text content item whose text is the JSON value.
+        <code class="font-mono text-xs text-facet-amber">additionalProperties: false</code>, an{' '}
+        <code class="font-mono text-xs text-facet-amber">outputSchema</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">readOnlyHint</code> /{' '}
+        <code class="font-mono text-xs text-facet-amber">idempotentHint</code> /{' '}
+        <code class="font-mono text-xs text-facet-amber">openWorldHint</code> annotations, and returns its
+        payload as one text content item <em>and</em> as{' '}
+        <code class="font-mono text-xs text-facet-amber">structuredContent</code> — the same JSON object,
+        conforming to the tool’s <code class="font-mono text-xs text-facet-amber">outputSchema</code> (a
+        tool error keeps <code class="font-mono text-xs text-facet-amber">isError: true</code> and the
+        text item, with no <code class="font-mono text-xs text-facet-amber">structuredContent</code>).
       </p>
       <div class="mt-5 grid gap-4 lg:grid-cols-[1fr_1.4fr] items-start">
         <div>
@@ -209,11 +239,15 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
             <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/src/mcp.ts" class="text-facet-cyan hover:underline">src/mcp.ts →</a>
           </p>
           <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
-            The same twelve tools are served over HTTP by the Worker’s stateless
-            Streamable HTTP endpoint at{' '}
-            <code class="font-mono text-xs text-facet-amber">POST /mcp</code> (JSON-RPC 2.0; the
-            Worker is self-hostable — <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is
-            not deployed yet). The MCP Registry manifest is{' '}
+            The same twelve tools, resources and prompts are served over HTTP by the Worker’s
+            dual-era Streamable HTTP endpoint at{' '}
+            <code class="font-mono text-xs text-facet-amber">POST /mcp</code> (JSON-RPC 2.0: the modern
+            <code class="font-mono text-xs text-facet-amber">2026-07-28</code> revision with the
+            <code class="font-mono text-xs text-facet-amber">Mcp-Method</code> /{' '}
+            <code class="font-mono text-xs text-facet-amber">Mcp-Name</code> headers alongside the legacy
+            initialize-based revisions; the Worker is self-hostable —{' '}
+            <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is not
+            deployed yet). The MCP Registry manifest is{' '}
             <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/server.json" class="text-facet-cyan hover:underline">server.json</a>.
           </p>
         </div>
@@ -236,6 +270,37 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
           </table>
         </div>
       </div>
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <div class="rounded-md border border-rule p-4">
+          <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Resources</p>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            <code class="font-mono text-xs text-facet-amber">resources/list</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">resources/templates/list</code> and{' '}
+            <code class="font-mono text-xs text-facet-amber">resources/read</code> expose the static
+            catalogues as <code class="font-mono text-xs text-facet-amber">application/json</code>{' '}
+            resources: <code class="font-mono text-xs text-facet-amber">kaleidl://sequences</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">kaleidl://conventions</code> and{' '}
+            <code class="font-mono text-xs text-facet-amber">kaleidl://flavors</code>, with one template
+            per profile at <code class="font-mono text-xs text-facet-amber">kaleidl://conventions/{'{id}'}</code>{' '}
+            and <code class="font-mono text-xs text-facet-amber">kaleidl://flavors/{'{id}'}</code> — the
+            same payloads the matching tools return as{' '}
+            <code class="font-mono text-xs text-facet-amber">structuredContent</code>.
+          </p>
+        </div>
+        <div class="rounded-md border border-rule p-4">
+          <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Prompts</p>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            <code class="font-mono text-xs text-facet-amber">prompts/list</code> and{' '}
+            <code class="font-mono text-xs text-facet-amber">prompts/get</code> ship three worked prompts:{' '}
+            <code class="font-mono text-xs text-facet-amber">label-document</code> (label a content
+            tree with a profile), <code class="font-mono text-xs text-facet-amber">validate-profile</code>{' '}
+            (validate a profile and report its errors, instance count and findings) and{' '}
+            <code class="font-mono text-xs text-facet-amber">choose-profile</code> (pick the closest
+            built-in convention or Metanorma flavor profile for a use case). Prompts never execute
+            tools: they return the user message naming the task and the tools to call.
+          </p>
+        </div>
+      </div>
     </div>
 
     <div id="distribution" class="scroll-mt-20">
@@ -248,10 +313,19 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
         <code class="font-mono text-xs text-facet-amber">server.json</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">docs/agents.md</code>) and the JSON-LD
         label manifest format in kaleidl-testsuite. The Agent Skill is an open{' '}
-        <code class="font-mono text-xs text-facet-amber">SKILL.md</code> (YAML frontmatter plus the
+        <code class="font-mono text-xs text-facet-amber">SKILL.md</code> (YAML frontmatter with{' '}
+        <code class="font-mono text-xs text-facet-amber">metadata.author</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">metadata.version</code>, plus the
         workflow) and ships inside the npm package, so an agent that has
-        installed kaleidl can read it locally.
+        installed kaleidl can read it locally. Every repository — kaleidl-rs, kaleidl-py,
+        kaleidl-ts, kaleidl-ruby, the pure-Ruby reference, kaleidl-testsuite and this site —
+        carries an <code class="font-mono text-xs text-facet-amber">AGENTS.md</code> guide, and the
+        Agent Skill installs with one command.
       </p>
+      <div class="code-pane rounded-md p-4 overflow-x-auto mt-4">
+        <pre class="text-chalk-soft"># install the Agent Skill (kaleidl/kaleidl-ts)
+npx skills add kaleidl/kaleidl-ts</pre>
+      </div>
       <div class="mt-5 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
           <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
