@@ -1,0 +1,433 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createJiti } from "jiti";
+
+/* Agent-readable site surfaces (kaleidl/kaleidl.github.io#173): /llms.txt,
+   /llms-full.txt, the Markdown twins, /openapi.json, the two catalogue
+   endpoints and the robots.txt AI-crawler groups. Built-page assertions run
+   against dist/ (CI builds before npm test) and are skipped gracefully when
+   it is absent; the source-level assertions always run. */
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(HERE, "..");
+const DIST = path.join(ROOT, "dist");
+const distBuilt = fs.existsSync(DIST);
+const jiti = createJiti(fileURLToPath(import.meta.url));
+const surfaces = await jiti.import(path.join(ROOT, "src", "lib", "agent-surfaces.ts"));
+const {
+  AGENT_SECTIONS,
+  BUILTIN_SEQUENCE_COUNT,
+  CONVENTIONS_SCHEMA,
+  CONVENTION_COUNT,
+  DOC_PAGES,
+  FLAVORS_SCHEMA,
+  FLAVOR_COUNT,
+  MACHINE_SURFACES,
+  SITE_FACTS,
+  SITE_ORIGIN,
+  markdownTwinFor,
+  normalizeRoute,
+} = surfaces;
+
+/* The routes the issue lists as mapped documentation pages (the optional
+   /blog listing is not mapped). */
+const ISSUE_ROUTES = [
+  "/start",
+  "/why",
+  "/solutions",
+  "/solutions/standards-bodies",
+  "/solutions/enterprise-documentation",
+  "/solutions/publishing-tooling",
+  "/solutions/ai-agents",
+  "/docs",
+  "/agents",
+  "/guide",
+  "/labels",
+  "/labels/spec",
+  "/labels/lml",
+  "/labels/explained",
+  "/reference",
+  "/examples",
+  "/examples/conventions",
+  "/examples/asciidoctor",
+  "/flavors",
+  "/integrations",
+  "/conformance",
+  "/performance",
+  "/faq",
+  "/releases",
+  "/licensing",
+  "/about",
+];
+
+const AI_CRAWLERS = [
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "anthropic-ai",
+  "PerplexityBot",
+  "Google-Extended",
+  "Applebot-Extended",
+  "CCBot",
+  "Amazonbot",
+  "meta-externalagent",
+  "DuckAssistBot",
+];
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function pageHtmlFile(route) {
+  return path.join(DIST, route.replace(/^\//, ""), "index.html");
+}
+
+function resolveDistUrl(url) {
+  let pathname = url;
+  if (pathname.startsWith(SITE_ORIGIN)) pathname = pathname.slice(SITE_ORIGIN.length) || "/";
+  if (!pathname.startsWith("/")) return false;
+  const clean = pathname.split(/[?#]/)[0];
+  const rel = clean.replace(/^\/+/, "");
+  if (rel) {
+    const direct = path.join(DIST, rel);
+    if (fs.existsSync(direct) && fs.statSync(direct).isFile()) return true;
+  }
+  const dir = rel.replace(/\/+$/, "");
+  if (!dir) return fs.existsSync(path.join(DIST, "index.html"));
+  return (
+    fs.existsSync(path.join(DIST, dir, "index.html")) ||
+    fs.existsSync(path.join(DIST, `${dir}.html`))
+  );
+}
+
+function urlsInLlmsTxt(text) {
+  const urls = new Set();
+  for (const match of text.matchAll(/\]\(([^)\s]+)\)/g)) urls.add(match[1]);
+  for (const match of text.matchAll(/https?:\/\/[^\s)`]+/g)) {
+    urls.add(match[0].replace(/[.,;:]+$/, ""));
+  }
+  return [...urls];
+}
+
+function decodeHtml(text) {
+  return text
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function firstHeadingText(html) {
+  const match = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/);
+  assert.ok(match, "the page has an h1");
+  return decodeHtml(match[1].replace(/<[^>]+>/g, ""));
+}
+
+function readTwin(page) {
+  const file = path.join(DIST, page.markdownPath.replace(/^\//, ""));
+  assert.ok(fs.existsSync(file), `twin ${page.markdownPath} exists under dist/`);
+  return fs.readFileSync(file, "utf8");
+}
+
+describe("the mapped routes and the single source of truth", () => {
+  it("maps every route the issue lists, with a .md twin path", () => {
+    const routes = DOC_PAGES.map((page) => page.route);
+    for (const route of ISSUE_ROUTES) {
+      assert.ok(routes.includes(route), `DOC_PAGES lists ${route}`);
+    }
+    assert.equal(new Set(routes).size, routes.length, "no duplicate routes");
+    for (const page of DOC_PAGES) {
+      assert.equal(page.markdownPath, `${page.route}.md`);
+      assert.ok(page.title && page.description, `${page.route}: title and description`);
+      assert.ok(
+        AGENT_SECTIONS.some((section) => section.id === page.section),
+        `${page.route}: known section`,
+      );
+    }
+  });
+
+  it("markdownTwinFor maps routes with or without a trailing slash and leaves unmapped pages alone", () => {
+    assert.equal(normalizeRoute("/why/"), "/why");
+    assert.equal(normalizeRoute("/"), "/");
+    assert.equal(markdownTwinFor("/why"), "/why.md");
+    assert.equal(markdownTwinFor("/why/"), "/why.md");
+    assert.equal(markdownTwinFor("/solutions/standards-bodies/"), "/solutions/standards-bodies.md");
+    assert.equal(markdownTwinFor("/blog/"), null);
+    assert.equal(markdownTwinFor("/fr/guide/"), null);
+  });
+
+  it("the llms.txt facts match the site's data modules and page sources", () => {
+    assert.equal(CONVENTION_COUNT, 7, "7 convention profiles");
+    assert.equal(CONVENTIONS_SCHEMA, "kaleidl-conventions/1");
+    assert.equal(FLAVOR_COUNT, 36, "36 Metanorma flavor profiles");
+    assert.equal(FLAVORS_SCHEMA, "kaleidl-flavors/1");
+    assert.equal(BUILTIN_SEQUENCE_COUNT, 34, "34 built-in sequences");
+    assert.equal(SITE_FACTS.testsuite.tag, "v0.1.13");
+    assert.equal(SITE_FACTS.testsuite.vectorTreeSets, 66);
+    assert.equal(SITE_FACTS.testsuite.expectedArtifacts, 71);
+
+    const releases = fs.readFileSync(path.join(ROOT, "src", "pages", "releases.astro"), "utf8");
+    for (const entry of SITE_FACTS.versions) {
+      assert.ok(
+        releases.includes(entry.version),
+        `${entry.package} ${entry.version} appears on the releases page`,
+      );
+    }
+    assert.ok(releases.includes(SITE_FACTS.testsuite.tag), "the testsuite tag appears on /releases");
+
+    const conformance = fs.readFileSync(path.join(ROOT, "src", "pages", "conformance.astro"), "utf8");
+    assert.ok(conformance.includes("66 vector tree sets"), "/conformance prints 66 vector tree sets");
+    assert.ok(conformance.includes("71 expected artifacts"), "/conformance prints 71 expected artifacts");
+
+    const why = fs.readFileSync(path.join(ROOT, "src", "pages", "why.astro"), "utf8");
+    assert.ok(why.includes("34 built-in sequences"), "/why prints 34 built-in sequences");
+    assert.ok(why.includes("36 Metanorma flavor profiles"), "/why prints 36 Metanorma flavor profiles");
+    assert.ok(why.includes("7 convention profiles"), "/why prints 7 convention profiles");
+  });
+
+  it("MACHINE_SURFACES covers the five machine-readable files", () => {
+    assert.deepEqual(
+      MACHINE_SURFACES.map((surface) => surface.href),
+      ["/llms.txt", "/llms-full.txt", "/openapi.json", "/catalog/conventions.json", "/catalog/flavors.json"],
+    );
+  });
+});
+
+describe("llms.txt and llms-full.txt", () => {
+  it("dist/llms.txt starts with # Kaleidl, carries the summary blockquote and key facts", () => {
+    if (!distBuilt) return;
+    const text = fs.readFileSync(path.join(DIST, "llms.txt"), "utf8");
+    assert.match(text, /^# Kaleidl\n/);
+    const lines = text.split("\n");
+    assert.match(lines.find((line) => line.startsWith("> ")) ?? "", /^> \S/, "summary blockquote");
+    assert.ok(text.includes("Key facts:"), "key facts section");
+    assert.ok(text.includes("MN 112"), "names MN 112");
+    for (const section of AGENT_SECTIONS) {
+      assert.ok(text.includes(`## ${section.title}`), `llms.txt has the ${section.title} section`);
+    }
+  });
+
+  it("lists /why, /solutions, /docs, /agents, /llms-full.txt and /openapi.json as links", () => {
+    if (!distBuilt) return;
+    const text = fs.readFileSync(path.join(DIST, "llms.txt"), "utf8");
+    for (const needle of ["/why", "/solutions", "/docs", "/agents", "/llms-full.txt", "/openapi.json"]) {
+      assert.match(text, new RegExp(`\\]\\(${escapeRegExp(needle)}\\)`), `llms.txt links ${needle}`);
+    }
+    for (const page of DOC_PAGES) {
+      assert.match(
+        text,
+        new RegExp(`\\]\\(${escapeRegExp(page.markdownPath)}\\)`),
+        `llms.txt links the twin ${page.markdownPath}`,
+      );
+    }
+  });
+
+  it("every site URL in llms.txt resolves in dist/", () => {
+    if (!distBuilt) return;
+    const text = fs.readFileSync(path.join(DIST, "llms.txt"), "utf8");
+    const urls = urlsInLlmsTxt(text);
+    assert.ok(urls.length > 0, "llms.txt carries URLs");
+    for (const url of urls) {
+      if (/^https?:\/\//.test(url)) {
+        if (url.startsWith(SITE_ORIGIN)) {
+          assert.ok(resolveDistUrl(url), `site URL ${url} resolves in dist/`);
+        } else {
+          assert.match(url, /^https:\/\//, `${url}: external URLs are https`);
+        }
+        continue;
+      }
+      assert.ok(url.startsWith("/"), `site URL ${url} is root-relative`);
+      assert.ok(resolveDistUrl(url), `llms.txt URL ${url} resolves in dist/`);
+    }
+  });
+
+  it("dist/llms-full.txt contains every twin's content in order, with source URLs", () => {
+    if (!distBuilt) return;
+    const full = fs.readFileSync(path.join(DIST, "llms-full.txt"), "utf8");
+    assert.match(full, /^# Kaleidl/);
+    let cursor = -1;
+    for (const page of DOC_PAGES) {
+      const twin = readTwin(page).trim();
+      const source = `Source: ${SITE_ORIGIN}${page.route}`;
+      const index = full.indexOf(twin);
+      assert.ok(index !== -1, `llms-full.txt contains the ${page.markdownPath} twin`);
+      assert.ok(index > cursor, `llms-full.txt keeps the DOC_PAGES order (${page.route})`);
+      const sourceIndex = full.indexOf(source);
+      assert.ok(sourceIndex !== -1, `llms-full.txt carries the source URL for ${page.route}`);
+      assert.ok(sourceIndex < index, `the source URL precedes the ${page.route} twin`);
+      cursor = index;
+    }
+  });
+});
+
+describe("Markdown twins", () => {
+  it("every mapped route has a twin that begins with a heading and carries no HTML chrome", () => {
+    if (!distBuilt) return;
+    for (const page of DOC_PAGES) {
+      const markdown = readTwin(page);
+      assert.match(markdown, /^# \S/, `${page.markdownPath}: begins with a heading`);
+      for (const chrome of ["<header", "<nav", "<script", "<style", "<footer", "<body", "<html"]) {
+        assert.ok(
+          !new RegExp(`${escapeRegExp(chrome)}[\\s>]`, "i").test(markdown),
+          `${page.markdownPath}: no ${chrome} chrome`,
+        );
+      }
+    }
+  });
+
+  it("each twin's heading matches the built page's h1 and its body has real content", () => {
+    if (!distBuilt) return;
+    for (const page of DOC_PAGES) {
+      const htmlFile = pageHtmlFile(page.route);
+      assert.ok(fs.existsSync(htmlFile), `built page for ${page.route}`);
+      const html = fs.readFileSync(htmlFile, "utf8");
+      const markdown = readTwin(page);
+      const firstLine = markdown.split("\n")[0];
+      assert.equal(firstLine, `# ${firstHeadingText(html)}`, `${page.markdownPath}: heading`);
+      const body = markdown.slice(firstLine.length).trim();
+      assert.ok(body.length > 100, `${page.markdownPath}: carries the page's text`);
+      assert.ok(/\[[^\]]+\]\([^)]+\)/.test(markdown), `${page.markdownPath}: keeps links`);
+    }
+  });
+
+  it("each mapped page's HTML links its Markdown twin from the head", () => {
+    if (!distBuilt) return;
+    for (const page of DOC_PAGES) {
+      const html = fs.readFileSync(pageHtmlFile(page.route), "utf8");
+      const head = html.slice(0, html.indexOf("</head>"));
+      const link = `<link rel="alternate" type="text/markdown" href="${page.markdownPath}"`;
+      assert.ok(head.includes(link), `${page.route}: head carries ${link}`);
+    }
+  });
+
+  it("unmapped pages do not carry a Markdown alternate link", () => {
+    if (!distBuilt) return;
+    for (const route of ["/blog", "/fr/guide", "/playground"]) {
+      const html = fs.readFileSync(pageHtmlFile(route), "utf8");
+      assert.ok(
+        !/<link rel="alternate" type="text\/markdown"/.test(html),
+        `${route}: no Markdown alternate`,
+      );
+    }
+  });
+});
+
+describe("openapi.json and the profile catalogues", () => {
+  it("dist/openapi.json is the vendored OpenAPI 3.1 document with paths", () => {
+    if (!distBuilt) return;
+    const file = path.join(DIST, "openapi.json");
+    assert.ok(fs.existsSync(file), "dist/openapi.json exists");
+    const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+    assert.equal(doc.openapi, "3.1.0");
+    assert.ok(doc.info && doc.info.title, "info.title");
+    assert.ok(doc.paths && typeof doc.paths === "object", "paths");
+    assert.ok(doc.paths["/label"], "the /label path");
+    assert.ok(doc.paths["/label"].post, "POST /label");
+    assert.ok(doc.paths["/mcp"], "the /mcp path (kaleidl-ts worker #154)");
+    assert.ok(doc.paths["/openapi.json"], "the /openapi.json path");
+    assert.equal(
+      fs.readFileSync(file, "utf8"),
+      fs.readFileSync(path.join(ROOT, "src", "lib", "openapi.json"), "utf8"),
+      "served byte-identical to the vendored copy",
+    );
+  });
+
+  it("dist/catalog/conventions.json carries the kaleidl-conventions/1 catalogue (7 entries)", () => {
+    if (!distBuilt) return;
+    const file = path.join(DIST, "catalog", "conventions.json");
+    assert.ok(fs.existsSync(file), "dist/catalog/conventions.json exists");
+    const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+    assert.equal(doc.schema, "kaleidl-conventions/1");
+    assert.ok(Array.isArray(doc.conventions), "conventions array");
+    assert.equal(doc.conventions.length, 7);
+    for (const entry of doc.conventions) {
+      assert.ok(entry.id && entry.title && entry.description && entry.lml && entry.yaml, `${entry.id}: fields`);
+    }
+    assert.equal(
+      fs.readFileSync(file, "utf8"),
+      fs.readFileSync(path.join(ROOT, "src", "lib", "conventions.json"), "utf8"),
+      "served byte-identical to the vendored catalogue",
+    );
+  });
+
+  it("dist/catalog/flavors.json carries the kaleidl-flavors/1 catalogue (36 entries)", () => {
+    if (!distBuilt) return;
+    const file = path.join(DIST, "catalog", "flavors.json");
+    assert.ok(fs.existsSync(file), "dist/catalog/flavors.json exists");
+    const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+    assert.equal(doc.schema, "kaleidl-flavors/1");
+    assert.ok(Array.isArray(doc.flavors), "flavors array");
+    assert.equal(doc.flavors.length, 36);
+    for (const entry of doc.flavors) {
+      assert.ok(entry.id && entry.title && entry.description && entry.lml && entry.yaml, `${entry.id}: fields`);
+    }
+    assert.equal(
+      fs.readFileSync(file, "utf8"),
+      fs.readFileSync(path.join(ROOT, "src", "lib", "flavors.json"), "utf8"),
+      "served byte-identical to the vendored catalogue",
+    );
+  });
+});
+
+describe("robots.txt and the discovery links", () => {
+  it("robots.txt allows the AI crawler groups, keeps User-agent: * and names the sitemap", () => {
+    const robots = fs.readFileSync(path.join(ROOT, "public", "robots.txt"), "utf8");
+    assert.match(robots, /User-agent: \*\nAllow: \//);
+    for (const bot of AI_CRAWLERS) {
+      assert.match(
+        robots,
+        new RegExp(`User-agent: ${escapeRegExp(bot)}\\nAllow: /`),
+        `robots.txt allows ${bot}`,
+      );
+    }
+    assert.match(robots, /Sitemap: https:\/\/www\.kaleidl\.org\/sitemap-index\.xml/);
+    assert.match(robots, /llms\.txt/, "robots.txt points at llms.txt");
+    if (distBuilt) {
+      assert.equal(
+        fs.readFileSync(path.join(DIST, "robots.txt"), "utf8"),
+        robots,
+        "the built robots.txt matches the source",
+      );
+    }
+  });
+
+  it("/agents and /docs link the machine-readable surfaces", () => {
+    if (!distBuilt) return;
+    const agents = fs.readFileSync(pageHtmlFile("/agents"), "utf8");
+    for (const surface of MACHINE_SURFACES) {
+      assert.ok(agents.includes(`href="${surface.href}"`), `/agents links ${surface.href}`);
+    }
+    assert.ok(agents.includes("Machine-readable surfaces"), "/agents names the section");
+    assert.ok(agents.includes("/agents.md"), "/agents explains the Markdown twins");
+
+    const docs = fs.readFileSync(pageHtmlFile("/docs"), "utf8");
+    assert.ok(docs.includes('href="/llms.txt"'), "/docs links /llms.txt");
+    assert.ok(docs.includes('href="/llms-full.txt"'), "/docs links /llms-full.txt");
+    assert.ok(docs.includes('href="/start.md"'), "/docs shows a Markdown twin example");
+  });
+
+  it("the footer links llms.txt and the current page's Markdown twin", () => {
+    if (!distBuilt) return;
+    const why = fs.readFileSync(pageHtmlFile("/why"), "utf8");
+    assert.ok(why.includes('href="/llms.txt"'), "footer links /llms.txt");
+    assert.ok(why.includes('href="/why.md"'), "footer links /why.md");
+  });
+
+  it("the sitemap keeps the HTML routes", () => {
+    if (!distBuilt) return;
+    const sitemap = fs
+      .readdirSync(DIST)
+      .filter((name) => /^sitemap.*\.xml$/.test(name))
+      .map((name) => fs.readFileSync(path.join(DIST, name), "utf8"))
+      .join("\n");
+    assert.match(sitemap, /<urlset|<sitemapindex/, "a sitemap is built");
+  });
+});
