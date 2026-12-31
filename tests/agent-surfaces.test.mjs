@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -347,6 +348,40 @@ describe("openapi.json and the profile catalogues", () => {
       fs.readFileSync(path.join(ROOT, "src", "lib", "openapi.json"), "utf8"),
       "served byte-identical to the vendored copy",
     );
+  });
+
+  it("the vendored openapi.json is the kaleidl-ts 0.1.32 worker description — dual-era MCP 2026-07-28, structured output, resources and prompts", () => {
+    const bytes = fs.readFileSync(path.join(ROOT, "src", "lib", "openapi.json"));
+    assert.equal(
+      createHash("sha256").update(bytes).digest("hex"),
+      "87bbdf6278bc1b17c66effc9def1fecc304f75dfb3208444e8c22a72f8edbfad",
+      "the vendored bytes match the sha256 named in src/pages/openapi.json.ts and docs/agent-surfaces.md",
+    );
+    const doc = JSON.parse(bytes.toString("utf8"));
+    const mcp = doc.paths["/mcp"].post;
+    const description = `${doc.info.description}\n${mcp.description}`;
+    for (const revision of ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]) {
+      assert.ok(description.includes(revision), `documents the ${revision} revision`);
+    }
+    for (const token of ["server/discover", "resultType", "ttlMs", "cacheScope"]) {
+      assert.ok(description.includes(token), `names ${token}`);
+    }
+    for (const code of ["HeaderMismatch", "-32020", "UnsupportedProtocolVersion", "-32022"]) {
+      assert.ok(description.includes(code), `names ${code}`);
+    }
+    const parameters = mcp.parameters.map((parameter) => parameter.name);
+    for (const header of ["MCP-Protocol-Version", "Mcp-Method", "Mcp-Name"]) {
+      assert.ok(parameters.includes(header), `declares the ${header} header`);
+    }
+    for (const token of ["structuredContent", "outputSchema"]) {
+      assert.ok(description.includes(token), `documents structured tool output (${token})`);
+    }
+    for (const resource of ["kaleidl://sequences", "kaleidl://conventions", "kaleidl://flavors"]) {
+      assert.ok(description.includes(resource), `documents the ${resource} resource`);
+    }
+    for (const prompt of ["label-document", "validate-profile", "choose-profile"]) {
+      assert.ok(description.includes(prompt), `documents the ${prompt} prompt`);
+    }
   });
 
   it("dist/catalog/conventions.json carries the kaleidl-conventions/1 catalogue (7 entries)", () => {
