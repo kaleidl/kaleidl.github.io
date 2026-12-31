@@ -18,31 +18,51 @@ interface Row {
 const rows: Row[] = [
   {
     area: 'Profile entry',
-    surface: 'Kaleidl.load_profile(path) — dispatches .lml / .yaml / .yml on the extension',
+    surface: 'Kaleidl.load_profile(path) — dispatches .lml / .yaml / .yml on the extension; resolves an LML module’s import "path" directives relative to the importing file’s directory; Kaleidl.load_yaml, Kaleidl.load_lml, Kaleidl.load_lml_with_base, Kaleidl.load_profile_compiled',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
+    delta: 'The ports dispatch on the extension (.yaml / .yml → YAML, anything else → LML); the TypeScript Node entry loadProfile(path) is async and the browser core takes profile text.',
   },
   {
     area: 'LML loading',
-    surface: 'Kaleidl::Lml::Parser.parse, Lml::Document, Lml::Instance',
+    surface: 'Kaleidl::Lml::Parser.parse, Lml::Document (instances, imports), Lml::Instance (override); Lml::Loader for the LML modules (import "path" + whole-instance override): Kaleidl.load_lml_with_base, ProfileLoader.load_lml_file(path) / load_lml_file_with_imports(path); load_lml(source) refuses imports',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
+    delta: 'The ports parse through the sealed parsanol LML artifact (checksum-pinned). The LML modules resolve in the file and with-base loaders; Rust adds load_lml_with_imports(source, base_path, files) for an in-memory module map.',
   },
   {
     area: 'LML serialization',
-    surface: 'Kaleidl::Profile#to_lml — the canonical LML realization, the inverse of load_lml',
+    surface: 'Kaleidl::Profile#to_lml — the canonical LML realization, the inverse of load_lml — over Kaleidl::Lml::Writer.write / write_instance',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
+    delta: 'TypeScript profileToLml / writeInstance, Rust profile_to_lml, Python profile_to_lml / Profile.to_lml and the native Ruby runtime Profile#to_lml.',
+  },
+  {
+    area: 'Compiled profile',
+    surface: 'Kaleidl::COMPILED_PROFILE_SCHEMA (kaleidl-profile-compiled/1), Kaleidl.profile_to_compiled(profile) / Profile#to_compiled → the compact JSON envelope, Kaleidl.load_profile_compiled(source) → Profile; the same bytes every runtime writes for the same profile',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'Rust COMPILED_PROFILE_SCHEMA / profile_to_compiled / load_profile_compiled; Python COMPILED_PROFILE_SCHEMA / profile_to_compiled / load_profile_compiled; TypeScript COMPILED_PROFILE_SCHEMA / profileToCompiled / loadProfileCompiled and WasmCore#compileProfile / #compileProfileWithImports(profileSource, files, basePath?).',
+  },
+  {
+    area: 'Convention and flavor library',
+    surface: 'Kaleidl::Conventions (SCHEMA kaleidl-conventions/1, Convention id / title / description / lml / yaml, all, ids, find(id)); Kaleidl::Flavors (SCHEMA kaleidl-flavors/1, Flavor, all, ids, find(id)) — the embedded convention and Metanorma flavor profile catalogues',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'Rust kaleidl::catalogue: CONVENTIONS_SCHEMA / FLAVORS_SCHEMA, conventions() / convention(id), flavors() / flavor(id), parse_conventions / parse_flavors; Python CONVENTIONS_SCHEMA / FLAVORS_SCHEMA, Convention / Flavor, conventions() / convention(id), flavors() / flavor(id); TypeScript CONVENTIONS_SCHEMA / conventions() / convention(id) and FLAVORS_SCHEMA / flavors() / flavor(id) — frozen records over generated conventions-data.ts / flavors-data.ts, and a foreign schema tag throws.',
   },
   {
     area: 'Profile',
-    surface: 'Kaleidl::Profile — style, the labeller / labeller_by_id / context / template / sequence / element / label lookups, the four *_names listings',
+    surface: 'Kaleidl::Profile — style, lookups labeller / labeller_by_id / context / template / sequence / element / label, listings labeller_names / context_names / template_names / sequence_names; Profile#== / eql? / hash compare the loader’s instance data',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
+    delta: 'The ports expose the same style reader and typed lookups over their instance records, with the four name listings.',
   },
   {
     area: 'Core models',
@@ -54,7 +74,7 @@ const rows: Row[] = [
   },
   {
     area: 'ContentElement',
-    surface: 'ContentElement — id, type, label_context, children, definition, number, target; add_child, depth-first each',
+    surface: 'ContentElement — id, type, label_context, children, definition, number, target (the cross-reference target id); add_child, depth-first each',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
@@ -62,37 +82,46 @@ const rows: Row[] = [
   },
   {
     area: 'Label',
-    surface: 'Label — value (assignment), global_value (reference), hierarchical, sequence_value, position, labeller_id, content_element',
+    surface: 'Label — value (assignment), global_value (reference), hierarchical, sequence_value, position, labeller_id, anchor, content_element',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
     delta: 'The Result carries the element identity association in every port.',
   },
   {
-    area: 'Sequences',
-    surface: 'Sequences.value_for, Registry.defaults / .lookup (34 built-ins from builtins.json), Formatters',
+    area: 'Engine',
+    surface: 'Runtime::Engine.new(profile_or_resolver, labels:), #label(root) (alias label_document), #label_report(root), #relabel(path, subtree), #manifest / #manifest_json, result / resolved readers, labels_by_element_id',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
+    delta: 'Every port accepts a Profile or an existing Resolver and exposes the resolver; relabel, label_report and the manifest are covered below.',
   },
   {
-    area: 'Engine',
-    surface: 'Runtime::Engine.new(profile_or_resolver, labels:), #label(root), result / resolved',
+    area: 'Incremental relabel',
+    surface: 'Runtime::Engine#relabel(path, subtree) — replaces the subtree at a child-index path (an empty path replaces the root), rebuilds the labeling so it equals a full label of the edited tree (anchors included) and raises Kaleidl::Error without a completed label or for a path not in the labeled tree; edits the engine’s own tree snapshot',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
-    delta: 'Every port accepts a Profile or an existing Resolver and exposes the resolver.',
+    delta: 'Rust Engine::relabel / checkpoint() and Session; Python Engine.relabel on both backends; TypeScript Engine#relabel and WasmCore#session → WasmSession#relabel; the testsuite’s relabel fuzz pass holds every runtime to the reference.',
   },
   {
     area: 'Result',
-    surface: 'Runtime::Result — Enumerable: add, each, size, empty?, label_for, local_for, global_for, labels_by_element_id',
+    surface: 'Runtime::Result — Enumerable: add, each, size, empty?, label_for, local_for, global_for, labels_by_element_id (alias labels), anchors_by_element_id, manifest, manifest_json, make_shareable',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
   },
   {
+    area: 'Label manifest',
+    surface: 'Runtime::Result#manifest → every labeled element’s Label#manifest record keyed by element id in document order (assignment, reference, hierarchical, sequence_value, position, labeller_id, anchor null when absent); Result#manifest_json (an empty manifest renders as {} plus a newline on every Ruby version); Engine#manifest / #manifest_json; Label#manifest',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'Rust Result::manifest() / manifest_json(), Label::manifest(); Python Result.manifest() / manifest_json(), Label.manifest(); TypeScript Result.manifest() / manifestJson(), labelManifest(label), Result#anchorsByElementId(); the native Ruby runtime adds Kaleidl::Label#manifest and Engine#manifest / #manifest_json with document-order labels_by_element_id / anchors_by_element_id.',
+  },
+  {
     area: 'Resolver',
-    surface: 'Runtime::Resolver — labeller_for_context, context_name, contexts_with_parent, contexts_named, sequence_value, descendant_labeller?, ancestor_chain, instance_name_of, parent_labeller_name, lookup_sequence',
+    surface: 'Runtime::Resolver — labeller_for_context, context_name, contexts_with_parent, contexts_named, sequence_value, descendant_labeller?, ancestor_chain, instance_name_of, parent_labeller_name, lookup_sequence, profile',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
@@ -105,28 +134,11 @@ const rows: Row[] = [
     ts: 'HAVE',
   },
   {
-    area: 'Anchors',
-    surface: 'Labeller `anchor` — an optional inline template pattern rendered with the label-template bindings (%n, %pn, %h, %parent, %self = the rendered local label, %target…, {key}); anchors are made document-unique in plan order (base, base-2, base-3, …; an empty rendering assigns none). Label.anchor, result.anchors_by_element_id / anchorsByElementId, the manifest anchor member (null when absent), and relabel recomputes anchors',
+    area: 'Sequences',
+    surface: 'Sequences.value_for, Registry.defaults / .lookup (34 built-ins from builtins.json), Formatters',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
-    delta: 'Anchors round-trip the LML, YAML and compiled loaders and to_lml; the manifest emits anchor null when absent (an older runtime omitting it compares equal to null in the conformance kit).',
-  },
-  {
-    area: 'Document lint',
-    surface: 'Kaleidl.lint_document(tree) → DocumentFinding { code, severity, element, message } — missing_element_id (warning), duplicate_element_id, self_target, dangling_target (errors), depth-first pre-order, per element in that fixed order; document_lint_diagnostics(findings) maps them to Precono diagnostics with the kaleidl.element extension',
-    python: 'HAVE',
-    rust: 'HAVE',
-    ts: 'HAVE',
-    delta: 'Python lint_document(tree) / DocumentFinding.to_dict() / document_lint_diagnostics; Rust kaleidl::lint_document(&Element) / DocumentFinding / document_lint_diagnostics; TypeScript lintDocument(element) / documentLintDiagnostics (re-exported from src/index.ts).',
-  },
-  {
-    area: 'Error-tolerant labeling',
-    surface: 'Runtime::Engine#label_report(tree) → LabelReport { result, errors }: a failing element is recorded as LabelError { element, code, message } and omitted while the rest keep their labels; a planning failure yields an empty result and one element-less error; a clean run equals label; diagnostic_for_label_error / LabelError#diagnostic maps an error to its KALEIDL_* Precono diagnostic',
-    python: 'HAVE',
-    rust: 'HAVE',
-    ts: 'HAVE',
-    delta: 'Python Engine.label_report(tree) → LabelReport(result, errors) / diagnostic_for_label_error; Rust Engine::label_report(&Element) → LabelReport { result, errors } / LabelError::diagnostic(); TypeScript Engine#labelReport(tree) → { result, errors } / labelErrorDiagnostic(s); the native Ruby runtime adds labels_by_element_id / anchors_by_element_id / diagnostics on LabelReport.',
   },
   {
     area: 'Errors',
@@ -134,6 +146,14 @@ const rows: Row[] = [
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
+  },
+  {
+    area: 'Profile lint',
+    surface: 'Kaleidl.lint(profile) / Profile#lint — the five checks, most severe first (unreachable_instance, context_without_labeller, labeller_without_template, duplicate_labeller_id, sequence_shadows_builtin); Kaleidl.lint_diagnostics(profile) / Kaleidl.diagnostic_for_finding(finding) → Precono::Diagnostic (an unreachable_instance finding carries a safe-deletion Precono fix)',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'Rust kaleidl::lint(&Profile) / Profile::lint(), Finding, lint_diagnostics, lint_sarif; Python lint(profile) / Profile.lint(), Finding, diagnostic_for_finding, lint_sarif; TypeScript lint(profile) + Finding, diagnosticForFinding, lintDiagnostics, lintSarif (kaleidl/sarif).',
   },
   {
     area: 'Diagnostics (Precono)',
@@ -146,17 +166,17 @@ const rows: Row[] = [
 ]
 
 const summary = [
-  { name: 'Python', have: 16, partial: 0, missing: 1, note: 'kaleidl-py 0.1.29 · native wheel + pure-Python fallback' },
-  { name: 'Rust', have: 16, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.29 · the conformance core' },
-  { name: 'TypeScript', have: 16, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.29 · browser-pure core + node loaders' },
+  { name: 'Python', have: 18, partial: 0, missing: 1, note: 'kaleidl-py 0.1.30 · native wheel + pure-Python fallback' },
+  { name: 'Rust', have: 18, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.30 · the conformance core' },
+  { name: 'TypeScript', have: 18, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.30 · browser-pure core + node loaders' },
 ]
 
 const versions = [
-  ['Reference implementation', 'kaleidl', '0.1.31', 'https://github.com/kaleidl/kaleidl'],
-  ['Rust', 'kaleidl-rs', '0.1.29', 'https://github.com/kaleidl/kaleidl-rs'],
-  ['Python', 'kaleidl-py', '0.1.29', 'https://github.com/kaleidl/kaleidl-py'],
-  ['TypeScript', 'kaleidl-ts', '0.1.29', 'https://github.com/kaleidl/kaleidl-ts'],
-  ['Native Ruby', 'kaleidl-ruby', '0.1.40', 'https://github.com/kaleidl/kaleidl-ruby'],
+  ['Reference implementation', 'kaleidl', '0.1.32', 'https://github.com/kaleidl/kaleidl'],
+  ['Rust', 'kaleidl-rs', '0.1.30', 'https://github.com/kaleidl/kaleidl-rs'],
+  ['Python', 'kaleidl-py', '0.1.30', 'https://github.com/kaleidl/kaleidl-py'],
+  ['TypeScript', 'kaleidl-ts', '0.1.30', 'https://github.com/kaleidl/kaleidl-ts'],
+  ['Native Ruby', 'kaleidl-ruby', '0.1.41', 'https://github.com/kaleidl/kaleidl-ruby'],
 ]
 
 const deltas = [
@@ -167,11 +187,12 @@ const deltas = [
   'Label.content_element carries the labeled element id in every port; the Result identity lookup replaces the gem’s runtime element backref.',
   'Engine inputs: every port accepts a Profile or an existing Resolver and exposes the resolver.',
   'Built-in sequences: all runtimes load the same thirty-four definitions from the shared builtins.json SSOT.',
-  'LML loading: the gem ships a pure-Ruby parser; the ports parse through the sealed parsanol LML artifact (checksum-pinned). Both accept the same two header spellings and the isa body statement.',
-  'Incremental relabel: the Rust core (Engine::relabel, Session), the native Ruby runtime (Engine#relabel), Python (Engine.relabel, both backends), TypeScript (Engine#relabel, WasmCore#session) and the wasm core (Session) relabel one replaced subtree after a label — the same labels as a full label of the edited tree, which the testsuite\u2019s relabel fuzz pass holds them to. The pure-Ruby reference has no relabel: its full label of the edited tree is the oracle.',
+  'LML loading: the gem ships a pure-Ruby parser; the ports parse through the sealed parsanol LML artifact (checksum-pinned). Both accept the same two header spellings and the isa body statement. The LML modules (import "path" + override) have the same semantics in every runtime; Rust adds load_lml_with_imports(source, base_path, files) for an in-memory module map and the wasm core compiles one through compile_profile_with_imports(profile_source, base_path, files_json).',
+  'Incremental relabel: the Rust core (Engine::relabel, Session), the native Ruby runtime (Engine#relabel), the pure-Ruby reference (Engine#relabel, kaleidl/kaleidl#128), Python (Engine.relabel, both backends), TypeScript (Engine#relabel, WasmCore#session) and the wasm core (Session) relabel one replaced subtree after a label — the same labels as a full label of the edited tree, anchors included — which the testsuite’s relabel fuzz pass holds them to.',
   'LML serialization: every runtime writes a loaded profile back to canonical LML — the pure-Ruby reference (Profile#to_lml, since 0.1.22), TypeScript (profileToLml, since 0.1.23), the Rust core (profile_to_lml), Python (profile_to_lml / Profile.to_lml) and the native Ruby runtime (Profile#to_lml).',
-  'Anchors, document lint and error-tolerant labeling (kaleidl/kaleidl-rs#136) are carried by all five runtimes at the 0.1.29 / 0.1.40 / 0.1.31 line: the labeller anchor property and Label anchor surface, lint_document with the four document-lint codes and the kaleidl.element extension, and Engine#label_report with LabelError diagnostics. The testsuite pins them in the anchors-tree, document-lint-tree and label-report-tree vectors.',
-  'Convention profile library: the seven conventions (data/conventions.json, kaleidl-conventions/1) are exposed as kaleidl profile list / kaleidl init in the Rust, TypeScript, Python and native Ruby CLIs and as Kaleidl::Conventions.all / .find(id) / .ids in kaleidl-ruby, conventions() / convention(id) in kaleidl-py, and the embedded catalogue in kaleidl-rs and kaleidl-ts; the pure-Ruby reference ships neither a CLI nor the catalogue.',
+  'Anchors, document lint and error-tolerant labeling (kaleidl/kaleidl-rs#136) are carried by all five runtimes — kaleidl-rs 0.1.30, kaleidl-py 0.1.30, kaleidl-ts 0.1.30, kaleidl-ruby 0.1.41 and pure-Ruby 0.1.32 (they landed one patch earlier at the 0.1.29 / 0.1.40 / 0.1.31 line): the labeller anchor property and Label anchor surface, lint_document with the four document-lint codes and the kaleidl.element extension, and Engine#label_report with LabelError diagnostics. The testsuite pins them in the anchors-tree, document-lint-tree and label-report-tree vectors.',
+  'Convention and flavor profile libraries: the seven conventions (data/conventions.json, kaleidl-conventions/1) and the 36 Metanorma flavors (data/flavors.json, kaleidl-flavors/1) are exposed as Kaleidl::Conventions / Kaleidl::Flavors in both Ruby lines, conventions() / convention(id) and flavors() / flavor(id) in Python and TypeScript, and the embedded catalogue in kaleidl-rs (kaleidl::catalogue); every CLI — the pure-Ruby reference included since 0.1.32 — carries kaleidl profile list [--conventions|--flavors] and kaleidl init <convention> / init --flavor <id>.',
+  'Wave-5 library, wasm and command-line surfaces (2026-12-31): the native Ruby label manifest library API (Kaleidl::Label#manifest, Result#manifest / #manifest_json, Engine#manifest / #manifest_json, kaleidl/kaleidl-ruby#163), the pure-Ruby command line and Kaleidl::Flavors (kaleidl/kaleidl#128, #130), label-report on all five command lines (kaleidl/kaleidl-rs#156, kaleidl/kaleidl-py#125, kaleidl/kaleidl-ts#147, kaleidl/kaleidl-ruby#164, kaleidl/kaleidl#131), the TypeScript WasmCore wrappers and library catalogues (kaleidl/kaleidl-ts#144, #146), the wasm exports compile_profile_with_imports / lint_document_json / label_report_json and compiled-profile acceptance (kaleidl/kaleidl-rs#148, #154), the twelve-tool MCP server (kaleidl/kaleidl-ts#145) and the hosted API worker routes (kaleidl/kaleidl-ts#148) are audited in docs/api-parity.md; the MCP tools and worker routes are on the integrations page.',
 ]
 
 const statusClass: Record<Status, string> = {
@@ -183,7 +204,7 @@ const statusClass: Record<Status, string> = {
 
 <Layout
   title="API reference — Kaleidl"
-  description="The public API the four runtimes share: loaders, Profile lookups, ContentElement, Engine, Label, Result, sequences and errors — with the per-port parity matrix."
+  description="The public API the runtimes share: loaders, Profile lookups, ContentElement, Engine, Label, Result, the label manifest, compiled profiles, the convention and flavor catalogues, sequences, errors and the CLI — with the per-port parity matrix."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -224,7 +245,7 @@ const statusClass: Record<Status, string> = {
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Vectors: kaleidl-testsuite v0.1.11. The fleet versions move in lockstep;
+        Vectors: kaleidl-testsuite v0.1.13. The fleet versions move in lockstep;
         see <a href="/releases" class="text-facet-cyan hover:underline">releases</a>.
       </p>
     </div>
@@ -280,7 +301,7 @@ const statusClass: Record<Status, string> = {
         ))}
       </div>
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5 text-sm text-chalk-soft leading-relaxed">
-        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.40</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.41</p>
         <p class="mt-2">
           The magnus extension over the Rust core exposes the runtime
           contract: the loaders return a typed{' '}
@@ -297,7 +318,19 @@ const statusClass: Record<Status, string> = {
           registers itself Ractor-safe (
           <code class="font-mono text-xs text-facet-amber">rb_ext_ractor_safe</code>), so
           the loaders, <code class="font-mono text-xs text-facet-amber">Engine.label</code> and
-          sequence evaluation work inside non-main Ractors.
+          sequence evaluation work inside non-main Ractors. At 0.1.41 the
+          runtime adds the label manifest library API —{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Label#manifest</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Result#manifest</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">#manifest_json</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Engine#manifest</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">#manifest_json</code>, keyed by element id in
+          document order, with{' '}
+          <code class="font-mono text-xs text-facet-amber">labels_by_element_id</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">anchors_by_element_id</code> in document
+          order (kaleidl/kaleidl-ruby#163) — the{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Flavors</code> catalogue and the{' '}
+          <code class="font-mono text-xs text-facet-amber">label-report</code> command line.
         </p>
         <p class="mt-2">
           Diagnostics follow Precono 0.1.2 (schema 0.3.0) in all five runtimes — the
@@ -347,38 +380,50 @@ const statusClass: Record<Status, string> = {
         </p>
         <p class="mt-2">
           The unified <code class="font-mono text-xs text-facet-amber">kaleidl</code> command line
-          ships in Ruby, the Rust core, Python and TypeScript; all four carry{' '}
-          <code class="font-mono text-xs text-facet-amber">label</code> (JSON, text or the
-          provenance manifest; <code class="font-mono text-xs text-facet-amber">--catalog</code>,{' '}
+          ships in all five runtimes — the pure-Ruby reference (since 0.1.32), the native Ruby
+          runtime, the Rust core, Python and TypeScript. Every CLI carries{' '}
+          <code class="font-mono text-xs text-facet-amber">label</code> (JSON, text or the provenance
+          manifest; <code class="font-mono text-xs text-facet-amber">--catalog</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">--compiled</code>),{' '}
+          <code class="font-mono text-xs text-facet-amber">label-report</code> (the error-tolerant{' '}
+          <code class="font-mono text-xs text-facet-amber">{'{'} labels, anchors, errors {'}'}</code> report —
+          JSON or text, <code class="font-mono text-xs text-facet-amber">--catalog</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">--compiled</code>; exits 0 even when{' '}
+          <code class="font-mono text-xs text-facet-amber">errors</code> is non-empty),{' '}
           <code class="font-mono text-xs text-facet-amber">verify</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">compile</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">to-lml</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">validate</code>,{' '}
-          <code class="font-mono text-xs text-facet-amber">lint</code> (text or JSON; SARIF 2.1.0
-          via <code class="font-mono text-xs text-facet-amber">--sarif</code> in the Ruby, Python and
-          TypeScript CLIs and the core’s <code class="font-mono text-xs text-facet-amber">lint</code>{' '}
-          bin), <code class="font-mono text-xs text-facet-amber">version</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">lint</code> (text, JSON or SARIF 2.1.0 via{' '}
+          <code class="font-mono text-xs text-facet-amber">--format sarif</code>;{' '}
+          <code class="font-mono text-xs text-facet-amber">--json</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">--sarif</code> in the Ruby, Python and
+          TypeScript CLIs and the core’s{' '}
+          <code class="font-mono text-xs text-facet-amber">lint</code> bin),{' '}
+          <code class="font-mono text-xs text-facet-amber">version</code> and{' '}
           <code class="font-mono text-xs text-facet-amber">help</code>. Every CLI also carries{' '}
           <code class="font-mono text-xs text-facet-amber">diff</code> (text or JSON — every differing
           assignment, reference, hierarchical and anchor field per element id between two profiles),{' '}
           <code class="font-mono text-xs text-facet-amber">lint-document</code> (text, JSON or SARIF —
-          the profile-free document lint) and the convention library:{' '}
-          <code class="font-mono text-xs text-facet-amber">profile list [--json]</code> and{' '}
-          <code class="font-mono text-xs text-facet-amber">init CONVENTION [--format lml|yaml] [--out FILE]</code>{' '}
-          (<code class="font-mono text-xs text-facet-amber">ietf-rfc</code>,{' '}
+          the profile-free document lint) and the catalogue subcommands:{' '}
+          <code class="font-mono text-xs text-facet-amber">profile list [--conventions|--flavors] [--json]</code>{' '}
+          and <code class="font-mono text-xs text-facet-amber">init CONVENTION [--format lml|yaml] [--out FILE]</code>{' '}
+          / <code class="font-mono text-xs text-facet-amber">init --flavor &lt;id&gt; [--format lml|yaml] [--out FILE]</code>{' '}
+          (the seven conventions <code class="font-mono text-xs text-facet-amber">ietf-rfc</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">ieee-sa</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">legal</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">patents</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">academic</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">book</code>,{' '}
-          <code class="font-mono text-xs text-facet-amber">markdown-docs</code>). The Rust bin adds{' '}
+          <code class="font-mono text-xs text-facet-amber">markdown-docs</code>, and the 36 Metanorma
+          flavor profiles; <code class="font-mono text-xs text-facet-amber">--conventions</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">--flavors</code> are mutually exclusive and the
+          conventions are the default). The Rust bin adds{' '}
           <code class="font-mono text-xs text-facet-amber">manifest</code> and{' '}
           <code class="font-mono text-xs text-facet-amber">relabel</code>; the TypeScript CLI adds the
           standalone language server <code class="font-mono text-xs text-facet-amber">lsp [--stdio]</code>{' '}
           and the MCP server <code class="font-mono text-xs text-facet-amber">mcp</code> (see{' '}
-          <a href="/integrations" class="text-facet-cyan hover:underline">integrations</a>). The
-          pure-Ruby reference gem ships no CLI.
+          <a href="/integrations" class="text-facet-cyan hover:underline">integrations</a>).
         </p>
       </div>
     </div>
@@ -516,7 +561,7 @@ const statusClass: Record<Status, string> = {
       </div>
 
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
-        <h3 class="display text-xl text-chalk">Convention profile library</h3>
+        <h3 class="display text-xl text-chalk">Convention and flavor profile libraries</h3>
         <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
           The seven representative conventions live in the testsuite’s{' '}
           <code class="font-mono text-xs text-facet-amber">data/conventions.json</code> (schema{' '}
@@ -528,16 +573,90 @@ const statusClass: Record<Status, string> = {
           <code class="font-mono text-xs text-facet-amber">academic</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">book</code> and{' '}
           <code class="font-mono text-xs text-facet-amber">markdown-docs</code>, each carrying its full
-          LML and YAML profile source. The native Ruby runtime exposes{' '}
-          <code class="font-mono text-xs text-facet-amber">Kaleidl::Conventions.all</code> /{' '}
+          LML and YAML profile source. The 36 real Metanorma flavor profiles live in{' '}
+          <code class="font-mono text-xs text-facet-amber">data/flavors.json</code> (schema{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl-flavors/1</code>), each with its id,
+          title, description, upstream provenance, home and LML and YAML sources. Both Ruby lines expose{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Conventions</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Flavors</code> (
+          <code class="font-mono text-xs text-facet-amber">.all</code> /{' '}
           <code class="font-mono text-xs text-facet-amber">.find(id)</code> /{' '}
-          <code class="font-mono text-xs text-facet-amber">.ids</code>, Python{' '}
+          <code class="font-mono text-xs text-facet-amber">.ids</code>), Python{' '}
           <code class="font-mono text-xs text-facet-amber">conventions()</code> /{' '}
-          <code class="font-mono text-xs text-facet-amber">convention(id)</code>, and every CLI (Rust,
-          TypeScript, Python and Ruby) lists the catalogue with{' '}
-          <code class="font-mono text-xs text-facet-amber">kaleidl profile list</code> and writes a
-          convention’s profile with <code class="font-mono text-xs text-facet-amber">kaleidl init CONVENTION</code>.
-          See the <a href="/examples/conventions" class="text-facet-cyan hover:underline">convention showcase</a>.
+          <code class="font-mono text-xs text-facet-amber">convention(id)</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">flavors()</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">flavor(id)</code>, the Rust core{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl::catalogue</code>, and the TypeScript
+          library <code class="font-mono text-xs text-facet-amber">CONVENTIONS_SCHEMA</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">conventions()</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">convention(id)</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">FLAVORS_SCHEMA</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">flavors()</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">flavor(id)</code> (frozen records; a foreign
+          schema tag throws). Every CLI — the pure-Ruby reference included — lists the catalogues with{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl profile list [--conventions|--flavors]</code>{' '}
+          and writes a profile with{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl init CONVENTION</code> or{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl init --flavor &lt;id&gt;</code>.
+          See the <a href="/examples/conventions" class="text-facet-cyan hover:underline">convention showcase</a>{' '}
+          and the <a href="/flavors" class="text-facet-cyan hover:underline">flavors showcase</a>.
+        </p>
+      </div>
+
+      <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
+        <h3 class="display text-xl text-chalk">Beyond the reference — wasm core, integrations and hosted API</h3>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          The core compiled to WebAssembly (<code class="font-mono text-xs text-facet-amber">kaleidl-wasm-pkg</code>,
+          shipped as the <code class="font-mono text-xs text-facet-amber">kaleidl/wasm</code> export of
+          kaleidl-ts and loaded by the site playground) exposes the core’s JSON-in / JSON-out surface:{' '}
+          <code class="font-mono text-xs text-facet-amber">label</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">manifest</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">profile_to_lml</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">compile_profile</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">label_compiled</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">manifest_compiled</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">compile_profile_with_imports(profileSource, basePath, filesJson)</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">lint_document_json(documentJson)</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">label_report_json(profileText, documentJson, labelsJson)</code>,
+          the in-memory CLDR loader and the stateful{' '}
+          <code class="font-mono text-xs text-facet-amber">Session</code>; the profile-taking entry
+          points accept the compiled envelope beside the LML and YAML sources. The TypeScript wrappers{' '}
+          <code class="font-mono text-xs text-facet-amber">WasmCore</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">WasmSession</code> expose{' '}
+          <code class="font-mono text-xs text-facet-amber">compileProfile</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">compileProfileWithImports(profileSource, files, basePath?)</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">lintDocument(tree)</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">labelReport(profile, tree, labels?)</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">manifest</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">manifestJson</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">label</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">session</code> (an older package throws a
+          “this kaleidl-wasm package predates …” error). The stdio MCP server{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> advertises twelve
+          read-only tools, and the hosted API worker serves{' '}
+          <code class="font-mono text-xs text-facet-amber">POST /label</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">/lint</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">/lint-document</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">/label-report</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">/compile</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">/validate</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">/sarif</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">GET /conventions</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">/conventions/&lt;id&gt;</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">GET /flavors</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">/flavors/&lt;id&gt;</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">GET /health</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">GET /openapi.json</code>, with an optional{' '}
+          <code class="font-mono text-xs text-facet-amber">files</code> map of relative LML module
+          paths on every profile-bearing route (compiled at base path{' '}
+          <code class="font-mono text-xs text-facet-amber">"."</code>;{' '}
+          <code class="font-mono text-xs text-facet-amber">format: "yaml"</code> with{' '}
+          <code class="font-mono text-xs text-facet-amber">files</code> is a 400{' '}
+          <code class="font-mono text-xs text-facet-amber">KALEIDL_INVALID_REQUEST</code>). See{' '}
+          <a href="/integrations" class="text-facet-cyan hover:underline">integrations</a> and the full
+          audit in <code>docs/api-parity.md</code>; the C ABI bindings (
+          <code class="font-mono text-xs text-facet-amber">c-abi/</code>) sit outside the conformance
+          contract.
         </p>
       </div>
     </div>

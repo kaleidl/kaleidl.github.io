@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import { fetchConformanceStatus } from '../lib/conformance-status'
+import { FLAVORS_DATA } from '../lib/flavors-data'
 
 /* The live status (kaleidl/kaleidl-testsuite#96): what the testsuite's
    workflows last proved, read from the conformance branches at build
@@ -18,15 +19,21 @@ const liveModes = Object.entries(liveFuzz?.modes ?? {})
   .filter(([, on]) => on)
   .map(([mode]) => mode.replace(/_/g, ' '))
 
-/* The conformance matrix: 30 vector tree sets × 6 runtime rows. */
+/* The conformance matrix: 66 vector tree sets × 6 runtime rows. */
 
 interface VectorSet {
   name: string
   profile: string
   note: string
-  /** Runtime rows the conformance kit records under `skipped` for this set. */
-  skip?: string[]
 }
+
+/* The 36 Metanorma flavor vector sets of the testsuite snapshot (kaleidl-testsuite v0.1.13):
+   vectors/documents/flavors/<id>-tree.json over vectors/profiles/<id>_label_style.lml. */
+const flavorVectorSets: VectorSet[] = FLAVORS_DATA.flavors.map((flavor) => ({
+  name: `${flavor.id}-tree`,
+  profile: `${flavor.id.replace(/-/g, '_')}_label_style`,
+  note: `${flavor.title} — Metanorma flavor walk`,
+}))
 
 const vectorSets: VectorSet[] = [
   { name: 'golden-tree', profile: 'iso_iec_label_style', note: 'The MN 112 worked golden document' },
@@ -48,7 +55,7 @@ const vectorSets: VectorSet[] = [
   { name: 'parent-separator-tree', profile: 'parent_separator_label_style', note: 'parent_separator (1-1, A-1-1)' },
   { name: 'numerals-2-tree', profile: 'numerals_2_label_style', note: 'The amended sequence families' },
   { name: 'collection-tree', profile: 'collection_label_style', note: 'Two-part collection, %target cross-references' },
-  { name: 'modules-tree', profile: 'modules/child (base.lml)', note: 'LML modules: import and override', skip: ['wasm'] },
+  { name: 'modules-tree', profile: 'modules/child (base.lml)', note: 'LML modules: import and override' },
   { name: 'ietf-rfc-tree', profile: 'ietf_rfc_label_style', note: 'IETF RFC convention walk' },
   { name: 'ieee-sa-tree', profile: 'ieee_sa_label_style', note: 'IEEE-SA convention walk' },
   { name: 'legal-tree', profile: 'legal_label_style', note: 'Legal/regulatory convention walk' },
@@ -56,32 +63,26 @@ const vectorSets: VectorSet[] = [
   { name: 'academic-tree', profile: 'academic_label_style', note: 'Academic article convention walk' },
   { name: 'book-tree', profile: 'book_label_style', note: 'Book convention walk' },
   { name: 'markdown-docs-tree', profile: 'markdown_docs_label_style', note: 'Markdown documentation convention walk' },
+  ...flavorVectorSets,
   { name: 'anchors-tree', profile: 'anchors_label_style', note: 'Anchors: hierarchical, collision-suffixed, empty and target-derived' },
-  { name: 'document-lint-tree', profile: '— (profile-free)', note: 'Document lint: missing/duplicate ids, self/dangling targets', skip: ['wasm'] },
-  { name: 'label-report-tree', profile: 'anchors_label_style', note: 'Error-tolerant label_report: labels, anchors, errors', skip: ['wasm'] },
+  { name: 'document-lint-tree', profile: '— (profile-free)', note: 'Document lint: missing/duplicate ids, self/dangling targets' },
+  { name: 'label-report-tree', profile: 'anchors_label_style', note: 'Error-tolerant label_report: labels, anchors, errors' },
 ]
 
-const runtimes = [
-  { id: 'pure-ruby', label: 'Pure-Ruby ref' },
-  { id: 'rust', label: 'Rust core' },
-  { id: 'py-native', label: 'Py native' },
-  { id: 'py-pure', label: 'Py pure' },
-  { id: 'ts', label: 'TypeScript' },
-  { id: 'ruby', label: 'Native Ruby' },
-]
+const runtimes = ['Pure-Ruby ref', 'Rust core', 'Py native', 'Py pure', 'TypeScript', 'Native Ruby']
 
 const runtimeRepos = [
-  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.29', href: 'https://github.com/kaleidl/kaleidl-rs' },
-  { name: 'Python', repo: 'kaleidl-py', version: '0.1.29', href: 'https://github.com/kaleidl/kaleidl-py' },
-  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.29', href: 'https://github.com/kaleidl/kaleidl-ts' },
-  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.40', href: 'https://github.com/kaleidl/kaleidl-ruby' },
-  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.31', href: 'https://github.com/kaleidl/kaleidl' },
+  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.30', href: 'https://github.com/kaleidl/kaleidl-rs' },
+  { name: 'Python', repo: 'kaleidl-py', version: '0.1.30', href: 'https://github.com/kaleidl/kaleidl-py' },
+  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.30', href: 'https://github.com/kaleidl/kaleidl-ts' },
+  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.41', href: 'https://github.com/kaleidl/kaleidl-ruby' },
+  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.32', href: 'https://github.com/kaleidl/kaleidl' },
 ]
 ---
 
 <Layout
   title="Conformance — Kaleidl"
-  description="The conformance claim machine-checked: 30 vector tree sets across six runtime rows, the conformance kit and badge, what is verified, how to run it yourself, and the supply-chain provenance of the releases and the sealed grammar artifact."
+  description="The conformance claim machine-checked: 66 vector tree sets across six runtime rows, the conformance kit and badge, what is verified, how to run it yourself, and the supply-chain provenance of the releases and the sealed grammar artifact."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -93,11 +94,12 @@ const runtimeRepos = [
       <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/RUNTIME-CONTRACT.md" class="text-facet-cyan hover:underline">runtime contract</a>{' '}
       and its worked corpus in the{' '}
       <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl-testsuite</a>{' '}
-      (snapshot v0.1.11). The corpus is thirty vector tree sets with
-      thirty-five expected artifacts — thirty label maps, two label
-      manifests, the anchors map, the document-lint findings and the label
-      report — and the same profile, tree and dictionary must produce the
-      same labels everywhere.
+      (snapshot v0.1.13). The corpus is sixty-six vector tree sets with
+      seventy-one expected artifacts — sixty-six label maps (the twenty golden
+      maps, the seven convention maps, the thirty-six Metanorma flavor maps,
+      collection, modules and anchors), two label manifests, the anchors map,
+      the document-lint findings and the label report — and the same profile,
+      tree and dictionary must produce the same labels everywhere.
     </p>
     <div class="prism-edge mt-8"></div>
   </section>
@@ -178,15 +180,17 @@ const runtimeRepos = [
     <div id="matrix">
       <h2 class="display text-2xl text-facet-cyan">The matrix</h2>
       <p class="mt-3 text-chalk-soft leading-relaxed">
-        Every runtime row resolves the same labels for all thirty vector
+        Every runtime row resolves the same labels for all sixty-six vector
         tree sets — the eighteen golden sets, the collection and module sets,
-        the seven convention profiles and the anchors, document-lint and
-        label-report vectors. The wasm row skips the LML-module vector (its
-        runner takes profile text) and the document-lint and label-report
-        vectors (the kit records them under <code class="font-mono text-xs">skipped</code>),
-        shown as —. Rows: the pure-Ruby reference implementation, the Rust
-        core, the Python native extension and pure-Python fallback, the
-        TypeScript port and the native Ruby runtime.
+        the seven convention profiles, the thirty-six Metanorma flavor
+        profiles and the anchors, document-lint and label-report vectors. All
+        six built-in runtimes check every expected artifact with no skips: the
+        wasm row compiles the LML module through the package’s{' '}
+        <code class="font-mono text-xs">compile_profile_with_imports</code> and runs the document
+        lint and label report through <code class="font-mono text-xs">lint_document_json</code> and{' '}
+        <code class="font-mono text-xs">label_report_json</code>. Rows: the pure-Ruby reference
+        implementation, the Rust core, the Python native extension and
+        pure-Python fallback, the TypeScript port and the native Ruby runtime.
       </p>
       <div class="mt-4 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
@@ -194,8 +198,8 @@ const runtimeRepos = [
             <tr>
               <th class="px-4 py-2.5 text-left font-medium">Vector set</th>
               <th class="px-4 py-2.5 text-left font-medium">Profile</th>
-              {runtimes.map((r) => (
-                <th class="px-2 py-2.5 text-center font-medium whitespace-nowrap">{r.label}</th>
+              {runtimes.map((label) => (
+                <th class="px-2 py-2.5 text-center font-medium whitespace-nowrap">{label}</th>
               ))}
             </tr>
           </thead>
@@ -207,12 +211,8 @@ const runtimeRepos = [
                   <span class="block font-sans text-[11px] text-chalk-soft">{set.note}</span>
                 </td>
                 <td class="px-4 py-2 font-mono text-[11px] text-chalk-soft whitespace-nowrap">{set.profile}</td>
-                {runtimes.map((runtime) => (
-                  set.skip?.includes(runtime.id) ? (
-                    <td class="px-2 py-2 text-center font-mono text-xs text-chalk-soft" title={`${runtime.label}: skipped for ${set.name}`}>—<span class="sr-only">skipped</span></td>
-                  ) : (
-                    <td class="px-2 py-2 text-center font-mono text-xs text-facet-cyan" title={`${runtime.label}: passes ${set.name}`}>✓<span class="sr-only">pass</span></td>
-                  )
+                {runtimes.map((label) => (
+                  <td class="px-2 py-2 text-center font-mono text-xs text-facet-cyan" title={`${label}: passes ${set.name}`}>✓<span class="sr-only">pass</span></td>
                 ))}
               </tr>
             ))}
@@ -220,18 +220,18 @@ const runtimeRepos = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        30 tree sets · 35 expected artifacts — 30 label maps (the 20 golden maps — vocab-tree and mn112a-tree each carry an English and a French run — plus the collection, module, seven convention and anchors maps), two label manifests, the anchors map, the document-lint findings and the label report · 6 runtime rows · the wasm row's skipped vectors are the module, document-lint and label-report sets.
+        66 tree sets · 71 expected artifacts — 66 label maps (the 20 golden maps — vocab-tree and mn112a-tree each carry an English and a French run — the seven convention maps, the 36 Metanorma flavor maps, collection, modules and anchors), two label manifests, the anchors map, the document-lint findings and the label report · 6 runtime rows · no built-in runtime skips a vector.
       </p>
     </div>
 
     <div id="checked">
       <h2 class="display text-2xl text-facet-cyan">What is checked</h2>
       <ul class="mt-4 space-y-2 text-sm text-chalk-soft leading-relaxed list-disc pl-5">
-        <li><strong class="text-chalk">Realization equivalence.</strong> Every LML/YAML profile pair derives identical instance data — check_realization over all twenty-three pairs, the seven convention profiles and the anchors profile included.</li>
+        <li><strong class="text-chalk">Realization equivalence.</strong> Every LML/YAML profile pair derives identical instance data — check_realization over all fifty-nine pairs, the seven convention profiles, the 36 Metanorma flavor profiles and the anchors profile included.</li>
         <li><strong class="text-chalk">Expected maps regenerate.</strong> Every expected label map regenerates byte-identically from the Rust core’s gen_vectors bin in the testsuite contract workflow; the label manifests come from the core’s manifest bin, the anchors map from the manifest’s non-null anchor members, the document-lint findings from the core CLI and the label report from the core’s label_report API.</li>
         <li><strong class="text-chalk">Labeller coverage.</strong> Every declared labeller in every profile is exercised by the vector documents — the coverage bin fails the job on an unused labeller — and every profile passes the profile lint with no error finding.</li>
-        <li><strong class="text-chalk">Golden parity per runtime.</strong> Each runtime repository runs the same vector sets — the Rust core, Python (native and pure), TypeScript, native Ruby and the pure-Ruby reference — and checks every label value and reference.</li>
-        <li><strong class="text-chalk">Differential fuzzing.</strong> Seeded, schema-valid random profiles and trees are labeled by every runtime through tools/runners/ — seven rows, the core’s WebAssembly build included — and diffed pairwise; in <code class="font-mono text-xs">--manifest</code> mode the full label record is diffed, key order kept; in <code class="font-mono text-xs">--relabel</code> mode every runtime relabels one replaced subtree through its incremental relabel and the result is diffed against the reference's full label of the edited tree.</li>
+        <li><strong class="text-chalk">Golden parity per runtime.</strong> Each runtime repository runs the same vector sets — the Rust core, Python (native and pure), TypeScript, native Ruby and the pure-Ruby reference — and checks every label value and reference. The port suites discover every expected labels map dynamically (<code class="font-mono text-xs">vectors/expected/**/*-labels*.json</code>), so a new vector tranche needs no test-list edit.</li>
+        <li><strong class="text-chalk">Differential fuzzing.</strong> Seeded, schema-valid random profiles and trees are labeled by every runtime through tools/runners/ — seven rows, the core’s WebAssembly build included — and diffed pairwise; in <code class="font-mono text-xs">--manifest</code> mode the full label record is diffed, key order kept; in <code class="font-mono text-xs">--relabel</code> mode every runtime relabels one replaced subtree through its incremental relabel and the result is diffed against the reference's full label of the edited tree. <code class="font-mono text-xs">--flavors</code> sweeps the 36 Metanorma flavor profiles, <code class="font-mono text-xs">--lint-document</code> and <code class="font-mono text-xs">--label-report</code> diff the document-lint findings and error-tolerant reports over faulted trees and the <code class="font-mono text-xs">%target</code> case, and <code class="font-mono text-xs">--modules</code> includes the wasm row.</li>
         <li><strong class="text-chalk">Real-standards corpus.</strong> Five published documents — the IEC 17301-1 rice sample (English and French) and the ISO guide, technical-specification and technical-report samples — imported to content trees and checked against the numbering of their published documents: all 62 published headings for the rice sample and all 15 / 17 / 17 for the three ISO samples, the figures and tables counted, and <code class="font-mono text-xs">kaleidl verify</code> run over each in CI (testsuite <code class="font-mono text-xs">real/</code>).</li>
         <li><strong class="text-chalk">Schema gate.</strong> Every profile, document and expected map validates against the versioned JSON Schemas (draft 2020-12) in schemas/.</li>
       </ul>
@@ -251,7 +251,8 @@ const runtimeRepos = [
         Clone the suite and the runtimes, then run the mutual-parity runner —
         vector diff plus every runtime’s golden suite in one command. The
         seeded differential fuzzer writes a schema-valid random profile and
-        tree per seed and diffs the four implementations pairwise.
+        tree per seed and diffs all runtime rows pairwise (the core’s
+        WebAssembly build included).
       </p>
       <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
         <pre set:html={`# The suite, the runtimes and the sealed parser artifact are public.
@@ -360,7 +361,7 @@ npm audit signatures</pre>
           {runtimeRepos.map((r) => (
             <p><a href={r.href} class="text-facet-cyan hover:underline">{r.repo}</a> {r.version}</p>
           ))}
-          <p>kaleidl-testsuite v0.1.11</p>
+          <p>kaleidl-testsuite v0.1.13</p>
         </div>
       </div>
     </div>

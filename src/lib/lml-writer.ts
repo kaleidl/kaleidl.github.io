@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@68af82303543e5a9fed3fdd7c4eb8db181f09829 (src/lml-writer.ts) — LML
+ * Vendored from kaleidl/kaleidl-ts@b3a16a0faa8740cf56023e047e487c64d87a0867 (src/lml-writer.ts) — LML
  * serialization (profileToLml). Do not edit here; re-vendor from the
  * runtime repo.
  */

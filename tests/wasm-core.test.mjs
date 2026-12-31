@@ -18,7 +18,7 @@ const jiti = createJiti(fileURLToPath(import.meta.url));
 const { WasmCore } = await jiti.import(path.join(ROOT, "src", "lib", "wasm-core.ts"));
 const { PRESETS } = await jiti.import(path.join(ROOT, "src", "lib", "presets.ts"));
 const { labelsForPreset } = await jiti.import(path.join(ROOT, "src", "lib", "gallery.ts"));
-const { Engine, loadProfile, profileToCompiled, loadProfileCompiled } = await jiti.import(
+const { Element, Engine, loadProfile, profileToCompiled, loadProfileCompiled, lintDocument } = await jiti.import(
   path.join(ROOT, "src", "lib", "kaleidl-engine.ts"),
 );
 const { FLAVORS, flavorPresetId } = await jiti.import(path.join(ROOT, "src", "lib", "flavors.ts"));
@@ -39,6 +39,21 @@ function toElement(node) {
   };
 }
 
+/* The pure lintDocument walks Element instances; the wasm core takes the
+   plain JSON tree. */
+function toElementClass(node) {
+  const element = new Element({
+    type: node.type,
+    id: node.id,
+    context: node.context ?? null,
+    definition: node.definition ?? null,
+    number: node.number ?? null,
+    target: node.target ?? null,
+  });
+  for (const child of node.children ?? []) element.addChild(toElementClass(child));
+  return element;
+}
+
 let corePromise = null;
 async function loadCore() {
   if (!corePromise) {
@@ -52,6 +67,9 @@ async function loadCore() {
           manifest: pkg.manifest,
           manifest_compiled: pkg.manifest_compiled,
           compile_profile: pkg.compile_profile,
+          compile_profile_with_imports: pkg.compile_profile_with_imports,
+          lint_document_json: pkg.lint_document_json,
+          label_report_json: pkg.label_report_json,
           Session: pkg.Session,
           load_cldr_data_text: pkg.load_cldr_data_text,
           set_cldr_artifact: pkg.set_cldr_artifact,
@@ -199,6 +217,128 @@ describe("the playground's wasm core", () => {
       const twice = { ...edited, children: edited.children.slice(0, -1) };
       assert.deepEqual([...session.relabel(path, twice)], full(), `${preset.id} relabeled twice`);
     }
+  });
+
+  /* Wave 5: the core's document lint, error-tolerant label report and
+     in-memory LML module compilation through the WasmCore wrappers
+     (kaleidl/kaleidl-ts#146, kaleidl/kaleidl-rs#148, #154). */
+  it("lints a document like the pure lintDocument", async () => {
+    const core = await loadCore();
+    const golden = PRESETS.find((p) => p.id === "iso-golden");
+    assert.deepEqual(core.lintDocument(toElement(JSON.parse(golden.tree))), []);
+    const tree = toElement({
+      type: "document",
+      id: "doc",
+      children: [
+        {
+          type: "clause",
+          id: "c1",
+          children: [
+            { type: "clause", id: "c1" },
+            { type: "clause" },
+            { type: "clause", id: "c2", target: "c2" },
+            { type: "clause", id: "c3", target: "missing" },
+          ],
+        },
+      ],
+    });
+    const findings = core.lintDocument(tree);
+    assert.deepEqual(findings, lintDocument(toElementClass(tree)));
+    assert.deepEqual(
+      findings.map((finding) => finding.code),
+      ["duplicate_element_id", "missing_element_id", "self_target", "dangling_target"],
+    );
+  });
+
+  it("reports labels, anchors and errors like Engine#labelReport", async () => {
+    const core = await loadCore();
+    const preset = PRESETS.find((p) => p.id === "collection");
+    const tree = toElement(JSON.parse(preset.tree));
+    const findTarget = (node) => {
+      if (node.target) return node;
+      for (const child of node.children ?? []) {
+        const found = findTarget(child);
+        if (found) return found;
+      }
+      return null;
+    };
+    const target = findTarget(tree);
+    assert.ok(target, "the collection preset carries a target element");
+    target.target = "nowhere";
+
+    const report = core.labelReport(preset.profile, tree, {});
+    const pure = new Engine(loadProfile(preset.profile)).labelReport(tree);
+    assert.deepEqual(report, {
+      labels: Object.fromEntries(
+        Object.entries(pure.result.labelsByElementId()).map(([id, label]) => [
+          id,
+          { assignment: label.value, reference: label.reference },
+        ]),
+      ),
+      anchors: pure.result.anchorsByElementId(),
+      errors: pure.errors,
+    });
+    assert.ok(report.errors.length > 0, "the dangling target is a LabelError");
+    for (const error of report.errors) {
+      assert.deepEqual(Object.keys(error).sort(), ["code", "element", "message"]);
+    }
+    assert.deepEqual(core.labelReport(core.compileProfile(preset.profile), tree, {}), report);
+  });
+
+  /* The module fixture is byte-identical to kaleidl-testsuite v0.1.13
+     vectors/profiles/modules/, vectors/documents/modules-tree.json and
+     vectors/expected/modules-tree-labels.json. */
+  it("compiles in-memory LML modules like the pure loader and labels the modules vector", async () => {
+    const core = await loadCore();
+    const modules = path.join(HERE, "fixtures", "modules");
+    const read = (name) => fs.readFileSync(path.join(modules, name), "utf8");
+    const base = read("base.lml");
+    const child = read("child.lml");
+    const flat = read("child.flat.lml");
+
+    const compiled = core.compileProfileWithImports(child, { "base.lml": base, "child.lml": child });
+    assert.match(compiled, /"schema":"kaleidl-profile-compiled\/1"/);
+    assert.equal(compiled, core.compileProfile(flat));
+
+    const nested = core.compileProfileWithImports(
+      child,
+      { "sub/base.lml": base, "sub/child.lml": child },
+      "sub",
+    );
+    assert.equal(nested, compiled);
+
+    const tree = toElement(JSON.parse(read("modules-tree.json")).root);
+    const expected = JSON.parse(read("modules-tree-labels.json"));
+    const labelMap = (result) =>
+      Object.fromEntries(
+        Object.entries(result.labelsByElementId()).map(([id, label]) => [
+          id,
+          { assignment: label.value, reference: label.reference },
+        ]),
+      );
+    assert.deepEqual(labelMap(core.label(compiled, tree)), expected);
+    assert.deepEqual(labelMap(core.label(flat, tree)), expected);
+
+    assert.throws(
+      () => core.compileProfileWithImports(child, { "child.lml": child }),
+      /no such file|base\.lml/,
+    );
+  });
+
+  it("the wave-5 wrappers refuse a package that predates their export", async () => {
+    const core = await WasmCore.load({
+      init: async () => undefined,
+      manifest: () => "{}",
+      version: () => "0.0.0",
+      compile_profile: () => "{}",
+    });
+    const tree = new Element({ type: "document", id: "doc" });
+    assert.throws(() => core.lintDocument(tree), /this kaleidl-wasm package predates lint_document_json/);
+    assert.throws(() => core.labelReport("{}", tree), /this kaleidl-wasm package predates label_report_json/);
+    assert.throws(
+      () => core.compileProfileWithImports('LabelStyle "S" {\n}\n', {}, "."),
+      /this kaleidl-wasm package predates compile_profile_with_imports/,
+    );
   });
 });
 

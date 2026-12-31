@@ -161,9 +161,68 @@ export function compile_profile(profile_source) {
 }
 
 /**
- * Labels the document tree with the profile: the profile source (LML
- * or YAML), the document JSON (`{ "root": element }` or a bare
- * element), and an optional host label catalog JSON.
+ * A compiled profile from LML modules held in memory
+ * (kaleidl/kaleidl-rs#154): [`compile_profile`] for an entry source
+ * whose `import "path"` directives resolve against `files_json`, a
+ * JSON object mapping POSIX-style paths relative to `base_path` to LML
+ * source text (e.g. `{"base.lml": "…", "sub/x.lml": "…"}`). `base_path`
+ * is the virtual directory of the entry source (`"."` when the keys
+ * are relative to the entry file's directory). Imports resolve relative
+ * to the importing file's directory, depth-first in file order,
+ * normalized lexically; a diamond loads once, a cycle is an error, and
+ * an `override` replaces the same-named instance in place. Returns the
+ * same `kaleidl-profile-compiled/1` envelope [`compile_profile`]
+ * returns, so [`label_compiled`], [`manifest_compiled`], `Session`
+ * and [`label_report_json`] work on it unchanged.
+ * @param {string} profile_source
+ * @param {string} base_path
+ * @param {string} files_json
+ * @returns {string}
+ */
+export function compile_profile_with_imports(profile_source, base_path, files_json) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(profile_source, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(base_path, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = passStringToWasm0(files_json, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.compile_profile_with_imports(retptr, ptr0, len0, ptr1, len1, ptr2, len2);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr4 = r0;
+        var len4 = r1;
+        if (r3) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(r2);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export5(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * Labels the document tree with the profile: the profile source (LML,
+ * the YAML realization or a compiled profile envelope), the document
+ * JSON (`{ "root": element }` or a bare element), and an optional host
+ * label catalog JSON.
  * @param {string} profile
  * @param {string} document_json
  * @param {string | null} [labels_json]
@@ -255,6 +314,96 @@ export function label_compiled(compiled, document_json, labels_json) {
 }
 
 /**
+ * Error-tolerant labeling (kaleidl/kaleidl-rs#148): the
+ * `Engine::label_report` outcome `{ "labels", "anchors", "errors" }` —
+ * the labels and anchors of the elements that rendered, keyed by
+ * element id in document order, and the errors in document/plan order —
+ * the exact shape of `vectors/expected/label-report.json`; same inputs
+ * as [`label`], accepting a compiled profile envelope (including one
+ * compiled with [`compile_profile_with_imports`]) beside the LML and
+ * YAML sources (kaleidl/kaleidl-rs#154).
+ * @param {string} profile_source
+ * @param {string} document_json
+ * @param {string | null} [labels_json]
+ * @returns {string}
+ */
+export function label_report_json(profile_source, document_json, labels_json) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(profile_source, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(document_json, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = isLikeNone(labels_json) ? 0 : passStringToWasm0(labels_json, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_export5(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_export5(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_export5(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.label_report_json(retptr, ptr0, len0, ptr1, len1, ptr2, len2);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr4 = r0;
+        var len4 = r1;
+        if (r3) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(r2);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export5(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * Lints a content tree without a profile (kaleidl/kaleidl-rs#148): the
+ * `lint_document` findings array — `{code, severity, element, message}`
+ * — in depth-first pre-order and the core's per-element rule order, the
+ * exact shape and order of the testsuite's
+ * `vectors/expected/document-lint.json`. The document is the same
+ * `{ "root": element }` (or bare element) JSON [`label`] takes.
+ * @param {string} document_json
+ * @returns {string}
+ */
+export function lint_document_json(document_json) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const ptr0 = passStringToWasm0(document_json, wasm.__wbindgen_export3, wasm.__wbindgen_export4);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.lint_document_json(retptr, ptr0, len0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+        var ptr2 = r0;
+        var len2 = r1;
+        if (r3) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(r2);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+        wasm.__wbindgen_export5(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
  * Installs the rhoella-cldr package's manifest for the in-memory source
  * (kaleidl/kaleidl-rs#102): a host without a filesystem — the browser —
  * fetches the artifacts it needs and registers each with
@@ -284,8 +433,9 @@ export function load_cldr_data_text(manifest) {
 /**
  * The label manifest of a labeled document — every labeled element's
  * full record (`assignment`, `reference`, `hierarchical`,
- * `sequence_value`, `position`, `labeller_id`) keyed by element id, in
- * document order (kaleidl/kaleidl-rs#85); same inputs as [`label`].
+ * `sequence_value`, `position`, `labeller_id`, `anchor`) keyed by
+ * element id, in document order (kaleidl/kaleidl-rs#85, #136); same
+ * inputs as [`label`] (including a compiled profile envelope).
  * @param {string} profile
  * @param {string} document_json
  * @param {string | null} [labels_json]
@@ -377,7 +527,8 @@ export function manifest_compiled(compiled, document_json, labels_json) {
 }
 
 /**
- * The canonical LML realization of a profile.
+ * The canonical LML realization of a profile (LML, the YAML realization
+ * or a compiled profile envelope).
  * @param {string} profile_source
  * @returns {string}
  */
@@ -453,7 +604,7 @@ export function version() {
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
-        __wbg___wbindgen_throw_a69a1cfc42edeaa0: function(arg0, arg1) {
+        __wbg___wbindgen_throw_5fdf39e2e70b75b3: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
         },
         __wbg_getRandomValues_2dd18d196cda08aa: function() { return handleError(function (arg0, arg1) {

@@ -22,7 +22,17 @@ const { PRESETS } = await jiti.import(path.join(ROOT, "src", "lib", "presets.ts"
 const { GALLERY, labelsForPreset, manifestForPreset, galleryPreset } = await jiti.import(
   path.join(ROOT, "src", "lib", "gallery.ts"),
 );
-const { loadProfile, Engine } = await jiti.import(path.join(ROOT, "src", "lib", "kaleidl-engine.ts"));
+const {
+  loadProfile,
+  Engine,
+  CONVENTIONS_SCHEMA,
+  conventions,
+  convention,
+  FLAVORS_SCHEMA: ENGINE_FLAVORS_SCHEMA,
+  flavors,
+  flavor,
+} = await jiti.import(path.join(ROOT, "src", "lib", "kaleidl-engine.ts"));
+const { CONVENTIONS } = await jiti.import(path.join(ROOT, "src", "lib", "conventions.ts"));
 const { profileFromLmlTree } = await jiti.import(path.join(ROOT, "src", "lib", "lml.ts"));
 const { encodeShareToken, decodeShareToken } = await jiti.import(
   path.join(ROOT, "src", "lib", "playground-share.ts"),
@@ -285,5 +295,51 @@ describe("Metanorma flavors showcase", () => {
       "the playground loads the flavor preset group lazily",
     );
     assert.match(playground, /FLAVOR_PRESET_PREFIX/, "flavor preset links resolve by their namespace");
+  });
+});
+
+/* The vendored engine's catalogue accessors (kaleidl-ts 0.1.30): the
+   convention and Metanorma flavor libraries over CONVENTIONS_DATA /
+   FLAVORS_DATA — the site bindings over the pinned testsuite catalogues. */
+describe("the vendored engine's convention and flavor catalogues", () => {
+  it("exposes the kaleidl-conventions/1 catalogue as frozen records", () => {
+    assert.equal(CONVENTIONS_SCHEMA, "kaleidl-conventions/1");
+    const entries = conventions();
+    assert.equal(entries.length, 7);
+    assert.deepEqual(entries.map((entry) => entry.id), CONVENTIONS.map((entry) => entry.id));
+    assert.ok(Object.isFrozen(entries) && Object.isFrozen(entries[0]));
+    for (const record of entries) {
+      const source = CONVENTIONS.find((entry) => entry.id === record.id);
+      assert.deepEqual({ ...record }, {
+        id: source.id,
+        title: source.title,
+        description: source.description,
+        lml: source.lml,
+        yaml: source.yaml,
+      });
+    }
+    assert.equal(convention("ietf-rfc").id, "ietf-rfc");
+    assert.equal(convention("no-such-convention"), undefined);
+  });
+
+  it("exposes the kaleidl-flavors/1 catalogue as frozen records", () => {
+    assert.equal(ENGINE_FLAVORS_SCHEMA, "kaleidl-flavors/1");
+    assert.equal(FLAVORS_SCHEMA, ENGINE_FLAVORS_SCHEMA);
+    const entries = flavors();
+    assert.equal(entries.length, 36);
+    assert.deepEqual(entries.map((entry) => entry.id), FLAVORS.map((entry) => entry.id));
+    assert.ok(Object.isFrozen(entries) && Object.isFrozen(entries[0]));
+    for (const record of entries) {
+      const source = FLAVORS.find((entry) => entry.id === record.id);
+      assert.deepEqual({ ...record }, {
+        id: source.id,
+        title: source.title,
+        description: source.description,
+        lml: source.lml,
+        yaml: source.yaml,
+      });
+    }
+    assert.equal(flavor("iso").id, "iso");
+    assert.equal(flavor("no-such-flavor"), undefined);
   });
 });

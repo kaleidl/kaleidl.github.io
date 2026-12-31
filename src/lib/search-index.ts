@@ -64,8 +64,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'API reference — parity matrix',
     url: '/reference',
-    description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences, errors, anchors, document lint, label_report and the CLI.',
-    keywords: ['api', 'parity', 'methods', 'classes', 'reference', 'anchors', 'document lint', 'label report', 'cli'],
+    description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences, errors, anchors, document lint, label_report, the label manifest, compiled profiles, the convention and flavor catalogues and the CLI.',
+    keywords: ['api', 'parity', 'methods', 'classes', 'reference', 'anchors', 'document lint', 'label report', 'cli', 'manifest', 'compiled profile', 'conventions', 'flavors'],
   },
   {
     title: 'Examples by standard',
@@ -112,8 +112,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Integrations — editor, Markdown, CI, MCP, bindings',
     url: '/integrations',
-    description: 'Use Kaleidl in your editor (LSP, VS Code, tree-sitter), Markdown (kaleidl/remark), CI (GitHub Action, pre-commit), MCP, Java/Go/.NET/C bindings, the hosted API worker and the conformance kit.',
-    keywords: ['integrations', 'lsp', 'vscode', 'tree-sitter', 'remark', 'markdown', 'github action', 'pre-commit', 'mcp', 'c abi', 'java', 'go', 'dotnet', 'wasi', 'worker', 'conformance kit', 'metanorma', 'asciidoctor'],
+    description: 'Use Kaleidl in your editor (LSP, VS Code, tree-sitter), Markdown (kaleidl/remark), CI (GitHub Action, pre-commit), the twelve-tool MCP server, Java/Go/.NET/C bindings, the hosted API worker routes and the conformance kit.',
+    keywords: ['integrations', 'lsp', 'vscode', 'tree-sitter', 'remark', 'markdown', 'github action', 'pre-commit', 'mcp', 'label report', 'c abi', 'java', 'go', 'dotnet', 'wasi', 'worker', 'conformance kit', 'metanorma', 'asciidoctor'],
   },
   {
     title: 'Playground',
@@ -124,8 +124,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Conformance',
     url: '/conformance',
-    description: 'The 30 vector tree sets across six runtime rows, the conformance kit and badge, what is checked, how to run it yourself, and the supply-chain provenance.',
-    keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer', 'conformance kit', 'badge', 'kaleidl-conformant'],
+    description: 'The 66 vector tree sets across six runtime rows, the conformance kit and badge, what is checked, how to run it yourself, and the supply-chain provenance.',
+    keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer', 'conformance kit', 'badge', 'kaleidl-conformant', 'flavors'],
   },
   {
     title: 'FAQ and glossary',

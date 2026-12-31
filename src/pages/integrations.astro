@@ -15,11 +15,11 @@ const actionYaml = txtPane(`- uses: kaleidl/kaleidl-ts/actions/verify@main
     labels: labels.json
     lint: "true"
     upload-sarif: "true"
-    kaleidl-version: "0.1.29"`)
+    kaleidl-version: "0.1.30"`)
 
 const preCommitYaml = txtPane(`repos:
   - repo: https://github.com/kaleidl/kaleidl-ts
-    rev: v0.1.29  # pin a released tag or a commit SHA
+    rev: v0.1.30  # pin a released tag or a commit SHA
     hooks:
       - id: kaleidl-verify
         args: ["iso_iec_label_style.lml", "document.json"]`)
@@ -42,7 +42,7 @@ export default defineConfig({
 
 const workerExample = txtPane(`# from a kaleidl-ts checkout: the Worker wraps the wasm core
 cd worker
-npx wrangler dev     # local — GET /health, POST /label, /lint, /validate, /sarif
+npx wrangler dev     # local — GET /health, /conventions, /flavors; POST /label, /lint, /lint-document, /label-report, /compile, /validate, /sarif
 npx wrangler deploy  # deploy to your own hostname / route`)
 
 const cAbiExample = txtPane(`/* C ABI — JSON in, JSON out; build from kaleidl-rs c-abi/ */
@@ -89,7 +89,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
       <h2 class="display text-2xl mt-2 text-chalk">LSP, VS Code and tree-sitter</h2>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
         <code class="font-mono text-xs text-facet-amber">kaleidl lsp [--stdio]</code> serves the LML language server over
-        Content-Length-framed stdin/stdout (kaleidl-ts 0.1.29). It carries
+        Content-Length-framed stdin/stdout (kaleidl-ts 0.1.30). It carries
         diagnostics, completion, hover, document symbols, go-to-definition,
         code actions from the Precono fix, formatting to canonical LML,
         references, rename and semantic tokens; embedders can import{' '}
@@ -175,15 +175,25 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
       <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Model Context Protocol</p>
       <h2 class="display text-2xl mt-2 text-chalk">An MCP server over stdio</h2>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
-        <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> (kaleidl-ts 0.1.29) runs a Model Context
+        <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> (kaleidl-ts 0.1.30) runs a Model Context
         Protocol server over newline-delimited JSON-RPC 2.0 on stdin/stdout,
-        with no SDK and no new dependencies. It advertises six read-only
+        with no SDK and no new dependencies. It advertises twelve read-only
         tools: <code class="font-mono text-xs text-facet-amber">validate_profile</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">lint_profile</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">label_document</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">format_lml</code>,{' '}
-        <code class="font-mono text-xs text-facet-amber">list_sequences</code> and{' '}
-        <code class="font-mono text-xs text-facet-amber">explain_label</code> — profile input is source text (LML by
+        <code class="font-mono text-xs text-facet-amber">list_sequences</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">explain_label</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">lint_document</code> (the profile-free document
+        lint), <code class="font-mono text-xs text-facet-amber">label_report</code> (the error-tolerant{' '}
+        <code class="font-mono text-xs text-facet-amber">{'{'} labels, anchors, errors {'}'}</code> report),{' '}
+        <code class="font-mono text-xs text-facet-amber">list_conventions</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">get_convention</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">list_flavors</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">get_flavor</code> (the built-in convention and
+        Metanorma flavor catalogues; an unknown catalogue id is a tool error{' '}
+        <code class="font-mono text-xs text-facet-amber">KALEIDL_UNKNOWN_CONVENTION</code> /{' '}
+        <code class="font-mono text-xs text-facet-amber">KALEIDL_UNKNOWN_FLAVOR</code>) — profile input is source text (LML by
         default, or YAML), documents are the testsuite JSON tree, and the host
         vocabulary is optional.
       </p>
@@ -240,17 +250,61 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
         The Worker source lives in kaleidl-ts{' '}
         <code class="font-mono text-xs text-facet-amber">worker/</code>: a stateless Cloudflare Worker around the wasm
         core with an OpenAPI 3.1 description at{' '}
-        <code class="font-mono text-xs text-facet-amber">worker/openapi.json</code>. Routes: {' '}
+        <code class="font-mono text-xs text-facet-amber">worker/openapi.json</code>. Routes:{' '}
         <code class="font-mono text-xs text-facet-amber">GET /health</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">POST /label</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">POST /lint</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /lint-document</code> (
+        <code class="font-mono text-xs text-facet-amber">{'{'} document {'}'}</code> →{' '}
+        <code class="font-mono text-xs text-facet-amber">{'{'} findings {'}'}</code>),{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /label-report</code> (the conformance{' '}
+        <code class="font-mono text-xs text-facet-amber">{'{'} labels, anchors, errors {'}'}</code> shape),{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /compile</code> (the{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-profile-compiled/1</code> envelope),{' '}
         <code class="font-mono text-xs text-facet-amber">POST /validate</code>,{' '}
-        <code class="font-mono text-xs text-facet-amber">POST /sarif</code> and{' '}
-        <code class="font-mono text-xs text-facet-amber">GET /openapi.json</code>; bodies are capped at 1 MiB, CORS is
+        <code class="font-mono text-xs text-facet-amber">POST /sarif</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /conventions</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /conventions/&lt;id&gt;</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /flavors</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /flavors/&lt;id&gt;</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /openapi.json</code>. The list routes carry each
+        catalogue entry’s <code class="font-mono text-xs text-facet-amber">id</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">title</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">description</code>, the single-entry routes add the{' '}
+        <code class="font-mono text-xs text-facet-amber">lml</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">yaml</code> realizations (404{' '}
+        <code class="font-mono text-xs text-facet-amber">KALEIDL_NOT_FOUND</code> for an unknown id), and
+        every profile-bearing route (<code class="font-mono text-xs text-facet-amber">/label</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">/lint</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">/validate</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">/sarif</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">/label-report</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">/compile</code>) accepts an optional{' '}
+        <code class="font-mono text-xs text-facet-amber">files</code> object mapping relative LML module
+        paths to source text, compiled through the core’s{' '}
+        <code class="font-mono text-xs text-facet-amber">compile_profile_with_imports</code> at base path{' '}
+        <code class="font-mono text-xs text-facet-amber">"."</code>;{' '}
+        <code class="font-mono text-xs text-facet-amber">format: "yaml"</code> with{' '}
+        <code class="font-mono text-xs text-facet-amber">files</code> is a 400{' '}
+        <code class="font-mono text-xs text-facet-amber">KALEIDL_INVALID_REQUEST</code>, and{' '}
+        <code class="font-mono text-xs text-facet-amber">/lint</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">/sarif</code> hydrate the compiled envelope with{' '}
+        <code class="font-mono text-xs text-facet-amber">loadProfileCompiled</code> for the pure lint.
+        Bodies are capped at 1 MiB, CORS is
         open, and failures use the uniform{' '}
         <code class="font-mono text-xs text-facet-amber">{'{'} error: {'{'} code, message {'}'} {'}'}</code> envelope.
         Self-host it with wrangler — the <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code>{' '}
-        hostname is not deployed yet.
+        hostname is not deployed yet. The worker and the browser playground share the same{' '}
+        <code class="font-mono text-xs text-facet-amber">WasmCore</code> wrappers (kaleidl-ts 0.1.30):{' '}
+        <code class="font-mono text-xs text-facet-amber">compileProfile</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">compileProfileWithImports(profileSource, files, basePath?)</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">lintDocument(tree)</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">labelReport(profile, tree, labels?)</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">manifest</code> /{' '}
+        <code class="font-mono text-xs text-facet-amber">manifestJson</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">label</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">session</code>; each throws a clear “this
+        kaleidl-wasm package predates …” error when an older package lacks the export.
       </p>
       <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
         <pre set:html={workerExample}></pre>
@@ -280,8 +334,20 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
         <code class="font-mono text-xs text-facet-amber">ruby</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">pure</code> and{' '}
         <code class="font-mono text-xs text-facet-amber">wasm</code>; an independent implementation supplies its own
-        runner command with the same interface. Stamp the badge beside the
-        suite version it was checked against.
+        runner command with the same interface. All six built-in runtimes check every
+        expected artifact of the snapshot — 71 at kaleidl-testsuite v0.1.13,
+        including the LML-module, document-lint and label-report vectors — with
+        no skips: the wasm row compiles LML modules through{' '}
+        <code class="font-mono text-xs text-facet-amber">compile_profile_with_imports</code> and runs document
+        lint and label report through{' '}
+        <code class="font-mono text-xs text-facet-amber">lint_document_json</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">label_report_json</code>. Stamp the badge beside the
+        suite version it was checked against. All five command lines also ship{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl label-report [--catalog FILE] [--compiled]
+        [--format json|text] PROFILE DOCUMENT</code> — the error-tolerant{' '}
+        <code class="font-mono text-xs text-facet-amber">{'{'} labels, anchors, errors {'}'}</code> report in the
+        conformance shape (JSON by default, <code class="font-mono text-xs text-facet-amber">--format text</code>;
+        exits 0 even when <code class="font-mono text-xs text-facet-amber">errors</code> is non-empty).
       </p>
       <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
         <pre set:html={kitExample}></pre>
