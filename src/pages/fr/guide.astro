@@ -1,0 +1,1138 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import LanguageLinks from '../../components/LanguageLinks.astro'
+import LanguageTabs from '../../components/LanguageTabs.astro'
+import { QUICKSTART } from '../../lib/quickstart'
+import { encodeShareToken } from '../../lib/playground-share'
+import { rubyPane, pythonPane, rustPane, tsPane } from '../../lib/highlight'
+
+/* Highlighting helpers, shared with the model pages: tok-g = comments,
+   tok-c = keys and instance names, tok-a = values and references. */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const yamlPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('#')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("[^"]*")/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/(\{ref: [A-Za-z0-9_]+\})/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/^(\s*- )?([A-Za-z_][A-Za-z0-9_]*)(:)(\s|$)/, (_m, dash, key, colon, tail) =>
+    `${dash ?? ''}<span class="tok-c">${key}</span>${colon}${tail}`)
+  return out
+}).join('\n')
+
+const jsPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('//')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/('[^']*'|"[^"]*"|`[^`]*`)/g, '<span class="tok-a">$1</span>')
+  return out
+}).join('\n')
+
+const jsonPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('//')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("(?:type|context|target)": )("[^"]*")/g, (_m, k, v) =>
+    `<span class="tok-c">${k}</span><span class="tok-a">${v}</span>`)
+  return out
+}).join('\n')
+
+const txtPane = (src: string) => esc(src)
+
+/* Lesson 1 — the minimal profile, verified against the engine
+   (src/lib/kaleidl-engine.ts) with a two-clause document. */
+const miniProfileRaw = `schema: mn112/1
+instances:
+- name: MiniStyle
+  type: LabelStyle
+  properties:
+    name: "Mini Style"
+    labellers:
+    - "id:clause_labeller"
+    sequences:
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: ClauseTemplate
+    contexts:
+    - ref: DocumentContext
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: "document"
+
+- name: ClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{clause} %n"
+
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: "clause_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: DocumentContext}
+    type: "clause"
+    template: {ref: ClauseTemplate}`
+const miniProfile = yamlPane(miniProfileRaw)
+
+const miniOutput: [string, string, string][] = [
+  ['c1', 'Clause 1', 'Clause 1'],
+  ['c2', 'Clause 2', 'Clause 2'],
+]
+
+/* Lesson 2 — the head of the verified demo profile (src/lib/demo.ts),
+   verbatim, with an elision comment for the remaining instances. */
+const demoProfileExcerpt = yamlPane(`schema: mn112/1
+instances:
+- name: DemoLabelStyle
+  type: LabelStyle
+  properties:
+    name: "Demo Label Style"
+    labellers:
+    - "id:clause_labeller"
+    - "id:subclause_labeller"
+    - "id:annex_labeller"
+    - "id:annex_clause_labeller"
+    - "id:figure_labeller"
+    - "id:note_labeller"
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: ClauseTemplate
+    - ref: SubclauseTemplate
+    - ref: AnnexTemplate
+    - ref: AnnexClauseTemplate
+    - ref: FigureTemplate
+    - ref: NoteSingleTemplate
+    - ref: NoteMultipleTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: ClauseContext
+    - ref: AnnexContext
+
+# Sixteen more instances follow, every binding the same
+# shape: a labeller names a sequence, a context and a
+# template, and nested labellers name a parent labeller.
+# The full profile is src/lib/demo.ts and the playground's
+# Compact demo preset.`)
+
+/* Lesson 3 — the demo document tree (src/lib/demo.ts), verbatim. */
+const demoTree = jsonPane(`{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "clause", "id": "c1", "context": "ClauseContext",
+      "children": [
+        { "type": "subclause", "id": "c1s1" },
+        {
+          "type": "subclause", "id": "c1s2",
+          "children": [
+            { "type": "note", "id": "c1s2n1" },
+            { "type": "note", "id": "c1s2n2" }
+          ]
+        },
+        { "type": "figure", "id": "c1f1" }
+      ]
+    },
+    { "type": "clause", "id": "c2", "context": "ClauseContext" },
+    {
+      "type": "annex", "id": "ax1", "context": "AnnexContext",
+      "children": [
+        { "type": "clause", "id": "ax1c1" }
+      ]
+    }
+  ]
+}`)
+
+const demoOutput: [string, string, string][] = [
+  ['c1', 'Clause 1', 'Clause 1'],
+  ['c1s1', '1.1', '1.1'],
+  ['c1s2', '1.2', '1.2'],
+  ['c1s2n1', 'NOTE 1', 'NOTE 1'],
+  ['c1s2n2', 'NOTE 2', 'NOTE 2'],
+  ['c1f1', 'Figure 1', 'Figure 1'],
+  ['c2', 'Clause 2', 'Clause 2'],
+  ['ax1', 'Annex A', 'Annex A'],
+  ['ax1c1', 'A.1', 'A.1'],
+]
+
+/* Lesson 4 — the annex sequence profile, verified with AlphaUpper,
+   Decimal and the declared UpperRomanSequence instance. */
+const annexProfileRaw = `schema: mn112/1
+instances:
+- name: AnnexStyle
+  type: LabelStyle
+  properties:
+    name: "Annex Style"
+    labellers:
+    - "id:annex_labeller"
+    sequences:
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: AnnexTemplate
+    contexts:
+    - ref: DocumentContext
+
+# A custom sequence is a profile-declared NumericSequence
+# instance. Repoint the labeller's sequence at it and the
+# same walk renders roman upper instead of letters.
+- name: UpperRomanSequence
+  type: NumericSequence
+  properties:
+    format: roman_upper
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: "document"
+
+- name: AnnexTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{annex} %n"
+
+- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: "annex_labeller"
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: "annex"
+    template: {ref: AnnexTemplate}`
+const annexProfile = yamlPane(annexProfileRaw)
+
+const annexOutput: [string, string][] = [
+  ['ax1', 'Annex A'],
+  ['ax2', 'Annex B'],
+  ['ax3', 'Annex C'],
+]
+
+/* Playground share links for the lesson profiles (the share codec is the
+   same one the playground's Copy share link uses). */
+const miniTree = JSON.stringify({
+  type: 'document', id: 'doc', context: 'DocumentContext',
+  children: [
+    { type: 'clause', id: 'c1' },
+    { type: 'clause', id: 'c2' },
+  ],
+})
+const annexTree = JSON.stringify({
+  type: 'document', id: 'doc', context: 'DocumentContext',
+  children: [
+    { type: 'annex', id: 'ax1' },
+    { type: 'annex', id: 'ax2' },
+    { type: 'annex', id: 'ax3' },
+  ],
+})
+const miniPlaygroundHref = `/playground#p=${await encodeShareToken({ format: 'yaml', profile: miniProfileRaw, tree: miniTree, vocabulary: '{}' })}`
+const annexPlaygroundHref = `/playground#p=${await encodeShareToken({ format: 'yaml', profile: annexProfileRaw, tree: annexTree, vocabulary: '{}' })}`
+
+/* Lesson 5 — the conditional note pair of the demo profile, verbatim. */
+const notePair = yamlPane(`- name: NoteSingleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note}"
+
+- name: NoteMultipleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note} %n"
+    condition:
+      type: "element_count_gt"
+      threshold: 1
+
+- name: NoteLabeller
+  type: Labeller
+  properties:
+    id: "note_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: ClauseContext}
+    type: "note"
+    template:
+    - ref: NoteSingleTemplate
+    - ref: NoteMultipleTemplate`)
+
+const noteOutput: [string, string, string][] = [
+  ['c1n1', "l'unique note de son article", 'NOTE'],
+  ['c2n1', "première note d'un article à deux notes", 'NOTE 1'],
+  ['c2n2', "seconde note d'un article à deux notes", 'NOTE 2'],
+]
+
+/* Lesson 5 — the mixed-join vector profile (mixed_join_label_style.yaml
+   from kaleidl-testsuite v0.1.7), verified with its document tree. */
+const mixedJoinProfile = yamlPane(`schema: mn112/1
+instances:
+- name: MixedJoinLabelStyle
+  type: LabelStyle
+  properties:
+    name: Mixed Join Label Style
+    labellers:
+    - id:part_labeller
+    - id:clause_labeller
+    sequences:
+    - ref: AlphaUpperNumericSequence
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: PartTemplate
+    - ref: ClauseTemplate
+    contexts:
+    - ref: DocumentContext
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+
+- name: PartTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+
+- name: ClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%h"
+
+- name: PartLabeller
+  type: Labeller
+  properties:
+    id: part_labeller
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: part
+    template: {ref: PartTemplate}
+    hierarchical_separator: " "
+
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: clause_labeller
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: DocumentContext}
+    parent: {ref: PartLabeller}
+    type: clause
+    template: {ref: ClauseTemplate}`)
+
+const mixedJoinOutput: [string, string, string][] = [
+  ['part_a', 'part', 'A'],
+  ['a1', 'clause', 'A 1'],
+  ['a1a', 'clause', 'A 1.1'],
+  ['a1b', 'clause', 'A 1.2'],
+  ['a2', 'clause', 'A 2'],
+  ['part_b', 'part', 'B'],
+  ['b1', 'clause', 'B 1'],
+  ['b2', 'clause', 'B 2'],
+]
+
+/* Lesson 6 — the capstone driver, executed verbatim against the
+   engine; the console output below is its real stdout. */
+const capstone = jsPane(`import { DEMO_PROFILE, DEMO_TREE } from '../lib/demo'
+import { Engine, loadProfile } from '../lib/kaleidl-engine'
+
+const engine = new Engine(loadProfile(DEMO_PROFILE))
+engine.label(JSON.parse(DEMO_TREE))
+
+for (const [id, label] of engine.labels) {
+  console.log(id, label.value)
+}`)
+
+const capstoneOutput = txtPane(`c1 Clause 1
+c1s1 1.1
+c1s2 1.2
+c1s2n1 NOTE 1
+c1s2n2 NOTE 2
+c1f1 Figure 1
+c2 Clause 2
+ax1 Annex A
+ax1c1 A.1`)
+
+/* The same driver recipe (src/lib/quickstart.ts) in the four runtimes. */
+const driverPainters = { ruby: rubyPane, python: pythonPane, rust: rustPane, ts: tsPane }
+const driverPanes = QUICKSTART.map((lang) => ({
+  id: lang.id,
+  label: lang.label,
+  html: driverPainters[lang.id](lang.code),
+  note: lang.note,
+}))
+
+/* Reading the loaded profile: the typed Ruby accessors beside the
+   ports' shapes. */
+const profileLookupPanes = [
+  {
+    id: 'ruby',
+    label: 'Ruby',
+    html: rubyPane(`profile = Kaleidl.load_profile("demo_label_style.yaml")  # .lml too
+
+profile.style                        # => the LabelStyle instance
+profile.labeller("ClauseLabeller")   # => a Kaleidl::Instance record
+profile.labeller_names               # => ["ClauseLabeller", ...]
+labeller = profile.labeller("ClauseLabeller")
+labeller.ref("sequence")             # => "DecimalNumericSequence"
+labeller.refs("template")            # => ["ClauseTemplate"]`),
+    note: "L'API native typée : Profile, Instance et Label sont des objets ; ref(key) déballe une référence, refs(key) en liste plusieurs.",
+  },
+  {
+    id: 'python',
+    label: 'Python',
+    html: pythonPane(`from kaleidl import load_profile
+
+profile = load_profile("demo_label_style.yaml")  # .lml too
+
+profile.style                        # the LabelStyle Instance
+profile.labeller("ClauseLabeller")   # an Instance (name, type, properties)
+profile.labeller_names               # ["ClauseLabeller", ...]`),
+    note: 'Les mêmes recherches sur des enregistrements Instance.',
+  },
+  {
+    id: 'rust',
+    label: 'Rust',
+    html: rustPane(`let profile = load_profile("demo_label_style.yaml").unwrap();
+
+profile.style();                     // Option<&Instance>
+profile.labeller("ClauseLabeller");  // Option<&Instance>
+profile.labeller_names();            // Vec<&str>`),
+    note: 'Le crate principal : Profile renvoie des références Instance.',
+  },
+  {
+    id: 'ts',
+    label: 'TypeScript',
+    html: tsPane(`// Node: loadProfileFile reads a file; in the browser: loadProfile(profileText).
+const profile = loadProfileFile("demo_label_style.yaml");
+
+profile.style;                       // Instance | null
+profile.labeller("ClauseLabeller");  // Instance | null
+profile.labellerNames;               // string[]`),
+    note: 'Les mêmes recherches sous forme de getters sur le paquet principal.',
+  },
+]
+
+/* Lesson 7 — the LML module vector (kaleidl/kaleidl-testsuite,
+   vectors/profiles/modules): child.lml imports base.lml and overrides
+   the two clause templates; the modules-tree labels below are the
+   engine's. */
+const moduleChild = txtPane(`// child.lml — imports base.lml, overrides its clause templates
+import "base.lml"
+
+override LabelTemplate "ClauseLabelTemplate" {
+  pattern = "§%n"
+}
+
+override LabelTemplate "ClauseGlobalLabelTemplate" {
+  pattern = "Clause §%n"
+}
+
+LabelTemplate "ModulesExtraLabelTemplate" {
+  pattern = "Extra %n"
+}`)
+const moduleOutput: [string, string, string][] = [
+  ['c1', '§1', 'Clause §1'],
+  ['c1_s1', '1.1', '1.1'],
+  ['c2', '§2', 'Clause §2'],
+]
+
+/* Lesson 8 — the collection cross-reference vector (kaleidl/kaleidl-testsuite,
+   vectors/profiles/collection_label_style.lml and
+   vectors/documents/collection-tree.json): the profile is the testsuite's
+   LML without its definition prose, and the labels below are the engine's. */
+const collectionProfileRaw = `// A two-part collection: a part declares a label context, clauses number
+// per part, and a citation names another element by its target id and
+// reads that element's label through the %target placeholders.
+LabelStyle "CollectionLabelStyle" {
+  name = "Collection Label Style"
+  labellers = [
+    "id:part_labeller",
+    "id:clause_labeller",
+    "id:citation_labeller",
+    "id:cross_citation_labeller",
+    "id:forms_citation_labeller"
+  ]
+  sequences = [
+    DecimalNumericSequence
+  ]
+  templates = [
+    PartLabelTemplate,
+    ClauseLabelTemplate,
+    ClauseGlobalLabelTemplate,
+    CitationLabelTemplate,
+    CrossCitationLabelTemplate,
+    FormsCitationLabelTemplate
+  ]
+  contexts = [
+    CollectionContext,
+    PartContext
+  ]
+}
+
+LabelContext "CollectionContext" {
+  name = "collection"
+}
+
+LabelContext "PartContext" {
+  name = "part"
+  parent = ref:(CollectionContext)
+}
+
+LabelTemplate "PartLabelTemplate" {
+  pattern = "Part %n"
+}
+
+LabelTemplate "ClauseLabelTemplate" {
+  pattern = "%pn.%n"
+}
+
+LabelTemplate "ClauseGlobalLabelTemplate" {
+  pattern = "Clause %pn.%n"
+}
+
+LabelTemplate "CitationLabelTemplate" {
+  pattern = "see %target"
+}
+
+LabelTemplate "CrossCitationLabelTemplate" {
+  pattern = "see %target of %target_parent"
+}
+
+LabelTemplate "FormsCitationLabelTemplate" {
+  pattern = "%target_assignment/%target_h"
+}
+
+Labeller "PartLabeller" {
+  id = "part_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(CollectionContext)
+  type = "part"
+  template = ref:(PartLabelTemplate)
+}
+
+Labeller "ClauseLabeller" {
+  id = "clause_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  parent = ref:(PartLabeller)
+  type = "clause"
+  template = ref:(ClauseLabelTemplate)
+  global_template = ref:(ClauseGlobalLabelTemplate)
+}
+
+Labeller "CitationLabeller" {
+  id = "citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "citation"
+  template = ref:(CitationLabelTemplate)
+}
+
+Labeller "CrossCitationLabeller" {
+  id = "cross_citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "cross_citation"
+  template = ref:(CrossCitationLabelTemplate)
+}
+
+Labeller "FormsCitationLabeller" {
+  id = "forms_citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "forms_citation"
+  template = ref:(FormsCitationLabelTemplate)
+}`
+const collectionProfile = txtPane(collectionProfileRaw)
+
+const collectionTree = jsonPane(`{
+  "type": "collection",
+  "id": "coll",
+  "context": "CollectionContext",
+  "children": [
+    {
+      "type": "part", "id": "p1", "context": "PartContext",
+      "children": [
+        { "type": "clause", "id": "p1_c1" },
+        {
+          "type": "clause", "id": "p1_c2",
+          "children": [
+            { "type": "citation", "id": "p1_cit", "target": "p2_c1" },
+            { "type": "forms_citation", "id": "p1_forms", "target": "p2" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part", "id": "p2", "context": "PartContext",
+      "children": [
+        { "type": "clause", "id": "p2_c1" },
+        {
+          "type": "clause", "id": "p2_c2",
+          "children": [
+            { "type": "cross_citation", "id": "p2_cit", "target": "p1_c2" }
+          ]
+        }
+      ]
+    }
+  ]
+}`)
+
+const collectionOutput: [string, string, string][] = [
+  ['p1', 'Part 1', 'Part 1'],
+  ['p1_c1', '1.1', 'Clause 1.1'],
+  ['p1_c2', '1.2', 'Clause 1.2'],
+  ['p1_cit', 'see Clause 2.1', 'see Clause 2.1'],
+  ['p1_forms', 'Part 2/2', 'Part 2/2'],
+  ['p2', 'Part 2', 'Part 2'],
+  ['p2_c1', '2.1', 'Clause 2.1'],
+  ['p2_c2', '2.2', 'Clause 2.2'],
+  ['p2_cit', 'see Clause 1.2 of Part 1', 'see Clause 1.2 of Part 1'],
+]
+
+const toc = [
+  ['#mental-model', 'Le modèle mental'],
+  ['#first-profile', 'Votre premier profil'],
+  ['#label-a-tree', 'Étiqueter un arbre de contenu'],
+  ['#sequences', 'Les séquences'],
+  ['#hierarchical-paths', 'Les chemins hiérarchiques'],
+  ['#conditions', 'Les modèles conditionnels'],
+  ['#composing', 'Composer des profils'],
+  ['#cross-references', 'Les renvois'],
+  ['#where-next', 'Pour aller plus loin'],
+]
+
+const guideAlternates = [
+  { hreflang: 'en', href: '/guide' },
+  { hreflang: 'fr', href: '/fr/guide' },
+  { hreflang: 'ja', href: '/ja/guide' },
+  { hreflang: 'zh', href: '/zh/guide' },
+]
+
+const guideHrefs = {
+  en: '/guide',
+  fr: '/fr/guide',
+  ja: '/ja/guide',
+  zh: '/zh/guide',
+}
+---
+
+<Layout
+  title="Le guide — Kaleidl"
+  description="Apprenez l'étiquetage de documents avec Kaleidl en neuf courtes leçons : le modèle mental, votre premier profil, l'étiquetage d'un arbre de contenu, les séquences, les chemins hiérarchiques, les modèles conditionnels, la composition de profils, les renvois et la suite — chaque extrait exécuté sur le moteur, chaque sortie transcrite d'une exécution réelle."
+  lang="fr"
+  alternates={guideAlternates}
+  analytics
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Étiquetage de documents · un guide d'apprentissage
+    </p>
+    <div class="mt-3"><LanguageLinks current="fr" hrefs={guideHrefs} /></div>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Le <span class="display-em text-facet-cyan">guide</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Kaleidl met en œuvre MN 112, la spécification publiée de l'étiquetage
+      de documents — LADL, un petit langage pour dire comment vos documents
+      comptent — et ce guide l'enseigne en neuf courtes leçons. Chaque leçon
+      expose une idée en quelques phrases, montre un profil ou un extrait de
+      code pilote, et imprime la sortie du moteur en dessous. Chaque extrait
+      de cette page a été exécuté sur le moteur Kaleidl, et chaque sortie
+      ci-dessous est transcrite de ces exécutions. La spécification complète
+      se trouve sur la{' '}
+      <a href="/labels/spec" class="text-facet-cyan hover:underline">page de la spécification</a>,
+      et le{' '}
+      <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
+      fait tourner le même moteur sur tout profil que vous écrivez.
+    </p>
+    <div class="prism-edge mt-8"></div>
+    <nav class="mt-8 grid gap-2 sm:grid-cols-2" aria-label="Leçons">
+      {toc.map(([href, label], i) => (
+        <a href={href} class="flex items-baseline gap-3 rounded-md border border-rule px-3.5 py-2.5 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+          <span class="font-mono text-xs text-chalk-soft">{String(i + 1).padStart(2, '0')}</span>
+          <span>{label}</span>
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-16">
+    <!-- 1 · Le modèle mental -->
+    <div id="mental-model" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">01</span>{' '}Le modèle mental</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        Un schéma d'étiquetage en LADL est une donnée, et un profil énonce ces
+        données sous forme d'instances. Les <strong class="text-chalk">Labelliseurs</strong> disent
+        ce qui reçoit un libellé : chacun sert un type d'élément, comme un article
+        ou une note, dans une région du document.{' '}
+        Les <strong class="text-chalk">Séquences</strong> sont les compteurs, et un
+        labelliseur tire chaque valeur de l'un d'eux.{' '}
+        Les <strong class="text-chalk">Modèles</strong> donnent sa forme au
+        libellé, si bien qu'un même nombre peut s'imprimer 1, 1.1, ou sous la forme Clause 1.{' '}
+        Les <strong class="text-chalk">Contextes</strong> disent où un schéma
+        s'applique : l'arbre de contenu marque les éléments qui ouvrent une
+        portée, et leurs descendants sont étiquetés par les labelliseurs qui
+        servent ce contexte. Un profil en entrée, des libellés en sortie.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={miniProfile}></pre>
+      </div>
+      <p class="mt-2">
+        <a href={miniPlaygroundHref} class="font-mono text-xs text-facet-cyan hover:underline">Ouvrir ce profil dans le playground →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Élément</th>
+              <th class="px-4 py-2.5 text-left font-medium">Libellé</th>
+              <th class="px-4 py-2.5 text-left font-medium">Renvoi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {miniOutput.map(([id, v, r]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Sortie du moteur : le profil ci-dessus parcouru sur un document de deux
+        éléments article. Le jeton {'{clause}'} du motif se résout au mot de
+        vocabulaire Clause, et %n porte la valeur de la séquence.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Essayer</span>{' '}
+        — dans le playground, remplacez le motif par{' '}
+        <code class="font-mono text-xs">"%n)"</code> et prédisez les deux
+        libellés avant de lancer.
+      </p>
+    </div>
+
+    <!-- 2 · Votre premier profil -->
+    <div id="first-profile" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">02</span>{' '}Votre premier profil</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        Le profil de travail pour la suite de ce guide est le préréglage
+        Démo compact du playground, écrit en YAML selon le schéma mn112/1. Il
+        étiquette les articles, sous-articles, annexes, figures et notes, et
+        son début est reproduit ci-dessous tel quel. L'instance de style
+        référence chaque labelliseur, séquence, modèle et contexte utilisé
+        par le schéma, et le moteur refuse d'exécuter un profil dont les
+        références ne se résolvent pas.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={demoProfileExcerpt}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=demo" class="font-mono text-xs text-facet-cyan hover:underline">Ouvrir le préréglage Démo compact dans le playground →</a>
+      </p>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Sortie du moteur : loadProfile(DEMO_PROFILE) charge 17 instances — un
+        style, six labelliseurs, sept modèles, trois contextes, et aucune
+        instance de séquence, car le style utilise les séquences intégrées.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Essayer</span>{' '}
+        — comptez les types d'instances dans le volet Démo compact du
+        playground et vérifiez le total par rapport à la sortie du moteur
+        ci-dessus.
+      </p>
+      <div class="mt-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Charger le profil et le lire — dans votre langage</p>
+        <LanguageTabs panes={profileLookupPanes} name="guide-profile" label="Accès au profil par langage" />
+      </div>
+    </div>
+
+    <!-- 3 · Étiqueter un arbre de contenu -->
+    <div id="label-a-tree" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">03</span>{' '}Étiqueter un arbre de contenu</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        Votre application fournit l'arbre de contenu. Chaque élément porte un
+        type, qui sélectionne le labelliseur, un id, qui indexe le résultat,
+        une association de contexte facultative, qui ouvre une portée, et des
+        enfants. L'appel au moteur tient en une ligne : <code class="font-mono text-xs text-facet-amber">new Engine(loadProfile(DEMO_PROFILE)).label(tree)</code>,
+        et les libellés reviennent dans une table indexée par id d'élément,
+        chaque entrée portant la forme d'attribution et la forme de renvoi.
+        L'arbre de démonstration ci-dessous est celui du préréglage du
+        playground.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={demoTree}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Élément</th>
+              <th class="px-4 py-2.5 text-left font-medium">Libellé</th>
+              <th class="px-4 py-2.5 text-left font-medium">Renvoi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {demoOutput.map(([id, v, r]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Sortie du moteur : le profil de démonstration sur l'arbre ci-dessus —
+        neuf libellés. Les labelliseurs de démonstration ne déclarent aucun
+        modèle global, si bien que la forme de renvoi est égale à la forme
+        d'attribution.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Essayer</span>{' '}
+        — ajoutez un second article enfant à l'annexe dans le playground et
+        prédisez son libellé avant de lancer.
+      </p>
+      <div class="mt-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Le même pilote en Ruby, Python, Rust et TypeScript</p>
+        <LanguageTabs panes={driverPanes} name="guide-driver" label="Langage du pilote" />
+        <p class="mt-2 font-mono text-xs text-chalk-soft">
+          La recette complète en trois étapes est sur la <a href="/start" class="text-facet-cyan hover:underline">page de démarrage</a> ; la surface d'API partagée par chaque exécution est sur la <a href="/reference" class="text-facet-cyan hover:underline">page de référence</a>.
+        </p>
+      </div>
+    </div>
+
+    <!-- 4 · Les séquences -->
+    <div id="sequences" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">04</span>{' '}Les séquences</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        Un labelliseur tire chaque valeur d'une seule séquence, et c'est la
+        séquence qui décide des caractères. Les séquences intégrées sont
+        référencées par leur nom, et le labelliseur d'annexes ci-dessous lie
+        AlphaUpperNumericSequence, si bien que les annexes se numérotent A, B,
+        C. Un profil peut aussi déclarer sa propre instance de séquence, comme
+        le fait UpperRomanSequence, et repointer le labelliseur vers une
+        instance déclarée change le rendu sans toucher au reste.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={annexProfile}></pre>
+      </div>
+      <p class="mt-2">
+        <a href={annexPlaygroundHref} class="font-mono text-xs text-facet-cyan hover:underline">Ouvrir ce profil dans le playground →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Élément</th>
+              <th class="px-4 py-2.5 text-left font-medium">Libellé</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {annexOutput.map(([id, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Sortie du moteur : trois éléments annexe sous le profil ci-dessus. Le
+        même labelliseur lié à DecimalNumericSequence imprime Annex 1, Annex 2,
+        Annex 3, et lié à UpperRomanSequence il imprime Annex I, Annex II,
+        Annex III — les deux vérifiés par la même exécution.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Essayer</span>{' '}
+        — remplacez le format de l'instance personnalisée par{' '}
+        <code class="font-mono text-xs">roman_lower</code> et prédisez les
+        trois libellés avant de lancer.
+      </p>
+    </div>
+
+    <!-- 5 · Les chemins hiérarchiques -->
+    <div id="hierarchical-paths" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">05</span>{' '}Les chemins hiérarchiques</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        Un modèle n'a pas besoin de reconstruire un libellé imbriqué à partir
+        de morceaux : chaque libellé porte son chemin{' '}
+        <code class="font-mono text-xs">hierarchical</code> — la chaîne des
+        ancêtres jointe à la valeur propre de l'élément — et l'espace réservé{' '}
+        <code class="font-mono text-xs">%h</code> le rend. Chaque jointure
+        utilise le séparateur déclaré sur le labelliseur dont la valeur précède
+        (<code class="font-mono text-xs">hierarchical_separator</code>, par
+        défaut <code class="font-mono text-xs">.</code>). Un labelliseur de
+        parties alphabétiques déclarant une espace et un modèle d'article{' '}
+        <code class="font-mono text-xs">%h</code> donne la jointure mixte des
+        ancêtres : A, A 1, A 1.1, A 1.2, A 2, B, B 1, B 2.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={mixedJoinProfile}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=mixed-join" class="font-mono text-xs text-facet-cyan hover:underline">Ouvrir le préréglage Mixed join dans le playground →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Élément</th>
+              <th class="px-4 py-2.5 text-left font-medium">Type</th>
+              <th class="px-4 py-2.5 text-left font-medium">Libellé</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {mixedJoinOutput.map(([id, type, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 text-chalk-soft">{type}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Sortie du moteur : le profil vecteur mixed-join sur son arbre de
+        document — le préréglage Mixed join du playground.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Essayer</span>{' '}
+        — supprimez la ligne{' '}
+        <code class="font-mono text-xs">hierarchical_separator</code> du
+        préréglage Mixed join et prédisez les huit libellés avant de lancer.
+      </p>
+    </div>
+
+    <!-- 6 · Les modèles conditionnels -->
+    <div id="conditions" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">06</span>{' '}Les modèles conditionnels</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        Un labelliseur peut porter une liste ordonnée de modèles, et un modèle
+        peut porter une condition. Le moteur planifie et compte d'abord, puis
+        rend : chaque condition est donc évaluée sur le nombre final de frères
+        de même libellé dans la même portée. La paire ci-dessous est portée
+        par le profil de démonstration et, avec des modèles globaux ajoutés,
+        par le préréglage ISO/IEC dans <code class="font-mono text-xs">src/lib/presets.ts</code>.
+        Elle imprime une note seule comme NOTE et ne numérote les notes qu'à
+        partir de la deuxième.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={notePair}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=iso" class="font-mono text-xs text-facet-cyan hover:underline">Voir les notes conditionnelles dans le préréglage ISO/IEC →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Élément</th>
+              <th class="px-4 py-2.5 text-left font-medium">Situation</th>
+              <th class="px-4 py-2.5 text-left font-medium">Libellé</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {noteOutput.map(([id, note, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 text-chalk-soft">{note}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Sortie du moteur : le profil de démonstration sur un arbre à une note
+        et un arbre à deux notes.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Essayer</span>{' '}
+        — ajoutez une troisième note à l'article qui en a deux dans le
+        playground et prédisez les trois libellés avant de lancer.
+      </p>
+    </div>
+
+    <!-- 7 · Composer des profils -->
+    <div id="composing" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">07</span>{' '}Composer des profils</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        Un style maison est stratifié : une base ISO/IEC, une variante
+        d'organisme national, les adaptations d'un éditeur. Un profil LML
+        peut être un module — un <code class="font-mono text-xs">import "path"</code>
+        de niveau supérieur adopte les instances d'un autre fichier LML
+        (résolu par rapport au répertoire du fichier importateur) et un
+        préfixe <code class="font-mono text-xs">override</code> sur une
+        instance remplace l'instance importée de même nom à sa position (le
+        type doit correspondre). Les instances importées viennent d'abord
+        dans l'ordre d'import, les instances propres au module suivent dans
+        l'ordre du fichier ; un nom en double sans{' '}
+        <code class="font-mono text-xs">override</code> est refusé et un
+        cycle est une erreur. Le profil composé étiquette à l'identique de sa
+        forme aplatie — <code class="font-mono text-xs">profile_to_lml</code>{' '}
+        l'écrit — ce que l'ensemble de vecteurs de modules de la suite de
+        tests vérifie sur chaque exécution.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={moduleChild}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Élément</th>
+              <th class="px-4 py-2.5 text-left font-medium">Attribution</th>
+              <th class="px-4 py-2.5 text-left font-medium">Renvoi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {moduleOutput.map(([id, v, g]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{g}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Sortie du moteur : le module composé sur le document modules-tree —
+        les formes d'article de l'override, le modèle de sous-article hérité.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Essayer</span>{' '}
+        — supprimez les blocs override, rechargez le module et prédisez
+        comment les libellés d'article changent avant de lancer.
+      </p>
+    </div>
+
+    <!-- 8 · Les renvois -->
+    <div id="cross-references" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">08</span>{' '}Les renvois</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        Un renvoi est une recherche de libellé par id d'élément. Un élément
+        peut porter un <code class="font-mono text-xs">target</code> — l'id
+        d'un autre élément du même arbre de contenu — et le modèle de son
+        labelliseur lit le libellé de cet élément par quatre espaces
+        réservés :{' '}
+        <code class="font-mono text-xs">%target</code> est la forme de renvoi
+        de la cible,{' '}
+        <code class="font-mono text-xs">%target_assignment</code> sa forme
+        d'attribution,{' '}
+        <code class="font-mono text-xs">%target_h</code> son chemin
+        hiérarchique, et{' '}
+        <code class="font-mono text-xs">%target_parent</code> le libellé
+        global du porteur de la cible. Les espaces réservés se résolvent à
+        partir de la table complète des libellés après toute la traversée, si
+        bien qu'un renvoi en avant — une citation vers un élément étiqueté
+        plus loin dans l'arbre — et un renvoi entre parties se rendent de la
+        même façon. Un id de cible inconnu, un cycle, un espace réservé de
+        cible sur un élément sans{' '}
+        <code class="font-mono text-xs">target</code>, et{' '}
+        <code class="font-mono text-xs">%target_h</code> sur une cible sans
+        séquence sont des erreurs. Le profil ci-dessous est le style de
+        collection en deux parties de la suite de tests ; l'arbre ci-dessous
+        est la collection.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={collectionProfile}></pre>
+      </div>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={collectionTree}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=collection" class="font-mono text-xs text-facet-cyan hover:underline">Ouvrir le préréglage Collection cross-references dans le playground →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Élément</th>
+              <th class="px-4 py-2.5 text-left font-medium">Attribution</th>
+              <th class="px-4 py-2.5 text-left font-medium">Renvoi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {collectionOutput.map(([id, v, g]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{g}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Sortie du moteur : le profil de collection sur l'arbre ci-dessus — neuf
+        libellés. p1_cit cite p2_c1, que la traversée étiquette plus tard (le
+        renvoi en avant se résout en Clause 2.1) ; p2_cit ajoute le porteur de
+        p1_c2 via %target_parent (see Clause 1.2 of Part 1) ; et p1_forms rend
+        les formes d'attribution et hiérarchique de la partie côte à côte
+        (Part 2/2).
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Essayer</span>{' '}
+        — remplacez la cible de <code class="font-mono text-xs">p2_cit</code>{' '}
+        de <code class="font-mono text-xs">p1_c2</code> à{' '}
+        <code class="font-mono text-xs">p1_c1</code> et prédisez son libellé
+        avant de lancer.
+      </p>
+    </div>
+
+    <!-- 9 · Pour aller plus loin -->
+    <div id="where-next" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">09</span>{' '}Pour aller plus loin</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        Le profil que vous avez suivi est écrit en YAML, et le même profil a
+        une seconde forme, textuelle : LML, la syntaxe d'instance LutaML
+        montrée dans la{' '}
+        <a href="/labels/spec#realizations" class="text-facet-cyan hover:underline">section sur les deux formes de profil</a>{' '}
+        de la page de la spécification. Chaque exécution lit les deux formes,
+        et la grammaire LML accepte les deux graphies d'en-tête — l'héritage
+        à chevrons et l'en-tête à nom entre guillemets — ainsi que
+        l'instruction isa dans le corps. Le{' '}
+        <a href="/playground" class="text-facet-cyan hover:underline">playground</a>{' '}
+        accepte les profils LML, analysés dans le navigateur par un analyseur
+        WebAssembly construit sur la même grammaire scellée. Écrivez des
+        profils en YAML ou en LML, exécutez-les dans le playground, et lisez
+        la spécification complète sur la page de la spécification.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={capstone}></pre>
+      </div>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={capstoneOutput}></pre>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Sortie du moteur : le pilote final ci-dessus, exécuté tel quel sur le
+        moteur ; le volet est sa sortie console.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">Essayer</span>{' '}
+        — collez un profil de votre création dans le playground, cassez une
+        référence et lisez l'erreur que le moteur lève au lieu de deviner.
+      </p>
+      <p class="mt-5 leading-relaxed text-chalk-soft">
+        En Ruby, les deux exécutions tournent aussi dans des
+        <a href="https://docs.ruby-lang.org/en/3.4/ractor_rb.html" class="text-facet-cyan hover:underline">Ractors</a>,
+        selon le même découpage Context : le contenu global en lecture seule
+        est construit dans le Ractor principal et partagé, le profil et le
+        moteur d'une exécution restent dans le Context par Ractor sauf s'ils
+        sont rendus partageables. La gemme native s'enregistre comme
+        compatible Ractor et la référence en Ruby pur publie son niveau
+        global au chargement (<code class="font-mono text-xs">Kaleidl.publish_ractor_state!</code>),
+        si bien qu'un profil partageable étiquette un arbre dans un worker
+        (et les chargeurs de la gemme pure y fonctionnent aussi, avec la
+        version de lutaml portant lutaml/lutaml#1853). Sur CRuby 4.0,
+        exécutez les workers séquentiellement. La{' '}
+        <a href="/faq" class="text-facet-cyan hover:underline">FAQ</a>{' '}
+        donne les détails et les mises en garde.
+      </p>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,1080 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import LanguageLinks from '../../components/LanguageLinks.astro'
+import LanguageTabs from '../../components/LanguageTabs.astro'
+import { QUICKSTART } from '../../lib/quickstart'
+import { encodeShareToken } from '../../lib/playground-share'
+import { rubyPane, pythonPane, rustPane, tsPane } from '../../lib/highlight'
+
+/* Highlighting helpers, shared with the model pages: tok-g = comments,
+   tok-c = keys and instance names, tok-a = values and references. */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const yamlPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('#')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("[^"]*")/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/(\{ref: [A-Za-z0-9_]+\})/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/^(\s*- )?([A-Za-z_][A-Za-z0-9_]*)(:)(\s|$)/, (_m, dash, key, colon, tail) =>
+    `${dash ?? ''}<span class="tok-c">${key}</span>${colon}${tail}`)
+  return out
+}).join('\n')
+
+const jsPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('//')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/('[^']*'|"[^"]*"|`[^`]*`)/g, '<span class="tok-a">$1</span>')
+  return out
+}).join('\n')
+
+const jsonPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('//')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("(?:type|context|target)": )("[^"]*")/g, (_m, k, v) =>
+    `<span class="tok-c">${k}</span><span class="tok-a">${v}</span>`)
+  return out
+}).join('\n')
+
+const txtPane = (src: string) => esc(src)
+
+/* Lesson 1 — the minimal profile, verified against the engine
+   (src/lib/kaleidl-engine.ts) with a two-clause document. */
+const miniProfileRaw = `schema: mn112/1
+instances:
+- name: MiniStyle
+  type: LabelStyle
+  properties:
+    name: "Mini Style"
+    labellers:
+    - "id:clause_labeller"
+    sequences:
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: ClauseTemplate
+    contexts:
+    - ref: DocumentContext
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: "document"
+
+- name: ClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{clause} %n"
+
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: "clause_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: DocumentContext}
+    type: "clause"
+    template: {ref: ClauseTemplate}`
+const miniProfile = yamlPane(miniProfileRaw)
+
+const miniOutput: [string, string, string][] = [
+  ['c1', 'Clause 1', 'Clause 1'],
+  ['c2', 'Clause 2', 'Clause 2'],
+]
+
+/* Lesson 2 — the head of the verified demo profile (src/lib/demo.ts),
+   verbatim, with an elision comment for the remaining instances. */
+const demoProfileExcerpt = yamlPane(`schema: mn112/1
+instances:
+- name: DemoLabelStyle
+  type: LabelStyle
+  properties:
+    name: "Demo Label Style"
+    labellers:
+    - "id:clause_labeller"
+    - "id:subclause_labeller"
+    - "id:annex_labeller"
+    - "id:annex_clause_labeller"
+    - "id:figure_labeller"
+    - "id:note_labeller"
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: ClauseTemplate
+    - ref: SubclauseTemplate
+    - ref: AnnexTemplate
+    - ref: AnnexClauseTemplate
+    - ref: FigureTemplate
+    - ref: NoteSingleTemplate
+    - ref: NoteMultipleTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: ClauseContext
+    - ref: AnnexContext
+
+# Sixteen more instances follow, every binding the same
+# shape: a labeller names a sequence, a context and a
+# template, and nested labellers name a parent labeller.
+# The full profile is src/lib/demo.ts and the playground's
+# Compact demo preset.`)
+
+/* Lesson 3 — the demo document tree (src/lib/demo.ts), verbatim. */
+const demoTree = jsonPane(`{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "clause", "id": "c1", "context": "ClauseContext",
+      "children": [
+        { "type": "subclause", "id": "c1s1" },
+        {
+          "type": "subclause", "id": "c1s2",
+          "children": [
+            { "type": "note", "id": "c1s2n1" },
+            { "type": "note", "id": "c1s2n2" }
+          ]
+        },
+        { "type": "figure", "id": "c1f1" }
+      ]
+    },
+    { "type": "clause", "id": "c2", "context": "ClauseContext" },
+    {
+      "type": "annex", "id": "ax1", "context": "AnnexContext",
+      "children": [
+        { "type": "clause", "id": "ax1c1" }
+      ]
+    }
+  ]
+}`)
+
+const demoOutput: [string, string, string][] = [
+  ['c1', 'Clause 1', 'Clause 1'],
+  ['c1s1', '1.1', '1.1'],
+  ['c1s2', '1.2', '1.2'],
+  ['c1s2n1', 'NOTE 1', 'NOTE 1'],
+  ['c1s2n2', 'NOTE 2', 'NOTE 2'],
+  ['c1f1', 'Figure 1', 'Figure 1'],
+  ['c2', 'Clause 2', 'Clause 2'],
+  ['ax1', 'Annex A', 'Annex A'],
+  ['ax1c1', 'A.1', 'A.1'],
+]
+
+/* Lesson 4 — the annex sequence profile, verified with AlphaUpper,
+   Decimal and the declared UpperRomanSequence instance. */
+const annexProfileRaw = `schema: mn112/1
+instances:
+- name: AnnexStyle
+  type: LabelStyle
+  properties:
+    name: "Annex Style"
+    labellers:
+    - "id:annex_labeller"
+    sequences:
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: AnnexTemplate
+    contexts:
+    - ref: DocumentContext
+
+# A custom sequence is a profile-declared NumericSequence
+# instance. Repoint the labeller's sequence at it and the
+# same walk renders roman upper instead of letters.
+- name: UpperRomanSequence
+  type: NumericSequence
+  properties:
+    format: roman_upper
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: "document"
+
+- name: AnnexTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{annex} %n"
+
+- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: "annex_labeller"
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: "annex"
+    template: {ref: AnnexTemplate}`
+const annexProfile = yamlPane(annexProfileRaw)
+
+const annexOutput: [string, string][] = [
+  ['ax1', 'Annex A'],
+  ['ax2', 'Annex B'],
+  ['ax3', 'Annex C'],
+]
+
+/* Playground share links for the lesson profiles (the share codec is the
+   same one the playground's Copy share link uses). */
+const miniTree = JSON.stringify({
+  type: 'document', id: 'doc', context: 'DocumentContext',
+  children: [
+    { type: 'clause', id: 'c1' },
+    { type: 'clause', id: 'c2' },
+  ],
+})
+const annexTree = JSON.stringify({
+  type: 'document', id: 'doc', context: 'DocumentContext',
+  children: [
+    { type: 'annex', id: 'ax1' },
+    { type: 'annex', id: 'ax2' },
+    { type: 'annex', id: 'ax3' },
+  ],
+})
+const miniPlaygroundHref = `/playground#p=${await encodeShareToken({ format: 'yaml', profile: miniProfileRaw, tree: miniTree, vocabulary: '{}' })}`
+const annexPlaygroundHref = `/playground#p=${await encodeShareToken({ format: 'yaml', profile: annexProfileRaw, tree: annexTree, vocabulary: '{}' })}`
+
+/* Lesson 5 — the conditional note pair of the demo profile, verbatim. */
+const notePair = yamlPane(`- name: NoteSingleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note}"
+
+- name: NoteMultipleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note} %n"
+    condition:
+      type: "element_count_gt"
+      threshold: 1
+
+- name: NoteLabeller
+  type: Labeller
+  properties:
+    id: "note_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: ClauseContext}
+    type: "note"
+    template:
+    - ref: NoteSingleTemplate
+    - ref: NoteMultipleTemplate`)
+
+const noteOutput: [string, string, string][] = [
+  ['c1n1', '其条款中唯一的注记', 'NOTE'],
+  ['c2n1', '有两个注记的条款中的第一个注记', 'NOTE 1'],
+  ['c2n2', '有两个注记的条款中的第二个注记', 'NOTE 2'],
+]
+
+/* Lesson 5 — the mixed-join vector profile (mixed_join_label_style.yaml
+   from kaleidl-testsuite v0.1.7), verified with its document tree. */
+const mixedJoinProfile = yamlPane(`schema: mn112/1
+instances:
+- name: MixedJoinLabelStyle
+  type: LabelStyle
+  properties:
+    name: Mixed Join Label Style
+    labellers:
+    - id:part_labeller
+    - id:clause_labeller
+    sequences:
+    - ref: AlphaUpperNumericSequence
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: PartTemplate
+    - ref: ClauseTemplate
+    contexts:
+    - ref: DocumentContext
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+
+- name: PartTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+
+- name: ClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%h"
+
+- name: PartLabeller
+  type: Labeller
+  properties:
+    id: part_labeller
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: part
+    template: {ref: PartTemplate}
+    hierarchical_separator: " "
+
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: clause_labeller
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: DocumentContext}
+    parent: {ref: PartLabeller}
+    type: clause
+    template: {ref: ClauseTemplate}`)
+
+const mixedJoinOutput: [string, string, string][] = [
+  ['part_a', 'part', 'A'],
+  ['a1', 'clause', 'A 1'],
+  ['a1a', 'clause', 'A 1.1'],
+  ['a1b', 'clause', 'A 1.2'],
+  ['a2', 'clause', 'A 2'],
+  ['part_b', 'part', 'B'],
+  ['b1', 'clause', 'B 1'],
+  ['b2', 'clause', 'B 2'],
+]
+
+/* Lesson 6 — the capstone driver, executed verbatim against the
+   engine; the console output below is its real stdout. */
+const capstone = jsPane(`import { DEMO_PROFILE, DEMO_TREE } from '../lib/demo'
+import { Engine, loadProfile } from '../lib/kaleidl-engine'
+
+const engine = new Engine(loadProfile(DEMO_PROFILE))
+engine.label(JSON.parse(DEMO_TREE))
+
+for (const [id, label] of engine.labels) {
+  console.log(id, label.value)
+}`)
+
+const capstoneOutput = txtPane(`c1 Clause 1
+c1s1 1.1
+c1s2 1.2
+c1s2n1 NOTE 1
+c1s2n2 NOTE 2
+c1f1 Figure 1
+c2 Clause 2
+ax1 Annex A
+ax1c1 A.1`)
+
+/* The same driver recipe (src/lib/quickstart.ts) in the four runtimes. */
+const driverPainters = { ruby: rubyPane, python: pythonPane, rust: rustPane, ts: tsPane }
+const driverPanes = QUICKSTART.map((lang) => ({
+  id: lang.id,
+  label: lang.label,
+  html: driverPainters[lang.id](lang.code),
+  note: lang.note,
+}))
+
+/* Reading the loaded profile: the typed Ruby accessors beside the
+   ports' shapes. */
+const profileLookupPanes = [
+  {
+    id: 'ruby',
+    label: 'Ruby',
+    html: rubyPane(`profile = Kaleidl.load_profile("demo_label_style.yaml")  # .lml too
+
+profile.style                        # => the LabelStyle instance
+profile.labeller("ClauseLabeller")   # => a Kaleidl::Instance record
+profile.labeller_names               # => ["ClauseLabeller", ...]
+labeller = profile.labeller("ClauseLabeller")
+labeller.ref("sequence")             # => "DecimalNumericSequence"
+labeller.refs("template")            # => ["ClauseTemplate"]`),
+    note: '类型化的原生 API：Profile、Instance 和 Label 都是对象；ref(key) 解包一个引用，refs(key) 列出多个引用。',
+  },
+  {
+    id: 'python',
+    label: 'Python',
+    html: pythonPane(`from kaleidl import load_profile
+
+profile = load_profile("demo_label_style.yaml")  # .lml too
+
+profile.style                        # the LabelStyle Instance
+profile.labeller("ClauseLabeller")   # an Instance (name, type, properties)
+profile.labeller_names               # ["ClauseLabeller", ...]`),
+    note: '在 Instance 记录上进行同样的查找。',
+  },
+  {
+    id: 'rust',
+    label: 'Rust',
+    html: rustPane(`let profile = load_profile("demo_label_style.yaml").unwrap();
+
+profile.style();                     // Option<&Instance>
+profile.labeller("ClauseLabeller");  // Option<&Instance>
+profile.labeller_names();            // Vec<&str>`),
+    note: '核心 crate：Profile 返回 Instance 引用。',
+  },
+  {
+    id: 'ts',
+    label: 'TypeScript',
+    html: tsPane(`// Node: loadProfileFile reads a file; in the browser: loadProfile(profileText).
+const profile = loadProfileFile("demo_label_style.yaml");
+
+profile.style;                       // Instance | null
+profile.labeller("ClauseLabeller");  // Instance | null
+profile.labellerNames;               // string[]`),
+    note: '核心包上以 getter 形式进行同样的查找。',
+  },
+]
+
+/* Lesson 7 — the LML module vector (kaleidl/kaleidl-testsuite,
+   vectors/profiles/modules): child.lml imports base.lml and overrides
+   the two clause templates; the modules-tree labels below are the
+   engine's. */
+const moduleChild = txtPane(`// child.lml — imports base.lml, overrides its clause templates
+import "base.lml"
+
+override LabelTemplate "ClauseLabelTemplate" {
+  pattern = "§%n"
+}
+
+override LabelTemplate "ClauseGlobalLabelTemplate" {
+  pattern = "Clause §%n"
+}
+
+LabelTemplate "ModulesExtraLabelTemplate" {
+  pattern = "Extra %n"
+}`)
+const moduleOutput: [string, string, string][] = [
+  ['c1', '§1', 'Clause §1'],
+  ['c1_s1', '1.1', '1.1'],
+  ['c2', '§2', 'Clause §2'],
+]
+
+/* Lesson 8 — the collection cross-reference vector (kaleidl/kaleidl-testsuite,
+   vectors/profiles/collection_label_style.lml and
+   vectors/documents/collection-tree.json): the profile is the testsuite's
+   LML without its definition prose, and the labels below are the engine's. */
+const collectionProfileRaw = `// A two-part collection: a part declares a label context, clauses number
+// per part, and a citation names another element by its target id and
+// reads that element's label through the %target placeholders.
+LabelStyle "CollectionLabelStyle" {
+  name = "Collection Label Style"
+  labellers = [
+    "id:part_labeller",
+    "id:clause_labeller",
+    "id:citation_labeller",
+    "id:cross_citation_labeller",
+    "id:forms_citation_labeller"
+  ]
+  sequences = [
+    DecimalNumericSequence
+  ]
+  templates = [
+    PartLabelTemplate,
+    ClauseLabelTemplate,
+    ClauseGlobalLabelTemplate,
+    CitationLabelTemplate,
+    CrossCitationLabelTemplate,
+    FormsCitationLabelTemplate
+  ]
+  contexts = [
+    CollectionContext,
+    PartContext
+  ]
+}
+
+LabelContext "CollectionContext" {
+  name = "collection"
+}
+
+LabelContext "PartContext" {
+  name = "part"
+  parent = ref:(CollectionContext)
+}
+
+LabelTemplate "PartLabelTemplate" {
+  pattern = "Part %n"
+}
+
+LabelTemplate "ClauseLabelTemplate" {
+  pattern = "%pn.%n"
+}
+
+LabelTemplate "ClauseGlobalLabelTemplate" {
+  pattern = "Clause %pn.%n"
+}
+
+LabelTemplate "CitationLabelTemplate" {
+  pattern = "see %target"
+}
+
+LabelTemplate "CrossCitationLabelTemplate" {
+  pattern = "see %target of %target_parent"
+}
+
+LabelTemplate "FormsCitationLabelTemplate" {
+  pattern = "%target_assignment/%target_h"
+}
+
+Labeller "PartLabeller" {
+  id = "part_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(CollectionContext)
+  type = "part"
+  template = ref:(PartLabelTemplate)
+}
+
+Labeller "ClauseLabeller" {
+  id = "clause_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  parent = ref:(PartLabeller)
+  type = "clause"
+  template = ref:(ClauseLabelTemplate)
+  global_template = ref:(ClauseGlobalLabelTemplate)
+}
+
+Labeller "CitationLabeller" {
+  id = "citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "citation"
+  template = ref:(CitationLabelTemplate)
+}
+
+Labeller "CrossCitationLabeller" {
+  id = "cross_citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "cross_citation"
+  template = ref:(CrossCitationLabelTemplate)
+}
+
+Labeller "FormsCitationLabeller" {
+  id = "forms_citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "forms_citation"
+  template = ref:(FormsCitationLabelTemplate)
+}`
+const collectionProfile = txtPane(collectionProfileRaw)
+
+const collectionTree = jsonPane(`{
+  "type": "collection",
+  "id": "coll",
+  "context": "CollectionContext",
+  "children": [
+    {
+      "type": "part", "id": "p1", "context": "PartContext",
+      "children": [
+        { "type": "clause", "id": "p1_c1" },
+        {
+          "type": "clause", "id": "p1_c2",
+          "children": [
+            { "type": "citation", "id": "p1_cit", "target": "p2_c1" },
+            { "type": "forms_citation", "id": "p1_forms", "target": "p2" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part", "id": "p2", "context": "PartContext",
+      "children": [
+        { "type": "clause", "id": "p2_c1" },
+        {
+          "type": "clause", "id": "p2_c2",
+          "children": [
+            { "type": "cross_citation", "id": "p2_cit", "target": "p1_c2" }
+          ]
+        }
+      ]
+    }
+  ]
+}`)
+
+const collectionOutput: [string, string, string][] = [
+  ['p1', 'Part 1', 'Part 1'],
+  ['p1_c1', '1.1', 'Clause 1.1'],
+  ['p1_c2', '1.2', 'Clause 1.2'],
+  ['p1_cit', 'see Clause 2.1', 'see Clause 2.1'],
+  ['p1_forms', 'Part 2/2', 'Part 2/2'],
+  ['p2', 'Part 2', 'Part 2'],
+  ['p2_c1', '2.1', 'Clause 2.1'],
+  ['p2_c2', '2.2', 'Clause 2.2'],
+  ['p2_cit', 'see Clause 1.2 of Part 1', 'see Clause 1.2 of Part 1'],
+]
+
+const toc = [
+  ['#mental-model', '心智模型'],
+  ['#first-profile', '你的第一份配置'],
+  ['#label-a-tree', '为内容树添加标签'],
+  ['#sequences', '序列'],
+  ['#hierarchical-paths', '层级路径'],
+  ['#conditions', '条件模板'],
+  ['#composing', '组合配置'],
+  ['#cross-references', '交叉引用'],
+  ['#where-next', '接下来'],
+]
+
+const guideAlternates = [
+  { hreflang: 'en', href: '/guide' },
+  { hreflang: 'fr', href: '/fr/guide' },
+  { hreflang: 'ja', href: '/ja/guide' },
+  { hreflang: 'zh', href: '/zh/guide' },
+]
+
+const guideHrefs = {
+  en: '/guide',
+  fr: '/fr/guide',
+  ja: '/ja/guide',
+  zh: '/zh/guide',
+}
+---
+
+<Layout
+  title="指南 — Kaleidl"
+  description="通过九节短课学习使用 Kaleidl 为文档添加标签：心智模型、你的第一份配置、为内容树添加标签、序列、层级路径、条件模板、组合配置、交叉引用以及接下来 — 每个代码片段都在引擎上执行，每个输出都抄录自真实运行。"
+  lang="zh"
+  alternates={guideAlternates}
+  analytics
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      文档标签 · 培训指南
+    </p>
+    <div class="mt-3"><LanguageLinks current="zh" hrefs={guideHrefs} /></div>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Kaleidl <span class="display-em text-facet-cyan">指南</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Kaleidl 实现了文档标签的公开规范 MN 112 —— LADL，一种用于说明文档
+      如何计数的小语言 —— 本指南用九节短课讲授它。每节课用几句话陈述一个
+      想法，展示一份配置或一段驱动程序代码，并在下方打印引擎的输出。本页面
+      的每个片段都在 Kaleidl 引擎上执行过，下面的每个输出都抄录自这些运行。
+      完整规范在<a href="/labels/spec" class="text-facet-cyan hover:underline">规范页面</a>上，
+      <a href="/playground" class="text-facet-cyan hover:underline">演练场</a>可以对
+      您编写的任何配置运行同一个引擎。
+    </p>
+    <div class="prism-edge mt-8"></div>
+    <nav class="mt-8 grid gap-2 sm:grid-cols-2" aria-label="课程">
+      {toc.map(([href, label], i) => (
+        <a href={href} class="flex items-baseline gap-3 rounded-md border border-rule px-3.5 py-2.5 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+          <span class="font-mono text-xs text-chalk-soft">{String(i + 1).padStart(2, '0')}</span>
+          <span>{label}</span>
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-16">
+    <!-- 1 · 心智模型 -->
+    <div id="mental-model" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">01</span>{' '}心智模型</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        LADL 中的编号方案是数据，配置以实例的形式陈述这些数据。
+        <strong class="text-chalk">标签器</strong>说明什么获得标签：每个标签器服务于
+        一种元素类型，例如条款或注记，位于文档的某个区域内。
+        <strong class="text-chalk">序列</strong>是计数器，标签器从其中一个序列取得
+        每个值。<strong class="text-chalk">模板</strong>赋予标签形状，因此同一个数字
+        可以印作 1、1.1 或 Clause 1。<strong class="text-chalk">上下文</strong>说明方案
+        适用于哪里：内容树标记打开作用域的元素，它们的后代由服务于该上下文的
+        标签器添加标签。输入一份配置，输出所有标签。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={miniProfile}></pre>
+      </div>
+      <p class="mt-2">
+        <a href={miniPlaygroundHref} class="font-mono text-xs text-facet-cyan hover:underline">在演练场中打开这份配置 →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">元素</th>
+              <th class="px-4 py-2.5 text-left font-medium">标签</th>
+              <th class="px-4 py-2.5 text-left font-medium">引用</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {miniOutput.map(([id, v, r]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        引擎输出：上面的配置遍历一个包含两个条款元素的文档。模式的 {'{clause}'}
+        标记解析为词汇词 Clause，%n 携带序列值。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">试一试</span>{' '}
+        — 在演练场中把模式改为{' '}
+        <code class="font-mono text-xs">"%n)"</code>，并在运行前预测两个标签。
+      </p>
+    </div>
+
+    <!-- 2 · 你的第一份配置 -->
+    <div id="first-profile" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">02</span>{' '}你的第一份配置</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        本指南余下部分使用的配置是演练场的“精简演示”预设，以 YAML 写在
+        mn112/1 模式之下。它为条款、子条款、附录、图和注记添加标签，其开头
+        原样复制如下。样式实例引用了方案使用的每个标签器、序列、模板和上下文，
+        如果配置的引用无法解析，引擎会拒绝运行。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={demoProfileExcerpt}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=demo" class="font-mono text-xs text-facet-cyan hover:underline">在演练场中打开“精简演示”预设 →</a>
+      </p>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        引擎输出：loadProfile(DEMO_PROFILE) 加载 17 个实例 —— 一个样式、
+        六个标签器、七个模板、三个上下文，没有序列实例，因为样式使用内置序列。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">试一试</span>{' '}
+        — 在演练场的“精简演示”面板中数一数实例类型，并对照上面的引擎输出
+        检查总数。
+      </p>
+      <div class="mt-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">加载配置并读取它 —— 用你的语言</p>
+        <LanguageTabs panes={profileLookupPanes} name="guide-profile" label="按语言查看配置访问器" />
+      </div>
+    </div>
+
+    <!-- 3 · 为内容树添加标签 -->
+    <div id="label-a-tree" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">03</span>{' '}为内容树添加标签</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        你的应用提供内容树。每个元素都带有 type（选择标签器）、id（作为结果
+        的键）、可选的上下文关联（打开作用域）以及 children。引擎调用只有
+        一行：<code class="font-mono text-xs text-facet-amber">new Engine(loadProfile(DEMO_PROFILE)).label(tree)</code>，
+        标签以元素 id 为键的映射返回，每个条目带有赋值形式和引用形式。下面的
+        演示树就是演练场预设的树。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={demoTree}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">元素</th>
+              <th class="px-4 py-2.5 text-left font-medium">标签</th>
+              <th class="px-4 py-2.5 text-left font-medium">引用</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {demoOutput.map(([id, v, r]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        引擎输出：上面的演示配置作用于上面的树 —— 九个标签。演示标签器没有
+        声明全局模板，因此引用形式等于赋值形式。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">试一试</span>{' '}
+        — 在演练场中向附录添加第二个条款子元素，并在运行前预测它的标签。
+      </p>
+      <div class="mt-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Ruby、Python、Rust 和 TypeScript 中的同一个驱动程序</p>
+        <LanguageTabs panes={driverPanes} name="guide-driver" label="驱动程序语言" />
+        <p class="mt-2 font-mono text-xs text-chalk-soft">
+          完整的三步配方在<a href="/start" class="text-facet-cyan hover:underline">入门页面</a>上；每个运行时共享的 API 在<a href="/reference" class="text-facet-cyan hover:underline">参考页面</a>上。
+        </p>
+      </div>
+    </div>
+
+    <!-- 4 · 序列 -->
+    <div id="sequences" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">04</span>{' '}序列</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        标签器从一个序列中取得每个值，由序列决定字符。内置序列按名称引用，
+        下面的附录标签器绑定 AlphaUpperNumericSequence，因此附录编号为
+        A、B、C。配置也可以声明自己的序列实例，就像 UpperRomanSequence
+        那样，把标签器重新指向声明的实例就能改变渲染，而不必改动其他任何
+        东西。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={annexProfile}></pre>
+      </div>
+      <p class="mt-2">
+        <a href={annexPlaygroundHref} class="font-mono text-xs text-facet-cyan hover:underline">在演练场中打开这份配置 →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">元素</th>
+              <th class="px-4 py-2.5 text-left font-medium">标签</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {annexOutput.map(([id, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        引擎输出：上面配置下的三个附录元素。同一个标签器绑定
+        DecimalNumericSequence 时印作 Annex 1、Annex 2、Annex 3，绑定
+        UpperRomanSequence 时印作 Annex I、Annex II、Annex III —— 两者都用
+        同一次运行验证过。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">试一试</span>{' '}
+        — 把自定义实例的 format 改为{' '}
+        <code class="font-mono text-xs">roman_lower</code>，并在运行前预测
+        三个标签。
+      </p>
+    </div>
+
+    <!-- 5 · 层级路径 -->
+    <div id="hierarchical-paths" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">05</span>{' '}层级路径</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        模板不必从片段重建嵌套标签：每个标签都带有自己的{' '}
+        <code class="font-mono text-xs">hierarchical</code> 路径 —— 祖先链与
+        元素自身的值连接 —— 而{' '}
+        <code class="font-mono text-xs">%h</code> 占位符负责渲染它。每次连接
+        都使用其值在前面的标签器上声明的分隔符（
+        <code class="font-mono text-xs">hierarchical_separator</code>，默认为{' '}
+        <code class="font-mono text-xs">.</code>）。声明一个空格的字母部分
+        标签器加上 <code class="font-mono text-xs">%h</code> 的条款模板，就得到
+        混合的祖先连接：A、A 1、A 1.1、A 1.2、A 2、B、B 1、B 2。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={mixedJoinProfile}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=mixed-join" class="font-mono text-xs text-facet-cyan hover:underline">在演练场中打开 Mixed join 预设 →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">元素</th>
+              <th class="px-4 py-2.5 text-left font-medium">类型</th>
+              <th class="px-4 py-2.5 text-left font-medium">标签</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {mixedJoinOutput.map(([id, type, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 text-chalk-soft">{type}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        引擎输出：文档树上的 mixed-join 向量配置 —— 演练场的 Mixed join 预设。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">试一试</span>{' '}
+        — 删除 Mixed join 预设中的{' '}
+        <code class="font-mono text-xs">hierarchical_separator</code> 行，并在
+        运行前预测八个标签。
+      </p>
+    </div>
+
+    <!-- 6 · 条件模板 -->
+    <div id="conditions" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">06</span>{' '}条件模板</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        标签器可以携带一个有序的模板列表，模板可以携带条件。引擎先规划计数
+        再渲染，因此每个条件都是针对同一作用域中具有相同标签的兄弟元素的
+        最终数量来评估的。下面这一对由演示配置携带，添加全局模板后也由{' '}
+        <code class="font-mono text-xs">src/lib/presets.ts</code> 中的 ISO/IEC
+        预设携带。它把单个注记印作 NOTE，并且只从第二个注记开始编号。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={notePair}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=iso" class="font-mono text-xs text-facet-cyan hover:underline">在 ISO/IEC 预设中查看条件注记 →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">元素</th>
+              <th class="px-4 py-2.5 text-left font-medium">情况</th>
+              <th class="px-4 py-2.5 text-left font-medium">标签</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {noteOutput.map(([id, note, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 text-chalk-soft">{note}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        引擎输出：演示配置作用于一个单注记树和一个双注记树。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">试一试</span>{' '}
+        — 在演练场中向有两个注记的条款添加第三个注记，并在运行前预测全部
+        三个标签。
+      </p>
+    </div>
+
+    <!-- 7 · 组合配置 -->
+    <div id="composing" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">07</span>{' '}组合配置</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        内部样式是分层的：ISO/IEC 基础、国家标准机构变体、出版商的覆盖。
+        LML 配置可以是一个模块 —— 顶层的{' '}
+        <code class="font-mono text-xs">import "path"</code> 采用另一个 LML
+        文件的实例（相对于导入文件所在目录解析），实例上的{' '}
+        <code class="font-mono text-xs">override</code> 前缀在相同位置替换同名的
+        已导入实例（类型必须匹配）。已导入的实例按导入顺序排在前面，模块自身
+        的实例按文件顺序排在后面；没有{' '}
+        <code class="font-mono text-xs">override</code> 的重复名称会被拒绝，
+        循环是错误。组合后的配置与其展平形式的标签完全相同 ——{' '}
+        <code class="font-mono text-xs">profile_to_lml</code> 会写出它 ——
+        测试套件的模块向量集在每个运行时上都验证这一点。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={moduleChild}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">元素</th>
+              <th class="px-4 py-2.5 text-left font-medium">赋值</th>
+              <th class="px-4 py-2.5 text-left font-medium">引用</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {moduleOutput.map(([id, v, g]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{g}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        引擎输出：组合后的模块作用于 modules-tree 文档 —— 覆盖后的条款形式、
+        继承的子条款模板。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">试一试</span>{' '}
+        — 删除 override 块，重新加载模块，并在运行前预测条款标签会如何变化。
+      </p>
+    </div>
+
+    <!-- 8 · 交叉引用 -->
+    <div id="cross-references" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">08</span>{' '}交叉引用</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        交叉引用是按元素 id 查找标签。元素可以携带{' '}
+        <code class="font-mono text-xs">target</code> —— 同一内容树中另一个元素
+        的 id —— 其标签器的模板通过四个占位符读取该元素的标签：{' '}
+        <code class="font-mono text-xs">%target</code> 是目标的引用形式，{' '}
+        <code class="font-mono text-xs">%target_assignment</code> 是它的赋值形式，{' '}
+        <code class="font-mono text-xs">%target_h</code> 是它的层级路径，{' '}
+        <code class="font-mono text-xs">%target_parent</code> 是目标载体的全局
+        标签。占位符在整个遍历之后从完成的标签映射中解析，因此前向引用 ——
+        对树中较后才添加标签的元素的引用 —— 和跨部分引用渲染方式相同。未知的
+        目标 id、循环、没有{' '}
+        <code class="font-mono text-xs">target</code> 的元素上使用目标占位符，
+        以及在没有序列的目标上使用{' '}
+        <code class="font-mono text-xs">%target_h</code>，都是错误。下面的配置
+        是测试套件的两部分集合样式；它下面的树就是该集合。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={collectionProfile}></pre>
+      </div>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={collectionTree}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=collection" class="font-mono text-xs text-facet-cyan hover:underline">在演练场中打开 Collection cross-references 预设 →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">元素</th>
+              <th class="px-4 py-2.5 text-left font-medium">赋值</th>
+              <th class="px-4 py-2.5 text-left font-medium">引用</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {collectionOutput.map(([id, v, g]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{g}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        引擎输出：上面的集合配置作用于上面的树 —— 九个标签。p1_cit 引用 p2_c1，
+        遍历稍后才为它添加标签（前向引用解析为 Clause 2.1）；p2_cit 通过
+        %target_parent 加上 p1_c2 的载体（see Clause 1.2 of Part 1）；p1_forms
+        并排渲染该部分的赋值形式和层级形式（Part 2/2）。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">试一试</span>{' '}
+        — 把 <code class="font-mono text-xs">p2_cit</code> 的目标从{' '}
+        <code class="font-mono text-xs">p1_c2</code> 改为{' '}
+        <code class="font-mono text-xs">p1_c1</code>，并在运行前预测它的标签。
+      </p>
+    </div>
+
+    <!-- 9 · 接下来 -->
+    <div id="where-next" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">09</span>{' '}接下来</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        你一直跟随的配置是用 YAML 写的，同一份配置还有第二种文本形式：LML，
+        LutaML 实例语法，展示在规范页面的{' '}
+        <a href="/labels/spec#realizations" class="text-facet-cyan hover:underline">两种配置形式一节</a>中。
+        每个运行时都读取两种形式，LML 文法接受两种头部拼写 —— 尖括号继承和
+        带引号名称的头部 —— 以及 isa 主体语句。
+        <a href="/playground" class="text-facet-cyan hover:underline">演练场</a>接受
+        LML 配置，由基于同一封印文法的 WebAssembly 解析器在浏览器中解析。
+        把配置写成 YAML 或 LML，在演练场中运行它们，并在规范页面阅读完整规范。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={capstone}></pre>
+      </div>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={capstoneOutput}></pre>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        引擎输出：上面的收官驱动程序，原样在引擎上执行；面板是它的控制台输出。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">试一试</span>{' '}
+        — 把你自己的配置粘贴到演练场，破坏一个引用，并阅读引擎抛出的错误，
+        而不是靠猜。
+      </p>
+      <p class="mt-5 leading-relaxed text-chalk-soft">
+        在 Ruby 中，两个运行时也都运行在
+        <a href="https://docs.ruby-lang.org/en/3.4/ractor_rb.html" class="text-facet-cyan hover:underline">Ractor</a>{' '}
+        内，采用相同的 Context 划分：全局只读内容在主 Ractor 中构建并共享，
+        一次运行的配置和引擎保留在按 Ractor 分隔的 Context 中，除非将其设为
+        可共享。原生 gem 将自己注册为 Ractor 安全的，纯 Ruby 参考实现在 require
+        时发布其全局层（<code class="font-mono text-xs">Kaleidl.publish_ractor_state!</code>），
+        因此可共享的配置可以在 worker 内为树添加标签（纯 gem 的加载器也能在那里
+        工作，伴随包含 lutaml/lutaml#1853 的 lutaml 发布版本）。在 CRuby 4.0 上
+        请顺序运行 worker。<a href="/faq" class="text-facet-cyan hover:underline">FAQ</a> 中有
+        详细说明和注意事项。
+      </p>
+    </div>
+  </section>
+</Layout>

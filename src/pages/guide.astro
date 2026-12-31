@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro'
+import LanguageLinks from '../components/LanguageLinks.astro'
 import LanguageTabs from '../components/LanguageTabs.astro'
 import { QUICKSTART } from '../lib/quickstart'
 import { encodeShareToken } from '../lib/playground-share'
@@ -599,17 +600,33 @@ const toc = [
   ['#cross-references', 'Cross-references'],
   ['#where-next', 'Where next'],
 ]
+
+const guideAlternates = [
+  { hreflang: 'en', href: '/guide' },
+  { hreflang: 'fr', href: '/fr/guide' },
+  { hreflang: 'ja', href: '/ja/guide' },
+  { hreflang: 'zh', href: '/zh/guide' },
+]
+
+const guideHrefs = {
+  en: '/guide',
+  fr: '/fr/guide',
+  ja: '/ja/guide',
+  zh: '/zh/guide',
+}
 ---
 
 <Layout
   title="The guide — Kaleidl"
   description="Learn document labeling with Kaleidl in nine short lessons: the mental model, your first profile, labeling a document tree, sequences, hierarchical paths, conditional templates, composing profiles, cross-references, and where to go next — every snippet executed against the engine, every output transcribed from a real run."
+  alternates={guideAlternates}
   analytics
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
       Document labeling · a training guide
     </p>
+    <div class="mt-3"><LanguageLinks current="en" hrefs={guideHrefs} /></div>
     <h1 class="display-tight text-4xl sm:text-5xl mt-4">The <span class="display-em text-facet-cyan">guide</span></h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       Kaleidl implements MN 112, the published specification for document

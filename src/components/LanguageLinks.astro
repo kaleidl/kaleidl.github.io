@@ -1,14 +1,17 @@
 ---
+type LanguageId = 'en' | 'fr' | 'ja' | 'zh'
+
 interface Props {
-  current: 'en' | 'fr' | 'ja' | 'zh'
+  current: LanguageId
+  hrefs?: Partial<Record<LanguageId, string>>
 }
 
-const { current } = Astro.props
-const languages = [
-  { id: 'en', label: 'English', href: '/', lang: 'en' },
-  { id: 'fr', label: 'Français', href: '/fr/', lang: 'fr' },
-  { id: 'ja', label: '日本語', href: '/ja/', lang: 'ja' },
-  { id: 'zh', label: '中文', href: '/zh/', lang: 'zh' },
+const { current, hrefs = {} } = Astro.props
+const languages: { id: LanguageId; label: string; href: string; lang: LanguageId }[] = [
+  { id: 'en', label: 'English', href: hrefs.en ?? '/', lang: 'en' },
+  { id: 'fr', label: 'Français', href: hrefs.fr ?? '/fr/', lang: 'fr' },
+  { id: 'ja', label: '日本語', href: hrefs.ja ?? '/ja/', lang: 'ja' },
+  { id: 'zh', label: '中文', href: hrefs.zh ?? '/zh/', lang: 'zh' },
 ]
 ---
 
