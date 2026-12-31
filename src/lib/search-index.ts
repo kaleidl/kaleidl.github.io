@@ -52,8 +52,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Solutions for AI and agents',
     url: '/solutions/ai-agents',
-    description: 'For agent builders and RAG pipelines: deterministic labels and anchors for citations, the twelve-tool MCP server, the CLI JSON surfaces, the LSP and a self-hostable Worker API.',
-    keywords: ['ai', 'agents', 'agent', 'rag', 'citations', 'anchors', 'mcp', 'mcp server', 'json', 'lsp', 'worker'],
+    description: 'For agent builders and RAG pipelines: deterministic labels and anchors for citations, the JSON-LD label manifest, the Agent Skill, the twelve-tool MCP server and hosted /mcp route, the CLI JSON surfaces, the LSP and a self-hostable Worker API.',
+    keywords: ['ai', 'agents', 'agent', 'rag', 'citations', 'anchors', 'mcp', 'mcp server', 'json', 'jsonld', 'agent skill', 'skills', 'lsp', 'worker'],
   },
   {
     title: 'Docs — every guide in one place',
@@ -64,8 +64,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Agents — MCP, CLI, LSP and JSON API',
     url: '/agents',
-    description: 'The agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp), the self-hostable Worker API routes, the CLI commands for labeling, linting and manifests, and the LSP.',
-    keywords: ['agents', 'agent', 'ai', 'mcp', 'model context protocol', 'tools', 'cli', 'lsp', 'worker', 'api', 'json', 'manifest', 'label report', 'lint-document', 'llms.txt', 'llms-full.txt', 'markdown', 'openapi', 'catalog', 'catalogues'],
+    description: 'The agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp), the hosted MCP route (POST /mcp, self-hostable), the Agent Skill and AGENTS.md, the Worker API routes, the CLI commands for labeling, manifests and JSON-LD, and the LSP.',
+    keywords: ['agents', 'agent', 'ai', 'mcp', 'model context protocol', 'tools', 'cli', 'lsp', 'worker', 'api', 'json', 'jsonld', 'json-ld', 'manifest', 'label report', 'lint-document', 'llms.txt', 'llms-full.txt', 'markdown', 'openapi', 'catalog', 'catalogues', 'agent skill', 'skills', 'agents.md', 'server.json'],
   },
   {
     title: 'Start — install and label a tree',
@@ -100,8 +100,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Explainable labels — the label manifest',
     url: '/labels/explained',
-    description: 'The provenance behind every label: hierarchical path, sequence value, position and assigning labeller, printed as one record per element in every runtime.',
-    keywords: ['manifest', 'explainable', 'provenance', 'audit', 'hierarchical', 'sequence value', 'position', 'labeller id'],
+    description: 'The provenance behind every label: hierarchical path, sequence value, position and assigning labeller, printed as one record per element in every runtime — and projected to JSON-LD (kaleidl-label-manifest-jsonld/1).',
+    keywords: ['manifest', 'explainable', 'provenance', 'audit', 'hierarchical', 'sequence value', 'position', 'labeller id', 'jsonld', 'json-ld'],
   },
   {
     title: 'Performance',
@@ -112,8 +112,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'API reference — parity matrix',
     url: '/reference',
-    description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences, errors, anchors, document lint, label_report, the label manifest, compiled profiles, the convention and flavor catalogues and the CLI.',
-    keywords: ['api', 'parity', 'methods', 'classes', 'reference', 'anchors', 'document lint', 'label report', 'cli', 'manifest', 'compiled profile', 'conventions', 'flavors'],
+    description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences, errors, anchors, document lint, label_report, the label manifest and its JSON-LD export, compiled profiles, the convention and flavor catalogues and the CLI.',
+    keywords: ['api', 'parity', 'methods', 'classes', 'reference', 'anchors', 'document lint', 'label report', 'cli', 'manifest', 'jsonld', 'json-ld', 'compiled profile', 'conventions', 'flavors'],
   },
   {
     title: 'Examples by standard',
@@ -160,8 +160,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Integrations — editor, Markdown, CI, MCP, bindings',
     url: '/integrations',
-    description: 'Use Kaleidl in your editor (LSP, VS Code, tree-sitter), Markdown (kaleidl/remark), CI (GitHub Action, pre-commit), the twelve-tool MCP server, Java/Go/.NET/C bindings, the hosted API worker routes and the conformance kit.',
-    keywords: ['integrations', 'lsp', 'vscode', 'tree-sitter', 'remark', 'markdown', 'github action', 'pre-commit', 'mcp', 'label report', 'c abi', 'java', 'go', 'dotnet', 'wasi', 'worker', 'conformance kit', 'metanorma', 'asciidoctor'],
+    description: 'Use Kaleidl in your editor (LSP, VS Code, tree-sitter), Markdown (kaleidl/remark), CI (GitHub Action, pre-commit), the twelve-tool MCP server and hosted /mcp route, Java/Go/.NET/C bindings, the hosted API worker routes and the conformance kit.',
+    keywords: ['integrations', 'lsp', 'vscode', 'tree-sitter', 'remark', 'markdown', 'github action', 'pre-commit', 'mcp', 'label report', 'c abi', 'java', 'go', 'dotnet', 'wasi', 'worker', 'conformance kit', 'metanorma', 'asciidoctor', 'agent skill'],
   },
   {
     title: 'Playground',
@@ -172,8 +172,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Conformance',
     url: '/conformance',
-    description: 'The 66 vector tree sets and 71 expected artifacts across six runtime rows, the conformance kit and badge, what is checked, how to run it yourself, and the supply-chain provenance.',
-    keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer', 'conformance kit', 'badge', 'kaleidl-conformant', 'flavors'],
+    description: 'The 68 vector tree sets and 73 expected artifacts across six runtime rows, the conformance kit and badge, what is checked, how to run it yourself, and the supply-chain provenance.',
+    keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer', 'conformance kit', 'badge', 'kaleidl-conformant', 'flavors', 'clause-prefixed'],
   },
   {
     title: 'FAQ and glossary',

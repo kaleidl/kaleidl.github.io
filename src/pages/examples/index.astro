@@ -93,6 +93,11 @@ const cards = GALLERY.map((standard) => ({
       which also loads the 36 Metanorma flavors as a lazy preset group.
       The shared corpus behind every runtime is the{' '}
       <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">conformance suite</a>.
+      The ISO/IEC Directives profile also ships in its clause-prefixed numbering
+      variant (<code class="font-mono text-xs text-facet-amber">iso_iec_clause_prefixed_label_style</code>)
+      in the testsuite, and every example’s manifest exports as JSON-LD
+      (kaleidl-label-manifest-jsonld/1) in every runtime and the CLI
+      (<code class="font-mono text-xs text-facet-amber">kaleidl label --format jsonld</code>).
     </p>
   </section>
 </Layout>

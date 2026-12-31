@@ -76,13 +76,23 @@ const project = [
         The ISO/IEC Directives Part 2 profile carries the notes-to-entry,
         footnote, bibliography and Introduction numbering the testsuite’s{' '}
         <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/directives-part2-validation.md" class="text-facet-cyan hover:underline">Directives validation notes</a>{' '}
-        record. The engine also supports clause-prefixed hyphenated asset
-        numbering through{' '}
-        <code class="font-mono text-xs text-facet-amber">Labeller.parent_separator</code>:
-        assets join their parent’s path with a hyphen — for example{' '}
-        <code class="font-mono text-xs text-facet-amber">Figure 6-1</code> for the first figure of clause 6 —
-        while clause levels stay dotted, exercised by the{' '}
-        <code class="font-mono text-xs text-facet-amber">parent-separator-tree</code> vector. The 36
+        record — updated for the 2026 edition status (Amendment 1 to Part 2:2021,
+        “Management system standards”, replaces Clause 35 without changing the
+        numbering rules; Part 1:2026 is in force from 2026-10-05 and a new Part 2
+        edition is expected in 2027). The engine also supports the alternative
+        clause-prefixed numbering system the ninth edition permits, two ways:
+        through{' '}
+        <code class="font-mono text-xs text-facet-amber">Labeller.parent_separator</code> for
+        hyphen-joined assets (<code class="font-mono text-xs text-facet-amber">Figure 6-1</code>, the{' '}
+        <code class="font-mono text-xs text-facet-amber">parent-separator-tree</code> vector), and
+        as the full variant profile{' '}
+        <code class="font-mono text-xs text-facet-amber">iso_iec_clause_prefixed_label_style</code> —
+        body figures, tables and formulae prefixed with their clause number and
+        restarted per clause (<code class="font-mono text-xs text-facet-amber">Figure 1-1</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">Table 1-1</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">Formula (1-1)</code>), annexes unchanged —
+        exercised by the{' '}
+        <code class="font-mono text-xs text-facet-amber">clause-prefixed-tree</code> vector. The 36
         Metanorma flavor profiles — from the flavor gems, the shared taste data
         and the{' '}
         <code class="font-mono text-xs text-facet-amber">metanorma/ladl-profiles</code> staging
@@ -109,7 +119,15 @@ const project = [
         its hierarchical path, sequence value, position, labeller id and
         anchor in the{' '}
         <a href="/labels/explained" class="text-facet-cyan hover:underline">manifest record</a>,
-        alongside the assignment form and the cross-reference form. The same
+        alongside the assignment form and the cross-reference form. The manifest
+        also exports as JSON-LD (<code class="font-mono text-xs text-facet-amber">kaleidl-label-manifest-jsonld/1</code>)
+        in every runtime — one typed <code class="font-mono text-xs text-facet-amber">ElementLabel</code>{' '}
+        node per element, with the anchor as a stable fragment identifier, via the
+        library and <code class="font-mono text-xs text-facet-amber">kaleidl label --format jsonld</code> —
+        documented in the testsuite’s{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/jsonld.md" class="text-facet-cyan hover:underline">docs/jsonld.md</a>{' '}
+        with its{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/schemas/label-manifest-jsonld.schema.json" class="text-facet-cyan hover:underline">JSON Schema</a>. The same
         profile yields the printed label, the anchor an export links to, and
         the structured manifest a standards-as-data system indexes — with no
         second, hand-kept numbering implementation.
@@ -171,7 +189,7 @@ const project = [
     <div id="conformance">
       <h2 class="display text-2xl text-facet-cyan">Conformance kit and badge</h2>
       <p class="mt-3 text-chalk-soft leading-relaxed">
-        Every runtime is held to the same 66 vector tree sets and 71 expected
+        Every runtime is held to the same 68 vector tree sets and 73 expected
         artifacts. The testsuite’s{' '}
         <code class="font-mono text-xs text-facet-amber">tools/conformance.py</code> checks any
         implementation — one of the six built-in runtimes or a port with its

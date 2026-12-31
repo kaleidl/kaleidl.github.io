@@ -15,11 +15,11 @@ const actionYaml = txtPane(`- uses: kaleidl/kaleidl-ts/actions/verify@main
     labels: labels.json
     lint: "true"
     upload-sarif: "true"
-    kaleidl-version: "0.1.30"`)
+    kaleidl-version: "0.1.31"`)
 
 const preCommitYaml = txtPane(`repos:
   - repo: https://github.com/kaleidl/kaleidl-ts
-    rev: v0.1.30  # pin a released tag or a commit SHA
+    rev: v0.1.31  # pin a released tag or a commit SHA
     hooks:
       - id: kaleidl-verify
         args: ["iso_iec_label_style.lml", "document.json"]`)
@@ -42,7 +42,7 @@ export default defineConfig({
 
 const workerExample = txtPane(`# from a kaleidl-ts checkout: the Worker wraps the wasm core
 cd worker
-npx wrangler dev     # local — GET /health, /conventions, /flavors; POST /label, /lint, /lint-document, /label-report, /compile, /validate, /sarif
+npx wrangler dev     # local — GET /health, /conventions, /flavors; POST /label, /lint, /lint-document, /label-report, /compile, /validate, /sarif, /mcp
 npx wrangler deploy  # deploy to your own hostname / route`)
 
 const cAbiExample = txtPane(`/* C ABI — JSON in, JSON out; build from kaleidl-rs c-abi/ */
@@ -65,7 +65,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
 
 <Layout
   title="Integrations — Kaleidl"
-  description="Use Kaleidl in your editor, Markdown pipeline, CI, MCP clients, native bindings and Asciidoctor documents — the LSP, remark plugin, GitHub Action, pre-commit hook, C ABI, hosted API worker and conformance kit."
+  description="Use Kaleidl in your editor, Markdown pipeline, CI, MCP clients, native bindings and Asciidoctor documents — the LSP, remark plugin, GitHub Action, pre-commit hook, Agent Skill, the POST /mcp Worker route, C ABI, hosted API worker and conformance kit."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -75,7 +75,8 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
     <p class="mt-5 text-chalk-soft leading-relaxed">
       Kaleidl is a library first, and the same profile and engine reach the
       tools around it: an LML language server and editors, a Markdown
-      numbering plugin, CI verification, a Model Context Protocol server,
+      numbering plugin, CI verification, a Model Context Protocol server
+      (stdio and the Worker’s POST /mcp route) and Agent Skill,
       native C bindings and a WASI build, a self-hostable hosted API Worker,
       a conformance kit with a badge, and a Metanorma-style Asciidoctor
       example.
@@ -89,7 +90,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
       <h2 class="display text-2xl mt-2 text-chalk">LSP, VS Code and tree-sitter</h2>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
         <code class="font-mono text-xs text-facet-amber">kaleidl lsp [--stdio]</code> serves the LML language server over
-        Content-Length-framed stdin/stdout (kaleidl-ts 0.1.30). It carries
+        Content-Length-framed stdin/stdout (kaleidl-ts 0.1.31). It carries
         diagnostics, completion, hover, document symbols, go-to-definition,
         code actions from the Precono fix, formatting to canonical LML,
         references, rename and semantic tokens; embedders can import{' '}
@@ -175,7 +176,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
       <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Model Context Protocol</p>
       <h2 class="display text-2xl mt-2 text-chalk">An MCP server over stdio</h2>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
-        <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> (kaleidl-ts 0.1.30) runs a Model Context
+        <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> (kaleidl-ts 0.1.31) runs a Model Context
         Protocol server over newline-delimited JSON-RPC 2.0 on stdin/stdout,
         with no SDK and no new dependencies. It advertises twelve read-only
         tools: <code class="font-mono text-xs text-facet-amber">validate_profile</code>,{' '}
@@ -202,6 +203,26 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
       </div>
       <p class="mt-4 text-xs font-mono">
         <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/mcp.md" class="text-facet-cyan hover:underline">docs/mcp.md →</a>
+        <span class="mx-2 text-rule">·</span>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/skills/kaleidl-labeling/SKILL.md" class="text-facet-cyan hover:underline">skills/kaleidl-labeling/SKILL.md →</a>
+        <span class="mx-2 text-rule">·</span>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/AGENTS.md" class="text-facet-cyan hover:underline">AGENTS.md →</a>
+        <span class="mx-2 text-rule">·</span>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/server.json" class="text-facet-cyan hover:underline">server.json →</a>
+        <span class="mx-2 text-rule">·</span>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/agents.md" class="text-facet-cyan hover:underline">docs/agents.md →</a>
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        The same twelve tools are served over HTTP by the Worker’s{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /mcp</code> route (MCP Streamable
+        HTTP, stateless JSON-RPC 2.0; the Worker is self-hostable —{' '}
+        <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is not deployed yet). The
+        Agent Skill (<code class="font-mono text-xs text-facet-amber">skills/kaleidl-labeling/SKILL.md</code>),
+        shipped in the npm package, the repository guide{' '}
+        <code class="font-mono text-xs text-facet-amber">AGENTS.md</code>, the MCP Registry manifest{' '}
+        <code class="font-mono text-xs text-facet-amber">server.json</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">docs/agents.md</code> complete the agent
+        distribution; see the <a href="/agents#distribution" class="text-facet-cyan hover:underline">Agents page</a>.
       </p>
     </article>
 
@@ -263,6 +284,8 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
         <code class="font-mono text-xs text-facet-amber">kaleidl-profile-compiled/1</code> envelope),{' '}
         <code class="font-mono text-xs text-facet-amber">POST /validate</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">POST /sarif</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /mcp</code> (stateless MCP Streamable HTTP
+        over the twelve read-only tools),{' '}
         <code class="font-mono text-xs text-facet-amber">GET /conventions</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">GET /conventions/&lt;id&gt;</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">GET /flavors</code>,{' '}
@@ -295,7 +318,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
         <code class="font-mono text-xs text-facet-amber">{'{'} error: {'{'} code, message {'}'} {'}'}</code> envelope.
         Self-host it with wrangler — the <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code>{' '}
         hostname is not deployed yet. The worker and the browser playground share the same{' '}
-        <code class="font-mono text-xs text-facet-amber">WasmCore</code> wrappers (kaleidl-ts 0.1.30):{' '}
+        <code class="font-mono text-xs text-facet-amber">WasmCore</code> wrappers (kaleidl-ts 0.1.31):{' '}
         <code class="font-mono text-xs text-facet-amber">compileProfile</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">compileProfileWithImports(profileSource, files, basePath?)</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">lintDocument(tree)</code>,{' '}
@@ -335,7 +358,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
         <code class="font-mono text-xs text-facet-amber">pure</code> and{' '}
         <code class="font-mono text-xs text-facet-amber">wasm</code>; an independent implementation supplies its own
         runner command with the same interface. All six built-in runtimes check every
-        expected artifact of the snapshot — 71 at kaleidl-testsuite v0.1.13,
+        expected artifact of the snapshot — 73 at kaleidl-testsuite v0.1.14,
         including the LML-module, document-lint and label-report vectors — with
         no skips: the wasm row compiles LML modules through{' '}
         <code class="font-mono text-xs text-facet-amber">compile_profile_with_imports</code> and runs document

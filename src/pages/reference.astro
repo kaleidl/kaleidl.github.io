@@ -120,6 +120,14 @@ const rows: Row[] = [
     delta: 'Rust Result::manifest() / manifest_json(), Label::manifest(); Python Result.manifest() / manifest_json(), Label.manifest(); TypeScript Result.manifest() / manifestJson(), labelManifest(label), Result#anchorsByElementId(); the native Ruby runtime adds Kaleidl::Label#manifest and Engine#manifest / #manifest_json with document-order labels_by_element_id / anchors_by_element_id.',
   },
   {
+    area: 'JSON-LD label manifest',
+    surface: 'Runtime::Result#manifest_jsonld / #manifest_jsonld_json, Runtime::Engine#manifest_jsonld / #manifest_jsonld_json — the manifest projected as the kaleidl-label-manifest-jsonld/1 envelope (@context, @type LabelManifest, schema, labels of ElementLabel entries in manifest order and fixed key order; anchor null when absent); every runtime’s CLI prints it with kaleidl label --format jsonld',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'Rust Result::manifest_jsonld() / manifest_jsonld_json() and the wasm manifest_jsonld / manifest_jsonld_compiled exports with Session::manifest_jsonld(); Python Result.manifest_jsonld() / manifest_jsonld_json(); TypeScript Result#manifestJsonLd() / #manifestJsonLdJson() and WasmCore#manifestJsonLd / #manifestJsonLdCompiled; the native Ruby runtime adds Kaleidl::ManifestJsonld and Engine#manifest_jsonld / #manifest_jsonld_json; the pure-Ruby reference projects it in Result#manifest_jsonld. The format is documented in kaleidl-testsuite docs/jsonld.md and validated against schemas/label-manifest-jsonld.schema.json — derived only, not a conformance-kit runner mode.',
+  },
+  {
     area: 'Resolver',
     surface: 'Runtime::Resolver — labeller_for_context, context_name, contexts_with_parent, contexts_named, sequence_value, descendant_labeller?, ancestor_chain, instance_name_of, parent_labeller_name, lookup_sequence, profile',
     python: 'HAVE',
@@ -166,17 +174,17 @@ const rows: Row[] = [
 ]
 
 const summary = [
-  { name: 'Python', have: 18, partial: 0, missing: 1, note: 'kaleidl-py 0.1.30 · native wheel + pure-Python fallback' },
-  { name: 'Rust', have: 18, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.30 · the conformance core' },
-  { name: 'TypeScript', have: 18, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.30 · browser-pure core + node loaders' },
+  { name: 'Python', have: 19, partial: 0, missing: 1, note: 'kaleidl-py 0.1.31 · native wheel + pure-Python fallback' },
+  { name: 'Rust', have: 19, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.31 · the conformance core' },
+  { name: 'TypeScript', have: 19, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.31 · browser-pure core + node loaders' },
 ]
 
 const versions = [
-  ['Reference implementation', 'kaleidl', '0.1.32', 'https://github.com/kaleidl/kaleidl'],
-  ['Rust', 'kaleidl-rs', '0.1.30', 'https://github.com/kaleidl/kaleidl-rs'],
-  ['Python', 'kaleidl-py', '0.1.30', 'https://github.com/kaleidl/kaleidl-py'],
-  ['TypeScript', 'kaleidl-ts', '0.1.30', 'https://github.com/kaleidl/kaleidl-ts'],
-  ['Native Ruby', 'kaleidl-ruby', '0.1.41', 'https://github.com/kaleidl/kaleidl-ruby'],
+  ['Reference implementation', 'kaleidl', '0.1.33', 'https://github.com/kaleidl/kaleidl'],
+  ['Rust', 'kaleidl-rs', '0.1.31', 'https://github.com/kaleidl/kaleidl-rs'],
+  ['Python', 'kaleidl-py', '0.1.31', 'https://github.com/kaleidl/kaleidl-py'],
+  ['TypeScript', 'kaleidl-ts', '0.1.31', 'https://github.com/kaleidl/kaleidl-ts'],
+  ['Native Ruby', 'kaleidl-ruby', '0.1.42', 'https://github.com/kaleidl/kaleidl-ruby'],
 ]
 
 const deltas = [
@@ -190,9 +198,10 @@ const deltas = [
   'LML loading: the gem ships a pure-Ruby parser; the ports parse through the sealed parsanol LML artifact (checksum-pinned). Both accept the same two header spellings and the isa body statement. The LML modules (import "path" + override) have the same semantics in every runtime; Rust adds load_lml_with_imports(source, base_path, files) for an in-memory module map and the wasm core compiles one through compile_profile_with_imports(profile_source, base_path, files_json).',
   'Incremental relabel: the Rust core (Engine::relabel, Session), the native Ruby runtime (Engine#relabel), the pure-Ruby reference (Engine#relabel, kaleidl/kaleidl#128), Python (Engine.relabel, both backends), TypeScript (Engine#relabel, WasmCore#session) and the wasm core (Session) relabel one replaced subtree after a label — the same labels as a full label of the edited tree, anchors included — which the testsuite’s relabel fuzz pass holds them to.',
   'LML serialization: every runtime writes a loaded profile back to canonical LML — the pure-Ruby reference (Profile#to_lml, since 0.1.22), TypeScript (profileToLml, since 0.1.23), the Rust core (profile_to_lml), Python (profile_to_lml / Profile.to_lml) and the native Ruby runtime (Profile#to_lml).',
-  'Anchors, document lint and error-tolerant labeling (kaleidl/kaleidl-rs#136) are carried by all five runtimes — kaleidl-rs 0.1.30, kaleidl-py 0.1.30, kaleidl-ts 0.1.30, kaleidl-ruby 0.1.41 and pure-Ruby 0.1.32 (they landed one patch earlier at the 0.1.29 / 0.1.40 / 0.1.31 line): the labeller anchor property and Label anchor surface, lint_document with the four document-lint codes and the kaleidl.element extension, and Engine#label_report with LabelError diagnostics. The testsuite pins them in the anchors-tree, document-lint-tree and label-report-tree vectors.',
+  'Anchors, document lint and error-tolerant labeling (kaleidl/kaleidl-rs#136) are carried by all five runtimes — kaleidl-rs 0.1.31, kaleidl-py 0.1.31, kaleidl-ts 0.1.31, kaleidl-ruby 0.1.42 and pure-Ruby 0.1.33 (they landed one patch earlier at the 0.1.29 / 0.1.40 / 0.1.31 line): the labeller anchor property and Label anchor surface, lint_document with the four document-lint codes and the kaleidl.element extension, and Engine#label_report with LabelError diagnostics. The testsuite pins them in the anchors-tree, document-lint-tree and label-report-tree vectors.',
   'Convention and flavor profile libraries: the seven conventions (data/conventions.json, kaleidl-conventions/1) and the 36 Metanorma flavors (data/flavors.json, kaleidl-flavors/1) are exposed as Kaleidl::Conventions / Kaleidl::Flavors in both Ruby lines, conventions() / convention(id) and flavors() / flavor(id) in Python and TypeScript, and the embedded catalogue in kaleidl-rs (kaleidl::catalogue); every CLI — the pure-Ruby reference included since 0.1.32 — carries kaleidl profile list [--conventions|--flavors] and kaleidl init <convention> / init --flavor <id>.',
   'Wave-5 library, wasm and command-line surfaces (2026-12-31): the native Ruby label manifest library API (Kaleidl::Label#manifest, Result#manifest / #manifest_json, Engine#manifest / #manifest_json, kaleidl/kaleidl-ruby#163), the pure-Ruby command line and Kaleidl::Flavors (kaleidl/kaleidl#128, #130), label-report on all five command lines (kaleidl/kaleidl-rs#156, kaleidl/kaleidl-py#125, kaleidl/kaleidl-ts#147, kaleidl/kaleidl-ruby#164, kaleidl/kaleidl#131), the TypeScript WasmCore wrappers and library catalogues (kaleidl/kaleidl-ts#144, #146), the wasm exports compile_profile_with_imports / lint_document_json / label_report_json and compiled-profile acceptance (kaleidl/kaleidl-rs#148, #154), the twelve-tool MCP server (kaleidl/kaleidl-ts#145) and the hosted API worker routes (kaleidl/kaleidl-ts#148) are audited in docs/api-parity.md; the MCP tools and worker routes are on the integrations page.',
+  'Wave-6 JSON-LD label manifest (2026-12-31, kaleidl-label-manifest-jsonld/1): Result::manifest_jsonld() / manifest_jsonld_json() in the Rust core with the wasm manifest_jsonld / manifest_jsonld_compiled exports and Session::manifest_jsonld(), Result#manifestJsonLd() / #manifestJsonLdJson() in TypeScript with WasmCore#manifestJsonLd / #manifestJsonLdCompiled, Result.manifest_jsonld() / manifest_jsonld_json() in Python, Kaleidl::Result#manifest_jsonld / #manifest_jsonld_json and Kaleidl::ManifestJsonld in the native Ruby runtime, and Runtime::Result#manifest_jsonld / #manifest_jsonld_json in the pure-Ruby reference; every CLI prints it with kaleidl label --format jsonld (the Rust bin also kaleidl manifest --format json|jsonld) — kaleidl/kaleidl-rs#161, kaleidl/kaleidl-ts#155, kaleidl/kaleidl-py#130, kaleidl/kaleidl-ruby#169, kaleidl/kaleidl#134. The TypeScript package 0.1.31 serves the hosted MCP endpoint POST /mcp (Streamable HTTP over the shared twelve-tool registry) and ships the agent distribution files (skills/kaleidl-labeling/SKILL.md, AGENTS.md, server.json, docs/agents.md) — kaleidl/kaleidl-ts#153, #154 — and the testsuite v0.1.14 pins the clause-prefixed ISO/IEC variant profile (iso_iec_clause_prefixed_label_style, clause-prefixed-tree) and the render-error label_report vector.',
 ]
 
 const statusClass: Record<Status, string> = {
@@ -245,7 +254,7 @@ const statusClass: Record<Status, string> = {
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Vectors: kaleidl-testsuite v0.1.13. The fleet versions move in lockstep;
+        Vectors: kaleidl-testsuite v0.1.14. The fleet versions move in lockstep;
         see <a href="/releases" class="text-facet-cyan hover:underline">releases</a>.
       </p>
     </div>
@@ -301,7 +310,7 @@ const statusClass: Record<Status, string> = {
         ))}
       </div>
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5 text-sm text-chalk-soft leading-relaxed">
-        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.41</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.42</p>
         <p class="mt-2">
           The magnus extension over the Rust core exposes the runtime
           contract: the loaders return a typed{' '}
@@ -330,7 +339,16 @@ const statusClass: Record<Status, string> = {
           <code class="font-mono text-xs text-facet-amber">anchors_by_element_id</code> in document
           order (kaleidl/kaleidl-ruby#163) — the{' '}
           <code class="font-mono text-xs text-facet-amber">Kaleidl::Flavors</code> catalogue and the{' '}
-          <code class="font-mono text-xs text-facet-amber">label-report</code> command line.
+          <code class="font-mono text-xs text-facet-amber">label-report</code> command line. At 0.1.42
+          it adds the JSON-LD label manifest export —{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Result#manifest_jsonld</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">#manifest_jsonld_json</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Engine#manifest_jsonld</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">#manifest_jsonld_json</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::ManifestJsonld</code>, all frozen
+          and Ractor-shareable — and prints it with{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl label --format jsonld</code>
+          (kaleidl/kaleidl-ruby#169); the core is pinned to kaleidl-rs 0.1.31.
         </p>
         <p class="mt-2">
           Diagnostics follow Precono 0.1.2 (schema 0.3.0) in all five runtimes — the
@@ -382,8 +400,10 @@ const statusClass: Record<Status, string> = {
           The unified <code class="font-mono text-xs text-facet-amber">kaleidl</code> command line
           ships in all five runtimes — the pure-Ruby reference (since 0.1.32), the native Ruby
           runtime, the Rust core, Python and TypeScript. Every CLI carries{' '}
-          <code class="font-mono text-xs text-facet-amber">label</code> (JSON, text or the provenance
-          manifest; <code class="font-mono text-xs text-facet-amber">--catalog</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">label</code> (JSON, text, the provenance
+          manifest or the JSON-LD manifest with{' '}
+          <code class="font-mono text-xs text-facet-amber">--format jsonld</code>;{' '}
+          <code class="font-mono text-xs text-facet-amber">--catalog</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">--compiled</code>),{' '}
           <code class="font-mono text-xs text-facet-amber">label-report</code> (the error-tolerant{' '}
           <code class="font-mono text-xs text-facet-amber">{'{'} labels, anchors, errors {'}'}</code> report —
@@ -419,7 +439,7 @@ const statusClass: Record<Status, string> = {
           flavor profiles; <code class="font-mono text-xs text-facet-amber">--conventions</code> and{' '}
           <code class="font-mono text-xs text-facet-amber">--flavors</code> are mutually exclusive and the
           conventions are the default). The Rust bin adds{' '}
-          <code class="font-mono text-xs text-facet-amber">manifest</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">manifest [--format json|jsonld]</code> and{' '}
           <code class="font-mono text-xs text-facet-amber">relabel</code>; the TypeScript CLI adds the
           standalone language server <code class="font-mono text-xs text-facet-amber">lsp [--stdio]</code>{' '}
           and the MCP server <code class="font-mono text-xs text-facet-amber">mcp</code> (see{' '}
@@ -617,7 +637,11 @@ const statusClass: Record<Status, string> = {
           <code class="font-mono text-xs text-facet-amber">manifest_compiled</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">compile_profile_with_imports(profileSource, basePath, filesJson)</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">lint_document_json(documentJson)</code>,{' '}
-          <code class="font-mono text-xs text-facet-amber">label_report_json(profileText, documentJson, labelsJson)</code>,
+          <code class="font-mono text-xs text-facet-amber">label_report_json(profileText, documentJson, labelsJson)</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">manifest_jsonld</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">manifest_jsonld_compiled</code> (with{' '}
+          <code class="font-mono text-xs text-facet-amber">Session</code>’s{' '}
+          <code class="font-mono text-xs text-facet-amber">manifest_jsonld()</code>),
           the in-memory CLDR loader and the stateful{' '}
           <code class="font-mono text-xs text-facet-amber">Session</code>; the profile-taking entry
           points accept the compiled envelope beside the LML and YAML sources. The TypeScript wrappers{' '}
@@ -629,11 +653,15 @@ const statusClass: Record<Status, string> = {
           <code class="font-mono text-xs text-facet-amber">labelReport(profile, tree, labels?)</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">manifest</code> /{' '}
           <code class="font-mono text-xs text-facet-amber">manifestJson</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">manifestJsonLd</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">manifestJsonLdCompiled</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">label</code> and{' '}
           <code class="font-mono text-xs text-facet-amber">session</code> (an older package throws a
           “this kaleidl-wasm package predates …” error). The stdio MCP server{' '}
           <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> advertises twelve
           read-only tools, and the hosted API worker serves{' '}
+          <code class="font-mono text-xs text-facet-amber">POST /mcp</code> (stateless MCP
+          Streamable HTTP over the same twelve tools),{' '}
           <code class="font-mono text-xs text-facet-amber">POST /label</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">/lint</code>,{' '}
           <code class="font-mono text-xs text-facet-amber">/lint-document</code>,{' '}

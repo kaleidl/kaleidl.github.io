@@ -285,7 +285,7 @@ describe("the playground's wasm core", () => {
     assert.deepEqual(core.labelReport(core.compileProfile(preset.profile), tree, {}), report);
   });
 
-  /* The module fixture is byte-identical to kaleidl-testsuite v0.1.13
+  /* The module fixture is byte-identical to kaleidl-testsuite v0.1.14
      vectors/profiles/modules/, vectors/documents/modules-tree.json and
      vectors/expected/modules-tree-labels.json. */
   it("compiles in-memory LML modules like the pure loader and labels the modules vector", async () => {

@@ -16,6 +16,12 @@ export class Session {
      */
     manifest(): string;
     /**
+     * The JSON-LD label manifest of the document as last labeled or
+     * relabeled (kaleidl/kaleidl-rs#161): the shape [`manifest_jsonld`]
+     * returns.
+     */
+    manifest_jsonld(): string;
+    /**
      * Labels the document from a compiled profile (see
      * [`compile_profile`]); [`Session::relabel`] then edits that
      * labeling.
@@ -118,6 +124,22 @@ export function manifest(profile: string, document_json: string, labels_json?: s
 export function manifest_compiled(compiled: string, document_json: string, labels_json?: string | null): string;
 
 /**
+ * The JSON-LD label manifest of a labeled document
+ * (kaleidl/kaleidl-rs#161): the `kaleidl-label-manifest-jsonld/1`
+ * envelope — `@context`, `@type: LabelManifest`, `schema`, `labels` —
+ * whose `ElementLabel` entries are the manifest's records in document
+ * order, pretty-printed with a trailing newline; same inputs as
+ * [`manifest`] (including a compiled profile envelope).
+ */
+export function manifest_jsonld(profile: string, document_json: string, labels_json?: string | null): string;
+
+/**
+ * [`manifest_jsonld`] from a compiled profile (see
+ * [`compile_profile`]).
+ */
+export function manifest_jsonld_compiled(compiled: string, document_json: string, labels_json?: string | null): string;
+
+/**
  * The canonical LML realization of a profile (LML, the YAML realization
  * or a compiled profile envelope).
  */
@@ -149,8 +171,11 @@ export interface InitOutput {
     readonly load_cldr_data_text: (a: number, b: number, c: number) => void;
     readonly manifest: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly manifest_compiled: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly manifest_jsonld: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+    readonly manifest_jsonld_compiled: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly profile_to_lml: (a: number, b: number, c: number) => void;
     readonly session_manifest: (a: number, b: number) => void;
+    readonly session_manifest_jsonld: (a: number, b: number) => void;
     readonly session_new: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly session_relabel: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly set_cldr_artifact: (a: number, b: number, c: number, d: number) => void;

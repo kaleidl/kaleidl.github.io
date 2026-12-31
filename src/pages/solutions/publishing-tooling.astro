@@ -79,8 +79,9 @@ const embeds = [
         Kaleidl deliberately stays on one side of the boundary: given a
         profile and a content tree, it returns the label of every element
         (the assignment and reference forms), the manifest with each label’s
-        provenance, the anchors, the document-lint findings and the
-        error-tolerant label report. How those labels are typeset, paginated
+        provenance — also as a JSON-LD label manifest
+        (kaleidl-label-manifest-jsonld/1) — the anchors, the document-lint
+        findings and the error-tolerant label report. How those labels are typeset, paginated
         and laid out stays in your renderer. That is what lets the same profile
         drive a converter, a static site generator and a print pipeline
         without any of them re-implementing a counter.
@@ -163,7 +164,7 @@ const embeds = [
       <p class="mt-3 text-chalk-soft leading-relaxed">
         If you wrap or re-implement the engine, the testsuite’s{' '}
         <code class="font-mono text-xs text-facet-amber">tools/conformance.py</code> checks your
-        runner against the whole suite — 66 vector tree sets and 71 expected
+        runner against the whole suite — 68 vector tree sets and 73 expected
         artifacts: every labels map, label manifest, anchors map,
         document-lint finding set and label report. A runner implements the
         labels interface, <code class="font-mono text-xs text-facet-amber">--manifest</code>,{' '}
