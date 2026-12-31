@@ -169,4 +169,22 @@ export const SEARCH_PAGES: SearchEntry[] = [
     description: '中文页面：Kaleidl —— 面向文档的 LADL（MN 112）标签引擎，一份配置，所有标签。',
     keywords: ['中文', 'chinese', 'zh', '首页', '标签'],
   },
+  {
+    title: 'Le guide — Kaleidl',
+    url: '/fr/guide',
+    description: 'Neuf leçons courtes sur les libellés de documents avec Kaleidl : profils, arbres, séquences, chemins hiérarchiques, modèles conditionnels, modules LML et renvois.',
+    keywords: ['guide', 'français', 'french', 'fr', 'tutoriel', 'leçons', 'profil', 'labelliseur', 'modèle', 'contexte', 'séquence', 'renvois'],
+  },
+  {
+    title: 'ガイド — Kaleidl',
+    url: '/ja/guide',
+    description: 'Kaleidl による文書のラベル付けを学ぶ9つの短いレッスン：プロファイル、コンテンツツリー、シーケンス、階層パス、条件付きテンプレート、LML モジュール、相互参照。',
+    keywords: ['ガイド', '日本語', 'japanese', 'ja', 'チュートリアル', 'レッスン', 'プロファイル', 'ラベラー', 'テンプレート', 'コンテキスト', 'シーケンス', '相互参照'],
+  },
+  {
+    title: '指南 — Kaleidl',
+    url: '/zh/guide',
+    description: '通过九节短课学习使用 Kaleidl 为文档添加标签：配置文件、内容树、序列、层级路径、条件模板、LML 模块和交叉引用。',
+    keywords: ['指南', '中文', 'chinese', 'zh', '教程', '课程', '配置文件', '标签器', '模板', '上下文', '序列', '交叉引用'],
+  },
 ]

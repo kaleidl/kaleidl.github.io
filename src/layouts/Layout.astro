@@ -68,6 +68,20 @@ type LanguageId = 'en' | 'fr' | 'ja' | 'zh'
 const languageCurrent: LanguageId =
   lang === 'fr' || lang === 'ja' || lang === 'zh' ? lang : 'en'
 
+/* Language links follow the page's alternates: locale landing pages link
+   to the landings, and localized guides link to the localized guides. */
+const languageHrefs: Partial<Record<LanguageId, string>> = {}
+for (const alternate of alternates) {
+  if (
+    alternate.hreflang === 'en' ||
+    alternate.hreflang === 'fr' ||
+    alternate.hreflang === 'ja' ||
+    alternate.hreflang === 'zh'
+  ) {
+    languageHrefs[alternate.hreflang] = alternate.href
+  }
+}
+
 const explore = [
   { href: '/start', label: 'Quickstart' },
   { href: '/guide', label: 'Guide' },
@@ -277,7 +291,7 @@ const nav = [
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <LanguageLinks current={languageCurrent} />
+          <LanguageLinks current={languageCurrent} hrefs={languageHrefs} />
           <div class="pt-0">
             {lastModified && (
               <span class="font-mono text-xs">Last updated <time datetime={lastModified}>{lastModified}</time></span>

@@ -1,0 +1,1116 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import LanguageLinks from '../../components/LanguageLinks.astro'
+import LanguageTabs from '../../components/LanguageTabs.astro'
+import { QUICKSTART } from '../../lib/quickstart'
+import { encodeShareToken } from '../../lib/playground-share'
+import { rubyPane, pythonPane, rustPane, tsPane } from '../../lib/highlight'
+
+/* Highlighting helpers, shared with the model pages: tok-g = comments,
+   tok-c = keys and instance names, tok-a = values and references. */
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const yamlPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('#')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("[^"]*")/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/(\{ref: [A-Za-z0-9_]+\})/g, '<span class="tok-a">$1</span>')
+  out = out.replace(/^(\s*- )?([A-Za-z_][A-Za-z0-9_]*)(:)(\s|$)/, (_m, dash, key, colon, tail) =>
+    `${dash ?? ''}<span class="tok-c">${key}</span>${colon}${tail}`)
+  return out
+}).join('\n')
+
+const jsPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('//')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/('[^']*'|"[^"]*"|`[^`]*`)/g, '<span class="tok-a">$1</span>')
+  return out
+}).join('\n')
+
+const jsonPane = (src: string) => src.split('\n').map((line) => {
+  const t = line.trim()
+  if (t.startsWith('//')) return `<span class="tok-g">${esc(line)}</span>`
+  let out = esc(line)
+  out = out.replace(/("(?:type|context|target)": )("[^"]*")/g, (_m, k, v) =>
+    `<span class="tok-c">${k}</span><span class="tok-a">${v}</span>`)
+  return out
+}).join('\n')
+
+const txtPane = (src: string) => esc(src)
+
+/* Lesson 1 — the minimal profile, verified against the engine
+   (src/lib/kaleidl-engine.ts) with a two-clause document. */
+const miniProfileRaw = `schema: mn112/1
+instances:
+- name: MiniStyle
+  type: LabelStyle
+  properties:
+    name: "Mini Style"
+    labellers:
+    - "id:clause_labeller"
+    sequences:
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: ClauseTemplate
+    contexts:
+    - ref: DocumentContext
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: "document"
+
+- name: ClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{clause} %n"
+
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: "clause_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: DocumentContext}
+    type: "clause"
+    template: {ref: ClauseTemplate}`
+const miniProfile = yamlPane(miniProfileRaw)
+
+const miniOutput: [string, string, string][] = [
+  ['c1', 'Clause 1', 'Clause 1'],
+  ['c2', 'Clause 2', 'Clause 2'],
+]
+
+/* Lesson 2 — the head of the verified demo profile (src/lib/demo.ts),
+   verbatim, with an elision comment for the remaining instances. */
+const demoProfileExcerpt = yamlPane(`schema: mn112/1
+instances:
+- name: DemoLabelStyle
+  type: LabelStyle
+  properties:
+    name: "Demo Label Style"
+    labellers:
+    - "id:clause_labeller"
+    - "id:subclause_labeller"
+    - "id:annex_labeller"
+    - "id:annex_clause_labeller"
+    - "id:figure_labeller"
+    - "id:note_labeller"
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: ClauseTemplate
+    - ref: SubclauseTemplate
+    - ref: AnnexTemplate
+    - ref: AnnexClauseTemplate
+    - ref: FigureTemplate
+    - ref: NoteSingleTemplate
+    - ref: NoteMultipleTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: ClauseContext
+    - ref: AnnexContext
+
+# Sixteen more instances follow, every binding the same
+# shape: a labeller names a sequence, a context and a
+# template, and nested labellers name a parent labeller.
+# The full profile is src/lib/demo.ts and the playground's
+# Compact demo preset.`)
+
+/* Lesson 3 — the demo document tree (src/lib/demo.ts), verbatim. */
+const demoTree = jsonPane(`{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "clause", "id": "c1", "context": "ClauseContext",
+      "children": [
+        { "type": "subclause", "id": "c1s1" },
+        {
+          "type": "subclause", "id": "c1s2",
+          "children": [
+            { "type": "note", "id": "c1s2n1" },
+            { "type": "note", "id": "c1s2n2" }
+          ]
+        },
+        { "type": "figure", "id": "c1f1" }
+      ]
+    },
+    { "type": "clause", "id": "c2", "context": "ClauseContext" },
+    {
+      "type": "annex", "id": "ax1", "context": "AnnexContext",
+      "children": [
+        { "type": "clause", "id": "ax1c1" }
+      ]
+    }
+  ]
+}`)
+
+const demoOutput: [string, string, string][] = [
+  ['c1', 'Clause 1', 'Clause 1'],
+  ['c1s1', '1.1', '1.1'],
+  ['c1s2', '1.2', '1.2'],
+  ['c1s2n1', 'NOTE 1', 'NOTE 1'],
+  ['c1s2n2', 'NOTE 2', 'NOTE 2'],
+  ['c1f1', 'Figure 1', 'Figure 1'],
+  ['c2', 'Clause 2', 'Clause 2'],
+  ['ax1', 'Annex A', 'Annex A'],
+  ['ax1c1', 'A.1', 'A.1'],
+]
+
+/* Lesson 4 — the annex sequence profile, verified with AlphaUpper,
+   Decimal and the declared UpperRomanSequence instance. */
+const annexProfileRaw = `schema: mn112/1
+instances:
+- name: AnnexStyle
+  type: LabelStyle
+  properties:
+    name: "Annex Style"
+    labellers:
+    - "id:annex_labeller"
+    sequences:
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: AnnexTemplate
+    contexts:
+    - ref: DocumentContext
+
+# A custom sequence is a profile-declared NumericSequence
+# instance. Repoint the labeller's sequence at it and the
+# same walk renders roman upper instead of letters.
+- name: UpperRomanSequence
+  type: NumericSequence
+  properties:
+    format: roman_upper
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: "document"
+
+- name: AnnexTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{annex} %n"
+
+- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: "annex_labeller"
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: "annex"
+    template: {ref: AnnexTemplate}`
+const annexProfile = yamlPane(annexProfileRaw)
+
+const annexOutput: [string, string][] = [
+  ['ax1', 'Annex A'],
+  ['ax2', 'Annex B'],
+  ['ax3', 'Annex C'],
+]
+
+/* Playground share links for the lesson profiles (the share codec is the
+   same one the playground's Copy share link uses). */
+const miniTree = JSON.stringify({
+  type: 'document', id: 'doc', context: 'DocumentContext',
+  children: [
+    { type: 'clause', id: 'c1' },
+    { type: 'clause', id: 'c2' },
+  ],
+})
+const annexTree = JSON.stringify({
+  type: 'document', id: 'doc', context: 'DocumentContext',
+  children: [
+    { type: 'annex', id: 'ax1' },
+    { type: 'annex', id: 'ax2' },
+    { type: 'annex', id: 'ax3' },
+  ],
+})
+const miniPlaygroundHref = `/playground#p=${await encodeShareToken({ format: 'yaml', profile: miniProfileRaw, tree: miniTree, vocabulary: '{}' })}`
+const annexPlaygroundHref = `/playground#p=${await encodeShareToken({ format: 'yaml', profile: annexProfileRaw, tree: annexTree, vocabulary: '{}' })}`
+
+/* Lesson 5 — the conditional note pair of the demo profile, verbatim. */
+const notePair = yamlPane(`- name: NoteSingleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note}"
+
+- name: NoteMultipleTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note} %n"
+    condition:
+      type: "element_count_gt"
+      threshold: 1
+
+- name: NoteLabeller
+  type: Labeller
+  properties:
+    id: "note_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: ClauseContext}
+    type: "note"
+    template:
+    - ref: NoteSingleTemplate
+    - ref: NoteMultipleTemplate`)
+
+const noteOutput: [string, string, string][] = [
+  ['c1n1', 'その章で唯一の注記', 'NOTE'],
+  ['c2n1', '2つの注記がある章の1つめの注記', 'NOTE 1'],
+  ['c2n2', '2つの注記がある章の2つめの注記', 'NOTE 2'],
+]
+
+/* Lesson 5 — the mixed-join vector profile (mixed_join_label_style.yaml
+   from kaleidl-testsuite v0.1.7), verified with its document tree. */
+const mixedJoinProfile = yamlPane(`schema: mn112/1
+instances:
+- name: MixedJoinLabelStyle
+  type: LabelStyle
+  properties:
+    name: Mixed Join Label Style
+    labellers:
+    - id:part_labeller
+    - id:clause_labeller
+    sequences:
+    - ref: AlphaUpperNumericSequence
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: PartTemplate
+    - ref: ClauseTemplate
+    contexts:
+    - ref: DocumentContext
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+
+- name: PartTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+
+- name: ClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%h"
+
+- name: PartLabeller
+  type: Labeller
+  properties:
+    id: part_labeller
+    sequence: {ref: AlphaUpperNumericSequence}
+    context: {ref: DocumentContext}
+    type: part
+    template: {ref: PartTemplate}
+    hierarchical_separator: " "
+
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: clause_labeller
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: DocumentContext}
+    parent: {ref: PartLabeller}
+    type: clause
+    template: {ref: ClauseTemplate}`)
+
+const mixedJoinOutput: [string, string, string][] = [
+  ['part_a', 'part', 'A'],
+  ['a1', 'clause', 'A 1'],
+  ['a1a', 'clause', 'A 1.1'],
+  ['a1b', 'clause', 'A 1.2'],
+  ['a2', 'clause', 'A 2'],
+  ['part_b', 'part', 'B'],
+  ['b1', 'clause', 'B 1'],
+  ['b2', 'clause', 'B 2'],
+]
+
+/* Lesson 6 — the capstone driver, executed verbatim against the
+   engine; the console output below is its real stdout. */
+const capstone = jsPane(`import { DEMO_PROFILE, DEMO_TREE } from '../lib/demo'
+import { Engine, loadProfile } from '../lib/kaleidl-engine'
+
+const engine = new Engine(loadProfile(DEMO_PROFILE))
+engine.label(JSON.parse(DEMO_TREE))
+
+for (const [id, label] of engine.labels) {
+  console.log(id, label.value)
+}`)
+
+const capstoneOutput = txtPane(`c1 Clause 1
+c1s1 1.1
+c1s2 1.2
+c1s2n1 NOTE 1
+c1s2n2 NOTE 2
+c1f1 Figure 1
+c2 Clause 2
+ax1 Annex A
+ax1c1 A.1`)
+
+/* The same driver recipe (src/lib/quickstart.ts) in the four runtimes. */
+const driverPainters = { ruby: rubyPane, python: pythonPane, rust: rustPane, ts: tsPane }
+const driverPanes = QUICKSTART.map((lang) => ({
+  id: lang.id,
+  label: lang.label,
+  html: driverPainters[lang.id](lang.code),
+  note: lang.note,
+}))
+
+/* Reading the loaded profile: the typed Ruby accessors beside the
+   ports' shapes. */
+const profileLookupPanes = [
+  {
+    id: 'ruby',
+    label: 'Ruby',
+    html: rubyPane(`profile = Kaleidl.load_profile("demo_label_style.yaml")  # .lml too
+
+profile.style                        # => the LabelStyle instance
+profile.labeller("ClauseLabeller")   # => a Kaleidl::Instance record
+profile.labeller_names               # => ["ClauseLabeller", ...]
+labeller = profile.labeller("ClauseLabeller")
+labeller.ref("sequence")             # => "DecimalNumericSequence"
+labeller.refs("template")            # => ["ClauseTemplate"]`),
+    note: '型付きネイティブ API：Profile、Instance、Label はオブジェクトです。ref(key) は参照をひとつ取り出し、refs(key) は複数を列挙します。',
+  },
+  {
+    id: 'python',
+    label: 'Python',
+    html: pythonPane(`from kaleidl import load_profile
+
+profile = load_profile("demo_label_style.yaml")  # .lml too
+
+profile.style                        # the LabelStyle Instance
+profile.labeller("ClauseLabeller")   # an Instance (name, type, properties)
+profile.labeller_names               # ["ClauseLabeller", ...]`),
+    note: '同じ検索を Instance レコード上で行います。',
+  },
+  {
+    id: 'rust',
+    label: 'Rust',
+    html: rustPane(`let profile = load_profile("demo_label_style.yaml").unwrap();
+
+profile.style();                     // Option<&Instance>
+profile.labeller("ClauseLabeller");  // Option<&Instance>
+profile.labeller_names();            // Vec<&str>`),
+    note: 'コアクレート：Profile は Instance への参照を返します。',
+  },
+  {
+    id: 'ts',
+    label: 'TypeScript',
+    html: tsPane(`// Node: loadProfileFile reads a file; in the browser: loadProfile(profileText).
+const profile = loadProfileFile("demo_label_style.yaml");
+
+profile.style;                       // Instance | null
+profile.labeller("ClauseLabeller");  // Instance | null
+profile.labellerNames;               // string[]`),
+    note: 'コアパッケージ上のゲッターとして同じ検索を行います。',
+  },
+]
+
+/* Lesson 7 — the LML module vector (kaleidl/kaleidl-testsuite,
+   vectors/profiles/modules): child.lml imports base.lml and overrides
+   the two clause templates; the modules-tree labels below are the
+   engine's. */
+const moduleChild = txtPane(`// child.lml — imports base.lml, overrides its clause templates
+import "base.lml"
+
+override LabelTemplate "ClauseLabelTemplate" {
+  pattern = "§%n"
+}
+
+override LabelTemplate "ClauseGlobalLabelTemplate" {
+  pattern = "Clause §%n"
+}
+
+LabelTemplate "ModulesExtraLabelTemplate" {
+  pattern = "Extra %n"
+}`)
+const moduleOutput: [string, string, string][] = [
+  ['c1', '§1', 'Clause §1'],
+  ['c1_s1', '1.1', '1.1'],
+  ['c2', '§2', 'Clause §2'],
+]
+
+/* Lesson 8 — the collection cross-reference vector (kaleidl/kaleidl-testsuite,
+   vectors/profiles/collection_label_style.lml and
+   vectors/documents/collection-tree.json): the profile is the testsuite's
+   LML without its definition prose, and the labels below are the engine's. */
+const collectionProfileRaw = `// A two-part collection: a part declares a label context, clauses number
+// per part, and a citation names another element by its target id and
+// reads that element's label through the %target placeholders.
+LabelStyle "CollectionLabelStyle" {
+  name = "Collection Label Style"
+  labellers = [
+    "id:part_labeller",
+    "id:clause_labeller",
+    "id:citation_labeller",
+    "id:cross_citation_labeller",
+    "id:forms_citation_labeller"
+  ]
+  sequences = [
+    DecimalNumericSequence
+  ]
+  templates = [
+    PartLabelTemplate,
+    ClauseLabelTemplate,
+    ClauseGlobalLabelTemplate,
+    CitationLabelTemplate,
+    CrossCitationLabelTemplate,
+    FormsCitationLabelTemplate
+  ]
+  contexts = [
+    CollectionContext,
+    PartContext
+  ]
+}
+
+LabelContext "CollectionContext" {
+  name = "collection"
+}
+
+LabelContext "PartContext" {
+  name = "part"
+  parent = ref:(CollectionContext)
+}
+
+LabelTemplate "PartLabelTemplate" {
+  pattern = "Part %n"
+}
+
+LabelTemplate "ClauseLabelTemplate" {
+  pattern = "%pn.%n"
+}
+
+LabelTemplate "ClauseGlobalLabelTemplate" {
+  pattern = "Clause %pn.%n"
+}
+
+LabelTemplate "CitationLabelTemplate" {
+  pattern = "see %target"
+}
+
+LabelTemplate "CrossCitationLabelTemplate" {
+  pattern = "see %target of %target_parent"
+}
+
+LabelTemplate "FormsCitationLabelTemplate" {
+  pattern = "%target_assignment/%target_h"
+}
+
+Labeller "PartLabeller" {
+  id = "part_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(CollectionContext)
+  type = "part"
+  template = ref:(PartLabelTemplate)
+}
+
+Labeller "ClauseLabeller" {
+  id = "clause_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  parent = ref:(PartLabeller)
+  type = "clause"
+  template = ref:(ClauseLabelTemplate)
+  global_template = ref:(ClauseGlobalLabelTemplate)
+}
+
+Labeller "CitationLabeller" {
+  id = "citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "citation"
+  template = ref:(CitationLabelTemplate)
+}
+
+Labeller "CrossCitationLabeller" {
+  id = "cross_citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "cross_citation"
+  template = ref:(CrossCitationLabelTemplate)
+}
+
+Labeller "FormsCitationLabeller" {
+  id = "forms_citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "forms_citation"
+  template = ref:(FormsCitationLabelTemplate)
+}`
+const collectionProfile = txtPane(collectionProfileRaw)
+
+const collectionTree = jsonPane(`{
+  "type": "collection",
+  "id": "coll",
+  "context": "CollectionContext",
+  "children": [
+    {
+      "type": "part", "id": "p1", "context": "PartContext",
+      "children": [
+        { "type": "clause", "id": "p1_c1" },
+        {
+          "type": "clause", "id": "p1_c2",
+          "children": [
+            { "type": "citation", "id": "p1_cit", "target": "p2_c1" },
+            { "type": "forms_citation", "id": "p1_forms", "target": "p2" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part", "id": "p2", "context": "PartContext",
+      "children": [
+        { "type": "clause", "id": "p2_c1" },
+        {
+          "type": "clause", "id": "p2_c2",
+          "children": [
+            { "type": "cross_citation", "id": "p2_cit", "target": "p1_c2" }
+          ]
+        }
+      ]
+    }
+  ]
+}`)
+
+const collectionOutput: [string, string, string][] = [
+  ['p1', 'Part 1', 'Part 1'],
+  ['p1_c1', '1.1', 'Clause 1.1'],
+  ['p1_c2', '1.2', 'Clause 1.2'],
+  ['p1_cit', 'see Clause 2.1', 'see Clause 2.1'],
+  ['p1_forms', 'Part 2/2', 'Part 2/2'],
+  ['p2', 'Part 2', 'Part 2'],
+  ['p2_c1', '2.1', 'Clause 2.1'],
+  ['p2_c2', '2.2', 'Clause 2.2'],
+  ['p2_cit', 'see Clause 1.2 of Part 1', 'see Clause 1.2 of Part 1'],
+]
+
+const toc = [
+  ['#mental-model', 'メンタルモデル'],
+  ['#first-profile', '最初のプロファイル'],
+  ['#label-a-tree', 'コンテンツツリーにラベルを付ける'],
+  ['#sequences', 'シーケンス'],
+  ['#hierarchical-paths', '階層パス'],
+  ['#conditions', '条件付きテンプレート'],
+  ['#composing', 'プロファイルの合成'],
+  ['#cross-references', '相互参照'],
+  ['#where-next', '次へ進むには'],
+]
+
+const guideAlternates = [
+  { hreflang: 'en', href: '/guide' },
+  { hreflang: 'fr', href: '/fr/guide' },
+  { hreflang: 'ja', href: '/ja/guide' },
+  { hreflang: 'zh', href: '/zh/guide' },
+]
+
+const guideHrefs = {
+  en: '/guide',
+  fr: '/fr/guide',
+  ja: '/ja/guide',
+  zh: '/zh/guide',
+}
+---
+
+<Layout
+  title="ガイド — Kaleidl"
+  description="Kaleidl による文書のラベル付けを9つの短いレッスンで学びます：メンタルモデル、最初のプロファイル、コンテンツツリーへのラベル付け、シーケンス、階層パス、条件付きテンプレート、プロファイルの合成、相互参照、そして次へ進むには — すべてのスニペットはエンジンで実行され、すべての出力は実際の実行から転記されています。"
+  lang="ja"
+  alternates={guideAlternates}
+  analytics
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      文書のラベル付け · 学習ガイド
+    </p>
+    <div class="mt-3"><LanguageLinks current="ja" hrefs={guideHrefs} /></div>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Kaleidl <span class="display-em text-facet-cyan">ガイド</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Kaleidl は、文書のラベル付けに関する公開仕様 MN 112 — 文書の数え方を
+      記述するための小さな言語 LADL — を実装しており、このガイドはそれを
+      9つの短いレッスンで教えます。各レッスンでは、1つの考えを数文で示し、
+      1つのプロファイルまたはドライバーコードの抜粋を示し、その下にエンジンの
+      出力を印字します。このページのすべてのスニペットは Kaleidl エンジンに
+      対して実行され、以下のすべての出力はその実行から転記されたものです。
+      完全な仕様は<a href="/labels/spec" class="text-facet-cyan hover:underline">仕様ページ</a>に
+      あり、<a href="/playground" class="text-facet-cyan hover:underline">プレイグラウンド</a>は
+      書かれたどのプロファイルに対しても同じエンジンを実行します。
+    </p>
+    <div class="prism-edge mt-8"></div>
+    <nav class="mt-8 grid gap-2 sm:grid-cols-2" aria-label="レッスン">
+      {toc.map(([href, label], i) => (
+        <a href={href} class="flex items-baseline gap-3 rounded-md border border-rule px-3.5 py-2.5 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+          <span class="font-mono text-xs text-chalk-soft">{String(i + 1).padStart(2, '0')}</span>
+          <span>{label}</span>
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pb-16 space-y-16">
+    <!-- 1 · メンタルモデル -->
+    <div id="mental-model" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">01</span>{' '}メンタルモデル</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        LADL のラベル付けスキームはデータであり、プロファイルはそのデータを
+        インスタンスとして記述します。<strong class="text-chalk">ラベラー</strong>は
+        何にラベルが付くかを示します：各ラベラーは、章や注記といった1つの要素
+        タイプを、文書のある領域内で担当します。{' '}
+        <strong class="text-chalk">シーケンス</strong>はカウンターであり、ラベラーは
+        そのうちの1つからすべての値を取り出します。{' '}
+        <strong class="text-chalk">テンプレート</strong>はラベルの形を与えるので、
+        同じ数が 1、1.1、あるいは Clause 1 として印字されます。{' '}
+        <strong class="text-chalk">コンテキスト</strong>はスキームが適用される場所を
+        示します：コンテンツツリーはスコープを開く要素を示し、その子孫はその
+        コンテキストを担当するラベラーによってラベル付けされます。プロファイルを
+        1つ入れれば、ラベルが出てきます。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={miniProfile}></pre>
+      </div>
+      <p class="mt-2">
+        <a href={miniPlaygroundHref} class="font-mono text-xs text-facet-cyan hover:underline">プレイグラウンドでこのプロファイルを開く →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">要素</th>
+              <th class="px-4 py-2.5 text-left font-medium">ラベル</th>
+              <th class="px-4 py-2.5 text-left font-medium">参照</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {miniOutput.map(([id, v, r]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        エンジンの出力：上記のプロファイルを2つの章要素からなる文書に適用した
+        結果。パターンの {'{clause}'} トークンは語彙の語 Clause に解決され、%n が
+        シーケンスの値を担います。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">試す</span>{' '}
+        — プレイグラウンドでパターンを{' '}
+        <code class="font-mono text-xs">"%n)"</code> に変え、実行する前に2つの
+        ラベルを予測してみましょう。
+      </p>
+    </div>
+
+    <!-- 2 · 最初のプロファイル -->
+    <div id="first-profile" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">02</span>{' '}最初のプロファイル</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        このガイドの残りで使うプロファイルは、プレイグラウンドの「コンパクト
+        デモ」プリセットで、mn112/1 スキーマの下 YAML で書かれています。章、
+        サブ章、附属書、図、注記にラベルを付け、その先頭をそのまま以下に示します。
+        スタイルインスタンスはスキームが使うすべてのラベラー、シーケンス、
+        テンプレート、コンテキストを参照しており、エンジンは参照が解決できない
+        プロファイルの実行を拒否します。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={demoProfileExcerpt}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=demo" class="font-mono text-xs text-facet-cyan hover:underline">プレイグラウンドで「コンパクトデモ」プリセットを開く →</a>
+      </p>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        エンジンの出力：loadProfile(DEMO_PROFILE) は17個のインスタンスを
+        読み込みます — スタイル1、ラベラー6、テンプレート7、コンテキスト3、
+        そしてシーケンスインスタンスは0個です（スタイルが組み込みシーケンスを
+        使うため）。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">試す</span>{' '}
+        — プレイグラウンドの「コンパクトデモ」ペインでインスタンスの種類を
+        数え、合計が上記のエンジン出力と一致するか確かめましょう。
+      </p>
+      <div class="mt-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">プロファイルを読み込み、読む — お好みの言語で</p>
+        <LanguageTabs panes={profileLookupPanes} name="guide-profile" label="言語別のプロファイルアクセサ" />
+      </div>
+    </div>
+
+    <!-- 3 · コンテンツツリーにラベルを付ける -->
+    <div id="label-a-tree" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">03</span>{' '}コンテンツツリーにラベルを付ける</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        アプリケーションはコンテンツツリーを提供します。各要素は、ラベラーを
+        選ぶ type、結果のキーになる id、スコープを開く任意のコンテキスト関連
+        付け、そして children を持ちます。エンジンの呼び出しは1行です：
+        <code class="font-mono text-xs text-facet-amber">new Engine(loadProfile(DEMO_PROFILE)).label(tree)</code>。
+        ラベルは要素 id をキーとするマップで返り、各エントリは割当形式と参照
+        形式を持ちます。以下のデモツリーはプレイグラウンドのプリセットの
+        ツリーです。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={demoTree}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">要素</th>
+              <th class="px-4 py-2.5 text-left font-medium">ラベル</th>
+              <th class="px-4 py-2.5 text-left font-medium">参照</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {demoOutput.map(([id, v, r]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{r}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        エンジンの出力：上記ツリーに対するデモプロファイル — 9つのラベル。
+        デモのラベラーはグローバルテンプレートを宣言していないので、参照形式は
+        割当形式と同じです。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">試す</span>{' '}
+        — プレイグラウンドで附属書に2つめの章の子を追加し、実行前にその
+        ラベルを予測してみましょう。
+      </p>
+      <div class="mt-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Ruby、Python、Rust、TypeScript で同じドライバー</p>
+        <LanguageTabs panes={driverPanes} name="guide-driver" label="ドライバーの言語" />
+        <p class="mt-2 font-mono text-xs text-chalk-soft">
+          完全な3ステップのレシピは<a href="/start" class="text-facet-cyan hover:underline">はじめにページ</a>に、すべてのランタイムが共有する API は<a href="/reference" class="text-facet-cyan hover:underline">リファレンスページ</a>にあります。
+        </p>
+      </div>
+    </div>
+
+    <!-- 4 · シーケンス -->
+    <div id="sequences" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">04</span>{' '}シーケンス</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        ラベラーはすべての値を1つのシーケンスから取り出し、文字を決めるのは
+        シーケンスです。組み込みシーケンスは名前で参照され、以下の附属書
+        ラベラーは AlphaUpperNumericSequence を結び付けているので、附属書は
+        A、B、C と番号付けられます。プロファイルは UpperRomanSequence のように
+        独自のシーケンスインスタンスを宣言することもでき、ラベラーを宣言された
+        インスタンスに差し替えると、他を変えずに描画を変えられます。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={annexProfile}></pre>
+      </div>
+      <p class="mt-2">
+        <a href={annexPlaygroundHref} class="font-mono text-xs text-facet-cyan hover:underline">プレイグラウンドでこのプロファイルを開く →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">要素</th>
+              <th class="px-4 py-2.5 text-left font-medium">ラベル</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {annexOutput.map(([id, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        エンジンの出力：上記のプロファイルの下の3つの附属書要素。同じラベラーを
+        DecimalNumericSequence に結び付けると Annex 1、Annex 2、Annex 3 を
+        印字し、UpperRomanSequence に結び付けると Annex I、Annex II、Annex III を
+        印字します — どちらも同じ実行で検証済みです。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">試す</span>{' '}
+        — カスタムインスタンスの format を{' '}
+        <code class="font-mono text-xs">roman_lower</code> に変え、実行前に
+        3つのラベルを予測してみましょう。
+      </p>
+    </div>
+
+    <!-- 5 · 階層パス -->
+    <div id="hierarchical-paths" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">05</span>{' '}階層パス</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        テンプレートは入れ子のラベルを部品から組み立て直す必要はありません：
+        すべてのラベルは自身の{' '}
+        <code class="font-mono text-xs">hierarchical</code> パス — 祖先の連鎖に
+        要素自身の値を連結したもの — を持ち、{' '}
+        <code class="font-mono text-xs">%h</code> プレースホルダーがそれを描画
+        します。各連結には、その値に先行するラベラーで宣言された区切り文字
+        （<code class="font-mono text-xs">hierarchical_separator</code>、既定は{' '}
+        <code class="font-mono text-xs">.</code>）が使われます。空白を宣言する
+        英字パートのラベラーと{' '}
+        <code class="font-mono text-xs">%h</code> の章テンプレートが、混合した
+        祖先の連結を与えます：A、A 1、A 1.1、A 1.2、A 2、B、B 1、B 2。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={mixedJoinProfile}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=mixed-join" class="font-mono text-xs text-facet-cyan hover:underline">プレイグラウンドで Mixed join プリセットを開く →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">要素</th>
+              <th class="px-4 py-2.5 text-left font-medium">タイプ</th>
+              <th class="px-4 py-2.5 text-left font-medium">ラベル</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {mixedJoinOutput.map(([id, type, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 text-chalk-soft">{type}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        エンジンの出力：文書ツリーに対する mixed-join ベクタープロファイル —
+        プレイグラウンドの Mixed join プリセット。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">試す</span>{' '}
+        — Mixed join プリセットから{' '}
+        <code class="font-mono text-xs">hierarchical_separator</code> の行を
+        削除し、実行前に8つのラベルを予測してみましょう。
+      </p>
+    </div>
+
+    <!-- 6 · 条件付きテンプレート -->
+    <div id="conditions" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">06</span>{' '}条件付きテンプレート</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        ラベラーは順序付きのテンプレートリストを持て、テンプレートは条件を
+        持てます。エンジンはまず計画して数え、それから描画するので、各条件は
+        同じスコープ内の同じラベルが付く兄弟の最終的な数に対して評価されます。
+        以下のペアはデモプロファイルが担っており、グローバルテンプレートを
+        加えた場合は <code class="font-mono text-xs">src/lib/presets.ts</code> の
+        ISO/IEC プリセットも担います。単独の注記を NOTE と印字し、注記の
+        番号付けは2つめから始めます。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={notePair}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=iso" class="font-mono text-xs text-facet-cyan hover:underline">ISO/IEC プリセットで条件付きの注記を見る →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">要素</th>
+              <th class="px-4 py-2.5 text-left font-medium">状況</th>
+              <th class="px-4 py-2.5 text-left font-medium">ラベル</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {noteOutput.map(([id, note, v]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 text-chalk-soft">{note}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        エンジンの出力：注記1つのツリーと注記2つのツリーに対するデモプロファイル。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">試す</span>{' '}
+        — プレイグラウンドで2つの注記がある章に3つめの注記を追加し、実行前に
+        3つのラベルすべてを予測してみましょう。
+      </p>
+    </div>
+
+    <!-- 7 · プロファイルの合成 -->
+    <div id="composing" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">07</span>{' '}プロファイルの合成</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        ハウススタイルは階層的です：ISO/IEC のベース、各国規格団体の変種、
+        出版社の上書き。LML プロファイルはモジュールになれます — トップレベルの{' '}
+        <code class="font-mono text-xs">import "path"</code> が別の LML
+        ファイルのインスタンスを取り込み（インポートするファイルのディレクトリ
+        からの相対で解決されます）、インスタンスの{' '}
+        <code class="font-mono text-xs">override</code> プレフィックスが同名の
+        インポート済みインスタンスをその位置で置き換えます（型は一致しなければ
+        なりません）。インポートされたインスタンスがインポート順に先頭に来て、
+        モジュール自身のインスタンスがファイル順で続きます；
+        <code class="font-mono text-xs">override</code> なしの重複名は拒否され、
+        循環はエラーです。合成されたプロファイルは平坦化された形式と同じ
+        ラベル付けをします —{' '}
+        <code class="font-mono text-xs">profile_to_lml</code> がそれを書き出します
+        — これはテストスイートのモジュールベクターセットがすべてのランタイムに
+        わたって保持しています。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={moduleChild}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">要素</th>
+              <th class="px-4 py-2.5 text-left font-medium">割当</th>
+              <th class="px-4 py-2.5 text-left font-medium">参照</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {moduleOutput.map(([id, v, g]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{g}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        エンジンの出力：modules-tree 文書に対する合成モジュール — override の
+        章形式、継承されたサブ章テンプレート。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">試す</span>{' '}
+        — override ブロックを削除し、モジュールを再読み込みし、実行前に章の
+        ラベルがどう変わるか予測してみましょう。
+      </p>
+    </div>
+
+    <!-- 8 · 相互参照 -->
+    <div id="cross-references" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">08</span>{' '}相互参照</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        相互参照は要素 id によるラベル検索です。要素は{' '}
+        <code class="font-mono text-xs">target</code> — 同じコンテンツツリー内の別
+        要素の id — を持て、そのラベラーのテンプレートは4つのプレースホルダーを
+        通じてその要素のラベルを読みます：{' '}
+        <code class="font-mono text-xs">%target</code> はターゲットの参照形式、{' '}
+        <code class="font-mono text-xs">%target_assignment</code> はその割当形式、{' '}
+        <code class="font-mono text-xs">%target_h</code> はその階層パス、{' '}
+        <code class="font-mono text-xs">%target_parent</code> はターゲットの
+        キャリアのグローバルラベルです。プレースホルダーは探索全体の後に完成した
+        ラベルマップから解決されるので、前方参照 — ツリーのより後でラベル付け
+        される要素への引用 — とパートをまたぐ参照は同じように描画されます。不明な
+        ターゲット id、循環、<code class="font-mono text-xs">target</code> のない
+        要素上のターゲットプレースホルダー、シーケンスのないターゲット上の{' '}
+        <code class="font-mono text-xs">%target_h</code> はエラーです。以下の
+        プロファイルはテストスイートの2部構成コレクションスタイルで、その下の
+        ツリーがコレクションです。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={collectionProfile}></pre>
+      </div>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={collectionTree}></pre>
+      </div>
+      <p class="mt-2">
+        <a href="/playground#preset=collection" class="font-mono text-xs text-facet-cyan hover:underline">プレイグラウンドで Collection cross-references プリセットを開く →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">要素</th>
+              <th class="px-4 py-2.5 text-left font-medium">割当</th>
+              <th class="px-4 py-2.5 text-left font-medium">参照</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {collectionOutput.map(([id, v, g]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{v}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{g}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        エンジンの出力：上記ツリーに対するコレクションプロファイル — 9つの
+        ラベル。p1_cit は p2_c1 を引用し、探索はそれを後でラベル付けします
+        （前方参照は Clause 2.1 に解決されます）；p2_cit は %target_parent を
+        通じて p1_c2 のキャリアを加えます（see Clause 1.2 of Part 1）；p1_forms は
+        パートの割当形式と階層形式を並べて描画します（Part 2/2）。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">試す</span>{' '}
+        — <code class="font-mono text-xs">p2_cit</code> のターゲットを{' '}
+        <code class="font-mono text-xs">p1_c2</code> から{' '}
+        <code class="font-mono text-xs">p1_c1</code> に変え、実行前にその
+        ラベルを予測してみましょう。
+      </p>
+    </div>
+
+    <!-- 9 · 次へ進むには -->
+    <div id="where-next" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan"><span class="font-mono text-sm text-chalk-soft">09</span>{' '}次へ進むには</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        ここまで追ってきたプロファイルは YAML で書かれていますが、同じ
+        プロファイルにはもうひとつのテキスト形式があります：仕様ページの{' '}
+        <a href="/labels/spec#realizations" class="text-facet-cyan hover:underline">2つのプロファイル形式の節</a>に
+        示された LutaML インスタンス構文 LML です。すべてのランタイムは両方の形式を
+        読み、LML 文法は2つのヘッダー表記 — 山括弧による継承と引用符付き名前の
+        ヘッダー — に加えて isa ボディ文も受け付けます。
+        <a href="/playground" class="text-facet-cyan hover:underline">プレイグラウンド</a>は
+        LML プロファイルを受け付け、同じ封印文法に基づく WebAssembly パーサーが
+        ブラウザー内で解析します。プロファイルを YAML または LML で書き、
+        プレイグラウンドで実行し、完全な仕様は仕様ページで読んでください。
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={capstone}></pre>
+      </div>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={capstoneOutput}></pre>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        エンジンの出力：上記のキャップストーンドライバーをエンジンに対して
+        そのまま実行したもの；ペインはそのコンソール出力です。
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <span class="font-mono text-xs uppercase tracking-widest text-facet-amber">試す</span>{' '}
+        — 自分のプロファイルをプレイグラウンドに貼り付け、参照を1つ壊し、
+        当てずっぽうでなくエンジンが挙げるエラーを読んでみましょう。
+      </p>
+      <p class="mt-5 leading-relaxed text-chalk-soft">
+        Ruby では、両方のランタイムは
+        <a href="https://docs.ruby-lang.org/en/3.4/ractor_rb.html" class="text-facet-cyan hover:underline">Ractor</a>{' '}
+        内でも動きます。同じ Context 分割の下で：グローバルの読み取り専用
+        コンテンツはメイン Ractor で構築され共有され、実行のプロファイルと
+        エンジンは共有可能にされない限り Ractor ごとの Context に留まります。
+        ネイティブ gem は自身を Ractor 安全として登録し、純粋 Ruby リファレンスは
+        require 時にグローバル層を公開します（<code class="font-mono text-xs">Kaleidl.publish_ractor_state!</code>）。
+        したがって共有可能なプロファイルはワーカー内でツリーにラベルを付けます
+        （純粋 gem のローダーもそこで動きます。lutaml/lutaml#1853 を含む lutaml
+        リリースとともに）。CRuby 4.0 ではワーカーを逐次実行してください。
+        <a href="/faq" class="text-facet-cyan hover:underline">FAQ</a> に詳細と
+        注意事項があります。
+      </p>
+    </div>
+  </section>
+</Layout>
