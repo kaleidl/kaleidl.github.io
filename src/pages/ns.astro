@@ -1,0 +1,237 @@
+---
+import Layout from '../layouts/Layout.astro'
+import contextDoc from '../lib/label-manifest-context.json'
+
+/* The kaleidl vocabulary namespace https://www.kaleidl.org/ns#
+ * (kaleidl/kaleidl.github.io#178). The terms and the context document
+ * are read from src/lib/label-manifest-context.json, the same bytes
+ * served at /ns/label-manifest.context.jsonld by the Astro endpoint. */
+
+interface TermDefinition {
+  '@id'?: string
+  '@container'?: string
+  '@type'?: string
+}
+
+const context = (contextDoc as { '@context': Record<string, unknown> })['@context']
+const vocab = String(context['@vocab'] ?? '')
+const prefixes: Record<string, string> = {}
+for (const [key, value] of Object.entries(context)) {
+  if (key !== '@vocab' && typeof value === 'string') prefixes[key] = value
+}
+
+function expand(term: string): string {
+  const def = context[term]
+  const raw = typeof def === 'string' ? def : (def as TermDefinition | undefined)?.['@id']
+  if (!raw) return ''
+  const colon = raw.indexOf(':')
+  const prefix = colon > 0 ? raw.slice(0, colon) : ''
+  if (prefix && prefixes[prefix]) return `${prefixes[prefix]}${raw.slice(colon + 1)}`
+  return raw
+}
+
+function definition(term: string): TermDefinition {
+  const def = context[term]
+  return typeof def === 'object' && def !== null ? (def as TermDefinition) : {}
+}
+
+const TERMS: { term: string; note: string }[] = [
+  {
+    term: 'LabelManifest',
+    note: 'The JSON-LD label manifest envelope — the @type of the top-level node of a kaleidl-label-manifest-jsonld/1 document.',
+  },
+  {
+    term: 'ElementLabel',
+    note: 'One labeled element as a JSON-LD node: the label manifest record for the element its element member names.',
+  },
+  {
+    term: 'schema',
+    note: 'The format identifier string on the envelope: kaleidl-label-manifest-jsonld/1.',
+  },
+  {
+    term: 'labels',
+    note: 'The ordered list of ElementLabel nodes in the manifest map’s document order; declared with @container: "@list" so RDF conversion keeps the order.',
+  },
+  {
+    term: 'element',
+    note: 'The element’s id — the label manifest map’s key; join it to the content tree’s element id.',
+  },
+  {
+    term: 'assignment',
+    note: 'The label as assigned on the element (value in the reference model).',
+  },
+  {
+    term: 'reference',
+    note: 'The reference form (global_value); the ISO rule puts the term word on first-level references only (Clause 1, bare 1.1).',
+  },
+  {
+    term: 'hierarchical',
+    note: 'The ancestor-chain path (1.1, A.1.a); null when the labeller carries no sequence.',
+  },
+  {
+    term: 'sequence_value',
+    note: 'The raw sequence value (1, IV, a); null when the labeller carries no sequence.',
+  },
+  {
+    term: 'sequence',
+    note: 'Alias of sequence_value — expands to the same IRI, so a consumer may read or write the short name.',
+  },
+  {
+    term: 'position',
+    note: 'The 1-based position among like-labeled siblings (xsd:integer); null when the element takes no sequence position.',
+  },
+  {
+    term: 'labeller_id',
+    note: 'The id of the labeller that assigned the label; null when the labeller declares none.',
+  },
+  {
+    term: 'labeller',
+    note: 'Alias of labeller_id — expands to the same IRI, so a consumer may read or write the short name.',
+  },
+  {
+    term: 'anchor',
+    note: 'The document-unique anchor rendered from the assigning labeller’s anchor pattern — also a stable fragment identifier (doc.html#clause-1); null when the labeller declares no anchor pattern.',
+  },
+]
+
+const rows = TERMS.map(({ term, note }) => ({
+  term,
+  iri: expand(term),
+  note,
+  container: definition(term)['@container'],
+  datatype: definition(term)['@type'],
+}))
+
+const inlineContext = `{
+  "@context": {
+    "@vocab": "https://www.kaleidl.org/ns#",
+    "labels": { "@container": "@list" }
+  },
+  "@type": "LabelManifest",
+  "schema": "kaleidl-label-manifest-jsonld/1",
+  "labels": []
+}`
+
+const externalContext = `{
+  "@context": "https://www.kaleidl.org/ns/label-manifest.context.jsonld",
+  "@type": "LabelManifest",
+  "schema": "kaleidl-label-manifest-jsonld/1",
+  "labels": []
+}`
+
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kaleidl.org/' },
+    { '@type': 'ListItem', position: 2, name: 'Vocabulary', item: 'https://www.kaleidl.org/ns' },
+  ],
+}
+---
+
+<Layout
+  title="The Kaleidl vocabulary — JSON-LD namespace"
+  description="The https://www.kaleidl.org/ns# vocabulary namespace behind the JSON-LD label manifest (kaleidl-label-manifest-jsonld/1): the LabelManifest and ElementLabel types, the label record terms, and the label-manifest.context.jsonld context document served at https://www.kaleidl.org/ns/label-manifest.context.jsonld."
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Vocabulary · the namespace behind the JSON-LD manifest
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">The Kaleidl <span class="display-em text-facet-cyan">vocabulary</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      The JSON-LD label manifest (<code class="font-mono text-xs text-facet-amber">kaleidl-label-manifest-jsonld/1</code>)
+      expands every unqualified term under the vocabulary namespace{' '}
+      <code class="font-mono text-xs text-facet-amber">{vocab}</code> — a hash namespace at{' '}
+      <code class="font-mono text-xs text-facet-amber">https://www.kaleidl.org/ns</code>. This page is
+      the human-readable vocabulary: the classes and properties the manifest uses, their IRIs, and the
+      context document that defines them.
+    </p>
+    <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+      The context document is{' '}
+      <a href="/ns/label-manifest.context.jsonld" class="text-facet-cyan hover:underline">/ns/label-manifest.context.jsonld</a>{' '}
+      — <code class="font-mono text-xs text-facet-amber">https://www.kaleidl.org/ns/label-manifest.context.jsonld</code>,
+      served as <code class="font-mono text-xs text-facet-amber">application/ld+json</code>. Runtime
+      output keeps its inline <code class="font-mono text-xs text-facet-amber">@context</code> (the{' '}
+      <code class="font-mono text-xs text-facet-amber">@vocab</code> plus{' '}
+      <code class="font-mono text-xs text-facet-amber">labels</code> with{' '}
+      <code class="font-mono text-xs text-facet-amber">@container: "@list"</code>); this context
+      document is the document the <code class="font-mono text-xs text-facet-amber">@vocab</code>{' '}
+      resolves to, and it can be referenced directly in place of the inline object.
+    </p>
+    <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+      The schema of the envelope is{' '}
+      <a href="/schemas/label-manifest-jsonld.schema.json" class="text-facet-cyan hover:underline">label-manifest-jsonld.schema.json</a>{' '}
+      on the <a href="/schemas" class="text-facet-cyan hover:underline">JSON Schemas page</a>; the
+      format is explained on <a href="/labels/explained" class="text-facet-cyan hover:underline">explainable labels</a>{' '}
+      and in kaleidl-testsuite{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/jsonld.md" class="text-facet-cyan hover:underline">docs/jsonld.md</a>.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-12">
+    <div id="terms">
+      <h2 class="display text-2xl text-facet-cyan">Terms</h2>
+      <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+        Every term below is dereferenceable at{' '}
+        <code class="font-mono text-xs text-facet-amber">{vocab}&lt;term&gt;</code> — the IRI opens
+        this page at the term’s row.
+      </p>
+      <div class="mt-4 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Term</th>
+              <th class="px-4 py-2.5 text-left font-medium">IRI</th>
+              <th class="px-4 py-2.5 text-left font-medium">What it means</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft align-top">
+            {rows.map((row) => (
+              <tr id={row.term} class="scroll-mt-20">
+                <td class="px-4 py-2.5 font-mono text-xs text-facet-amber whitespace-nowrap">
+                  {row.term}
+                  {row.container && <span class="block font-sans text-[11px] text-chalk-soft">@container: {row.container}</span>}
+                  {row.datatype && <span class="block font-sans text-[11px] text-chalk-soft">@type: {row.datatype}</span>}
+                </td>
+                <td class="px-4 py-2.5 font-mono text-[11px] break-all">
+                  <a href={`#${row.term}`} class="text-facet-cyan hover:underline">{row.iri}</a>
+                </td>
+                <td class="px-4 py-2.5 text-chalk-soft leading-relaxed">{row.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="context">
+      <h2 class="display text-2xl text-facet-cyan">Using the context document</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        A runtime’s JSON-LD output carries the inline context:
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre class="text-chalk-soft">{inlineContext}</pre>
+      </div>
+      <p class="mt-4 text-chalk-soft leading-relaxed">
+        The published context document defines the same terms — the{' '}
+        <code class="font-mono text-xs text-facet-amber">@vocab</code>, the ordered{' '}
+        <code class="font-mono text-xs text-facet-amber">labels</code> list, the{' '}
+        <code class="font-mono text-xs text-facet-amber">xsd:integer</code> datatype of{' '}
+        <code class="font-mono text-xs text-facet-amber">position</code> and the short aliases{' '}
+        <code class="font-mono text-xs text-facet-amber">sequence</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">labeller</code> — so a producer may reference
+        it by URL instead:
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre class="text-chalk-soft">{externalContext}</pre>
+      </div>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/ns/label-manifest.context.jsonld" class="text-facet-cyan hover:underline">label-manifest.context.jsonld →</a>
+        <a href="/schemas/label-manifest-jsonld.schema.json" class="text-facet-cyan hover:underline">label-manifest-jsonld.schema.json →</a>
+        <a href="/schemas" class="text-facet-cyan hover:underline">JSON Schemas →</a>
+        <a href="/labels/explained" class="text-facet-cyan hover:underline">Explainable labels →</a>
+      </p>
+    </div>
+  </section>
+</Layout>

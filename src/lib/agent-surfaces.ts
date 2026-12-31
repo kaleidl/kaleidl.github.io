@@ -117,6 +117,8 @@ const PAGE_DEFS: { route: string; title: string; section: AgentSection }[] = [
   { route: '/about', title: 'About', section: 'verify' },
 
   { route: '/reference', title: 'API reference', section: 'reference' },
+  { route: '/schemas', title: 'JSON Schemas', section: 'reference' },
+  { route: '/ns', title: 'The Kaleidl vocabulary', section: 'reference' },
   { route: '/examples', title: 'Examples by standard', section: 'reference' },
   { route: '/examples/conventions', title: 'Convention profiles', section: 'reference' },
   { route: '/examples/asciidoctor', title: 'Asciidoctor example', section: 'reference' },
@@ -164,6 +166,21 @@ export const MACHINE_SURFACES: { href: string; label: string; note: string }[] =
     href: '/catalog/flavors.json',
     label: 'catalog/flavors.json',
     note: `the ${FLAVOR_COUNT} Metanorma flavor profile sources (${FLAVORS_SCHEMA}) with their LML and YAML realizations`,
+  },
+  {
+    href: '/schemas/index.json',
+    label: 'schemas/index.json',
+    note: 'the kaleidl-schemas/1 catalogue of the versioned JSON Schemas (draft 2020-12) with their canonical $id URLs; each schema is served at its $id under /schemas/',
+  },
+  {
+    href: '/ns/label-manifest.context.jsonld',
+    label: 'ns/label-manifest.context.jsonld',
+    note: 'the JSON-LD context document for the kaleidl vocabulary namespace https://www.kaleidl.org/ns# — the document the label manifest’s @vocab resolves to',
+  },
+  {
+    href: '/.well-known/security.txt',
+    label: 'security.txt',
+    note: 'the RFC 9116 security contact: the repositories’ GitHub private vulnerability reporting URLs (no email)',
   },
 ]
 

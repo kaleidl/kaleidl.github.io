@@ -14,7 +14,12 @@
 // Runs after `astro build` (chained into `npm run build`, like
 // scripts/emit-newsml.mjs). The OpenAPI document and the two profile
 // catalogues are served by Astro endpoints (src/pages/openapi.json.ts,
-// src/pages/catalog/*.json.ts), not written here.
+// src/pages/catalog/*.json.ts), not written here; the trust surfaces
+// (kaleidl/kaleidl.github.io#178) are static or endpoint-served too —
+// public/schemas/ (copied by astro build), the /ns context document
+// endpoint (src/pages/ns/label-manifest.context.jsonld.ts) and
+// public/.well-known/security.txt — and are linked from both llms files
+// through machineReadableLines().
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +29,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 const jiti = createJiti(fileURLToPath(import.meta.url));
 const surfaces = await jiti.import(path.join(ROOT, "src", "lib", "agent-surfaces.ts"));
+/* The vendored schema catalogue (public/schemas/index.json, pinned in
+   src/lib/VENDORED.json) — read here so llms.txt carries its count and
+   format identifier without a second copy in src/lib. */
+const schemaCatalogue = JSON.parse(
+  readFileSync(path.join(ROOT, "public", "schemas", "index.json"), "utf8"),
+);
+const SCHEMA_COUNT = schemaCatalogue.schemas.length;
+const SCHEMAS_SCHEMA = schemaCatalogue.schema;
 const {
   AGENT_SECTIONS,
   BUILTIN_SEQUENCE_COUNT,
@@ -640,6 +653,21 @@ function absolute(route) {
   return `${SITE_ORIGIN}${route}`;
 }
 
+/* The machine-readable files both llms.txt and llms-full.txt link: the
+   agent surfaces plus the trust surfaces (the schema catalogue, the
+   JSON-LD context document and security.txt, kaleidl/kaleidl.github.io#178). */
+function machineReadableLines() {
+  return [
+    `- [llms-full.txt](/llms-full.txt): every documentation page's Markdown twin in one document, each preceded by its source URL`,
+    "- [openapi.json](/openapi.json): the OpenAPI 3.1 description of the Worker API (vendored from kaleidl-ts worker/openapi.json)",
+    `- [catalog/conventions.json](/catalog/conventions.json): the ${CONVENTION_COUNT} convention profile sources (${CONVENTIONS_SCHEMA}) with their LML and YAML realizations`,
+    `- [catalog/flavors.json](/catalog/flavors.json): the ${FLAVOR_COUNT} Metanorma flavor profile sources (${FLAVORS_SCHEMA}) with their LML and YAML realizations`,
+    `- [schemas/index.json](/schemas/index.json): the ${SCHEMA_COUNT} versioned JSON Schemas (${SCHEMAS_SCHEMA}) with their canonical $id URLs; each schema is served at its $id under /schemas/ — page: [JSON Schemas](/schemas)`,
+    "- [ns/label-manifest.context.jsonld](/ns/label-manifest.context.jsonld): the JSON-LD context document for the kaleidl vocabulary namespace https://www.kaleidl.org/ns# — page: [The Kaleidl vocabulary](/ns)",
+    "- [.well-known/security.txt](/.well-known/security.txt): the RFC 9116 security contact — the repositories' GitHub private vulnerability reporting URLs (no email)",
+  ];
+}
+
 function buildLlmsTxt() {
   const lines = [];
   lines.push("# Kaleidl", "");
@@ -673,18 +701,7 @@ function buildLlmsTxt() {
   lines.push("");
 
   lines.push("## Machine-readable", "");
-  lines.push(
-    `- [llms-full.txt](/llms-full.txt): every documentation page's Markdown twin in one document, each preceded by its source URL`,
-  );
-  lines.push(
-    "- [openapi.json](/openapi.json): the OpenAPI 3.1 description of the Worker API (vendored from kaleidl-ts worker/openapi.json)",
-  );
-  lines.push(
-    `- [catalog/conventions.json](/catalog/conventions.json): the ${CONVENTION_COUNT} convention profile sources (${CONVENTIONS_SCHEMA}) with their LML and YAML realizations`,
-  );
-  lines.push(
-    `- [catalog/flavors.json](/catalog/flavors.json): the ${FLAVOR_COUNT} Metanorma flavor profile sources (${FLAVORS_SCHEMA}) with their LML and YAML realizations`,
-  );
+  lines.push(...machineReadableLines());
   lines.push("");
 
   for (const section of AGENT_SECTIONS) {
@@ -716,6 +733,9 @@ function buildLlmsFullTxt() {
     lines.push(`Source: ${absolute(page.route)}`, "");
     lines.push(body.trim(), "");
   }
+  lines.push("---", "");
+  lines.push("## Machine-readable surfaces", "");
+  lines.push(...machineReadableLines());
   return `${lines.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
 }
 

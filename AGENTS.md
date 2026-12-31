@@ -30,7 +30,7 @@ first.
 | `src/components/`, `src/islands/`, `src/layouts/` | `LanguageLinks`, `LanguageTabs`; `Playground.vue`; `Layout`, `BlogPostLayout` |
 | `scripts/` | `check-vendored.mjs`, `emit-newsml.mjs`, `emit-agent-surfaces.mjs`, `generate-og.mjs`, `site-conformance-check.mjs` |
 | `tests/` | `node --test tests/*.test.mjs` — reads the **built** `dist/`, so build first |
-| `public/`, `docs/` | `favicon.svg`, `grammars/`, `og/`, `rhoella-cldr/`, `robots.txt`; `accessibility.md`, `agent-surfaces.md` |
+| `public/`, `docs/` | `favicon.svg`, `grammars/`, `og/`, `rhoella-cldr/`, `robots.txt`, `schemas/` (vendored from kaleidl-testsuite), `.well-known/security.txt`; `accessibility.md`, `agent-surfaces.md` |
 | `src/content/blog-archive/` | Archived blog posts; live posts are `src/pages/blog/` |
 
 ## Build and test
@@ -49,10 +49,12 @@ npm run preview            # serve the built site
 - `npm run build` runs `astro build`, `scripts/emit-newsml.mjs` and
   `scripts/emit-agent-surfaces.mjs`; CI then asserts
   `dist/news-data/newsml.xml` exists and runs `npm run check:conformance`.
-- `npm run check:vendored` compares against a kaleidl-ts checkout — set
-  `KALEIDL_TS_DIR` (CI checks out kaleidl-ts and sets it) or keep a
-  `../kaleidl-ts` sibling; it verifies copies at the commits pinned in
-  `src/lib/VENDORED.json` and the sha256-pinned built artifacts.
+- `npm run check:vendored` compares against a kaleidl-ts checkout and a
+  kaleidl-testsuite checkout — set `KALEIDL_TS_DIR` and
+  `KALEIDL_TESTSUITE_DIR` (CI checks out both and sets them) or keep
+  `../kaleidl-ts` and `../kaleidl-testsuite` siblings; it verifies copies at
+  the commits pinned in `src/lib/VENDORED.json` and the sha256-pinned built
+  artifacts.
 - Optional analytics: build with `PUBLIC_CF_BEACON_TOKEN=<Cloudflare Web
   Analytics token>` to load the cookie-less beacon on `/guide` and `/playground`
   only; off by default.
@@ -71,6 +73,18 @@ npm run preview            # serve the built site
   `src/lib/flavors.json`, `src/lib/flavor-trees.json` (from kaleidl-testsuite
   `data/` and `vectors/documents/flavors/`). Re-vendor from the released
   artifacts, never edit.
+- `public/schemas/` (the nine `*.schema.json` files and `index.json`,
+  `kaleidl-schemas/1`) is vendored byte-for-byte from kaleidl-testsuite
+  `schemas/` at the commit pinned under `testsuite` in
+  `src/lib/VENDORED.json` (repo, commit, per-file sha256), verified by
+  `npm run check:vendored`; the site serves it at the schemas' canonical
+  `$id` URLs (`https://www.kaleidl.org/schemas/<file>`). Re-vendor, never
+  hand-edit.
+- `src/lib/label-manifest-context.json` is the JSON-LD context document
+  for the vocabulary namespace `https://www.kaleidl.org/ns#`, served at
+  `/ns/label-manifest.context.jsonld` by an Astro endpoint; edit it only
+  alongside `src/pages/ns.astro` and the term tests in
+  `tests/trust-surfaces.test.mjs`.
 - `src/lib/openapi.json` mirrors kaleidl-ts `worker/openapi.json`; its
   provenance and refresh steps are in `docs/agent-surfaces.md`.
 - Playground content follows the same rule: the default specimen and preset

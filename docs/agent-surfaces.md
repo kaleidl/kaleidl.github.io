@@ -54,3 +54,38 @@ The catalogue endpoints serve `src/lib/conventions.json` and
 `src/lib/flavors.json`, which are pinned byte-identically to
 kaleidl/kaleidl-testsuite `data/conventions.json` and `data/flavors.json`
 at `v0.1.14` by `src/lib/VENDORED.json` and `npm run check:vendored`.
+
+## Trust and standards surfaces (kaleidl/kaleidl.github.io#178)
+
+- **Canonical JSON Schemas**: `public/schemas/*.schema.json` and
+  `public/schemas/index.json` (`kaleidl-schemas/1`), vendored byte-for-byte
+  from `kaleidl/kaleidl-testsuite` at commit
+  `35dda5a980e8f58f2063b13829800b6ea66ea4b6` — `main` at the merge of
+  kaleidl-testsuite#167 (canonical `$id` URLs on every schema and the
+  catalogue; no `v`-tag carried that commit yet — bump the pin to `v0.1.15`
+  when it is cut). Pinned in `src/lib/VENDORED.json` under `testsuite`
+  (repo, commit, per-file sha256); `scripts/check-vendored.mjs` checks each
+  file's sha256 and byte equality against `git show <commit>:schemas/<file>`
+  in the testsuite checkout (`KALEIDL_TESTSUITE_DIR`, default the
+  `../kaleidl-testsuite` sibling; CI checks out the repository). The build
+  copies `public/schemas/` to `dist/schemas/`, so every canonical `$id`
+  (`https://www.kaleidl.org/schemas/<file>`) and `/schemas/index.json`
+  resolve; `src/pages/schemas.astro` renders the catalogue at `/schemas`.
+  To refresh: re-vendor the files from the new testsuite commit, update the
+  `testsuite` pins in `VENDORED.json`, and run `npm run check:vendored`
+  followed by `npm run build && npm test`.
+- **Vocabulary / JSON-LD context**: `src/lib/label-manifest-context.json`
+  is the hand-authored term context for the namespace
+  `https://www.kaleidl.org/ns#` (the terms of kaleidl-testsuite
+  `schemas/label-manifest-jsonld.schema.json` and `docs/jsonld.md`,
+  including the `sequence` / `labeller` aliases). The Astro endpoint
+  `src/pages/ns/label-manifest.context.jsonld.ts` serves it at
+  `https://www.kaleidl.org/ns/label-manifest.context.jsonld` with
+  `application/ld+json`, and `src/pages/ns.astro` renders the vocabulary at
+  `/ns`. Runtime JSON-LD output keeps its inline `@context`; the context
+  document is what its `@vocab` resolves to.
+- **`public/.well-known/security.txt`** (RFC 9116): the `Contact` URLs are
+  the GitHub private vulnerability reporting URLs named in the
+  repositories' `SECURITY.md` files (no email address is published;
+  kaleidl-ruby, kaleidl-testsuite and this site route through kaleidl-rs).
+  The `Expires` field is at most one year out — refresh it before it lapses.

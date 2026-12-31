@@ -193,10 +193,19 @@ describe("the mapped routes and the single source of truth", () => {
     assert.ok(why.includes("7 convention profiles"), "/why prints 7 convention profiles");
   });
 
-  it("MACHINE_SURFACES covers the five machine-readable files", () => {
+  it("MACHINE_SURFACES covers the machine-readable and trust files", () => {
     assert.deepEqual(
       MACHINE_SURFACES.map((surface) => surface.href),
-      ["/llms.txt", "/llms-full.txt", "/openapi.json", "/catalog/conventions.json", "/catalog/flavors.json"],
+      [
+        "/llms.txt",
+        "/llms-full.txt",
+        "/openapi.json",
+        "/catalog/conventions.json",
+        "/catalog/flavors.json",
+        "/schemas/index.json",
+        "/ns/label-manifest.context.jsonld",
+        "/.well-known/security.txt",
+      ],
     );
   });
 });

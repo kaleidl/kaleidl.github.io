@@ -116,6 +116,18 @@ export const SEARCH_PAGES: SearchEntry[] = [
     keywords: ['api', 'parity', 'methods', 'classes', 'reference', 'anchors', 'document lint', 'label report', 'cli', 'manifest', 'jsonld', 'json-ld', 'compiled profile', 'conventions', 'flavors'],
   },
   {
+    title: 'JSON Schemas — the versioned format contracts',
+    url: '/schemas',
+    description: 'The nine JSON Schema (draft 2020-12) contracts of the Kaleidl formats — profile, document, expected labels, manifest, JSON-LD manifest, anchors, document lint, label report and the conformance result — served at their canonical $id URLs under https://www.kaleidl.org/schemas/ with the kaleidl-schemas/1 catalogue.',
+    keywords: ['schemas', 'json schema', 'draft 2020-12', 'profile', 'document', 'expected', 'manifest', 'jsonld', 'anchors', 'document lint', 'label report', 'conformance', '$id', 'catalogue', 'contract'],
+  },
+  {
+    title: 'The Kaleidl vocabulary — JSON-LD namespace',
+    url: '/ns',
+    description: 'The https://www.kaleidl.org/ns# vocabulary behind the JSON-LD label manifest: the LabelManifest and ElementLabel types, the label record terms and the label-manifest.context.jsonld context document.',
+    keywords: ['vocabulary', 'namespace', 'json-ld', 'jsonld', 'context', '@vocab', 'ns', 'LabelManifest', 'ElementLabel', 'rdf', 'linked data'],
+  },
+  {
     title: 'Examples by standard',
     url: '/examples',
     description: 'Worked labeling profiles for ISO/IEC Directives Part 2, GB/T 1.1—2020 and JIS Z 8301:2019 with engine-computed label tables — and seven convention profiles.',

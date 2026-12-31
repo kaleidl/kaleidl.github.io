@@ -236,7 +236,7 @@ const runtimeRepos = [
         <li><strong class="text-chalk">Golden parity per runtime.</strong> Each runtime repository runs the same vector sets — the Rust core, Python (native and pure), TypeScript, native Ruby and the pure-Ruby reference — and checks every label value and reference. The port suites discover every expected labels map dynamically (<code class="font-mono text-xs">vectors/expected/**/*-labels*.json</code>), so a new vector tranche needs no test-list edit.</li>
         <li><strong class="text-chalk">Differential fuzzing.</strong> Seeded, schema-valid random profiles and trees are labeled by every runtime through tools/runners/ — seven rows, the core’s WebAssembly build included — and diffed pairwise; in <code class="font-mono text-xs">--manifest</code> mode the full label record is diffed, key order kept; in <code class="font-mono text-xs">--relabel</code> mode every runtime relabels one replaced subtree through its incremental relabel and the result is diffed against the reference's full label of the edited tree. <code class="font-mono text-xs">--flavors</code> sweeps the 36 Metanorma flavor profiles, <code class="font-mono text-xs">--lint-document</code> and <code class="font-mono text-xs">--label-report</code> diff the document-lint findings and error-tolerant reports over faulted trees and the <code class="font-mono text-xs">%target</code> case, and <code class="font-mono text-xs">--modules</code> includes the wasm row.</li>
         <li><strong class="text-chalk">Real-standards corpus.</strong> Five published documents — the IEC 17301-1 rice sample (English and French) and the ISO guide, technical-specification and technical-report samples — imported to content trees and checked against the numbering of their published documents: all 62 published headings for the rice sample and all 15 / 17 / 17 for the three ISO samples, the figures and tables counted, and <code class="font-mono text-xs">kaleidl verify</code> run over each in CI (testsuite <code class="font-mono text-xs">real/</code>).</li>
-        <li><strong class="text-chalk">Schema gate.</strong> Every profile, document and expected map validates against the versioned JSON Schemas (draft 2020-12) in schemas/ — the JSON-LD label-manifest schema and its two fixtures included.</li>
+        <li><strong class="text-chalk">Schema gate.</strong> Every profile, document and expected map validates against the versioned JSON Schemas (draft 2020-12) in schemas/ — the JSON-LD label-manifest schema and its two fixtures included. The schemas are published at their canonical <code class="font-mono text-xs">$id</code> URLs on the <a href="/schemas" class="text-facet-cyan hover:underline">JSON Schemas page</a>, with the catalogue at <a href="/schemas/index.json" class="text-facet-cyan hover:underline">/schemas/index.json</a>.</li>
       </ul>
       <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
         Read the contract:{' '}
@@ -338,7 +338,8 @@ python3 tools/conformance.py --runtime rs \
           {runtimeRepos.map((r, index) => (
             <>{index > 0 && ' · '}<a href={`${r.href}/blob/main/SECURITY.md`} class="text-facet-cyan hover:underline">{r.repo}</a></>
           ))}.
-          Report vulnerabilities privately as described there.
+          Report vulnerabilities privately as described there — the machine-readable RFC 9116
+          contact list is <a href="/.well-known/security.txt" class="text-facet-cyan hover:underline">/.well-known/security.txt</a>.
         </p>
       </div>
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
