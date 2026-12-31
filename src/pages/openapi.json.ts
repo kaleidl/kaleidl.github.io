@@ -4,9 +4,10 @@
  * vendored copy at src/lib/openapi.json.
  *
  * Provenance: vendored from kaleidl/kaleidl-ts worker/openapi.json at
- * commit 721f9d7bee4f3c2bc2721beb2d93e89341702b56 (2026-12-31), the
- * merge of kaleidl/kaleidl-ts#158 (JSON-LD manifest export) after
- * #157 (the POST /mcp Streamable HTTP endpoint). sha256
+ * commit a056b62ceffd5f472c4205fa7238414ed66738e6 (2026-12-31), the
+ * merge of kaleidl/kaleidl-ts#160 (release 0.1.31), which carries the
+ * POST /mcp Streamable HTTP endpoint (#157) and the JSON-LD manifest
+ * export (#158) at the same bytes as 721f9d7. sha256
  * 31f66f21fb263383f689c8c21b54fe1d767dd5a2caa187f8a2e0c9f350d35283.
  * The Worker is self-hostable — the api.kaleidl.org hostname is not
  * deployed yet. See docs/agent-surfaces.md for the refresh procedure.

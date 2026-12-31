@@ -31,6 +31,10 @@ const commands = [
     note: 'every label with its provenance record: hierarchical path, sequence_value, position, labeller_id and anchor',
   },
   {
+    command: 'kaleidl label --format jsonld PROFILE DOCUMENT',
+    note: 'the JSON-LD label manifest (kaleidl-label-manifest-jsonld/1): typed ElementLabel nodes, anchor as fragment identifier',
+  },
+  {
     command: 'kaleidl label-report PROFILE DOCUMENT',
     note: 'the error-tolerant { labels, anchors, errors } report — elements that rendered plus per-element errors',
   },
@@ -55,7 +59,7 @@ const commands = [
 
 <Layout
   title="Solutions for AI and agents — Kaleidl"
-  description="Kaleidl for agent builders and RAG and standards-AI pipelines: deterministic labels, anchors and manifest records for citations, the twelve-tool MCP server, the CLI JSON surfaces, the LSP and a self-hostable Worker API."
+  description="Kaleidl for agent builders and RAG and standards-AI pipelines: deterministic labels, anchors and manifest records for citations, the JSON-LD label manifest, the Agent Skill, the twelve-tool MCP server and hosted POST /mcp route, the CLI JSON surfaces, the LSP and a self-hostable Worker API."
   jsonLd={breadcrumbJsonLd}
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
@@ -96,7 +100,16 @@ const commands = [
         <code class="font-mono text-xs text-facet-amber">labeller_id</code> and{' '}
         <code class="font-mono text-xs text-facet-amber">anchor</code> — so an agent can
         cite a clause by a key that survives edits and is identical across
-        runtimes.
+        runtimes. Every runtime also projects the manifest to JSON-LD
+        (<code class="font-mono text-xs text-facet-amber">kaleidl-label-manifest-jsonld/1</code>):
+        one typed <code class="font-mono text-xs text-facet-amber">ElementLabel</code> node per
+        element, with <code class="font-mono text-xs text-facet-amber">anchor</code> doubling as the
+        stable fragment identifier — library API and CLI{' '}
+        <code class="font-mono text-xs text-facet-amber">--format jsonld</code>. The format is
+        documented in{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/jsonld.md" class="text-facet-cyan hover:underline">docs/jsonld.md</a>{' '}
+        with its schema at{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/schemas/label-manifest-jsonld.schema.json" class="text-facet-cyan hover:underline">schemas/label-manifest-jsonld.schema.json</a>.
       </p>
     </div>
 
@@ -140,6 +153,12 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
             <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/mcp.md" class="text-facet-cyan hover:underline">docs/mcp.md →</a>
             <span class="mx-2 text-rule">·</span>
             <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/src/mcp.ts" class="text-facet-cyan hover:underline">src/mcp.ts →</a>
+          </p>
+          <p class="text-sm text-chalk-soft leading-relaxed">
+            The same twelve tools are served over HTTP by the Worker’s stateless MCP
+            Streamable HTTP endpoint, <code class="font-mono text-xs text-facet-amber">POST /mcp</code> (JSON-RPC 2.0);
+            the Worker is self-hostable and the registry entry is{' '}
+            <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/server.json" class="text-facet-cyan hover:underline">server.json</a>.
           </p>
         </div>
       </div>
@@ -201,7 +220,9 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
         <code class="font-mono text-xs text-facet-amber">GET /conventions</code> and{' '}
         <code class="font-mono text-xs text-facet-amber">/conventions/&lt;id&gt;</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">GET /flavors</code> and{' '}
-        <code class="font-mono text-xs text-facet-amber">/flavors/&lt;id&gt;</code>, and{' '}
+        <code class="font-mono text-xs text-facet-amber">/flavors/&lt;id&gt;</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /mcp</code> (MCP Streamable HTTP over
+        the twelve read-only tools) and{' '}
         <code class="font-mono text-xs text-facet-amber">GET /openapi.json</code>.
       </p>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
@@ -225,13 +246,27 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
       <p class="mt-3 text-chalk-soft leading-relaxed">
         MCP servers and Agent Skills have become the agent-facing surface of
         documentation: a machine speaks to a tool through a declared interface
-        instead of scraping a page. Kaleidl’s agent surface today is the MCP
-        server above, the unified CLI with structured JSON output, the LML
-        language server and the Worker API. The dedicated{' '}
+        instead of scraping a page. Kaleidl ships an Agent Skill at{' '}
+        <code class="font-mono text-xs text-facet-amber">skills/kaleidl-labeling/SKILL.md</code> in
+        kaleidl-ts (inside the npm package, installable with{' '}
+        <code class="font-mono text-xs text-facet-amber">npx skills add kaleidl/kaleidl-ts</code>), a
+        repository guide{' '}
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/AGENTS.md" class="text-facet-cyan hover:underline">AGENTS.md</a>,
+        the MCP Registry manifest{' '}
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/server.json" class="text-facet-cyan hover:underline">server.json</a> and the
+        overview{' '}
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/agents.md" class="text-facet-cyan hover:underline">docs/agents.md</a> —
+        alongside the MCP server above (stdio and the Worker’s{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /mcp</code> route), the unified CLI
+        with structured JSON output, the LML language server and the Worker
+        API. The dedicated{' '}
         <a href="/agents" class="text-facet-cyan hover:underline">Agents page</a> collects
-        the server, the tools, the commands and the links in one place.
+        the skill, the server, the tools, the commands and the links in one place.
       </p>
       <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/skills/kaleidl-labeling/SKILL.md" class="text-facet-cyan hover:underline">skills/kaleidl-labeling/SKILL.md →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/AGENTS.md" class="text-facet-cyan hover:underline">AGENTS.md →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/agents.md" class="text-facet-cyan hover:underline">docs/agents.md →</a>
         <a href="/agents" class="text-facet-cyan hover:underline">Agents — MCP, CLI, LSP and API →</a>
         <a href="/integrations" class="text-facet-cyan hover:underline">Integrations →</a>
       </p>

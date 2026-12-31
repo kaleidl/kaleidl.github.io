@@ -39,16 +39,16 @@ export const SITE_FACTS = {
   summary:
     'Kaleidl is the LADL (MN 112) labeling engine: one declarative profile computes every clause, annex, figure, table, note, list and equation label — assignment and reference strings, anchors and explainable manifests — identically in Ruby, Python, Rust and TypeScript.',
   versions: [
-    { runtime: 'Rust core', package: 'kaleidl-rs', version: '0.1.30' },
-    { runtime: 'TypeScript', package: 'kaleidl-ts', version: '0.1.30' },
-    { runtime: 'Python', package: 'kaleidl-py', version: '0.1.30' },
-    { runtime: 'Ruby (native runtime)', package: 'kaleidl-ruby', version: '0.1.41' },
-    { runtime: 'Ruby (pure-Ruby reference)', package: 'kaleidl', version: '0.1.32' },
+    { runtime: 'Rust core', package: 'kaleidl-rs', version: '0.1.31' },
+    { runtime: 'TypeScript', package: 'kaleidl-ts', version: '0.1.31' },
+    { runtime: 'Python', package: 'kaleidl-py', version: '0.1.31' },
+    { runtime: 'Ruby (native runtime)', package: 'kaleidl-ruby', version: '0.1.42' },
+    { runtime: 'Ruby (pure-Ruby reference)', package: 'kaleidl', version: '0.1.33' },
   ],
   testsuite: {
-    tag: 'v0.1.13',
-    vectorTreeSets: 66,
-    expectedArtifacts: 71,
+    tag: 'v0.1.14',
+    vectorTreeSets: 68,
+    expectedArtifacts: 73,
   },
   license: 'MIT for the code; CC BY 4.0 for the site text',
   packages: [

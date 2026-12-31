@@ -35,9 +35,10 @@ that serve the vendored files byte-for-byte.
 ## Provenance of `src/lib/openapi.json`
 
 - Upstream: `kaleidl/kaleidl-ts`, path `worker/openapi.json`
-- Commit: `721f9d7bee4f3c2bc2721beb2d93e89341702b56` (2026-12-31, the merge
-  of kaleidl/kaleidl-ts#158, after kaleidl/kaleidl-ts#157 which added the
-  `POST /mcp` Streamable HTTP route)
+- Commit: `a056b62ceffd5f472c4205fa7238414ed66738e6` (2026-12-31, the merge
+  of kaleidl/kaleidl-ts#160, release 0.1.31 — the same bytes as
+  721f9d7bee4f3c2bc2721beb2d93e89341702b56, which carried the `POST /mcp`
+  Streamable HTTP route from #157 and the JSON-LD manifest export from #158)
 - sha256: `31f66f21fb263383f689c8c21b54fe1d767dd5a2caa187f8a2e0c9f350d35283`
 - Paths: `/health`, `/label`, `/lint`, `/lint-document`, `/label-report`,
   `/compile`, `/validate`, `/sarif`, `/conventions`, `/conventions/{id}`,
@@ -52,4 +53,4 @@ commit into `src/lib/openapi.json`, update the provenance comment in
 The catalogue endpoints serve `src/lib/conventions.json` and
 `src/lib/flavors.json`, which are pinned byte-identically to
 kaleidl/kaleidl-testsuite `data/conventions.json` and `data/flavors.json`
-at `v0.1.13` by `src/lib/VENDORED.json` and `npm run check:vendored`.
+at `v0.1.14` by `src/lib/VENDORED.json` and `npm run check:vendored`.

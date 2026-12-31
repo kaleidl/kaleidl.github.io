@@ -113,7 +113,7 @@ labelManifest(labels["fig_a1_a"]);   // one label's record`),
 
 <Layout
   title="Explainable labels — Kaleidl"
-  description="The provenance behind every label: which labeller assigned it, from which sequence, at which position, under which hierarchical path — printed as one record per element, the same in every runtime."
+  description="The provenance behind every label: which labeller assigned it, from which sequence, at which position, under which hierarchical path — printed as one record per element, the same in every runtime, and projected to JSON-LD (kaleidl-label-manifest-jsonld/1)."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -258,6 +258,76 @@ labelManifest(labels["fig_a1_a"]);   // one label's record`),
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
         Path = hierarchical; Seq. = sequence_value; Anchor is the labeller’s optional anchor pattern (null when absent — the golden profile declares none). The same bytes from every runtime.
+      </p>
+    </div>
+
+    <div id="jsonld">
+      <h2 class="display text-2xl text-facet-cyan">The same manifest as JSON-LD</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Every runtime also projects the manifest as JSON-LD
+        (<code class="font-mono text-xs text-facet-amber">kaleidl-label-manifest-jsonld/1</code>):
+        one typed <code class="font-mono text-xs text-facet-amber">ElementLabel</code> node per
+        manifest entry, in the manifest’s own order and under the same rules
+        (elements without an id are omitted; a repeated id keeps its first
+        position and takes the last label). The envelope carries{' '}
+        <code class="font-mono text-xs text-facet-amber">@context</code> (the vocabulary{' '}
+        <code class="font-mono text-xs text-facet-amber">https://www.kaleidl.org/ns#</code>, with{' '}
+        <code class="font-mono text-xs text-facet-amber">labels</code> an{' '}
+        <code class="font-mono text-xs text-facet-amber">@list</code> so document order
+        survives RDF conversion),{' '}
+        <code class="font-mono text-xs text-facet-amber">@type: LabelManifest</code>, the{' '}
+        <code class="font-mono text-xs text-facet-amber">schema</code> tag and the{' '}
+        <code class="font-mono text-xs text-facet-amber">labels</code> array. The{' '}
+        <code class="font-mono text-xs text-facet-amber">anchor</code> member doubles as a stable
+        fragment identifier for standards-as-data addressing. It is a derived
+        view, not a conformance-kit runner mode: the fixtures are generated from
+        the manifest maps and validated against the schema.
+      </p>
+      <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
+        <pre class="text-chalk-soft">{`{
+  "@context": {
+    "@vocab": "https://www.kaleidl.org/ns#",
+    "labels": { "@container": "@list" }
+  },
+  "@type": "LabelManifest",
+  "schema": "kaleidl-label-manifest-jsonld/1",
+  "labels": [
+    {
+      "@type": "ElementLabel",
+      "element": "scope",
+      "assignment": "1",
+      "reference": "Clause 1",
+      "hierarchical": "1",
+      "sequence_value": "1",
+      "position": 1,
+      "labeller_id": "clause_labeller",
+      "anchor": null
+    }
+  ]
+}`}</pre>
+      </div>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        The library call is{' '}
+        <code class="font-mono text-xs text-facet-amber">manifest_jsonld</code> /{' '}
+        <code class="font-mono text-xs text-facet-amber">manifest_jsonld_json</code> in the Rust
+        core and Python,{' '}
+        <code class="font-mono text-xs text-facet-amber">manifestJsonLd</code> /{' '}
+        <code class="font-mono text-xs text-facet-amber">manifestJsonLdJson</code> in TypeScript
+        (plus the wasm{' '}
+        <code class="font-mono text-xs text-facet-amber">manifest_jsonld</code> /{' '}
+        <code class="font-mono text-xs text-facet-amber">manifest_jsonld_compiled</code> exports and{' '}
+        <code class="font-mono text-xs text-facet-amber">WasmCore#manifestJsonLd</code>),{' '}
+        <code class="font-mono text-xs text-facet-amber">manifest_jsonld</code> /{' '}
+        <code class="font-mono text-xs text-facet-amber">manifest_jsonld_json</code> in both Ruby
+        lines; every CLI prints it with{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl label --format jsonld</code> (the
+        Rust bin also{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl manifest --format jsonld</code>).
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/jsonld.md" class="text-facet-cyan hover:underline">docs/jsonld.md →</a>
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/schemas/label-manifest-jsonld.schema.json" class="text-facet-cyan hover:underline">label-manifest-jsonld.schema.json →</a>
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/vectors/expected/golden-tree-manifest-jsonld.json" class="text-facet-cyan hover:underline">golden-tree-manifest-jsonld.json →</a>
       </p>
     </div>
 
