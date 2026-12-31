@@ -35,11 +35,12 @@ that serve the vendored files byte-for-byte.
 ## Provenance of `src/lib/openapi.json`
 
 - Upstream: `kaleidl/kaleidl-ts`, path `worker/openapi.json`
-- Commit: `a056b62ceffd5f472c4205fa7238414ed66738e6` (2026-12-31, the merge
-  of kaleidl/kaleidl-ts#160, release 0.1.31 — the same bytes as
-  721f9d7bee4f3c2bc2721beb2d93e89341702b56, which carried the `POST /mcp`
-  Streamable HTTP route from #157 and the JSON-LD manifest export from #158)
-- sha256: `31f66f21fb263383f689c8c21b54fe1d767dd5a2caa187f8a2e0c9f350d35283`
+- Commit: `f7f134824bc0b65e7e152cb0dc483ab9a7bd091d` (2027-01-01, the merge
+  of kaleidl/kaleidl-ts#168, release 0.1.32 — the dual-era MCP endpoint:
+  the modern `2026-07-28` revision alongside the legacy initialize-based
+  revisions, structured tool output, resources and prompts, from
+  kaleidl/kaleidl-ts#161 and #162)
+- sha256: `87bbdf6278bc1b17c66effc9def1fecc304f75dfb3208444e8c22a72f8edbfad`
 - Paths: `/health`, `/label`, `/lint`, `/lint-document`, `/label-report`,
   `/compile`, `/validate`, `/sarif`, `/conventions`, `/conventions/{id}`,
   `/flavors`, `/flavors/{id}`, `/mcp`, `/openapi.json`
@@ -53,17 +54,18 @@ commit into `src/lib/openapi.json`, update the provenance comment in
 The catalogue endpoints serve `src/lib/conventions.json` and
 `src/lib/flavors.json`, which are pinned byte-identically to
 kaleidl/kaleidl-testsuite `data/conventions.json` and `data/flavors.json`
-at `v0.1.14` by `src/lib/VENDORED.json` and `npm run check:vendored`.
+at `v0.1.15` by `src/lib/VENDORED.json` and `npm run check:vendored`.
 
 ## Trust and standards surfaces (kaleidl/kaleidl.github.io#178)
 
 - **Canonical JSON Schemas**: `public/schemas/*.schema.json` and
   `public/schemas/index.json` (`kaleidl-schemas/1`), vendored byte-for-byte
   from `kaleidl/kaleidl-testsuite` at commit
-  `35dda5a980e8f58f2063b13829800b6ea66ea4b6` — `main` at the merge of
-  kaleidl-testsuite#167 (canonical `$id` URLs on every schema and the
-  catalogue; no `v`-tag carried that commit yet — bump the pin to `v0.1.15`
-  when it is cut). Pinned in `src/lib/VENDORED.json` under `testsuite`
+  `26a63423916622b63d79d8b3dba98453fa8c9b25` (the `v0.1.15` snapshot tag —
+  canonical `$id` URLs on every schema, the `schemas/index.json`
+  catalogue, and the `conformance`/`index` entries carrying the JSON-LD
+  label manifest conformance-kit mode from kaleidl-testsuite#163). Pinned
+  in `src/lib/VENDORED.json` under `testsuite`
   (repo, commit, per-file sha256); `scripts/check-vendored.mjs` checks each
   file's sha256 and byte equality against `git show <commit>:schemas/<file>`
   in the testsuite checkout (`KALEIDL_TESTSUITE_DIR`, default the

@@ -280,8 +280,12 @@ labelManifest(labels["fig_a1_a"]);   // one label's record`),
         <code class="font-mono text-xs text-facet-amber">labels</code> array. The{' '}
         <code class="font-mono text-xs text-facet-amber">anchor</code> member doubles as a stable
         fragment identifier for standards-as-data addressing. It is a derived
-        view, not a conformance-kit runner mode: the fixtures are generated from
-        the manifest maps and validated against the schema.
+        view of the manifest; the conformance kit checks the two committed
+        fixtures on all six built-in runtimes through its{' '}
+        <code class="font-mono text-xs text-facet-amber">--manifest-jsonld</code> runner
+        mode (exact JSON equality, key order included, since kaleidl-testsuite
+        v0.1.15), and the fixtures are generated from the manifest maps and
+        validated against the schema.
       </p>
       <div class="code-pane rounded-md p-5 overflow-x-auto mt-4">
         <pre class="text-chalk-soft">{`{

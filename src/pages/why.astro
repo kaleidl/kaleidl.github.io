@@ -30,7 +30,7 @@ const pillars = [
   {
     key: 'C',
     title: 'Conformance-verified',
-    body: `Exact parity across the six built-in conformance runtimes — the Rust core, Python, TypeScript, native Ruby, the pure-Ruby reference and the WebAssembly build — on the full testsuite: 68 vector tree sets and 73 expected artifacts, with no skips. The ISO/IEC Directives Part 2 profile ships in both the default and the clause-prefixed numbering variant the 2021 ninth edition permits. A seeded differential fuzzer diffs every runtime row pairwise, and an external conformance kit with a deterministic badge lets any implementation prove itself.`,
+    body: `Exact parity across the six built-in conformance runtimes — the Rust core, Python, TypeScript, native Ruby, the pure-Ruby reference and the WebAssembly build — on the full testsuite: 68 vector tree sets and 75 expected artifacts, with no skips. The ISO/IEC Directives Part 2 profile ships in both the default and the clause-prefixed numbering variant the 2021 ninth edition permits. A seeded differential fuzzer diffs every runtime row pairwise, and an external conformance kit with a deterministic badge lets any implementation prove itself.`,
     links: [
       { href: '/conformance', label: 'Conformance' },
       { href: '/performance', label: 'Performance' },
@@ -76,7 +76,7 @@ const comparison = [
   },
   {
     criterion: 'Cross-language exact parity',
-    kaleidl: 'One engine core with bindings for four languages and WebAssembly; the same 68-vector-tree, 73-artifact suite checks every runtime.',
+    kaleidl: 'One engine core with bindings for four languages and WebAssembly; the same 68-vector-tree, 75-artifact suite checks every runtime.',
     alternatives: 'Each format or tool re-implements numbering independently; parity depends on testing each implementation separately.',
   },
   {
@@ -91,7 +91,7 @@ const comparison = [
   },
   {
     criterion: 'Conformance suite',
-    kaleidl: '68 vector tree sets, 73 expected artifacts, a seeded differential fuzzer, and an external conformance kit that writes a deterministic badge.',
+    kaleidl: '68 vector tree sets, 75 expected artifacts, a seeded differential fuzzer, and an external conformance kit that writes a deterministic badge.',
     alternatives: 'No shared cross-implementation corpus; "conformant" is defined by the vendor.',
   },
   {
@@ -102,8 +102,8 @@ const comparison = [
 ]
 
 const proof = [
-  { value: '68', label: 'vector tree sets', note: 'the shared conformance corpus at testsuite v0.1.14' },
-  { value: '73', label: 'expected artifacts', note: 'label maps, manifests, anchors, document lint and the two label reports' },
+  { value: '68', label: 'vector tree sets', note: 'the shared conformance corpus at testsuite v0.1.15' },
+  { value: '75', label: 'expected artifacts', note: 'label maps, manifests, the two JSON-LD manifests, anchors, document lint and the two label reports' },
   { value: '6', label: 'conformance runtimes', note: 'Rust core, Python, TypeScript, native Ruby, pure Ruby, WebAssembly' },
   { value: '34 · 36 · 7', label: 'sequences · flavors · conventions', note: 'built-in sequences, Metanorma flavor profiles and convention profiles' },
 ]
@@ -154,7 +154,7 @@ const proof = [
           <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
             Every number on this page is taken from the repositories and the
             conformance snapshot the site is built against — 68 vector tree
-            sets and 73 expected artifacts at kaleidl-testsuite v0.1.14, the 34
+            sets and 75 expected artifacts at kaleidl-testsuite v0.1.15, the 34
             sequences of the shared builtins file, the 36 Metanorma flavor
             profiles and the 7 convention profiles of the catalogues.
           </p>

@@ -64,7 +64,7 @@ const groups = [
     title: 'Verify & trust',
     intro: 'What is checked, how fast it runs, what shipped and how it is licensed.',
     links: [
-      { href: '/conformance', label: 'Conformance', note: 'The 68 vector tree sets and 73 expected artifacts across six runtime rows, the conformance kit and badge.' },
+      { href: '/conformance', label: 'Conformance', note: 'The 68 vector tree sets and 75 expected artifacts across six runtime rows, the conformance kit and badge, and the JSON-LD label manifest runner mode.' },
       { href: '/performance', label: 'Performance', note: 'Cross-runtime labeling timings over the same twenty testsuite vector documents.' },
       { href: '/releases', label: 'Releases', note: 'Release timeline of the kaleidl fleet and the registry versions.' },
       { href: '/licensing', label: 'Licensing', note: 'MIT for the code, CC BY 4.0 for the site text, links to every repository LICENSE.' },
@@ -103,6 +103,8 @@ const groups = [
       <a href="/llms.txt" class="text-facet-cyan hover:underline">/llms.txt</a>, the whole corpus{' '}
       <a href="/llms-full.txt" class="text-facet-cyan hover:underline">/llms-full.txt</a>, and the
       machine-readable surfaces are listed on <a href="/agents#machine-readable" class="text-facet-cyan hover:underline">Agents</a>.
+      Every repository carries an <code class="font-mono text-xs text-facet-amber">AGENTS.md</code> guide for coding agents, and
+      the Agent Skill installs with <code class="font-mono text-xs text-facet-amber">npx skills add kaleidl/kaleidl-ts</code>.
     </p>
     <div class="prism-edge mt-8"></div>
   </section>
