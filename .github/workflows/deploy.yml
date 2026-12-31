@@ -32,6 +32,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+          # Hidden files are excluded by default: keep dist/.well-known/
+          # (security.txt) in the Pages artifact. .git/.github are always
+          # excluded by the action.
+          include-hidden-files: true
 
   deploy:
     needs: build

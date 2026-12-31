@@ -323,6 +323,16 @@ describe("RFC 9116 security.txt", () => {
     assert.match(fields.get("policy")?.[0] ?? "", /^https:\/\//, "Policy is an https URL");
   });
 
+  it("the Pages artifact upload keeps hidden files (.well-known/security.txt)", () => {
+    // actions/upload-pages-artifact excludes dot paths unless
+    // include-hidden-files is true, and .well-known/security.txt is
+    // served from the Pages artifact.
+    const deploy = fs.readFileSync(path.join(ROOT, ".github", "workflows", "deploy.yml"), "utf8");
+    const upload = deploy.match(/- uses: actions\/upload-pages-artifact@[^\n]*\n[\s\S]*?path: dist([\s\S]*?)\n\n/);
+    assert.ok(upload, "deploy.yml uploads dist/ as the Pages artifact");
+    assert.match(upload[0], /include-hidden-files:\s*true/, "include-hidden-files: true");
+  });
+
   it("the build copies security.txt to dist/.well-known/security.txt", () => {
     if (!distBuilt) return;
     const served = distFile("/.well-known/security.txt");
