@@ -9707,7 +9707,7 @@ export const CHINESE_LEDGER_TREE_JSON = `{
 }`
 
 export const I18N_SOTA_PROFILE_YAML = `---
-# The i18n/l10n state-of-the-art style — YAML realization.
+# The i18n/l10n label style — YAML realization.
 # Equivalent realization of i18n_sota_label_style.lml (the SSOT).
 # Exercises the four national-tradition character sequences of the
 # sequences amendment (MN 112 "Character sequences": the Japanese
@@ -9724,7 +9724,7 @@ instances:
 - name: I18nSotaLabelStyle
   type: LabelStyle
   properties:
-    name: "i18n/L10n State of the Art"
+    name: "i18n/L10n label style"
     definition: "Reference style for the national-tradition character sequences and the Fluent catalog selectors."
     labellers:
     - "id:clause_labeller"
@@ -10005,7 +10005,7 @@ instances:
     template: {ref: OrderedListItemLabelTemplate}
     definition: "Fourth level list items number in the Arabic abjad character sequence"
 `
-export const I18N_SOTA_PROFILE_LML = `// The i18n/l10n state-of-the-art style — LML realization (the SSOT).
+export const I18N_SOTA_PROFILE_LML = `// The i18n/l10n label style — LML realization (the SSOT).
 // Exercises the four national-tradition character sequences of the
 // sequences amendment (MN 112 "Character sequences": the Japanese
 // iroha and gojuon orderings, the Korean Hangul jamo and the Arabic
@@ -10017,7 +10017,7 @@ export const I18N_SOTA_PROFILE_LML = `// The i18n/l10n state-of-the-art style �
 // (\`{article_designation}\` -> \`{clause} {ordinal}\`).
 
 LabelStyle "I18nSotaLabelStyle" {
-  name = "i18n/L10n State of the Art"
+  name = "i18n/L10n label style"
   definition "Reference style for the national-tradition character sequences and the Fluent catalog selectors."
 
   labellers = [
@@ -16681,7 +16681,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'i18n-sota',
-    name: 'i18n / l10n SOTA',
+    name: 'i18n / l10n label style',
     description:
       'The four national-tradition character sequences (47 katakana iroha, ' +
       '46 katakana, 14 hangul, 28 Arabic abjad) plus the Fluent selector ' +
