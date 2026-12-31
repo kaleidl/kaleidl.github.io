@@ -85,7 +85,7 @@
     {
       "local": "src/lib/flavors.json",
       "sha256": "45283090685312bdf15cdd2bce476a06d9d1a9010aba159235d236e4162fdf07",
-      "source": "kaleidl-testsuite main@58823db2a8499d8306c528010034d665524f0f70 (PR #136, after v0.1.12) data/flavors.json \u2014 the kaleidl-flavors/1 Metanorma flavor profile catalogue: 36 flavors with title, description, upstream, home and their LML and YAML profile sources, byte-exact from data/flavors.json; the /flavors showcase and the lazy playground flavor presets read it"
+      "source": "kaleidl-testsuite main@390de0f5d34e1de5a5a13d13cbb690708c775d2f (the merge commit of PR #136, after v0.1.12; file commit 58823db2a8499d8306c528010034d665524f0f70) data/flavors.json \u2014 the kaleidl-flavors/1 Metanorma flavor profile catalogue: 36 flavors with title, description, upstream, home and their LML and YAML profile sources, byte-exact from data/flavors.json; the /flavors showcase and the lazy playground flavor presets read it"
     },
     {
       "local": "src/lib/flavor-trees.json",
