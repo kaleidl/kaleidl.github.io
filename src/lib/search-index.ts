@@ -20,6 +20,54 @@ export const SEARCH_PAGES: SearchEntry[] = [
     keywords: ['home', 'ladl', 'mn 112', 'labeling', 'numbering', 'start'],
   },
   {
+    title: 'Why Kaleidl — one profile, every label',
+    url: '/why',
+    description: 'The case for Kaleidl: a declarative MN 112 (LADL) profile, deterministic explainable labels, conformance-verified parity across runtimes, embedded everywhere, global by design — and a fair comparison with hand-maintained counters.',
+    keywords: ['why', 'usp', 'comparison', 'declarative', 'deterministic', 'explainable', 'conformance', 'global', 'alternatives', 'one profile every label'],
+  },
+  {
+    title: 'Solutions — by audience',
+    url: '/solutions',
+    description: 'Kaleidl for standards bodies, enterprise documentation, publishing and tooling, and AI and agents — pick the audience that looks like yours.',
+    keywords: ['solutions', 'audience', 'use cases', 'standards bodies', 'enterprise', 'publishing', 'tooling', 'ai', 'agents'],
+  },
+  {
+    title: 'Solutions for standards bodies',
+    url: '/solutions/standards-bodies',
+    description: 'For SDOs, national standards bodies and committee editors: ISO/IEC Directives Part 2 labeling validation, GB/T 1.1—2020 and JIS Z 8301:2019 profiles, the 36 Metanorma flavors, standards-as-data, multilingual labels and audit-grade manifests.',
+    keywords: ['standards bodies', 'sdo', 'iso', 'iec', 'directives', 'gb', 'jis', 'smart standards', 'standards as data', 'multilingual', 'cldr', 'audit', 'metanorma'],
+  },
+  {
+    title: 'Solutions for enterprise documentation',
+    url: '/solutions/enterprise-documentation',
+    description: 'For regulated documentation, policies, procedures and quality-management manuals: consistent numbering across formats and languages, offline embedding, audit-grade manifests and anchors, document lint, SARIF in CI and a self-hostable API.',
+    keywords: ['enterprise', 'regulated', 'policies', 'procedures', 'quality', 'manuals', 'offline', 'air-gapped', 'audit', 'sarif', 'ci', 'c abi', 'wasm'],
+  },
+  {
+    title: 'Solutions for publishing and tooling',
+    url: '/solutions/publishing-tooling',
+    description: 'For authoring platforms, CCMS, converters and tool vendors: embed the labeling engine in-process, at the edge or via CLI and C ABI; standard and custom profiles; Asciidoctor, remark and LSP; certify a port with the conformance kit.',
+    keywords: ['publishing', 'tooling', 'platform', 'ccms', 'converter', 'embed', 'sdk', 'wasm', 'c abi', 'cli', 'asciidoctor', 'remark', 'lsp', 'conformance kit'],
+  },
+  {
+    title: 'Solutions for AI and agents',
+    url: '/solutions/ai-agents',
+    description: 'For agent builders and RAG pipelines: deterministic labels and anchors for citations, the twelve-tool MCP server, the CLI JSON surfaces, the LSP and a self-hostable Worker API.',
+    keywords: ['ai', 'agents', 'agent', 'rag', 'citations', 'anchors', 'mcp', 'mcp server', 'json', 'lsp', 'worker'],
+  },
+  {
+    title: 'Docs — every guide in one place',
+    url: '/docs',
+    description: 'The task-oriented documentation hub: get started, concepts and reference, profiles and examples, build and integrate, verify and trust.',
+    keywords: ['docs', 'documentation', 'hub', 'index', 'guide', 'quickstart', 'reference', 'examples', 'conformance'],
+  },
+  {
+    title: 'Agents — MCP, CLI, LSP and JSON API',
+    url: '/agents',
+    description: 'The agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp), the self-hostable Worker API routes, the CLI commands for labeling, linting and manifests, and the LSP.',
+    keywords: ['agents', 'agent', 'ai', 'mcp', 'model context protocol', 'tools', 'cli', 'lsp', 'worker', 'api', 'json', 'manifest', 'label report', 'lint-document'],
+  },
+  {
     title: 'Start — install and label a tree',
     url: '/start',
     description: 'Install kaleidl in Ruby, Python, Rust or TypeScript, load a profile and label a document tree in three steps.',
@@ -124,7 +172,7 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Conformance',
     url: '/conformance',
-    description: 'The 66 vector tree sets across six runtime rows, the conformance kit and badge, what is checked, how to run it yourself, and the supply-chain provenance.',
+    description: 'The 66 vector tree sets and 71 expected artifacts across six runtime rows, the conformance kit and badge, what is checked, how to run it yourself, and the supply-chain provenance.',
     keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer', 'conformance kit', 'badge', 'kaleidl-conformant', 'flavors'],
   },
   {

@@ -1,0 +1,266 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kaleidl.org/' },
+    { '@type': 'ListItem', position: 2, name: 'Agents', item: 'https://www.kaleidl.org/agents' },
+  ],
+}
+
+const mcpTools = [
+  { name: 'validate_profile', note: 'validate an LML or YAML profile; an invalid profile is reported as { valid: false, errors }' },
+  { name: 'lint_profile', note: 'the profile lint findings: unreachable instances, unlabeled contexts, labellers without a template, duplicate ids' },
+  { name: 'label_document', note: 'label a content tree with a profile — the assignment and reference form of every element' },
+  { name: 'format_lml', note: 'format a profile to canonical LML' },
+  { name: 'list_sequences', note: 'the 34 built-in sequences' },
+  { name: 'explain_label', note: 'one element’s label provenance: hierarchical path, sequence value, position, labeller id and anchor' },
+  { name: 'lint_document', note: 'the profile-free document lint: missing or duplicate ids, self and dangling targets' },
+  { name: 'label_report', note: 'error-tolerant labeling — the { labels, anchors, errors } report' },
+  { name: 'list_conventions', note: 'the convention profile catalogue' },
+  { name: 'get_convention', note: 'one convention profile’s LML and YAML realizations' },
+  { name: 'list_flavors', note: 'the Metanorma flavor profile catalogue' },
+  { name: 'get_flavor', note: 'one flavor profile’s LML and YAML realizations' },
+]
+
+const workerRoutes = [
+  { method: 'GET', path: '/health', note: 'the service status and package version' },
+  { method: 'POST', path: '/label', note: 'labels and manifest for a profile and document' },
+  { method: 'POST', path: '/lint', note: 'the profile lint findings' },
+  { method: 'POST', path: '/lint-document', note: 'the profile-free document lint findings' },
+  { method: 'POST', path: '/label-report', note: 'the error-tolerant { labels, anchors, errors } report' },
+  { method: 'POST', path: '/compile', note: 'the kaleidl-profile-compiled/1 envelope' },
+  { method: 'POST', path: '/validate', note: '{ valid: true, instances } or { valid: false, error }' },
+  { method: 'POST', path: '/sarif', note: 'a SARIF 2.1.0 log (application/sarif+json)' },
+  { method: 'GET', path: '/conventions', note: 'the convention catalogue (id, title, description)' },
+  { method: 'GET', path: '/conventions/<id>', note: 'one convention profile with its lml and yaml realizations' },
+  { method: 'GET', path: '/flavors', note: 'the Metanorma flavor catalogue (id, title, description)' },
+  { method: 'GET', path: '/flavors/<id>', note: 'one flavor profile with its lml and yaml realizations' },
+  { method: 'GET', path: '/openapi.json', note: 'the OpenAPI 3.1 description' },
+]
+
+const commands = [
+  { command: 'kaleidl profile list', note: 'list the convention profiles (--flavors for the 36 Metanorma flavors, --json for JSON)' },
+  { command: 'kaleidl init <convention>', note: 'write a convention profile source in LML (--format yaml, --out FILE, or --flavor <id>)' },
+  { command: 'kaleidl label --format manifest PROFILE DOCUMENT', note: 'every label with its provenance record: hierarchical path, sequence_value, position, labeller_id and anchor' },
+  { command: 'kaleidl label-report PROFILE DOCUMENT', note: 'the error-tolerant { labels, anchors, errors } report; exits 0 even when errors is non-empty' },
+  { command: 'kaleidl lint-document --format sarif DOCUMENT', note: 'profile-free document lint as SARIF 2.1.0 (text, json or sarif)' },
+  { command: 'kaleidl lint --format json PROFILE...', note: 'profile lint findings as a { path: [findings] } JSON object' },
+  { command: 'kaleidl compile PROFILE [OUT]', note: 'compile the profile to the cache form — loads without the grammar' },
+]
+---
+
+<Layout
+  title="Agents — Kaleidl"
+  description="The Kaleidl agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp), the self-hostable Worker API routes, the CLI commands for labeling, manifest and lint reports, and the LML language server."
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Agents · MCP, CLI, LSP and JSON API
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Agents</h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Kaleidl is a deterministic labeling engine with a machine-readable
+      surface: an MCP server that ships in the npm package, a CLI whose
+      outputs are structured JSON, a language server for editing profiles and
+      a self-hostable Worker API. An agent can validate a profile, label a
+      document, lint it and cite labels that stay stable across runs and
+      runtimes.
+    </p>
+    <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+      New to the model? Read <a href="/why" class="text-facet-cyan hover:underline">Why Kaleidl</a>{' '}
+      or the <a href="/docs" class="text-facet-cyan hover:underline">docs hub</a> first; the
+      audience page for agent builders is{' '}
+      <a href="/solutions/ai-agents" class="text-facet-cyan hover:underline">AI &amp; agents</a>.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div id="mcp" class="scroll-mt-20">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Model Context Protocol</p>
+      <h2 class="display text-2xl mt-2 text-chalk">The MCP server — twelve read-only tools</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> runs a Model Context
+        Protocol server over newline-delimited JSON-RPC 2.0 on stdin/stdout. It
+        ships in the <code class="font-mono text-xs text-facet-amber">kaleidl</code> npm package itself —
+        no SDK, no extra dependencies, no network: everything runs locally over
+        the same engine and loaders as the CLI. Every tool is read-only and
+        side-effect free, declares a JSON Schema{' '}
+        <code class="font-mono text-xs text-facet-amber">inputSchema</code> with{' '}
+        <code class="font-mono text-xs text-facet-amber">additionalProperties: false</code>, and returns
+        its payload as one text content item whose text is the JSON value.
+      </p>
+      <div class="mt-5 grid gap-4 lg:grid-cols-[1fr_1.4fr] items-start">
+        <div>
+          <div class="code-pane rounded-md p-4 overflow-x-auto">
+            <pre class="text-chalk-soft"># run the MCP server over stdio
+npx -y kaleidl mcp
+
+# register it with Claude Code
+claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
+          </div>
+          <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+            Profile input is source text — LML by default, or YAML when{' '}
+            <code class="font-mono text-xs text-facet-amber">format</code> is{' '}
+            <code class="font-mono text-xs text-facet-amber">"yaml"</code>. Documents are the
+            testsuite JSON content tree; the host vocabulary catalog is
+            optional.
+          </p>
+          <p class="mt-3 font-mono text-xs">
+            <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/mcp.md" class="text-facet-cyan hover:underline">docs/mcp.md →</a>
+            <span class="mx-2 text-rule">·</span>
+            <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/src/mcp.ts" class="text-facet-cyan hover:underline">src/mcp.ts →</a>
+          </p>
+        </div>
+        <div class="overflow-x-auto rounded-md border border-rule">
+          <table class="w-full text-sm">
+            <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+              <tr>
+                <th class="px-4 py-2.5 text-left font-medium">Tool</th>
+                <th class="px-4 py-2.5 text-left font-medium">What it does</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-rule-soft align-top">
+              {mcpTools.map((tool) => (
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-xs text-facet-amber whitespace-nowrap">{tool.name}</td>
+                  <td class="px-4 py-2.5 text-chalk-soft leading-relaxed">{tool.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="worker" class="scroll-mt-20">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Hosted Worker API</p>
+      <h2 class="display text-2xl mt-2 text-chalk">A stateless Worker around the wasm core — self-host it</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The Worker source lives in kaleidl-ts{' '}
+        <code class="font-mono text-xs text-facet-amber">worker/</code> with an OpenAPI 3.1 description
+        at <code class="font-mono text-xs text-facet-amber">worker/openapi.json</code>. The{' '}
+        <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> hostname is{' '}
+        <strong class="text-chalk">not deployed yet</strong> — the Worker is self-hostable: run{' '}
+        <code class="font-mono text-xs text-facet-amber">cd worker &amp;&amp; npx wrangler dev</code> locally,
+        or <code class="font-mono text-xs text-facet-amber">npx wrangler deploy</code> to your own
+        account and route. Routes:
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Method</th>
+              <th class="px-4 py-2.5 text-left font-medium">Route</th>
+              <th class="px-4 py-2.5 text-left font-medium">Response</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft align-top">
+            {workerRoutes.map((route) => (
+              <tr>
+                <td class="px-4 py-2.5 font-mono text-xs text-chalk-soft whitespace-nowrap">{route.method}</td>
+                <td class="px-4 py-2.5 font-mono text-xs text-facet-amber whitespace-nowrap">{route.path}</td>
+                <td class="px-4 py-2.5 text-chalk-soft leading-relaxed">{route.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        Every profile-bearing route accepts an optional{' '}
+        <code class="font-mono text-xs text-facet-amber">files</code> map of relative LML module paths
+        to source text, compiled through the core’s{' '}
+        <code class="font-mono text-xs text-facet-amber">compile_profile_with_imports</code>. Bodies are
+        capped at 1 MiB, CORS is open, and failures use the{' '}
+        <code class="font-mono text-xs text-facet-amber">{'{ error: { code, message } }'}</code> envelope.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="https://github.com/kaleidl/kaleidl-ts/tree/main/worker" class="text-facet-cyan hover:underline">worker/ source →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/README.md" class="text-facet-cyan hover:underline">worker/README.md →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/openapi.json" class="text-facet-cyan hover:underline">openapi.json →</a>
+        <a href="/integrations#hosted-api" class="text-facet-cyan hover:underline">Integrations — hosted API →</a>
+      </p>
+    </div>
+
+    <div id="commands" class="scroll-mt-20">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Command line</p>
+      <h2 class="display text-2xl mt-2 text-chalk">Commands an agent can run</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The unified <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI is the same
+        across the runtimes; every command below was checked against the Rust
+        core’s <code class="font-mono text-xs text-facet-amber">kaleidl</code> usage. A profile path
+        ending in <code class="font-mono text-xs text-facet-amber">.yaml</code> or{' '}
+        <code class="font-mono text-xs text-facet-amber">.yml</code> parses as YAML, anything else as
+        LML; a document is JSON in the testsuite vectors’ shape.
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Command</th>
+              <th class="px-4 py-2.5 text-left font-medium">What it returns</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft align-top">
+            {commands.map((item) => (
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs text-facet-amber">{item.command}</td>
+                <td class="px-4 py-3 text-chalk-soft leading-relaxed">{item.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-xs text-chalk-soft leading-relaxed">
+        Note: the Rust CLI’s <code class="font-mono text-xs text-facet-amber">lint</code> accepts
+        <code class="font-mono text-xs text-facet-amber"> --format text|json</code>; the Python,
+        TypeScript and pure-Ruby command lines also accept{' '}
+        <code class="font-mono text-xs text-facet-amber">--format sarif</code> on{' '}
+        <code class="font-mono text-xs text-facet-amber">lint</code> and the native Ruby command line
+        accepts <code class="font-mono text-xs text-facet-amber">--sarif</code>; all five accept{' '}
+        <code class="font-mono text-xs text-facet-amber">--format sarif</code> on{' '}
+        <code class="font-mono text-xs text-facet-amber">lint-document</code>. The full command list is
+        on the <a href="/reference" class="text-facet-cyan hover:underline">API reference</a>.
+      </p>
+    </div>
+
+    <div id="lsp" class="scroll-mt-20">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Language server</p>
+      <h2 class="display text-2xl mt-2 text-chalk">Editing profiles with the LSP</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        <code class="font-mono text-xs text-facet-amber">npx kaleidl lsp --stdio</code> serves the LML
+        language server over Content-Length-framed stdin/stdout: diagnostics,
+        completion, hover, document symbols, go-to-definition, code actions
+        from the Precono fix, formatting to canonical LML, references, rename
+        and semantic tokens. Embedders can import{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl/lsp</code> and own the transport. The
+        VS Code extension and the tree-sitter grammar cover the editor side.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/integrations#editor" class="text-facet-cyan hover:underline">Editor and language server →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/src/lsp-core.ts" class="text-facet-cyan hover:underline">LSP core source →</a>
+      </p>
+    </div>
+
+    <div id="source" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Source</p>
+      <h2 class="display text-2xl mt-2 text-chalk">Where the agent surface lives</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        The MCP server (
+        <code class="font-mono text-xs text-facet-amber">src/mcp.ts</code>), the Worker (
+        <code class="font-mono text-xs text-facet-amber">worker/</code>), the language server (
+        <code class="font-mono text-xs text-facet-amber">src/lsp-core.ts</code>) and the CLI (
+        <code class="font-mono text-xs text-facet-amber">src/cli-core.ts</code>) live in the{' '}
+        <a href="https://github.com/kaleidl/kaleidl-ts" class="text-facet-cyan hover:underline">kaleidl-ts</a>{' '}
+        repository. The core engine and the testsuite’s conformance kit live in{' '}
+        <a href="https://github.com/kaleidl/kaleidl-rs" class="text-facet-cyan hover:underline">kaleidl-rs</a>,{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl-testsuite</a>{' '}
+        and the other runtime repositories under the{' '}
+        <a href="https://github.com/kaleidl" class="text-facet-cyan hover:underline">kaleidl organization</a>.
+      </p>
+    </div>
+  </section>
+</Layout>

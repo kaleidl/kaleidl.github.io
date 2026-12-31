@@ -1,0 +1,188 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kaleidl.org/' },
+    { '@type': 'ListItem', position: 2, name: 'Solutions', item: 'https://www.kaleidl.org/solutions' },
+    { '@type': 'ListItem', position: 3, name: 'Publishing & tooling', item: 'https://www.kaleidl.org/solutions/publishing-tooling' },
+  ],
+}
+
+const embeds = [
+  {
+    label: 'In-process libraries',
+    body: 'Ruby (gem install kaleidl), Python (pip install kaleidl), Rust (cargo add kaleidl) and TypeScript (npm install kaleidl) — each backed by the same core and the same conformance contract.',
+  },
+  {
+    label: 'At the edge and in the browser',
+    body: 'The WebAssembly build of the core, plus the kaleidl/wasm package export — the same engine the site playground runs.',
+  },
+  {
+    label: 'Through the C ABI',
+    body: 'kaleidl-c exposes kaleidl_version, kaleidl_call and kaleidl_free: JSON in, JSON out, with Java, Go, .NET and WASI bindings over the same ABI.',
+  },
+  {
+    label: 'As a command, server or API',
+    body: 'The unified CLI, the LML language server (npx kaleidl lsp --stdio), the twelve-tool MCP server (npx -y kaleidl mcp) and the self-hostable Worker API.',
+  },
+]
+---
+
+<Layout
+  title="Solutions for publishing and tooling — Kaleidl"
+  description="Kaleidl for authoring and publishing platforms, CCMS, converters and tool vendors: embed the labeling engine in-process, at the edge, or through the C ABI, CLI and MCP; standard and custom profiles; Asciidoctor, remark and LSP; certify a port with the conformance kit."
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">
+      <a href="/solutions" class="hover:underline">Solutions</a>
+      <span class="text-chalk-soft"> / </span>
+      Publishing &amp; tooling
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">
+      For <span class="display-em text-facet-cyan">publishing and tooling</span>
+    </h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      For authoring and publishing platforms, content management systems,
+      converters and tool vendors. Instead of maintaining a numbering engine
+      per product and per output format, embed Kaleidl and let one profile
+      compute the labels, anchors and audit reports your pipeline already
+      needs to print.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div id="embed">
+      <h2 class="display text-2xl text-facet-cyan">Embed the engine where your pipeline runs</h2>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        {embeds.map((item) => (
+          <div class="rounded-md border border-rule bg-bench-panel p-5">
+            <h3 class="display text-xl text-chalk">{item.label}</h3>
+            <p class="mt-2 text-sm text-chalk-soft leading-relaxed">{item.body}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/integrations" class="text-facet-cyan hover:underline">Integrations →</a>
+        <a href="/reference" class="text-facet-cyan hover:underline">API reference →</a>
+        <a href="/start" class="text-facet-cyan hover:underline">Quickstart →</a>
+      </p>
+    </div>
+
+    <div id="scope" class="rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Scope</p>
+      <h2 class="display text-2xl mt-2 text-chalk">It computes labels, anchors and audit reports — it is not a renderer</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Kaleidl deliberately stays on one side of the boundary: given a
+        profile and a content tree, it returns the label of every element
+        (the assignment and reference forms), the manifest with each label’s
+        provenance, the anchors, the document-lint findings and the
+        error-tolerant label report. How those labels are typeset, paginated
+        and laid out stays in your renderer. That is what lets the same profile
+        drive a converter, a static site generator and a print pipeline
+        without any of them re-implementing a counter.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/labels/explained" class="text-facet-cyan hover:underline">The label manifest →</a>
+        <a href="/labels" class="text-facet-cyan hover:underline">The labeling model →</a>
+      </p>
+    </div>
+
+    <div id="profiles">
+      <h2 class="display text-2xl text-facet-cyan">Standard and custom profiles</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Start from the catalogues or write your own. The testsuite catalogues
+        36 Metanorma flavor profiles and 7 convention profiles (IETF RFC,
+        IEEE-SA, legal, patents, academic, book and Markdown documentation), and
+        every command line can list them with{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl profile list</code> and write a
+        profile’s source with{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl init &lt;convention&gt;</code> or{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl init --flavor &lt;id&gt;</code>.
+        A custom profile is the same format: contexts, labellers, templates and
+        conditions over the 34 built-in sequences or sequences the profile
+        declares. Profiles are authored in LML (the single source of truth) or
+        its equivalent YAML realization, and compile to a cache form for fast
+        loading on your host.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/flavors" class="text-facet-cyan hover:underline">Metanorma flavors →</a>
+        <a href="/examples/conventions" class="text-facet-cyan hover:underline">Convention profiles →</a>
+        <a href="/labels/spec" class="text-facet-cyan hover:underline">The specification →</a>
+      </p>
+    </div>
+
+    <div id="authoring">
+      <h2 class="display text-2xl text-facet-cyan">Plug into authoring tools</h2>
+      <div class="mt-4 grid gap-4 md:grid-cols-3">
+        <div class="rounded-md border border-rule bg-bench-panel p-5">
+          <h3 class="display text-xl text-chalk">Asciidoctor adapter</h3>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            <code class="font-mono text-xs text-facet-amber">kaleidl/asciidoctor_numbering</code>{' '}
+            in kaleidl-ruby labels an Asciidoctor document — clauses, annexes,
+            figures, tables, notes, lists and xrefs — from the same MN 112
+            profile.
+          </p>
+          <p class="mt-3 font-mono text-xs">
+            <a href="/examples/asciidoctor" class="text-facet-cyan hover:underline">Worked example →</a>
+          </p>
+        </div>
+        <div class="rounded-md border border-rule bg-bench-panel p-5">
+          <h3 class="display text-xl text-chalk">remark plugin</h3>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            <code class="font-mono text-xs text-facet-amber">kaleidl/remark</code> exports{' '}
+            <code class="font-mono text-xs text-facet-amber">remarkKaleidl(options)</code>, a plain
+            mdast transformer that numbers headings, tables and typed blocks and
+            rewrites <code class="font-mono text-xs text-facet-amber">#id</code> links to the target’s
+            reference label.
+          </p>
+          <p class="mt-3 font-mono text-xs">
+            <a href="/integrations#markdown" class="text-facet-cyan hover:underline">Remark integration →</a>
+          </p>
+        </div>
+        <div class="rounded-md border border-rule bg-bench-panel p-5">
+          <h3 class="display text-xl text-chalk">Language server</h3>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            <code class="font-mono text-xs text-facet-amber">npx kaleidl lsp --stdio</code> serves
+            diagnostics, completion, hover, go-to-definition, formatting,
+            references, rename and semantic tokens; embedders import{' '}
+            <code class="font-mono text-xs text-facet-amber">kaleidl/lsp</code>.
+          </p>
+          <p class="mt-3 font-mono text-xs">
+            <a href="/integrations#editor" class="text-facet-cyan hover:underline">Editor integration →</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="certify">
+      <h2 class="display text-2xl text-facet-cyan">Certify a port with the conformance kit</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        If you wrap or re-implement the engine, the testsuite’s{' '}
+        <code class="font-mono text-xs text-facet-amber">tools/conformance.py</code> checks your
+        runner against the whole suite — 66 vector tree sets and 71 expected
+        artifacts: every labels map, label manifest, anchors map,
+        document-lint finding set and label report. A runner implements the
+        labels interface, <code class="font-mono text-xs text-facet-amber">--manifest</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">--lint-document</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">--label-report</code>; the kit prints the{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-conformance/1</code> result JSON
+        and writes a deterministic{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-conformant.svg</code> badge for the
+        verdict. No built-in runtime skips a vector.
+      </p>
+      <div class="mt-4 code-pane rounded-md p-5 overflow-x-auto">
+        <pre class="text-chalk-soft">python3 tools/conformance.py --runtime my-engine \
+    --runner-command "node ./my_runner.mjs" --runner-dir path/to/checkout \
+    --runtime-version 1.2.3 --json-out result.json --badge-out kaleidl-conformant.svg</pre>
+      </div>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/conformance" class="text-facet-cyan hover:underline">Conformance matrix →</a>
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/conformance-kit.md" class="text-facet-cyan hover:underline">docs/conformance-kit.md →</a>
+      </p>
+    </div>
+  </section>
+</Layout>

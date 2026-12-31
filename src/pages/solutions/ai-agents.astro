@@ -1,0 +1,240 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kaleidl.org/' },
+    { '@type': 'ListItem', position: 2, name: 'Solutions', item: 'https://www.kaleidl.org/solutions' },
+    { '@type': 'ListItem', position: 3, name: 'AI & agents', item: 'https://www.kaleidl.org/solutions/ai-agents' },
+  ],
+}
+
+const mcpTools = [
+  'validate_profile',
+  'lint_profile',
+  'label_document',
+  'format_lml',
+  'list_sequences',
+  'explain_label',
+  'lint_document',
+  'label_report',
+  'list_conventions',
+  'get_convention',
+  'list_flavors',
+  'get_flavor',
+]
+
+const commands = [
+  {
+    command: 'kaleidl label --format manifest PROFILE DOCUMENT',
+    note: 'every label with its provenance record: hierarchical path, sequence_value, position, labeller_id and anchor',
+  },
+  {
+    command: 'kaleidl label-report PROFILE DOCUMENT',
+    note: 'the error-tolerant { labels, anchors, errors } report — elements that rendered plus per-element errors',
+  },
+  {
+    command: 'kaleidl lint-document --format sarif DOCUMENT',
+    note: 'profile-free document lint — missing or duplicate ids, self and dangling targets — as SARIF 2.1.0',
+  },
+  {
+    command: 'kaleidl lint --format json PROFILE...',
+    note: 'the profile lint as a { path: [findings] } JSON object',
+  },
+  {
+    command: 'kaleidl profile list --json',
+    note: 'the convention profile catalogue (--flavors for the 36 Metanorma flavor profiles)',
+  },
+  {
+    command: 'kaleidl init <convention>',
+    note: 'write a convention (or --flavor <id>) profile source in LML or YAML (--format yaml, --out FILE)',
+  },
+]
+---
+
+<Layout
+  title="Solutions for AI and agents — Kaleidl"
+  description="Kaleidl for agent builders and RAG and standards-AI pipelines: deterministic labels, anchors and manifest records for citations, the twelve-tool MCP server, the CLI JSON surfaces, the LSP and a self-hostable Worker API."
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">
+      <a href="/solutions" class="hover:underline">Solutions</a>
+      <span class="text-chalk-soft"> / </span>
+      AI &amp; agents
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">
+      For <span class="display-em text-facet-cyan">AI and agents</span>
+    </h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      For agent builders and retrieval or standards-AI pipelines. Agents now
+      drive a large share of documentation traffic, and an agent that cites a
+      clause needs the citation to resolve to the same element every time.
+      Kaleidl computes labels, anchors and manifest records deterministically
+      — and exposes them through an MCP server, a CLI, an LSP and a JSON API.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div id="citations">
+      <h2 class="display text-2xl text-facet-cyan">Why deterministic labels and anchors matter for citations</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        A retrieval pipeline that matches on rendered text breaks the moment a
+        note is added or a numbering scheme changes. Kaleidl gives every
+        element a stable identity: the hierarchical path (for example{' '}
+        <code class="font-mono text-xs text-facet-amber">A.1.2</code>), a
+        collision-safe anchor, and the labeller that assigned it. The
+        <a href="/labels/explained" class="text-facet-cyan hover:underline">label manifest</a>{' '}
+        emits one record per element —{' '}
+        <code class="font-mono text-xs text-facet-amber">assignment</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">reference</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">hierarchical</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">sequence_value</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">position</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">labeller_id</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">anchor</code> — so an agent can
+        cite a clause by a key that survives edits and is identical across
+        runtimes.
+      </p>
+    </div>
+
+    <div id="mcp">
+      <h2 class="display text-2xl text-facet-cyan">The MCP server — twelve read-only tools</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> runs a Model Context
+        Protocol server over newline-delimited JSON-RPC 2.0 on stdin/stdout.
+        It ships in the <code class="font-mono text-xs text-facet-amber">kaleidl</code> npm package itself —
+        no SDK, no extra dependencies, no network: everything runs locally over
+        the same engine and loaders as the CLI. Every tool is read-only and
+        side-effect free, and every tool declares a JSON Schema{' '}
+        <code class="font-mono text-xs text-facet-amber">inputSchema</code>.
+      </p>
+      <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {mcpTools.map((tool) => (
+          <code class="rounded-md border border-rule bg-bench-panel px-3 py-2 font-mono text-xs text-facet-amber">{tool}</code>
+        ))}
+      </div>
+      <div class="mt-5 grid gap-4 lg:grid-cols-2">
+        <div class="code-pane rounded-md p-4 overflow-x-auto">
+          <pre class="text-chalk-soft"># run the MCP server over stdio
+npx -y kaleidl mcp
+
+# register it with Claude Code
+claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
+        </div>
+        <div class="space-y-3 text-sm text-chalk-soft leading-relaxed">
+          <p>
+            Profile input is source text — LML by default, or YAML with{' '}
+            <code class="font-mono text-xs text-facet-amber">format: "yaml"</code>; documents are
+            the testsuite JSON tree; the host vocabulary is optional.
+          </p>
+          <p>
+            <code class="font-mono text-xs text-facet-amber">explain_label</code> returns one
+            element’s provenance, <code class="font-mono text-xs text-facet-amber">label_report</code>{' '}
+            labels error-tolerantly, and <code class="font-mono text-xs text-facet-amber">lint_document</code>{' '}
+            lints a content tree without a profile.
+          </p>
+          <p class="font-mono text-xs">
+            <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/mcp.md" class="text-facet-cyan hover:underline">docs/mcp.md →</a>
+            <span class="mx-2 text-rule">·</span>
+            <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/src/mcp.ts" class="text-facet-cyan hover:underline">src/mcp.ts →</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="surfaces">
+      <h2 class="display text-2xl text-facet-cyan">The JSON surfaces</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Every CLI command an agent needs emits structured JSON — there is no
+        scraping of rendered prose. The label report returns{' '}
+        <code class="font-mono text-xs text-facet-amber">{'{ labels, anchors, errors }'}</code>, the
+        document lint returns an ordered findings array, and the manifest
+        returns the per-element provenance records in document order.
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Command</th>
+              <th class="px-4 py-2.5 text-left font-medium">What it returns</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft align-top">
+            {commands.map((item) => (
+              <tr>
+                <td class="px-4 py-3 font-mono text-xs text-facet-amber whitespace-nowrap">{item.command}</td>
+                <td class="px-4 py-3 text-chalk-soft leading-relaxed">{item.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-xs text-chalk-soft leading-relaxed">
+        The Rust CLI’s <code class="font-mono text-xs text-facet-amber">lint</code> accepts
+        <code class="font-mono text-xs text-facet-amber"> --format text|json</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">lint-document</code> adds{' '}
+        <code class="font-mono text-xs text-facet-amber">sarif</code>; the Python, TypeScript, Ruby
+        and pure-Ruby command lines accept <code class="font-mono text-xs text-facet-amber">--format sarif</code> on{' '}
+        <code class="font-mono text-xs text-facet-amber">lint</code> too. The full command surface is on
+        the <a href="/reference" class="text-facet-cyan hover:underline">API reference</a>.
+      </p>
+    </div>
+
+    <div id="worker">
+      <h2 class="display text-2xl text-facet-cyan">Self-hostable Worker API</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The Worker source lives in kaleidl-ts{' '}
+        <code class="font-mono text-xs text-facet-amber">worker/</code>: a stateless Cloudflare
+        Worker around the wasm core with an OpenAPI 3.1 description at{' '}
+        <code class="font-mono text-xs text-facet-amber">worker/openapi.json</code>. Its routes are{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /health</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /label</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /lint</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /lint-document</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /label-report</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /compile</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /validate</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /sarif</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /conventions</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">/conventions/&lt;id&gt;</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /flavors</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">/flavors/&lt;id&gt;</code>, and{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /openapi.json</code>.
+      </p>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        The <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> hostname is{' '}
+        <strong class="text-chalk">not deployed yet</strong>. The Worker is self-hostable with
+        wrangler —{' '}
+        <code class="font-mono text-xs text-facet-amber">cd worker &amp;&amp; npx wrangler dev</code> runs
+        it locally, <code class="font-mono text-xs text-facet-amber">npx wrangler deploy</code> puts it
+        on your own hostname or route.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="https://github.com/kaleidl/kaleidl-ts/tree/main/worker" class="text-facet-cyan hover:underline">worker/ source →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/README.md" class="text-facet-cyan hover:underline">worker/README.md →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/openapi.json" class="text-facet-cyan hover:underline">openapi.json →</a>
+        <a href="/integrations#hosted-api" class="text-facet-cyan hover:underline">Hosted API section →</a>
+      </p>
+    </div>
+
+    <div id="agent-native">
+      <h2 class="display text-2xl text-facet-cyan">Agent-native documentation</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        MCP servers and Agent Skills have become the agent-facing surface of
+        documentation: a machine speaks to a tool through a declared interface
+        instead of scraping a page. Kaleidl’s agent surface today is the MCP
+        server above, the unified CLI with structured JSON output, the LML
+        language server and the Worker API. The dedicated{' '}
+        <a href="/agents" class="text-facet-cyan hover:underline">Agents page</a> collects
+        the server, the tools, the commands and the links in one place.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/agents" class="text-facet-cyan hover:underline">Agents — MCP, CLI, LSP and API →</a>
+        <a href="/integrations" class="text-facet-cyan hover:underline">Integrations →</a>
+      </p>
+    </div>
+  </section>
+</Layout>

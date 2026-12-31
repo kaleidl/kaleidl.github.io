@@ -282,7 +282,11 @@ describe("Metanorma flavors showcase", () => {
     assert.match(page, /\/playground#preset=\$\{presetId\}/, "the page links each flavor preset");
 
     const layout = fs.readFileSync(path.join(ROOT, "src", "layouts", "Layout.astro"), "utf8");
-    assert.match(layout, /\{ href: '\/flavors', label: 'Flavors' \}/, "the nav lists /flavors");
+    assert.match(
+      layout,
+      /\{ href: '\/flavors', label: 'Flavors' \}/,
+      "the footer Docs group lists /flavors (the 2027 nav moved it out of the top bar)",
+    );
 
     const entry = SEARCH_PAGES.find((candidate) => candidate.url === "/flavors");
     assert.ok(entry, "the search index lists /flavors");

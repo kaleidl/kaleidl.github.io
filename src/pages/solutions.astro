@@ -1,0 +1,101 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kaleidl.org/' },
+    { '@type': 'ListItem', position: 2, name: 'Solutions', item: 'https://www.kaleidl.org/solutions' },
+  ],
+}
+
+const solutions = [
+  {
+    href: '/solutions/standards-bodies',
+    audience: 'For SDOs, national standards bodies and committee editors',
+    title: 'Standards bodies',
+    body: 'Profiles for the ISO/IEC Directives Part 2, GB/T 1.1—2020 and JIS Z 8301:2019 numbering schemes, the 36 Metanorma flavor profiles, multilingual labels, audit-grade manifests and the standards-as-data context.',
+    tags: ['ISO/IEC Directives Part 2', 'GB/T 1.1—2020', 'JIS Z 8301:2019'],
+  },
+  {
+    href: '/solutions/enterprise-documentation',
+    audience: 'For regulated documentation, policies, procedures and technical manuals',
+    title: 'Enterprise documentation',
+    body: 'Consistent numbering across formats and languages, offline and air-gapped embedding (native SDKs, WebAssembly, C ABI), audit-grade manifests and anchors, document lint, SARIF in CI and a self-hostable API.',
+    tags: ['Offline embedding', 'Audit manifest', 'Lint + SARIF'],
+  },
+  {
+    href: '/solutions/publishing-tooling',
+    audience: 'For authoring platforms, CCMS, converters and tool vendors',
+    title: 'Publishing & tooling',
+    body: 'Embed the engine in-process, at the edge or through the CLI and C ABI. It computes labels, anchors and audit reports — it is not a renderer. Standard and custom profiles, Asciidoctor, remark, an LSP, and a conformance kit to certify a port.',
+    tags: ['SDKs + WASM + C ABI', 'Asciidoctor + remark', 'Conformance kit'],
+  },
+  {
+    href: '/solutions/ai-agents',
+    audience: 'For agent builders and RAG / standards-AI pipelines',
+    title: 'AI & agents',
+    body: 'Deterministic labels, anchors and manifest records for citations that resolve; the twelve-tool MCP server, the JSON surfaces of the CLI, the LSP and a self-hostable Worker API.',
+    tags: ['MCP server', 'Stable anchors', 'JSON API'],
+  },
+]
+---
+
+<Layout
+  title="Solutions — Kaleidl"
+  description="Kaleidl solutions by audience: standards bodies, enterprise documentation, publishing and tooling vendors, and AI and agent builders — what each gets from a declarative MN 112 labeling profile."
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Solutions · by audience
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">
+      Built for the people who <span class="display-em text-facet-cyan">number documents</span>
+    </h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Kaleidl computes document labels, cross-references, anchors and audit
+      reports from one declarative profile. Pick the audience that looks like
+      yours for the specifics — the numbering schemes, the embedding paths and
+      the trust surfaces that matter to you.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div class="grid gap-5 md:grid-cols-2">
+      {solutions.map((solution) => (
+        <a href={solution.href} class="group flex flex-col rounded-md border border-rule bg-bench-panel p-6 hover:border-facet-cyan transition-colors">
+          <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">{solution.audience}</p>
+          <h2 class="display text-2xl mt-2 text-chalk group-hover:text-facet-cyan transition-colors">{solution.title}</h2>
+          <p class="mt-3 text-sm text-chalk-soft leading-relaxed flex-1">{solution.body}</p>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {solution.tags.map((tag) => (
+              <li class="rounded-md border border-rule-soft px-2 py-0.5 font-mono text-[11px] text-chalk-soft">{tag}</li>
+            ))}
+          </ul>
+          <p class="mt-4 font-mono text-xs text-facet-cyan">Read the solution →</p>
+        </a>
+      ))}
+    </div>
+
+    <div class="rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Not sure where to start?</p>
+      <h2 class="display text-2xl mt-2 text-chalk">Three ways in</h2>
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        <a href="/start" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+          <span class="block font-mono text-xs uppercase tracking-widest text-chalk-soft">Quickstart</span>
+          Install the engine and label a tree in three steps →
+        </a>
+        <a href="/why" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+          <span class="block font-mono text-xs uppercase tracking-widest text-chalk-soft">Why Kaleidl</span>
+          The case for a declarative profile, with a fair comparison →
+        </a>
+        <a href="/docs" class="rounded-md border border-rule px-4 py-3 text-sm text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+          <span class="block font-mono text-xs uppercase tracking-widest text-chalk-soft">Docs</span>
+          Every guide, reference and example in one place →
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

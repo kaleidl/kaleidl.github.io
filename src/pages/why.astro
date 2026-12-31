@@ -1,0 +1,283 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kaleidl.org/' },
+    { '@type': 'ListItem', position: 2, name: 'Why Kaleidl', item: 'https://www.kaleidl.org/why' },
+  ],
+}
+
+const pillars = [
+  {
+    key: 'A',
+    title: 'Declarative',
+    body: `A small LML or YAML profile under the open MN 112 (LADL) specification replaces hard-coded counters and cross-reference code. Contexts say where a scheme applies, labellers say what gets a label and from which sequence, templates say what the label looks like, and conditions select between templates from the final sibling counts.`,
+    links: [
+      { href: '/labels/spec', label: 'The specification (MN 112)' },
+      { href: '/labels/lml', label: 'LML quick reference' },
+    ],
+  },
+  {
+    key: 'B',
+    title: 'Deterministic & explainable',
+    body: `Every label carries a manifest record — the hierarchical path, sequence value, position, labeller id and anchor — alongside its assignment and reference forms. The engine plans and counts first, then renders, so the same profile and document always give the same labels, and every label can be explained.`,
+    links: [
+      { href: '/labels/explained', label: 'Explainable labels — the manifest' },
+    ],
+  },
+  {
+    key: 'C',
+    title: 'Conformance-verified',
+    body: `Exact parity across the six built-in conformance runtimes — the Rust core, Python, TypeScript, native Ruby, the pure-Ruby reference and the WebAssembly build — on the full testsuite: 66 vector tree sets and 71 expected artifacts, with no skips. A seeded differential fuzzer diffs every runtime row pairwise, and an external conformance kit with a deterministic badge lets any implementation prove itself.`,
+    links: [
+      { href: '/conformance', label: 'Conformance' },
+      { href: '/performance', label: 'Performance' },
+    ],
+  },
+  {
+    key: 'D',
+    title: 'Embedded everywhere',
+    body: `Four SDKs — Ruby, Python, Rust and TypeScript — plus the WebAssembly build, the stable C ABI, a unified CLI, an LML language server, a Model Context Protocol server and a self-hostable Worker API. The same profile gives the same labels wherever your pipeline runs.`,
+    links: [
+      { href: '/integrations', label: 'Integrations' },
+      { href: '/agents', label: 'Agents, MCP and the API' },
+      { href: '/reference', label: 'API reference' },
+    ],
+  },
+  {
+    key: 'E',
+    title: 'Global by design',
+    body: `Label words come from per-language Fluent catalogs with CLDR cardinal plural selection; the engine ships 34 built-in sequences, catalogs the 36 Metanorma flavor profiles and the 7 convention profiles, and profiles may declare their own numeric and character sequences and expansion rules.`,
+    links: [
+      { href: '/flavors', label: 'Metanorma flavors' },
+      { href: '/examples/conventions', label: 'Convention profiles' },
+      { href: '/faq', label: 'Pluralisation and glossary' },
+    ],
+  },
+]
+
+const comparison = [
+  {
+    criterion: 'Declarative profile',
+    kaleidl: 'One LML or YAML profile declares contexts, labellers, templates, sequences and conditions. Changing a scheme is editing the profile.',
+    alternatives: 'Counters and numbering rules are written in macros, XSLT templates or scripts; changing a scheme means editing code or templates.',
+  },
+  {
+    criterion: 'Single source of truth',
+    kaleidl: 'LML is the single source of truth; the YAML realization is machine-verified equivalent, profile by profile, in the testsuite.',
+    alternatives: 'Rules and styles are often duplicated per output format, or live in several places that drift apart.',
+  },
+  {
+    criterion: 'Explainable manifest + anchors',
+    kaleidl: 'Every label carries its hierarchical path, sequence value, position, labeller id and anchor — plus an assignment form and a reference form.',
+    alternatives: 'The label text is the only output; reconstructing provenance means reading the template logic again.',
+  },
+  {
+    criterion: 'Cross-language exact parity',
+    kaleidl: 'One engine core with bindings for four languages and WebAssembly; the same 66-vector-tree, 71-artifact suite checks every runtime.',
+    alternatives: 'Each format or tool re-implements numbering independently; parity depends on testing each implementation separately.',
+  },
+  {
+    criterion: 'Multilingual / CLDR',
+    kaleidl: 'Label words from host vocabulary catalogs (Fluent patterns), with CLDR cardinal plural categories and per-language selection.',
+    alternatives: 'Label localisation is often manual, or assumes one language’s plural rules.',
+  },
+  {
+    criterion: 'Lint + SARIF + error-tolerant report',
+    kaleidl: 'Profile lint, profile-free document lint, SARIF 2.1.0 output in CI, and an error-tolerant label report that labels what it can and lists per-element errors.',
+    alternatives: 'Validation, where it exists, stops at the first error or lives outside the numbering tool.',
+  },
+  {
+    criterion: 'Conformance suite',
+    kaleidl: '66 vector tree sets, 71 expected artifacts, a seeded differential fuzzer, and an external conformance kit that writes a deterministic badge.',
+    alternatives: 'No shared cross-implementation corpus; "conformant" is defined by the vendor.',
+  },
+  {
+    criterion: 'Extension without code',
+    kaleidl: 'Add a context, labeller, template, sequence or condition in the profile — no code changes; 34 built-in sequences, and profiles declare their own.',
+    alternatives: 'Adding an element type or numbering scheme usually requires a code change in the renderer.',
+  },
+]
+
+const proof = [
+  { value: '66', label: 'vector tree sets', note: 'the shared conformance corpus at testsuite v0.1.13' },
+  { value: '71', label: 'expected artifacts', note: 'label maps, manifests, anchors, document lint and the label report' },
+  { value: '6', label: 'conformance runtimes', note: 'Rust core, Python, TypeScript, native Ruby, pure Ruby, WebAssembly' },
+  { value: '34 · 36 · 7', label: 'sequences · flavors · conventions', note: 'built-in sequences, Metanorma flavor profiles and convention profiles' },
+]
+---
+
+<Layout
+  title="Why Kaleidl — one profile, every label"
+  description="Why Kaleidl: a declarative MN 112 (LADL) profile replaces hand-maintained counters, every label is deterministic and explainable, and exact parity is conformance-verified across runtimes — an open standard for document numbering."
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Why Kaleidl · an open standard for document numbering
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">
+      One profile, <span class="display-em text-facet-cyan">every label</span>.
+    </h1>
+    <p class="mt-5 text-lg text-chalk-soft leading-relaxed">
+      An open standard for document numbering. Hand-maintained counters and
+      bespoke cross-reference code make numbering a property of one tool and
+      one format. Kaleidl turns the whole scheme into a declarative profile
+      under the published MN&nbsp;112 (LADL) specification, then computes every
+      label, reference, anchor and audit record from it — identically in every
+      runtime it ships in.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-16">
+    <div id="pillars">
+      <h2 class="display text-2xl text-facet-cyan">Five reasons the scheme lives in a profile</h2>
+      <div class="mt-6 grid gap-5 md:grid-cols-2">
+        {pillars.map((pillar) => (
+          <div class="rounded-md border border-rule bg-bench-panel p-6">
+            <p class="font-mono text-xs uppercase tracking-widest text-facet-amber">{pillar.key}</p>
+            <h3 class="display text-xl mt-1 text-chalk">{pillar.title}</h3>
+            <p class="mt-3 text-sm text-chalk-soft leading-relaxed">{pillar.body}</p>
+            <p class="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs">
+              {pillar.links.map((link) => (
+                <a href={link.href} class="text-facet-cyan hover:underline">{link.label} →</a>
+              ))}
+            </p>
+          </div>
+        ))}
+        <div class="rounded-md border border-rule bg-bench-panel p-6">
+          <p class="font-mono text-xs uppercase tracking-widest text-facet-amber">Proof</p>
+          <h3 class="display text-xl mt-1 text-chalk">Verified, not asserted</h3>
+          <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+            Every number on this page is taken from the repositories and the
+            conformance snapshot the site is built against — 66 vector tree
+            sets and 71 expected artifacts at kaleidl-testsuite v0.1.13, the 34
+            sequences of the shared builtins file, the 36 Metanorma flavor
+            profiles and the 7 convention profiles of the catalogues.
+          </p>
+          <p class="mt-4 font-mono text-xs">
+            <a href="/conformance" class="text-facet-cyan hover:underline">See the matrix and run the kit →</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="comparison" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan">Kaleidl vs. typical alternatives</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The alternatives are described generically: hand-maintained counters
+        in a word processor, publisher XSLT, a bespoke script, or a generic
+        tool's built-in numbering. None of them is wrong for every document —
+        they differ in where the numbering scheme lives and whether it can be
+        checked.
+      </p>
+      <div class="mt-6 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Criterion</th>
+              <th class="px-4 py-2.5 text-left font-medium">Kaleidl</th>
+              <th class="px-4 py-2.5 text-left font-medium">Typical alternatives</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft align-top">
+            {comparison.map((row) => (
+              <tr>
+                <td class="px-4 py-3 font-medium text-chalk">{row.criterion}</td>
+                <td class="px-4 py-3 text-chalk-soft leading-relaxed">{row.kaleidl}</td>
+                <td class="px-4 py-3 text-chalk-soft leading-relaxed">{row.alternatives}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="toolchain" class="scroll-mt-20 grid gap-6 lg:grid-cols-[1.2fr_1fr] items-start">
+      <div>
+        <h2 class="display text-2xl text-facet-cyan">Works with your toolchain</h2>
+        <p class="mt-3 text-chalk-soft leading-relaxed">
+          Kaleidl computes labels, anchors and audit reports — it is not a
+          renderer, so it complements the tools you already publish with:
+        </p>
+        <ul class="mt-4 space-y-2 text-sm text-chalk-soft leading-relaxed list-disc pl-5">
+          <li>
+            <strong class="text-chalk">AsciiDoc</strong> — the{' '}
+            <code class="font-mono text-xs text-facet-amber">kaleidl/asciidoctor_numbering</code>{' '}
+            adapter in kaleidl-ruby numbers an Asciidoctor document from the same profile
+            (<a href="/examples/asciidoctor" class="text-facet-cyan hover:underline">worked example</a>).
+          </li>
+          <li>
+            <strong class="text-chalk">Markdown</strong> — the{' '}
+            <code class="font-mono text-xs text-facet-amber">kaleidl/remark</code> plugin numbers headings,
+            tables and typed blocks in a remark/unified pipeline.
+          </li>
+          <li>
+            <strong class="text-chalk">DITA, XML, Word and PDF pipelines</strong> — call the library,
+            the CLI, the C ABI or the WebAssembly build where your pipeline runs and use the
+            computed labels and anchors in your own output.
+          </li>
+          <li>
+            <strong class="text-chalk">Metanorma</strong> — the profile corpus is vendored from the
+            Metanorma flavor gems and the{' '}
+            <code class="font-mono text-xs text-facet-amber">metanorma/ladl-profiles</code> staging
+            repository, and Kaleidl is the engine for the Metanorma render-stack integration
+            (<a href="https://github.com/metanorma/metanorma/issues/1819" class="text-facet-cyan hover:underline">metanorma/metanorma#1819</a>).
+          </li>
+        </ul>
+        <p class="mt-4 font-mono text-xs">
+          <a href="/integrations" class="text-facet-cyan hover:underline">All integrations →</a>
+        </p>
+      </div>
+      <div class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">The open standard</p>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          Kaleidl implements{' '}
+          <a href="https://metanorma.github.io/docs/documents/112/document.html" class="text-facet-cyan hover:underline">MN&nbsp;112</a>,
+          the published specification for document labeling — LADL, the Label
+          Auto-assignment Definition Language. It is a specification in the
+          Metanorma documentation series, not an ISO or IEC standard; the
+          spec page lays out its model and the normative grammar.
+        </p>
+        <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+          The code is MIT-licensed and the site text CC BY 4.0; every release
+          publishes through trusted publishing.
+        </p>
+        <p class="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs">
+          <a href="/licensing" class="text-facet-cyan hover:underline">Licensing →</a>
+          <a href="/releases" class="text-facet-cyan hover:underline">Releases →</a>
+        </p>
+      </div>
+    </div>
+
+    <div id="proof">
+      <h2 class="display text-2xl text-facet-cyan">The proof</h2>
+      <div class="mt-6 grid gap-px bg-rule border border-rule rounded-md overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
+        {proof.map((item) => (
+          <div class="bg-bench-panel p-6">
+            <p class="display-tight text-3xl text-facet-cyan">{item.value}</p>
+            <p class="mt-1 font-mono text-xs uppercase tracking-widest">{item.label}</p>
+            <p class="mt-2 text-sm text-chalk-soft leading-relaxed">{item.note}</p>
+          </div>
+        ))}
+      </div>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="/start" class="inline-flex items-center gap-2 rounded-md bg-facet-cyan px-5 py-2.5 text-sm font-semibold text-bench-deep hover:opacity-90 transition-opacity">
+          Quickstart
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/labels/spec" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
+          Read the specification
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/playground" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
+          Try the playground
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

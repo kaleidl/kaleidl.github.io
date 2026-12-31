@@ -82,33 +82,61 @@ for (const alternate of alternates) {
   }
 }
 
-const explore = [
-  { href: '/start', label: 'Quickstart' },
-  { href: '/guide', label: 'Guide' },
-  { href: '/labels/lml', label: 'LML reference' },
-  { href: '/reference', label: 'API reference' },
-  { href: '/examples', label: 'Examples' },
-  { href: '/examples/conventions', label: 'Conventions' },
-  { href: '/flavors', label: 'Flavors' },
-  { href: '/integrations', label: 'Integrations' },
-  { href: '/conformance', label: 'Conformance' },
-  { href: '/labels/explained', label: 'Explainable labels' },
-  { href: '/performance', label: 'Performance' },
-  { href: '/faq', label: 'FAQ' },
-  { href: '/releases', label: 'Releases' },
-  { href: '/licensing', label: 'Licensing' },
+/* The 2027 information architecture (kaleidl/kaleidl.github.io#172):
+   the top-level navigation is ordered by reader goal, at most seven
+   items; the footer carries the grouped link lists and keeps the rest
+   of the site discoverable (About lives in the footer's Trust group). */
+const footerGroups = [
+  {
+    title: 'Solutions',
+    links: [
+      { href: '/why', label: 'Why Kaleidl' },
+      { href: '/solutions/standards-bodies', label: 'Standards bodies' },
+      { href: '/solutions/enterprise-documentation', label: 'Enterprise documentation' },
+      { href: '/solutions/publishing-tooling', label: 'Publishing & tooling' },
+      { href: '/solutions/ai-agents', label: 'AI & agents' },
+    ],
+  },
+  {
+    title: 'Docs',
+    links: [
+      { href: '/start', label: 'Quickstart' },
+      { href: '/guide', label: 'Guide' },
+      { href: '/labels', label: 'Labels' },
+      { href: '/labels/lml', label: 'LML reference' },
+      { href: '/labels/spec', label: 'Specification' },
+      { href: '/reference', label: 'API reference' },
+      { href: '/examples', label: 'Examples' },
+      { href: '/examples/conventions', label: 'Conventions' },
+      { href: '/flavors', label: 'Flavors' },
+      { href: '/integrations', label: 'Integrations' },
+      { href: '/agents', label: 'Agents' },
+    ],
+  },
+  {
+    title: 'Trust',
+    links: [
+      { href: '/conformance', label: 'Conformance' },
+      { href: '/performance', label: 'Performance' },
+      { href: '/releases', label: 'Releases' },
+      { href: '/licensing', label: 'Licensing' },
+      { href: '/about', label: 'About' },
+    ],
+  },
 ]
 
 const nav = [
-  { href: '/', label: 'Kaleidl' },
-  { href: '/start', label: 'Quickstart' },
-  { href: '/guide', label: 'Guide' },
-  { href: '/labels', label: 'Labels' },
-  { href: '/labels/spec', label: 'Spec' },
+  { href: '/why', label: 'Why' },
+  { href: '/solutions', label: 'Solutions' },
+  { href: '/docs', label: 'Docs' },
+  { href: '/agents', label: 'Agents' },
+  { href: '/conformance', label: 'Conformance' },
   { href: '/playground', label: 'Playground' },
   { href: '/blog', label: 'Blog' },
-  { href: '/about', label: 'About' },
 ]
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/'
+const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`)
 ---
 
 <!doctype html>
@@ -186,10 +214,16 @@ const nav = [
         </a>
         <div class="flex items-center gap-2">
           <nav class="hidden md:flex items-center gap-1 text-sm" aria-label="Main">
-            {nav.slice(1).map((item) => (
+            {nav.map((item) => (
               <a
                 href={item.href}
-                class="px-3 py-1.5 rounded-md text-chalk-soft hover:text-chalk hover:bg-bench-panel transition-colors"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                class:list={[
+                  'px-3 py-1.5 rounded-md transition-colors',
+                  isCurrent(item.href)
+                    ? 'text-chalk bg-bench-panel'
+                    : 'text-chalk-soft hover:text-chalk hover:bg-bench-panel',
+                ]}
               >
                 {item.label}
               </a>
@@ -243,10 +277,16 @@ const nav = [
         </div>
       </div>
       <nav id="mobile-nav" class="hidden md:hidden border-t border-rule bg-bench px-4 py-3 space-y-1 text-sm" aria-label="Mobile">
-        {nav.slice(1).map((item) => (
+        {nav.map((item) => (
           <a
             href={item.href}
-            class="block px-3 py-2 rounded-md text-chalk-soft hover:text-chalk hover:bg-bench-panel transition-colors"
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+            class:list={[
+              'block px-3 py-2 rounded-md transition-colors',
+              isCurrent(item.href)
+                ? 'text-chalk bg-bench-panel'
+                : 'text-chalk-soft hover:text-chalk hover:bg-bench-panel',
+            ]}
           >
             {item.label}
           </a>
@@ -272,10 +312,19 @@ const nav = [
       <slot />
     </main>
     <footer class="border-t border-rule mt-20">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6 text-sm text-chalk-soft">
-        <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs" aria-label="Explore">
-          {explore.map((item) => (
-            <a href={item.href} class="hover:text-chalk transition-colors">{item.label}</a>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8 text-sm text-chalk-soft">
+        <nav aria-label="Footer" class="grid gap-8 sm:grid-cols-3">
+          {footerGroups.map((group) => (
+            <div>
+              <h2 class="font-mono text-xs uppercase tracking-widest text-chalk">{group.title}</h2>
+              <ul class="mt-3 space-y-2">
+                {group.links.map((item) => (
+                  <li>
+                    <a href={item.href} class="hover:text-chalk transition-colors">{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </nav>
         <div class="flex flex-wrap items-center justify-between gap-4">
