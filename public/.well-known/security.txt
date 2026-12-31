@@ -1,0 +1,13 @@
+# Kaleidl security contact — RFC 9116
+# Every repository's SECURITY.md names GitHub private vulnerability
+# reporting; these are the advisory URLs those policies point to. No
+# email address is published for security reports.
+# Policy: https://github.com/kaleidl/kaleidl.github.io/blob/main/SECURITY.md
+Contact: https://github.com/kaleidl/kaleidl-rs/security/advisories/new
+Contact: https://github.com/kaleidl/kaleidl-ts/security/advisories/new
+Contact: https://github.com/kaleidl/kaleidl-py/security/advisories/new
+Contact: https://github.com/kaleidl/kaleidl/security/advisories/new
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: en
+Canonical: https://www.kaleidl.org/.well-known/security.txt
+Policy: https://github.com/kaleidl/kaleidl.github.io/blob/main/SECURITY.md

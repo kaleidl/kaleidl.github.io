@@ -1,0 +1,52 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@vocab": "https://www.kaleidl.org/ns#",
+    "kaleidl": "https://www.kaleidl.org/ns#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "schema": {
+      "@id": "kaleidl:schema"
+    },
+    "LabelManifest": {
+      "@id": "kaleidl:LabelManifest"
+    },
+    "ElementLabel": {
+      "@id": "kaleidl:ElementLabel"
+    },
+    "labels": {
+      "@id": "kaleidl:labels",
+      "@container": "@list"
+    },
+    "element": {
+      "@id": "kaleidl:element"
+    },
+    "assignment": {
+      "@id": "kaleidl:assignment"
+    },
+    "reference": {
+      "@id": "kaleidl:reference"
+    },
+    "hierarchical": {
+      "@id": "kaleidl:hierarchical"
+    },
+    "sequence_value": {
+      "@id": "kaleidl:sequence_value"
+    },
+    "sequence": {
+      "@id": "kaleidl:sequence_value"
+    },
+    "position": {
+      "@id": "kaleidl:position",
+      "@type": "xsd:integer"
+    },
+    "labeller_id": {
+      "@id": "kaleidl:labeller_id"
+    },
+    "labeller": {
+      "@id": "kaleidl:labeller_id"
+    },
+    "anchor": {
+      "@id": "kaleidl:anchor"
+    }
+  }
+}

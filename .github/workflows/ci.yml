@@ -27,18 +27,27 @@ jobs:
           cache: npm
       - run: npm ci
       # Vendored provenance: the site's copies of the kaleidl-ts engine
-      # and LML modules must be byte-exact against the commits pinned in
-      # src/lib/VENDORED.json — stale copies ship wrong playground
-      # labels.
+      # and LML modules and the kaleidl-testsuite JSON Schemas
+      # (public/schemas/) must be byte-exact against the commits pinned
+      # in src/lib/VENDORED.json — stale copies ship wrong playground
+      # labels or a schema that no longer matches its canonical $id
+      # (kaleidl/kaleidl.github.io#178).
       - name: Check out kaleidl-ts (full history, for the vendored pins)
         uses: actions/checkout@v7
         with:
           repository: kaleidl/kaleidl-ts
           fetch-depth: 0
           path: kaleidl-ts
+      - name: Check out kaleidl-testsuite (full history, for the schema pins)
+        uses: actions/checkout@v7
+        with:
+          repository: kaleidl/kaleidl-testsuite
+          fetch-depth: 0
+          path: kaleidl-testsuite
       - run: npm run check:vendored
         env:
           KALEIDL_TS_DIR: ${{ github.workspace }}/kaleidl-ts
+          KALEIDL_TESTSUITE_DIR: ${{ github.workspace }}/kaleidl-testsuite
       - run: npm run check
       # The tests and the conformance check read the BUILT site (dist/ is
       # not in git — the tests assert built pages and the NewsML feed),

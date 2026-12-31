@@ -97,5 +97,62 @@
       "sha256": "5617456845a5463e8818fdbcc4b11b40091b1e389b509e91e6ee206a53451efb",
       "source": "kaleidl-testsuite v0.1.14 (443ebd9b568724ced8aaf5d16272b2045eae13f8) vectors/documents/flavors/<id>-tree.json \u2014 the 36 Metanorma flavor probe trees (name, description and root), keyed by flavor id and pinned by sha256; the /flavors previews and the playground flavor presets label them, and the site tests hold every walk to the expected maps in tests/fixtures/testsuite-expected/flavors/"
     }
-  ]
+  ],
+  "testsuite": {
+    "repo": "kaleidl/kaleidl-testsuite",
+    "commit": "35dda5a980e8f58f2063b13829800b6ea66ea4b6",
+    "note": "main at the merge of kaleidl/kaleidl-testsuite#167 (canonical $id URLs on every schema and the schemas/index.json catalogue); no v-tag carried this commit yet \u2014 bump to the v0.1.15 snapshot tag when it is cut (kaleidl/kaleidl.github.io#178)",
+    "files": [
+      {
+        "local": "public/schemas/profile.schema.json",
+        "source": "schemas/profile.schema.json",
+        "sha256": "e092a36d7b1ce57f1fd6fc7e9b5d08f155623a05c72709617dd995ff59ebf423"
+      },
+      {
+        "local": "public/schemas/document.schema.json",
+        "source": "schemas/document.schema.json",
+        "sha256": "6cb3a49f31013593501ded26e6d2b2590f4204b09f338408b3f754794daac291"
+      },
+      {
+        "local": "public/schemas/expected.schema.json",
+        "source": "schemas/expected.schema.json",
+        "sha256": "06090cf704b39ce34f05a42bc0ee090b07e1e93b14323819621b32e2c90ac5d0"
+      },
+      {
+        "local": "public/schemas/manifest.schema.json",
+        "source": "schemas/manifest.schema.json",
+        "sha256": "b497ce02ceafca465f20ef3105cec6ec0f34c91507076bb9dd46aa26883af4e8"
+      },
+      {
+        "local": "public/schemas/label-manifest-jsonld.schema.json",
+        "source": "schemas/label-manifest-jsonld.schema.json",
+        "sha256": "d78bc7c2772ebb4e39822590ed9d146bad833d9a89402124b9c7df6bac1a75f1"
+      },
+      {
+        "local": "public/schemas/anchors.schema.json",
+        "source": "schemas/anchors.schema.json",
+        "sha256": "c27677476ac399f7aceadc6ea66597f2aa92703983d4b18ecff1ad0077972bcf"
+      },
+      {
+        "local": "public/schemas/document-lint.schema.json",
+        "source": "schemas/document-lint.schema.json",
+        "sha256": "c45e7cae64e23512ac0a10265ff522874c20b078288a28612cf363aa48bc7a50"
+      },
+      {
+        "local": "public/schemas/label-report.schema.json",
+        "source": "schemas/label-report.schema.json",
+        "sha256": "5e4ec5f1ab4e10010f1e4a3ec79af45c3d6b876c6785b48f00a24fafca98bf4a"
+      },
+      {
+        "local": "public/schemas/conformance.schema.json",
+        "source": "schemas/conformance.schema.json",
+        "sha256": "d0d70b70b1e0f5b6b9d2e1336523103a7d85c46b703c7decabc99e513ac8d2df"
+      },
+      {
+        "local": "public/schemas/index.json",
+        "source": "schemas/index.json",
+        "sha256": "d78774ee47d422a4e91fdb68f3d8cf0a7ae8a3a64986a9c552325b0ab470974c"
+      }
+    ]
+  }
 }
