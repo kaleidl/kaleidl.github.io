@@ -77,7 +77,7 @@ now also covers `/reference`, `/releases`, `/conformance`, `/faq`,
 `/examples`, `/start`, `/labels/lml` and `/licensing` (table below). Pages
 still outside the Lighthouse table — `/about`, `/privacy`, `/terms`, the
 `/fr` `/ja` `/zh` landings, `/examples/asciidoctor`,
-`/examples/conventions`, `/integrations` and `/404` — share the
+`/examples/conventions`, `/flavors`, `/integrations` and `/404` — share the
 same `Layout.astro` and the global fixes recorded here (link underlines at
 rest, `:focus-visible` outlines, full `text-chalk-soft` contrast), and the
 site checks they pass automatically are `astro check` (type + markup lint),

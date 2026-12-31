@@ -21,6 +21,8 @@ const { labelsForPreset } = await jiti.import(path.join(ROOT, "src", "lib", "gal
 const { Engine, loadProfile, profileToCompiled, loadProfileCompiled } = await jiti.import(
   path.join(ROOT, "src", "lib", "kaleidl-engine.ts"),
 );
+const { FLAVORS, flavorPresetId } = await jiti.import(path.join(ROOT, "src", "lib", "flavors.ts"));
+const { FLAVOR_PRESETS } = await jiti.import(path.join(ROOT, "src", "lib", "flavor-presets.ts"));
 
 const PKG_JS = path.join(ROOT, "src", "lib", "wasm", "kaleidl_wasm.js");
 const PKG_WASM = path.join(ROOT, "src", "lib", "wasm", "kaleidl_wasm_bg.wasm");
@@ -198,4 +200,31 @@ describe("the playground's wasm core", () => {
       assert.deepEqual([...session.relabel(path, twice)], full(), `${preset.id} relabeled twice`);
     }
   });
+});
+
+/* The Metanorma flavor presets through the wasm core
+   (kaleidl/kaleidl.github.io#167): the playground loads them as a lazy
+   preset group; every flavor's probe tree labels to the testsuite's
+   expected labels map through the conformance core. */
+describe("the playground's wasm core: Metanorma flavor presets", () => {
+  const FLAVOR_DIR = path.join(HERE, "fixtures", "testsuite-expected", "flavors");
+  for (const flavor of FLAVORS) {
+    it(`${flavorPresetId(flavor)}: the wasm core labels the probe tree to the expected map`, async () => {
+      const core = await loadCore();
+      const preset = FLAVOR_PRESETS.find((p) => p.id === flavorPresetId(flavor));
+      assert.ok(preset, `missing preset ${flavorPresetId(flavor)}`);
+      const tree = toElement(JSON.parse(preset.tree));
+      const expected = JSON.parse(
+        fs.readFileSync(path.join(FLAVOR_DIR, `${flavor.id}-labels.json`), "utf8"),
+      );
+      const result = core.label(preset.profile, tree, {});
+      const got = Object.fromEntries(
+        [...result].map((label) => [
+          label.contentElement,
+          { assignment: label.value, reference: label.reference },
+        ]),
+      );
+      assert.deepEqual(got, expected, `${flavor.id}: wasm labels differ from the expected map`);
+    });
+  }
 });

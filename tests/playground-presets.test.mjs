@@ -18,6 +18,11 @@ const ROOT = path.join(HERE, "..");
 const jiti = createJiti(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 
+// The Metanorma flavor catalogue and its preset namespace, read at
+// collection time so the per-flavor tests are declared from the catalogue.
+const { FLAVORS, flavorPresetId } = await jiti.import(path.join(ROOT, "src", "lib", "flavors.ts"));
+const { FLAVOR_PRESET_PREFIX } = await jiti.import(path.join(ROOT, "src", "lib", "presets.ts"));
+
 const EXPECTED_LABEL_COUNTS = {
   demo: 9,
   iso: 40,
@@ -82,6 +87,7 @@ function expectedVector(file) {
 
 let PRESETS;
 let TEMPLATES;
+let FLAVOR_PRESETS;
 let loadProfile;
 let Engine;
 let profileFromLmlTree;
@@ -172,6 +178,7 @@ before(async () => {
 
   ({ PRESETS } = await jiti.import(path.join(ROOT, "src", "lib", "presets.ts")));
   ({ TEMPLATES } = await jiti.import(path.join(ROOT, "src", "lib", "templates.ts")));
+  ({ FLAVOR_PRESETS } = await jiti.import(path.join(ROOT, "src", "lib", "flavor-presets.ts")));
   ({ loadProfile, Engine } = await jiti.import(path.join(ROOT, "src", "lib", "kaleidl-engine.ts")));
   ({ profileFromLmlTree } = await jiti.import(path.join(ROOT, "src", "lib", "lml.ts")));
   const { LML_ARTIFACT } = await jiti.import(path.join(ROOT, "src", "lib", "lml-artifact.ts"));
@@ -337,4 +344,59 @@ describe("playground presets: convention profile library", () => {
       assert.ok(preset.name.startsWith(convention.title), `${convention.id}: name`);
     }
   });
+});
+
+/* The Metanorma flavor preset group (kaleidl/kaleidl.github.io#167): the
+   playground loads the 36 flavors of src/lib/flavors.json lazily as
+   presets with namespaced ids; every preset carries both realizations of
+   the catalogue's profile and labels its probe tree to the testsuite's
+   expected map through both the YAML and the LML realization. */
+describe("playground presets: Metanorma flavors", () => {
+  const FLAVOR_DIR = path.join(HERE, "fixtures", "testsuite-expected", "flavors");
+
+  it("the catalogue's 36 flavors are namespaced lazy presets distinct from the core presets", () => {
+    assert.equal(FLAVOR_PRESETS.length, 36);
+    assert.equal(FLAVORS.length, 36);
+    const coreIds = new Set(PRESETS.map((p) => p.id));
+    assert.deepEqual(
+      FLAVOR_PRESETS.map((p) => p.id),
+      FLAVORS.map(flavorPresetId),
+    );
+    for (const flavor of FLAVORS) {
+      assert.ok(flavorPresetId(flavor).startsWith(FLAVOR_PRESET_PREFIX), `${flavor.id}: namespaced id`);
+    }
+    assert.equal(new Set(FLAVOR_PRESETS.map((p) => p.id)).size, 36, "flavor preset ids are unique");
+    for (const preset of FLAVOR_PRESETS) {
+      assert.ok(!coreIds.has(preset.id), `${preset.id}: a flavor preset must not shadow a core preset`);
+      assert.ok(preset.profile.length > 0, `${preset.id}: profile`);
+      assert.ok(preset.profileLml && preset.profileLml.length > 0, `${preset.id}: profileLml`);
+      assert.equal(preset.vocabulary, "{}", `${preset.id}: vocabulary`);
+    }
+  });
+
+  for (const flavor of FLAVORS) {
+    it(`${flavorPresetId(flavor)}: both realizations label the probe tree to the expected map`, () => {
+      const preset = FLAVOR_PRESETS.find((p) => p.id === flavorPresetId(flavor));
+      assert.ok(preset, `missing preset ${flavorPresetId(flavor)}`);
+      assert.equal(preset.profile, flavor.yaml, `${flavor.id}: YAML source`);
+      assert.equal(preset.profileLml, flavor.lml, `${flavor.id}: LML source`);
+      assert.equal(preset.name, flavor.title, `${flavor.id}: name`);
+
+      const expected = JSON.parse(
+        fs.readFileSync(path.join(FLAVOR_DIR, `${flavor.id}-labels.json`), "utf8"),
+      );
+      const count = preset.description.match(/the walk resolves (\d+) labels/);
+      assert.ok(count, `${flavor.id}: description quotes its label count`);
+      assert.equal(
+        Number(count[1]),
+        Object.keys(expected).length,
+        `${flavor.id}: the quoted count is the expected map's count`,
+      );
+
+      const fromYaml = goldenMap(loadProfile(preset.profile), preset);
+      assert.deepEqual(fromYaml, expected, `${flavor.id}: YAML labels differ from the expected map`);
+      const fromLml = goldenMap(lmlProfile(preset), preset);
+      assert.deepEqual(fromLml, expected, `${flavor.id}: LML labels differ from the expected map`);
+    });
+  }
 });

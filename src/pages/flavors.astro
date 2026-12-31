@@ -1,0 +1,158 @@
+---
+import Layout from '../layouts/Layout.astro'
+import {
+  FLAVORS,
+  FLAVORS_SCHEMA,
+  flavorDescriptionBlocks,
+  flavorPresetId,
+  flavorSample,
+  flavorUpstreamLabel,
+  flavorUpstreamUrl,
+} from '../lib/flavors'
+
+const SUITE_TAG = 'v0.1.12'
+const DOCS_URL = 'https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/flavors.md'
+const CATALOGUE_URL = 'https://github.com/kaleidl/kaleidl-testsuite/blob/main/data/flavors.json'
+
+const cards = FLAVORS.map((flavor) => ({
+  flavor,
+  description: flavorDescriptionBlocks(flavor.description),
+  sample: flavorSample(flavor),
+  presetId: flavorPresetId(flavor),
+  upstreamLabel: flavorUpstreamLabel(flavor),
+  upstreamUrl: flavorUpstreamUrl(flavor),
+  sourceUrl: `https://github.com/kaleidl/kaleidl-testsuite/blob/${SUITE_TAG}/vectors/profiles/${flavor.id.replace(/-/g, '_')}_label_style.lml`,
+}))
+---
+
+<Layout
+  title="Metanorma flavors — Kaleidl"
+  description="The 36 real Metanorma flavor label-style profiles — upstream source, home and a live-labeled probe preview computed by the vendored Kaleidl engine."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">
+      <a href="/examples" class="hover:underline">Examples</a>
+      <span class="text-chalk-soft"> / </span>
+      Flavors
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">Metanorma <span class="display-em text-facet-cyan">flavors</span></h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      The {FLAVORS.length} real label-style profiles the Metanorma flavors
+      ship — from the flavor gems (<code class="font-mono text-xs text-facet-amber">metanorma-&lt;flavor&gt;</code>),
+      the shared taste data repository (<code class="font-mono text-xs text-facet-amber">metanorma-taste</code>)
+      and the <code class="font-mono text-xs text-facet-amber">metanorma/ladl-profiles</code> staging
+      repository. They are the profiles a Metanorma document compiles with,
+      vendored into the conformance suite ({SUITE_TAG}) with a probe tree
+      and an expected labels map each, and catalogued in{' '}
+      <code class="font-mono text-xs text-facet-amber">data/flavors.json</code>{' '}
+      (schema <code class="font-mono text-xs text-facet-amber">{FLAVORS_SCHEMA}</code>).
+    </p>
+    <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+      Every preview below is labeled at build time by the vendored Kaleidl
+      engine over the flavor's own probe tree — the testsuite's vector for
+      that flavor: clauses with subclauses, single and repeated notes and
+      examples, figures, tables, formulas, lists and annexes, in the
+      labeller shape the flavor's profile declares. The site tests hold
+      each full walk to the testsuite's expected labels map. The upstream
+      repository, commit, path and date and the profile's home are printed
+      with each flavor; the provenance table lives in the{' '}
+      <a href={DOCS_URL} class="text-facet-cyan hover:underline">flavors guide</a>,
+      and the catalogue in{' '}
+      <a href={CATALOGUE_URL} class="text-facet-cyan hover:underline">data/flavors.json</a>.
+      The three national and international standard examples are in{' '}
+      <a href="/examples" class="text-facet-cyan hover:underline">Examples</a>,
+      the representative conventions in{' '}
+      <a href="/examples/conventions" class="text-facet-cyan hover:underline">Convention profiles</a>.
+    </p>
+    <nav class="mt-6" aria-label="Flavor index">
+      <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Jump to a flavor</p>
+      <ul class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-mono">
+        {cards.map(({ flavor }) => (
+          <li><a href={`#${flavor.id}`} class="text-facet-cyan hover:underline">{flavor.id}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-8">
+    {cards.map(({ flavor, description, sample, presetId, upstreamLabel, upstreamUrl, sourceUrl }) => (
+      <article id={flavor.id} class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 class="display text-2xl text-chalk">{flavor.title}</h2>
+          <code class="font-mono text-xs text-facet-cyan">{flavor.id}</code>
+        </div>
+        <div class="mt-3 space-y-2 text-sm text-chalk-soft leading-relaxed max-w-3xl">
+          {description.map((block) => block.kind === 'paragraph'
+            ? <p>{block.text}</p>
+            : (
+              <ul class="list-disc pl-5 space-y-0.5">
+                {(block.items ?? []).map((item) => <li>{item}</li>)}
+              </ul>
+            ))}
+        </div>
+
+        <dl class="mt-4 grid gap-x-8 gap-y-2 text-xs font-mono sm:grid-cols-[1.6fr_1fr]">
+          <div>
+            <dt class="uppercase tracking-widest text-chalk-soft">Upstream</dt>
+            <dd class="mt-0.5 text-chalk-soft break-all">
+              <a href={upstreamUrl} class="text-facet-cyan hover:underline">{upstreamLabel}</a>
+              <span class="text-chalk-soft"> — {flavor.upstream.path} ({flavor.upstream.date})</span>
+            </dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-widest text-chalk-soft">Home</dt>
+            <dd class="mt-0.5 text-facet-amber">{flavor.home}</dd>
+          </div>
+        </dl>
+
+        <div class="mt-5">
+          <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">
+            Live-labeled probe preview — first {sample.rows.length} of {sample.total} labels
+          </p>
+          <div class="mt-3 overflow-x-auto rounded-md border border-rule">
+            <table class="w-full text-sm">
+              <thead class="bg-bench font-mono text-xs uppercase tracking-wider text-chalk-soft">
+                <tr>
+                  <th class="px-3 py-2 text-left font-medium">Element</th>
+                  <th class="px-3 py-2 text-left font-medium">Label</th>
+                  <th class="px-3 py-2 text-left font-medium">Reference</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-rule-soft">
+                {sample.rows.map((row) => (
+                  <tr>
+                    <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft whitespace-nowrap" style={`padding-left:${0.75 + row.depth * 1.1}rem`}>{row.id}</td>
+                    <td class="px-3 py-1.5 font-mono text-xs text-facet-amber whitespace-nowrap">{row.value}</td>
+                    <td class="px-3 py-1.5 font-mono text-xs text-chalk-soft whitespace-nowrap">{row.reference}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="mt-3 flex flex-wrap gap-3 text-xs font-mono">
+          <a href={`/playground#preset=${presetId}`} class="text-facet-cyan hover:underline">
+            Open in the playground →
+          </a>
+          <a href={sourceUrl} class="text-facet-cyan hover:underline">
+            Profile source →
+          </a>
+        </p>
+      </article>
+    ))}
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <a href="/examples" class="rounded-md border border-rule px-4 py-2 text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+        All examples →
+      </a>
+      <a href="/playground" class="rounded-md border border-rule px-4 py-2 text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+        Open the playground
+      </a>
+      <a href="/examples/conventions" class="rounded-md border border-rule px-4 py-2 text-chalk-soft hover:text-facet-cyan hover:border-facet-cyan transition-colors">
+        Convention profiles →
+      </a>
+    </div>
+  </section>
+</Layout>

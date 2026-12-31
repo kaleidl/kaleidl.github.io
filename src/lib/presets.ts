@@ -57,6 +57,13 @@
 
 import { DEMO_PROFILE, DEMO_PROFILE_LML, DEMO_TREE } from './demo'
 
+/** The namespaced id prefix of the Metanorma flavor presets
+ * (kaleidl/kaleidl.github.io#167, src/lib/flavor-presets.ts). The flavor
+ * group is loaded lazily, and the prefix keeps its ids distinct from the
+ * core presets: `iso` is the MN 112-A worked profile, `metanorma-iso` the
+ * metanorma-iso flavor gem's profile. */
+export const FLAVOR_PRESET_PREFIX = 'metanorma-'
+
 export interface Preset {
   id: string
   name: string
