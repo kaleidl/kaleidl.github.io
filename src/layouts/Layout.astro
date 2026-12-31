@@ -3,6 +3,7 @@ import '../styles/global.css'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import LanguageLinks from '../components/LanguageLinks.astro'
+import { markdownTwinFor } from '../lib/agent-surfaces'
 import splineSansFont from '@fontsource-variable/spline-sans/files/spline-sans-latin-wght-normal.woff2?url'
 import frauncesFont from '@fontsource-variable/fraunces/files/fraunces-latin-ext-full-normal.woff2?url'
 
@@ -33,6 +34,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
 const currentYear = new Date().getFullYear()
 const extraJsonLd = Array.isArray(jsonLd) ? jsonLd : [jsonLd]
 const rssHref = new URL('/blog/rss.xml', Astro.site)
+
+/* Markdown twins (kaleidl/kaleidl.github.io#173): mapped documentation
+   routes are served as clean Markdown at the same route with a .md
+   suffix, and the head of each mapped page links to its twin. */
+const markdownTwin = markdownTwinFor(Astro.url.pathname)
 
 /* Edit this page: map the route to its source file in the repository. */
 const routePath = Astro.url.pathname.replace(/^\/+|\/+$/g, '')
@@ -160,6 +166,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={new URL(ogImage, Astro.site)} />
     <link rel="alternate" type="application/rss+xml" title="Kaleidl Blog" href={rssHref} />
+    {markdownTwin && <link rel="alternate" type="text/markdown" href={markdownTwin} />}
     {alternates.map((alternate) => (
       <link rel="alternate" hreflang={alternate.hreflang} href={new URL(alternate.href, Astro.site)} />
     ))}
@@ -338,6 +345,10 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
             <a href="https://pypi.org/project/kaleidl/" class="hover:text-chalk transition-colors">PyPI</a>
             <a href="https://crates.io/crates/kaleidl" class="hover:text-chalk transition-colors">crates.io</a>
             <a href="https://www.npmjs.com/package/kaleidl" class="hover:text-chalk transition-colors">npm</a>
+            <a href="/llms.txt" class="hover:text-chalk transition-colors">llms.txt</a>
+            {markdownTwin && (
+              <a href={markdownTwin} class="hover:text-chalk transition-colors">Markdown</a>
+            )}
             <a href="/privacy/" class="hover:text-chalk transition-colors">Privacy Policy</a>
             <a href="/terms/" class="hover:text-chalk transition-colors">Terms of Service</a>
           </div>

@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/emit-newsml.mjs",
+    "build": "astro build && node scripts/emit-newsml.mjs && node scripts/emit-agent-surfaces.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "check:vendored": "node scripts/check-vendored.mjs",

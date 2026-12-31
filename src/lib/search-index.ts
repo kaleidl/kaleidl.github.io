@@ -65,7 +65,7 @@ export const SEARCH_PAGES: SearchEntry[] = [
     title: 'Agents — MCP, CLI, LSP and JSON API',
     url: '/agents',
     description: 'The agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp), the self-hostable Worker API routes, the CLI commands for labeling, linting and manifests, and the LSP.',
-    keywords: ['agents', 'agent', 'ai', 'mcp', 'model context protocol', 'tools', 'cli', 'lsp', 'worker', 'api', 'json', 'manifest', 'label report', 'lint-document'],
+    keywords: ['agents', 'agent', 'ai', 'mcp', 'model context protocol', 'tools', 'cli', 'lsp', 'worker', 'api', 'json', 'manifest', 'label report', 'lint-document', 'llms.txt', 'llms-full.txt', 'markdown', 'openapi', 'catalog', 'catalogues'],
   },
   {
     title: 'Start — install and label a tree',

@@ -1,0 +1,55 @@
+# Agent-readable site surfaces
+
+Implementation notes for kaleidl/kaleidl.github.io#173: `/llms.txt`,
+`/llms-full.txt`, the Markdown twins, `/openapi.json` and the two profile
+catalogue endpoints.
+
+## Single source of truth
+
+`src/lib/agent-surfaces.ts` defines the mapped routes (`DOC_PAGES`),
+their sections (`AGENT_SECTIONS`), the key facts (`SITE_FACTS`), the
+machine-readable file list (`MACHINE_SURFACES`) and `markdownTwinFor()`
+for the `<link rel="alternate" type="text/markdown">` head link. Page
+descriptions come from `SEARCH_PAGES`, and the catalogue names and counts
+come from the vendored JSON catalogues and `builtins-data.ts`.
+
+## Build pipeline
+
+`npm run build` runs `astro build`, `scripts/emit-newsml.mjs` and then
+`scripts/emit-agent-surfaces.mjs`. The latter extracts the built `<main>`
+of each mapped `dist/<route>/index.html`, converts it to clean Markdown
+(headings, paragraphs, lists, code blocks, tables and links; site chrome,
+scripts, buttons and SVG icons are dropped) and writes
+`dist/<route>.md`, `dist/llms.txt` and `dist/llms-full.txt`. The page's
+own `<h1>` is moved to the top of the twin so every twin begins with a
+heading that matches the live page.
+
+`/openapi.json`, `/catalog/conventions.json` and `/catalog/flavors.json`
+are Astro endpoints (`src/pages/openapi.json.ts`,
+`src/pages/catalog/conventions.json.ts`, `src/pages/catalog/flavors.json.ts`)
+that serve the vendored files byte-for-byte.
+
+`tests/agent-surfaces.test.mjs` asserts the built output against
+`agent-surfaces.ts` and the page sources.
+
+## Provenance of `src/lib/openapi.json`
+
+- Upstream: `kaleidl/kaleidl-ts`, path `worker/openapi.json`
+- Commit: `721f9d7bee4f3c2bc2721beb2d93e89341702b56` (2026-12-31, the merge
+  of kaleidl/kaleidl-ts#158, after kaleidl/kaleidl-ts#157 which added the
+  `POST /mcp` Streamable HTTP route)
+- sha256: `31f66f21fb263383f689c8c21b54fe1d767dd5a2caa187f8a2e0c9f350d35283`
+- Paths: `/health`, `/label`, `/lint`, `/lint-document`, `/label-report`,
+  `/compile`, `/validate`, `/sarif`, `/conventions`, `/conventions/{id}`,
+  `/flavors`, `/flavors/{id}`, `/mcp`, `/openapi.json`
+- OpenAPI version: 3.1.0. The Worker is self-hostable; the
+  `api.kaleidl.org` hostname is not deployed yet.
+
+To refresh: copy `worker/openapi.json` from the desired `kaleidl-ts`
+commit into `src/lib/openapi.json`, update the provenance comment in
+`src/pages/openapi.json.ts` and this file, and run `npm test`.
+
+The catalogue endpoints serve `src/lib/conventions.json` and
+`src/lib/flavors.json`, which are pinned byte-identically to
+kaleidl/kaleidl-testsuite `data/conventions.json` and `data/flavors.json`
+at `v0.1.13` by `src/lib/VENDORED.json` and `npm run check:vendored`.

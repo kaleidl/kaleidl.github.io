@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro'
+import { MACHINE_SURFACES } from '../lib/agent-surfaces'
 
 const breadcrumbJsonLd = {
   '@type': 'BreadcrumbList',
@@ -37,6 +38,7 @@ const workerRoutes = [
   { method: 'GET', path: '/conventions/<id>', note: 'one convention profile with its lml and yaml realizations' },
   { method: 'GET', path: '/flavors', note: 'the Metanorma flavor catalogue (id, title, description)' },
   { method: 'GET', path: '/flavors/<id>', note: 'one flavor profile with its lml and yaml realizations' },
+  { method: 'POST', path: '/mcp', note: 'the hosted MCP endpoint: MCP Streamable HTTP (stateless JSON-RPC 2.0) sharing the same twelve read-only tools' },
   { method: 'GET', path: '/openapi.json', note: 'the OpenAPI 3.1 description' },
 ]
 
@@ -79,6 +81,54 @@ const commands = [
   </section>
 
   <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div id="machine-readable" class="scroll-mt-20">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Machine-readable surfaces</p>
+      <h2 class="display text-2xl mt-2 text-chalk">llms.txt, Markdown twins, OpenAPI and catalogues</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The site serves clean machine-readable versions of its documentation so an
+        agent does not have to scrape HTML chrome.{' '}
+        <a href="/llms.txt" class="text-facet-cyan hover:underline">/llms.txt</a> follows the
+        llmstxt.org convention: a summary, key facts and every page grouped by task.
+        Every documented page is also served as Markdown at the same path with a{' '}
+        <code class="font-mono text-xs text-facet-amber">.md</code> suffix —{' '}
+        <a href="/why.md" class="text-facet-cyan hover:underline">/why.md</a>,{' '}
+        <a href="/agents.md" class="text-facet-cyan hover:underline">/agents.md</a>,{' '}
+        <a href="/labels/spec.md" class="text-facet-cyan hover:underline">/labels/spec.md</a> —
+        and each mapped page links its twin from the head with{' '}
+        <code class="font-mono text-xs text-facet-amber">&lt;link rel="alternate" type="text/markdown"&gt;</code>{' '}
+        and from the footer.
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Surface</th>
+              <th class="px-4 py-2.5 text-left font-medium">URL</th>
+              <th class="px-4 py-2.5 text-left font-medium">What it is</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft align-top">
+            {MACHINE_SURFACES.map((surface) => (
+              <tr>
+                <td class="px-4 py-2.5 font-mono text-xs text-facet-amber whitespace-nowrap">{surface.label}</td>
+                <td class="px-4 py-2.5 font-mono text-xs whitespace-nowrap">
+                  <a href={surface.href} class="text-facet-cyan hover:underline">{surface.href}</a>
+                </td>
+                <td class="px-4 py-2.5 text-chalk-soft leading-relaxed">{surface.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        This page's Markdown twin is{' '}
+        <a href="/agents.md" class="text-facet-cyan hover:underline">/agents.md</a>. The
+        OpenAPI document describes the Worker routes below, including the{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /mcp</code> Streamable HTTP
+        endpoint in the Worker source.
+      </p>
+    </div>
+
     <div id="mcp" class="scroll-mt-20">
       <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Model Context Protocol</p>
       <h2 class="display text-2xl mt-2 text-chalk">The MCP server — twelve read-only tools</h2>
