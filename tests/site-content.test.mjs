@@ -122,6 +122,7 @@ describe("explainable labels — the label manifest", () => {
     "sequence_value",
     "position",
     "labeller_id",
+    "anchor",
   ];
 
   for (const standard of GALLERY) {
@@ -163,6 +164,7 @@ describe("explainable labels — the label manifest", () => {
       sequence_value: "1",
       position: 1,
       labeller_id: "clause_labeller",
+      anchor: null,
     });
     assert.deepEqual(byId.fig_a1_a, {
       assignment: "Figure A.1 a)",
@@ -171,6 +173,7 @@ describe("explainable labels — the label manifest", () => {
       sequence_value: "a",
       position: 1,
       labeller_id: "subfigure_labeller",
+      anchor: null,
     });
     assert.deepEqual(byId.note_single, {
       assignment: "NOTE",
@@ -179,6 +182,7 @@ describe("explainable labels — the label manifest", () => {
       sequence_value: "1",
       position: 1,
       labeller_id: "note_labeller",
+      anchor: null,
     });
   });
 });

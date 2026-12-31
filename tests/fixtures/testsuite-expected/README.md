@@ -2,8 +2,9 @@
 
 The `*-labels*.json` files here — and the golden-tree label manifest
 `golden-tree-manifest.json` — are byte-identical copies of
-`kaleidl-testsuite/vectors/expected/` at tag `v0.1.10`
-(commit `83d68de4e8c3827d555f4a7f8b37c1539d4f5b02`).
+`kaleidl-testsuite/vectors/expected/` at tag `v0.1.11`
+(commit `9db0acb58b5965174e5a5ccfa99169ed806c0928`), including the seven
+convention label maps under `conventions/`.
 
 `tests/playground-presets.test.mjs` compares every vector-backed
 playground preset's engine output against the vector for its tree, so a

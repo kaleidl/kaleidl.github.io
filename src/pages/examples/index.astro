@@ -38,24 +38,41 @@ const cards = GALLERY.map((standard) => ({
         </a>
       ))}
     </div>
-    <div class="mt-10 rounded-md border border-rule bg-bench-panel p-6">
-      <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Asciidoctor adapter</p>
-      <h2 class="display text-2xl mt-2 text-chalk">Number an AsciiDoc document from a profile</h2>
-      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
-        The <code class="font-mono text-xs text-facet-amber">kaleidl/asciidoctor_numbering</code>{' '}
-        extension in kaleidl-ruby labels an Asciidoctor document — clauses,
-        annexes, figures, tables, notes, lists and xrefs — from the same
-        MN 112 profile. A worked snippet with the exact labels the adapter
-        computes, and the rendered output.
-      </p>
-      <p class="mt-4">
-        <a href="/examples/asciidoctor" class="font-mono text-xs text-facet-cyan hover:underline">
-          Open the Asciidoctor example →
-        </a>
-      </p>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+      <div class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Convention profiles</p>
+        <h2 class="display text-2xl mt-2 text-chalk">Start from a real numbering convention</h2>
+        <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+          Seven representative conventions — IETF RFC, IEEE-SA, legal,
+          patents, academic, book and Markdown documentation — each with a
+          live-labeled sample and a <code class="font-mono text-xs text-facet-amber">kaleidl init</code>{' '}
+          command to write its profile source in LML or YAML.
+        </p>
+        <p class="mt-4">
+          <a href="/examples/conventions" class="font-mono text-xs text-facet-cyan hover:underline">
+            Open the convention profiles →
+          </a>
+        </p>
+      </div>
+      <div class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Asciidoctor adapter</p>
+        <h2 class="display text-2xl mt-2 text-chalk">Number an AsciiDoc document from a profile</h2>
+        <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+          The <code class="font-mono text-xs text-facet-amber">kaleidl/asciidoctor_numbering</code>{' '}
+          extension in kaleidl-ruby labels an Asciidoctor document — clauses,
+          annexes, figures, tables, notes, lists and xrefs — from the same
+          MN 112 profile. A worked snippet with the exact labels the adapter
+          computes, and the rendered output.
+        </p>
+        <p class="mt-4">
+          <a href="/examples/asciidoctor" class="font-mono text-xs text-facet-cyan hover:underline">
+            Open the Asciidoctor example →
+          </a>
+        </p>
+      </div>
     </div>
     <p class="mt-8 text-sm text-chalk-soft leading-relaxed">
-      The same profiles — and thirteen more, with both YAML and LML
+      The same profiles — and twenty more, with both YAML and LML
       realizations — are presets in the{' '}
       <a href="/playground" class="text-facet-cyan hover:underline">playground</a>.
       The shared corpus behind every runtime is the{' '}

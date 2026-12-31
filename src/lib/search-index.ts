@@ -28,8 +28,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'The guide',
     url: '/guide',
-    description: 'Nine short lessons on document labeling with Kaleidl: profiles, trees, sequences, hierarchical paths, conditional templates, LML modules and cross-references.',
-    keywords: ['tutorial', 'learn', 'lessons', 'profile', 'labeller', 'template', 'context', 'sequence', 'modules', 'cross-references', 'target'],
+    description: 'Nine short lessons on document labeling with Kaleidl: profiles, trees, sequences, hierarchical paths, conditional templates, LML modules and cross-references — plus anchors and document lint.',
+    keywords: ['tutorial', 'learn', 'lessons', 'profile', 'labeller', 'template', 'context', 'sequence', 'modules', 'cross-references', 'target', 'anchors', 'document lint', 'label report'],
   },
   {
     title: 'Labels — the model overview',
@@ -64,14 +64,14 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'API reference — parity matrix',
     url: '/reference',
-    description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences and errors.',
-    keywords: ['api', 'parity', 'methods', 'classes', 'reference'],
+    description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences, errors, anchors, document lint, label_report and the CLI.',
+    keywords: ['api', 'parity', 'methods', 'classes', 'reference', 'anchors', 'document lint', 'label report', 'cli'],
   },
   {
     title: 'Examples by standard',
     url: '/examples',
-    description: 'Worked labeling profiles for ISO/IEC Directives Part 2, GB/T 1.1—2020 and JIS Z 8301:2019 with engine-computed label tables.',
-    keywords: ['examples', 'iso', 'gb', 'jis', 'standards', 'profile'],
+    description: 'Worked labeling profiles for ISO/IEC Directives Part 2, GB/T 1.1—2020 and JIS Z 8301:2019 with engine-computed label tables — and seven convention profiles.',
+    keywords: ['examples', 'iso', 'gb', 'jis', 'standards', 'profile', 'conventions'],
   },
   {
     title: 'ISO/IEC Directives, Part 2 — example',
@@ -92,10 +92,22 @@ export const SEARCH_PAGES: SearchEntry[] = [
     keywords: ['jis', 'japan', '附属書', '図', '表', 'example'],
   },
   {
+    title: 'Convention profiles — IETF RFC, IEEE-SA, legal, patents, academic, book, Markdown',
+    url: '/examples/conventions',
+    description: 'Seven representative labeling conventions with live-labeled samples and kaleidl init commands: IETF RFC, IEEE-SA, legal, patents, academic, book and Markdown documentation.',
+    keywords: ['conventions', 'ietf', 'rfc', 'ieee', 'legal', 'patents', 'academic', 'book', 'markdown', 'init', 'profile list', 'examples'],
+  },
+  {
     title: 'Asciidoctor numbering — example',
     url: '/examples/asciidoctor',
     description: 'The kaleidl-ruby Asciidoctor adapter numbering a small document from an MN 112 profile: the snippet, the exact computed labels and the rendered output.',
     keywords: ['asciidoctor', 'adapter', 'extension', 'ruby', 'asciidoc', 'numbering', 'example'],
+  },
+  {
+    title: 'Integrations — editor, Markdown, CI, MCP, bindings',
+    url: '/integrations',
+    description: 'Use Kaleidl in your editor (LSP, VS Code, tree-sitter), Markdown (kaleidl/remark), CI (GitHub Action, pre-commit), MCP, Java/Go/.NET/C bindings, the hosted API worker and the conformance kit.',
+    keywords: ['integrations', 'lsp', 'vscode', 'tree-sitter', 'remark', 'markdown', 'github action', 'pre-commit', 'mcp', 'c abi', 'java', 'go', 'dotnet', 'wasi', 'worker', 'conformance kit', 'metanorma', 'asciidoctor'],
   },
   {
     title: 'Playground',
@@ -106,8 +118,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Conformance',
     url: '/conformance',
-    description: 'The 18 vector tree sets across six runtime rows: what is checked, how to run it yourself, and the supply-chain provenance.',
-    keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer'],
+    description: 'The 30 vector tree sets across six runtime rows, the conformance kit and badge, what is checked, how to run it yourself, and the supply-chain provenance.',
+    keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer', 'conformance kit', 'badge', 'kaleidl-conformant'],
   },
   {
     title: 'FAQ and glossary',

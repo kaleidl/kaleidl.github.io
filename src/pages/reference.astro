@@ -105,6 +105,30 @@ const rows: Row[] = [
     ts: 'HAVE',
   },
   {
+    area: 'Anchors',
+    surface: 'Labeller `anchor` — an optional inline template pattern rendered with the label-template bindings (%n, %pn, %h, %parent, %self = the rendered local label, %target…, {key}); anchors are made document-unique in plan order (base, base-2, base-3, …; an empty rendering assigns none). Label.anchor, result.anchors_by_element_id / anchorsByElementId, the manifest anchor member (null when absent), and relabel recomputes anchors',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'Anchors round-trip the LML, YAML and compiled loaders and to_lml; the manifest emits anchor null when absent (an older runtime omitting it compares equal to null in the conformance kit).',
+  },
+  {
+    area: 'Document lint',
+    surface: 'Kaleidl.lint_document(tree) → DocumentFinding { code, severity, element, message } — missing_element_id (warning), duplicate_element_id, self_target, dangling_target (errors), depth-first pre-order, per element in that fixed order; document_lint_diagnostics(findings) maps them to Precono diagnostics with the kaleidl.element extension',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'Python lint_document(tree) / DocumentFinding.to_dict() / document_lint_diagnostics; Rust kaleidl::lint_document(&Element) / DocumentFinding / document_lint_diagnostics; TypeScript lintDocument(element) / documentLintDiagnostics (re-exported from src/index.ts).',
+  },
+  {
+    area: 'Error-tolerant labeling',
+    surface: 'Runtime::Engine#label_report(tree) → LabelReport { result, errors }: a failing element is recorded as LabelError { element, code, message } and omitted while the rest keep their labels; a planning failure yields an empty result and one element-less error; a clean run equals label; diagnostic_for_label_error / LabelError#diagnostic maps an error to its KALEIDL_* Precono diagnostic',
+    python: 'HAVE',
+    rust: 'HAVE',
+    ts: 'HAVE',
+    delta: 'Python Engine.label_report(tree) → LabelReport(result, errors) / diagnostic_for_label_error; Rust Engine::label_report(&Element) → LabelReport { result, errors } / LabelError::diagnostic(); TypeScript Engine#labelReport(tree) → { result, errors } / labelErrorDiagnostic(s); the native Ruby runtime adds labels_by_element_id / anchors_by_element_id / diagnostics on LabelReport.',
+  },
+  {
     area: 'Errors',
     surface: 'Error (common base), ParseError, ResolutionError, SequenceExhaustedError',
     python: 'HAVE',
@@ -113,26 +137,26 @@ const rows: Row[] = [
   },
   {
     area: 'Diagnostics (Precono)',
-    surface: 'Kaleidl.precono_profile / precono_channels, diagnostic_for(error), lint_diagnostics(profile), Kaleidl.lint(profile) — Precono::Diagnostic values with KALEIDL_* codes, data classification and a Fix on unreachable_instance; SARIF 2.1.0 through Precono.to_sarif',
+    surface: 'Kaleidl.precono_profile / precono_channels, diagnostic_for(error), lint_diagnostics(profile), Kaleidl.lint(profile), document_lint_diagnostics(findings), label_error_diagnostics(errors) — Precono::Diagnostic values with KALEIDL_* codes (the four document-lint codes included), the kaleidl.instance / kaleidl.element / kaleidl.path extensions, data classification and a Fix on unreachable_instance; SARIF 2.1.0 through Precono.to_sarif',
     python: 'HAVE',
     rust: 'HAVE',
     ts: 'HAVE',
-    delta: 'The ports spell the entry points in their own idiom (Python precono_profile / diagnostic_for_finding / diagnostics_sarif / lint_sarif; Rust precono_profile / Finding::diagnostic / diagnostics_sarif / lint_sarif; TypeScript preconoProfile / diagnosticForFinding / lintDiagnostics and the kaleidl/sarif export) with the same schema 0.3.0 fragment and Precono 0.1.2 classification and fix fields.',
+    delta: 'The ports spell the entry points in their own idiom (Python precono_profile / diagnostic_for_finding / document_lint_diagnostics / diagnostic_for_label_error / diagnostics_sarif / lint_sarif; Rust precono_profile / Finding::diagnostic / document_lint_diagnostics / LabelError::diagnostic / diagnostics_sarif / lint_sarif; TypeScript preconoProfile / diagnosticForFinding / documentLintDiagnostics / labelErrorDiagnostics / lintDiagnostics and the kaleidl/sarif export) with the same schema 0.3.0 fragment and Precono 0.1.2 classification and fix fields.',
   },
 ]
 
 const summary = [
-  { name: 'Python', have: 13, partial: 0, missing: 1, note: 'kaleidl-py 0.1.28 · native wheel + pure-Python fallback' },
-  { name: 'Rust', have: 13, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.28 · the conformance core' },
-  { name: 'TypeScript', have: 13, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.28 · browser-pure core + node loaders' },
+  { name: 'Python', have: 16, partial: 0, missing: 1, note: 'kaleidl-py 0.1.29 · native wheel + pure-Python fallback' },
+  { name: 'Rust', have: 16, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.29 · the conformance core' },
+  { name: 'TypeScript', have: 16, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.29 · browser-pure core + node loaders' },
 ]
 
 const versions = [
-  ['Reference implementation', 'kaleidl', '0.1.30', 'https://github.com/kaleidl/kaleidl'],
-  ['Rust', 'kaleidl-rs', '0.1.28', 'https://github.com/kaleidl/kaleidl-rs'],
-  ['Python', 'kaleidl-py', '0.1.28', 'https://github.com/kaleidl/kaleidl-py'],
-  ['TypeScript', 'kaleidl-ts', '0.1.28', 'https://github.com/kaleidl/kaleidl-ts'],
-  ['Native Ruby', 'kaleidl-ruby', '0.1.39', 'https://github.com/kaleidl/kaleidl-ruby'],
+  ['Reference implementation', 'kaleidl', '0.1.31', 'https://github.com/kaleidl/kaleidl'],
+  ['Rust', 'kaleidl-rs', '0.1.29', 'https://github.com/kaleidl/kaleidl-rs'],
+  ['Python', 'kaleidl-py', '0.1.29', 'https://github.com/kaleidl/kaleidl-py'],
+  ['TypeScript', 'kaleidl-ts', '0.1.29', 'https://github.com/kaleidl/kaleidl-ts'],
+  ['Native Ruby', 'kaleidl-ruby', '0.1.40', 'https://github.com/kaleidl/kaleidl-ruby'],
 ]
 
 const deltas = [
@@ -146,6 +170,8 @@ const deltas = [
   'LML loading: the gem ships a pure-Ruby parser; the ports parse through the sealed parsanol LML artifact (checksum-pinned). Both accept the same two header spellings and the isa body statement.',
   'Incremental relabel: the Rust core (Engine::relabel, Session), the native Ruby runtime (Engine#relabel), Python (Engine.relabel, both backends), TypeScript (Engine#relabel, WasmCore#session) and the wasm core (Session) relabel one replaced subtree after a label — the same labels as a full label of the edited tree, which the testsuite\u2019s relabel fuzz pass holds them to. The pure-Ruby reference has no relabel: its full label of the edited tree is the oracle.',
   'LML serialization: every runtime writes a loaded profile back to canonical LML — the pure-Ruby reference (Profile#to_lml, since 0.1.22), TypeScript (profileToLml, since 0.1.23), the Rust core (profile_to_lml), Python (profile_to_lml / Profile.to_lml) and the native Ruby runtime (Profile#to_lml).',
+  'Anchors, document lint and error-tolerant labeling (kaleidl/kaleidl-rs#136) are carried by all five runtimes at the 0.1.29 / 0.1.40 / 0.1.31 line: the labeller anchor property and Label anchor surface, lint_document with the four document-lint codes and the kaleidl.element extension, and Engine#label_report with LabelError diagnostics. The testsuite pins them in the anchors-tree, document-lint-tree and label-report-tree vectors.',
+  'Convention profile library: the seven conventions (data/conventions.json, kaleidl-conventions/1) are exposed as kaleidl profile list / kaleidl init in the Rust, TypeScript, Python and native Ruby CLIs and as Kaleidl::Conventions.all / .find(id) / .ids in kaleidl-ruby, conventions() / convention(id) in kaleidl-py, and the embedded catalogue in kaleidl-rs and kaleidl-ts; the pure-Ruby reference ships neither a CLI nor the catalogue.',
 ]
 
 const statusClass: Record<Status, string> = {
@@ -198,7 +224,7 @@ const statusClass: Record<Status, string> = {
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Vectors: kaleidl-testsuite v0.1.10. The fleet versions move in lockstep;
+        Vectors: kaleidl-testsuite v0.1.11. The fleet versions move in lockstep;
         see <a href="/releases" class="text-facet-cyan hover:underline">releases</a>.
       </p>
     </div>
@@ -254,7 +280,7 @@ const statusClass: Record<Status, string> = {
         ))}
       </div>
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5 text-sm text-chalk-soft leading-relaxed">
-        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.39</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.40</p>
         <p class="mt-2">
           The magnus extension over the Rust core exposes the runtime
           contract: the loaders return a typed{' '}
@@ -286,14 +312,25 @@ const statusClass: Record<Status, string> = {
           (the profile fragment declares the{' '}
           <code class="font-mono text-xs text-facet-amber">kaleidl.profile</code> channel and the{' '}
           <code class="font-mono text-xs text-facet-amber">kaleidl.path</code> extension{' '}
-          <code class="font-mono text-xs text-facet-amber">internal</code> and{' '}
-          <code class="font-mono text-xs text-facet-amber">kaleidl.instance</code>{' '}
-          <code class="font-mono text-xs text-facet-amber">public</code>);{' '}
+          <code class="font-mono text-xs text-facet-amber">internal</code>, the{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl.instance</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl.element</code> extensions{' '}
+          <code class="font-mono text-xs text-facet-amber">public</code>, and thirteen{' '}
+          <code class="font-mono text-xs text-facet-amber">KALEIDL_*</code> codes — the four
+          failure codes, the five profile-lint codes and the four document-lint codes{' '}
+          <code class="font-mono text-xs text-facet-amber">KALEIDL_MISSING_ELEMENT_ID</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">KALEIDL_DUPLICATE_ELEMENT_ID</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">KALEIDL_SELF_TARGET</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">KALEIDL_DANGLING_TARGET</code>);{' '}
           <code>Kaleidl.lint_diagnostics(profile)</code> returns one diagnostic per lint finding
           and an <code class="font-mono text-xs text-facet-amber">unreachable_instance</code>{' '}
           finding carries a machine-applicable{' '}
           <code class="font-mono text-xs text-facet-amber">Fix</code> — a safe deletion anchored on
           an abstract <code class="font-mono text-xs text-facet-amber">Location</code> symbol — and
+          document lint findings and label-report errors map through{' '}
+          <code class="font-mono text-xs text-facet-amber">document_lint_diagnostics</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">label_error_diagnostics</code> with the
+          element id carried as <code class="font-mono text-xs text-facet-amber">kaleidl.element</code>;
           diagnostics project to SARIF 2.1.0 through Precono’s{' '}
           <code class="font-mono text-xs text-facet-amber">to_sarif</code>. A per-Ractor diagnostic
           sink (default <code class="font-mono text-xs text-facet-amber">StderrHandler</code>) and a
@@ -322,10 +359,185 @@ const statusClass: Record<Status, string> = {
           via <code class="font-mono text-xs text-facet-amber">--sarif</code> in the Ruby, Python and
           TypeScript CLIs and the core’s <code class="font-mono text-xs text-facet-amber">lint</code>{' '}
           bin), <code class="font-mono text-xs text-facet-amber">version</code> and{' '}
-          <code class="font-mono text-xs text-facet-amber">help</code>, and the Rust bin adds{' '}
+          <code class="font-mono text-xs text-facet-amber">help</code>. Every CLI also carries{' '}
+          <code class="font-mono text-xs text-facet-amber">diff</code> (text or JSON — every differing
+          assignment, reference, hierarchical and anchor field per element id between two profiles),{' '}
+          <code class="font-mono text-xs text-facet-amber">lint-document</code> (text, JSON or SARIF —
+          the profile-free document lint) and the convention library:{' '}
+          <code class="font-mono text-xs text-facet-amber">profile list [--json]</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">init CONVENTION [--format lml|yaml] [--out FILE]</code>{' '}
+          (<code class="font-mono text-xs text-facet-amber">ietf-rfc</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">ieee-sa</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">legal</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">patents</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">academic</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">book</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">markdown-docs</code>). The Rust bin adds{' '}
           <code class="font-mono text-xs text-facet-amber">manifest</code> and{' '}
-          <code class="font-mono text-xs text-facet-amber">relabel</code>. The pure-Ruby reference
-          gem ships no CLI.
+          <code class="font-mono text-xs text-facet-amber">relabel</code>; the TypeScript CLI adds the
+          standalone language server <code class="font-mono text-xs text-facet-amber">lsp [--stdio]</code>{' '}
+          and the MCP server <code class="font-mono text-xs text-facet-amber">mcp</code> (see{' '}
+          <a href="/integrations" class="text-facet-cyan hover:underline">integrations</a>). The
+          pure-Ruby reference gem ships no CLI.
+        </p>
+      </div>
+    </div>
+
+    <div id="engine-features">
+      <h2 class="display text-2xl text-facet-cyan">Anchors, document lint and error-tolerant labeling</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Three engine features land at the conformance core (kaleidl/kaleidl-rs#136)
+        and are carried by every runtime: anchors, the profile-free document
+        lint and error-tolerant labeling. The testsuite pins them in the{' '}
+        <code class="font-mono text-xs text-facet-amber">anchors-tree</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">document-lint-tree</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">label-report-tree</code> vectors, and
+        the normative description is in the{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/RUNTIME-CONTRACT.md" class="text-facet-cyan hover:underline">runtime contract</a>.
+      </p>
+
+      <div class="mt-5 rounded-md border border-rule bg-bench-panel p-5">
+        <h3 class="display text-xl text-chalk">Anchors</h3>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          A <code class="font-mono text-xs text-facet-amber">Labeller</code> may declare an optional{' '}
+          <code class="font-mono text-xs text-facet-amber">anchor</code> inline template pattern — in LML{' '}
+          <code class="font-mono text-xs text-facet-amber">anchor = "clause-%h"</code>, in YAML{' '}
+          <code class="font-mono text-xs text-facet-amber">anchor: "clause-%h"</code> — rendered after
+          the local label with the same bindings as a label template:{' '}
+          <code class="font-mono text-xs text-facet-amber">%n</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">%pn</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">%h</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">%parent</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">%self</code> (the rendered local label),
+          the <code class="font-mono text-xs text-facet-amber">%target…</code> placeholders and{' '}
+          <code class="font-mono text-xs text-facet-amber">{'{key}'}</code> tokens. Anchors are unique per
+          document: the first occurrence keeps the base form, later collisions take{' '}
+          <code class="font-mono text-xs text-facet-amber">base-2</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">base-3</code>, … in plan order; an empty
+          rendering assigns none. The property round-trips the LML, YAML and compiled
+          loaders and <code class="font-mono text-xs text-facet-amber">to_lml</code>. Every label
+          carries <code class="font-mono text-xs text-facet-amber">anchor</code>; the result exposes
+          the map keyed like the labels (<code class="font-mono text-xs text-facet-amber">Result::anchors_by_element_id()</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">Result.anchors_by_element_id()</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">Result#anchorsByElementId()</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">Engine#anchors_by_element_id</code>); the
+          manifest emits <code class="font-mono text-xs text-facet-amber">anchor</code> (<code class="font-mono text-xs text-facet-amber">null</code>{' '}
+          when absent); and <code class="font-mono text-xs text-facet-amber">relabel</code> recomputes
+          anchors so it equals a fresh label.
+        </p>
+      </div>
+
+      <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
+        <h3 class="display text-xl text-chalk">Document lint</h3>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          <code class="font-mono text-xs text-facet-amber">lint_document(tree)</code> checks a content
+          tree with no profile and returns{' '}
+          <code class="font-mono text-xs text-facet-amber">DocumentFinding</code> values{' '}
+          <code class="font-mono text-xs text-facet-amber">{'{ code, severity, element, message }'}</code> in
+          depth-first pre-order, per element in this fixed order:
+        </p>
+        <div class="mt-3 overflow-x-auto rounded-md border border-rule">
+          <table class="w-full text-sm">
+            <thead class="bg-bench font-mono text-xs uppercase tracking-wider text-chalk-soft">
+              <tr>
+                <th class="px-4 py-2 text-left font-medium">Code</th>
+                <th class="px-4 py-2 text-left font-medium">Severity</th>
+                <th class="px-4 py-2 text-left font-medium">Meaning</th>
+                <th class="px-4 py-2 text-left font-medium">Precono code</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-rule-soft text-chalk-soft">
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber whitespace-nowrap">missing_element_id</td>
+                <td class="px-4 py-2 font-mono text-xs">warning</td>
+                <td class="px-4 py-2 text-xs">A content element has no id.</td>
+                <td class="px-4 py-2 font-mono text-xs">KALEIDL_MISSING_ELEMENT_ID</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber whitespace-nowrap">duplicate_element_id</td>
+                <td class="px-4 py-2 font-mono text-xs">error</td>
+                <td class="px-4 py-2 text-xs">More than one content element shares an id.</td>
+                <td class="px-4 py-2 font-mono text-xs">KALEIDL_DUPLICATE_ELEMENT_ID</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber whitespace-nowrap">self_target</td>
+                <td class="px-4 py-2 font-mono text-xs">error</td>
+                <td class="px-4 py-2 text-xs">A content element targets itself.</td>
+                <td class="px-4 py-2 font-mono text-xs">KALEIDL_SELF_TARGET</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber whitespace-nowrap">dangling_target</td>
+                <td class="px-4 py-2 font-mono text-xs">error</td>
+                <td class="px-4 py-2 text-xs">A content element targets an unknown element id.</td>
+                <td class="px-4 py-2 font-mono text-xs">KALEIDL_DANGLING_TARGET</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+          The element id travels as the <code class="font-mono text-xs text-facet-amber">kaleidl.element</code>{' '}
+          Precono extension (string, public, on <code class="font-mono text-xs text-facet-amber">Diagnostic</code>);
+          <code class="font-mono text-xs text-facet-amber">document_lint_diagnostics(findings)</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">documentLintDiagnostics(findings)</code> map the
+          findings to diagnostics, and the SARIF projection carries them through{' '}
+          <code class="font-mono text-xs text-facet-amber">to_sarif</code>. Per runtime:{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl.lint_document(tree)</code> (both Ruby
+          runtimes), <code class="font-mono text-xs text-facet-amber">lint_document(tree)</code> (Python),{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl::lint_document(&amp;Element)</code> (Rust) and{' '}
+          <code class="font-mono text-xs text-facet-amber">lintDocument(element)</code> (TypeScript); the CLI
+          exposes it as <code class="font-mono text-xs text-facet-amber">kaleidl lint-document DOCUMENT [--format text|json|sarif]</code>.
+        </p>
+      </div>
+
+      <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
+        <h3 class="display text-xl text-chalk">Error-tolerant labeling</h3>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          <code class="font-mono text-xs text-facet-amber">Engine#label_report(tree)</code> labels without
+          failing the whole run on one element: a render failure (a{' '}
+          <code class="font-mono text-xs text-facet-amber">%target</code> placeholder on an element with
+          no target, an unresolved target, a cycle, <code class="font-mono text-xs text-facet-amber">%target_h</code>{' '}
+          on a target without a hierarchical label) is recorded as a{' '}
+          <code class="font-mono text-xs text-facet-amber">LabelError {'{'} element, code, message {'}'}</code>,
+          that element is omitted from the result and the rest are still labeled; a planning failure
+          yields an empty result and the single element-less error. Errors are in document order, and
+          a clean run returns the same result as <code class="font-mono text-xs text-facet-amber">label()</code>.
+          The report is <code class="font-mono text-xs text-facet-amber">{'{ result, errors }'}</code> in
+          Rust (<code class="font-mono text-xs text-facet-amber">Engine::label_report</code>), Python{' '}
+          (<code class="font-mono text-xs text-facet-amber">Engine.label_report</code>) and TypeScript{' '}
+          (<code class="font-mono text-xs text-facet-amber">Engine#labelReport</code>), and{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::LabelReport</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Runtime::LabelReport</code> in the Ruby
+          runtimes; <code class="font-mono text-xs text-facet-amber">LabelError#diagnostic()</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">label_error_diagnostics(errors)</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">labelErrorDiagnostics(errors)</code> map an
+          error to its <code class="font-mono text-xs text-facet-amber">KALEIDL_*</code> diagnostic with
+          the element id as <code class="font-mono text-xs text-facet-amber">kaleidl.element</code>.
+        </p>
+      </div>
+
+      <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
+        <h3 class="display text-xl text-chalk">Convention profile library</h3>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          The seven representative conventions live in the testsuite’s{' '}
+          <code class="font-mono text-xs text-facet-amber">data/conventions.json</code> (schema{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl-conventions/1</code>):{' '}
+          <code class="font-mono text-xs text-facet-amber">ietf-rfc</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">ieee-sa</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">legal</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">patents</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">academic</code>,{' '}
+          <code class="font-mono text-xs text-facet-amber">book</code> and{' '}
+          <code class="font-mono text-xs text-facet-amber">markdown-docs</code>, each carrying its full
+          LML and YAML profile source. The native Ruby runtime exposes{' '}
+          <code class="font-mono text-xs text-facet-amber">Kaleidl::Conventions.all</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">.find(id)</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">.ids</code>, Python{' '}
+          <code class="font-mono text-xs text-facet-amber">conventions()</code> /{' '}
+          <code class="font-mono text-xs text-facet-amber">convention(id)</code>, and every CLI (Rust,
+          TypeScript, Python and Ruby) lists the catalogue with{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl profile list</code> and writes a
+          convention’s profile with <code class="font-mono text-xs text-facet-amber">kaleidl init CONVENTION</code>.
+          See the <a href="/examples/conventions" class="text-facet-cyan hover:underline">convention showcase</a>.
         </p>
       </div>
     </div>

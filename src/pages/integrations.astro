@@ -1,0 +1,320 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { tsPane, txtPane, rubyPane } from '../lib/highlight'
+
+const mcpCommands = txtPane(`# run the MCP server over stdio
+npx -y kaleidl mcp
+
+# register it with Claude Code
+claude mcp add kaleidl -- npx -y kaleidl mcp`)
+
+const actionYaml = txtPane(`- uses: kaleidl/kaleidl-ts/actions/verify@main
+  with:
+    profile: iso_iec_label_style.lml
+    document: document.json
+    labels: labels.json
+    lint: "true"
+    upload-sarif: "true"
+    kaleidl-version: "0.1.29"`)
+
+const preCommitYaml = txtPane(`repos:
+  - repo: https://github.com/kaleidl/kaleidl-ts
+    rev: v0.1.29  # pin a released tag or a commit SHA
+    hooks:
+      - id: kaleidl-verify
+        args: ["iso_iec_label_style.lml", "document.json"]`)
+
+const remarkExample = tsPane(`// astro.config.mjs (or any unified host's remarkPlugins)
+import { defineConfig } from "astro/config";
+import { readFileSync } from "node:fs";
+import { remarkKaleidl } from "kaleidl/remark";
+
+export default defineConfig({
+  markdown: {
+    remarkPlugins: [
+      [
+        remarkKaleidl,
+        { profile: readFileSync("iso_iec_label_style.lml", "utf-8") },
+      ],
+    ],
+  },
+});`)
+
+const workerExample = txtPane(`# from a kaleidl-ts checkout: the Worker wraps the wasm core
+cd worker
+npx wrangler dev     # local — GET /health, POST /label, /lint, /validate, /sarif
+npx wrangler deploy  # deploy to your own hostname / route`)
+
+const cAbiExample = txtPane(`/* C ABI — JSON in, JSON out; build from kaleidl-rs c-abi/ */
+const char *version = kaleidl_version();
+char *resp = kaleidl_call("label", request_json);
+puts(resp);
+kaleidl_free(resp);`)
+
+const kitExample = txtPane(`# check a runtime against the whole vector suite and write the badge
+python3 tools/conformance.py --runtime rs \\
+    --json-out result.json --badge-out kaleidl-conformant.svg
+
+# an independent implementation drives its own runner:
+python3 tools/conformance.py --runtime my-engine \\
+    --runner-command "node ./my_runner.mjs" --runner-dir path/to/checkout`)
+
+const metanormaExample = rubyPane(`# kaleidl-ruby: Asciidoctor adapter, Metanorma-style standard
+ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
+---
+
+<Layout
+  title="Integrations — Kaleidl"
+  description="Use Kaleidl in your editor, Markdown pipeline, CI, MCP clients, native bindings and Asciidoctor documents — the LSP, remark plugin, GitHub Action, pre-commit hook, C ABI, hosted API worker and conformance kit."
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Everywhere labels are computed
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">Integrations</h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Kaleidl is a library first, and the same profile and engine reach the
+      tools around it: an LML language server and editors, a Markdown
+      numbering plugin, CI verification, a Model Context Protocol server,
+      native C bindings and a WASI build, a self-hostable hosted API Worker,
+      a conformance kit with a badge, and a Metanorma-style Asciidoctor
+      example.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-8">
+    <article id="editor" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Editor and language server</p>
+      <h2 class="display text-2xl mt-2 text-chalk">LSP, VS Code and tree-sitter</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <code class="font-mono text-xs text-facet-amber">kaleidl lsp [--stdio]</code> serves the LML language server over
+        Content-Length-framed stdin/stdout (kaleidl-ts 0.1.29). It carries
+        diagnostics, completion, hover, document symbols, go-to-definition,
+        code actions from the Precono fix, formatting to canonical LML,
+        references, rename and semantic tokens; embedders can import{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl/lsp</code> and own the transport via{' '}
+        <code class="font-mono text-xs text-facet-amber">createLspServer</code>.
+        The VS Code extension{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-lml</code> packages the TextMate grammar and a thin
+        adapter over that server (the repository workflow packages the
+        <code class="font-mono text-xs text-facet-amber">.vsix</code> artifact, never a marketplace publish), and the
+        tree-sitter grammar covers LML headers, modules, values, prose blocks
+        and comments for Neovim, Helix, Zed and VS Code.
+      </p>
+      <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
+        <pre set:html={txtPane(`npx kaleidl lsp --stdio`)}></pre>
+      </div>
+      <p class="mt-4 flex flex-wrap gap-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-ts/tree/main/editors/vscode" class="text-facet-cyan hover:underline">editors/vscode →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/tree/main/editors/tree-sitter-lml" class="text-facet-cyan hover:underline">editors/tree-sitter-lml →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/src/lsp-core.ts" class="text-facet-cyan hover:underline">LSP core source →</a>
+      </p>
+    </article>
+
+    <article id="markdown" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Markdown</p>
+      <h2 class="display text-2xl mt-2 text-chalk">Number Markdown with the remark plugin</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <code class="font-mono text-xs text-facet-amber">kaleidl/remark</code> (ESM-only, no remark/unified dependency) exports{' '}
+        <code class="font-mono text-xs text-facet-amber">remarkKaleidl(options)</code> — a plain mdast transformer that
+        numbers headings (depth 1 <code class="font-mono text-xs text-facet-amber">clause</code>, depth 2–6{' '}
+        <code class="font-mono text-xs text-facet-amber">subclause</code>), tables and any block carrying{' '}
+        <code class="font-mono text-xs text-facet-amber">data.kaleidlType</code> (figures, listings, formulas)
+        from an LML or YAML profile source. It attaches{' '}
+        <code class="font-mono text-xs text-facet-amber">data.kaleidl = {'{'} assignment, reference {'}'}</code> to every
+        labeled node, can prefix headings with their assignment and rewrites{' '}
+        <code class="font-mono text-xs text-facet-amber">#id</code> links to the target’s reference label
+        (<code class="font-mono text-xs text-facet-amber">prefixHeadings</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">rewriteLinks</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">numberTables</code> default to true;{' '}
+        <code class="font-mono text-xs text-facet-amber">headingTypes</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">labels</code> configure it).
+      </p>
+      <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
+        <pre set:html={remarkExample}></pre>
+      </div>
+      <p class="mt-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/remark.md" class="text-facet-cyan hover:underline">docs/remark.md →</a>
+      </p>
+    </article>
+
+    <article id="ci" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">CI</p>
+      <h2 class="display text-2xl mt-2 text-chalk">Verify labels in GitHub Actions and pre-commit</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        The composite action{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl/kaleidl-ts/actions/verify</code> runs{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl verify</code> on a profile and document, lints the
+        profile to a SARIF 2.1.0 log, and optionally uploads it with{' '}
+        <code class="font-mono text-xs text-facet-amber">github/codeql-action/upload-sarif@v4</code>. The{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-verify</code> pre-commit hook runs the same check
+        locally; pass the profile and document as <code class="font-mono text-xs text-facet-amber">args</code>.
+      </p>
+      <div class="mt-4 grid gap-4 lg:grid-cols-2">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">GitHub Action</p>
+          <div class="code-pane rounded-md p-4 overflow-x-auto mt-2">
+            <pre set:html={actionYaml}></pre>
+          </div>
+        </div>
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">pre-commit</p>
+          <div class="code-pane rounded-md p-4 overflow-x-auto mt-2">
+            <pre set:html={preCommitYaml}></pre>
+          </div>
+        </div>
+      </div>
+      <p class="mt-4 flex flex-wrap gap-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-ts/tree/main/actions/verify" class="text-facet-cyan hover:underline">actions/verify →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/pre-commit.md" class="text-facet-cyan hover:underline">docs/pre-commit.md →</a>
+      </p>
+    </article>
+
+    <article id="mcp" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Model Context Protocol</p>
+      <h2 class="display text-2xl mt-2 text-chalk">An MCP server over stdio</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> (kaleidl-ts 0.1.29) runs a Model Context
+        Protocol server over newline-delimited JSON-RPC 2.0 on stdin/stdout,
+        with no SDK and no new dependencies. It advertises six read-only
+        tools: <code class="font-mono text-xs text-facet-amber">validate_profile</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">lint_profile</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">label_document</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">format_lml</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">list_sequences</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">explain_label</code> — profile input is source text (LML by
+        default, or YAML), documents are the testsuite JSON tree, and the host
+        vocabulary is optional.
+      </p>
+      <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
+        <pre set:html={mcpCommands}></pre>
+      </div>
+      <p class="mt-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/docs/mcp.md" class="text-facet-cyan hover:underline">docs/mcp.md →</a>
+      </p>
+    </article>
+
+    <article id="native" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Native and C bindings</p>
+      <h2 class="display text-2xl mt-2 text-chalk">C ABI, Java, Go, .NET and WASI</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        The standalone <code class="font-mono text-xs text-facet-amber">kaleidl-c</code> crate in kaleidl-rs{' '}
+        <code class="font-mono text-xs text-facet-amber">c-abi/</code> exposes a stable C ABI — JSON in, JSON out behind{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl_version</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl_call</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl_free</code>, with{' '}
+        <code class="font-mono text-xs text-facet-amber">include/kaleidl.h</code>. One dispatcher covers the{' '}
+        <code class="font-mono text-xs text-facet-amber">label</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">manifest</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">verify</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">lint</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">validate</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">compile</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">to_lml</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">sequences</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">lint_document</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">label_report</code> ops with a{' '}
+        <code class="font-mono text-xs text-facet-amber">{'{'} ok, result {'}'}</code> /{' '}
+        <code class="font-mono text-xs text-facet-amber">{'{'} ok, error {'}'}</code> envelope. Language bindings
+        over the same ABI ship for Java (Foreign Function &amp; Memory, JDK
+        22+), Go (cgo, Go 1.22+) and .NET (P/Invoke). The unified{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI also builds for{' '}
+        <code class="font-mono text-xs text-facet-amber">wasm32-wasip1</code>, so a WASI runtime can run{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl label|verify|lint|manifest|…</code> with no native
+        binding at all.
+      </p>
+      <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
+        <pre set:html={cAbiExample}></pre>
+      </div>
+      <p class="mt-4 flex flex-wrap gap-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-rs/blob/main/c-abi/README.md" class="text-facet-cyan hover:underline">c-abi/README.md →</a>
+        <a href="https://github.com/kaleidl/kaleidl-rs/tree/main/bindings" class="text-facet-cyan hover:underline">bindings/ →</a>
+      </p>
+    </article>
+
+    <article id="hosted-api" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Hosted API</p>
+      <h2 class="display text-2xl mt-2 text-chalk">A stateless Worker around the wasm core — self-host it</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        The Worker source lives in kaleidl-ts{' '}
+        <code class="font-mono text-xs text-facet-amber">worker/</code>: a stateless Cloudflare Worker around the wasm
+        core with an OpenAPI 3.1 description at{' '}
+        <code class="font-mono text-xs text-facet-amber">worker/openapi.json</code>. Routes: {' '}
+        <code class="font-mono text-xs text-facet-amber">GET /health</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /label</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /lint</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /validate</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /sarif</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /openapi.json</code>; bodies are capped at 1 MiB, CORS is
+        open, and failures use the uniform{' '}
+        <code class="font-mono text-xs text-facet-amber">{'{'} error: {'{'} code, message {'}'} {'}'}</code> envelope.
+        Self-host it with wrangler — the <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code>{' '}
+        hostname is not deployed yet.
+      </p>
+      <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
+        <pre set:html={workerExample}></pre>
+      </div>
+      <p class="mt-4 flex flex-wrap gap-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-ts/tree/main/worker" class="text-facet-cyan hover:underline">worker/ source →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/README.md" class="text-facet-cyan hover:underline">worker/README.md →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/openapi.json" class="text-facet-cyan hover:underline">openapi.json →</a>
+      </p>
+    </article>
+
+    <article id="conformance-kit" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Conformance kit and badge</p>
+      <h2 class="display text-2xl mt-2 text-chalk">Check any runtime and stamp the badge</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        <code class="font-mono text-xs text-facet-amber">tools/conformance.py</code> in kaleidl-testsuite checks a
+        runtime against the whole vector suite in one command — every
+        expected labels map, label manifest, anchors map, document-lint
+        findings and label report — prints the{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-conformance/1</code> result JSON, and writes the
+        deterministic <code class="font-mono text-xs text-facet-amber">kaleidl-conformant.svg</code> badge (green{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl | conformant</code>, or red{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl | non-conformant</code>). Built-in runtimes are{' '}
+        <code class="font-mono text-xs text-facet-amber">rs</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">py</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">ts</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">ruby</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">pure</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">wasm</code>; an independent implementation supplies its own
+        runner command with the same interface. Stamp the badge beside the
+        suite version it was checked against.
+      </p>
+      <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
+        <pre set:html={kitExample}></pre>
+      </div>
+      <p class="mt-4 flex flex-wrap gap-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/conformance-kit.md" class="text-facet-cyan hover:underline">docs/conformance-kit.md →</a>
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/tools/conformance.py" class="text-facet-cyan hover:underline">tools/conformance.py →</a>
+        <a href="/conformance" class="text-facet-cyan hover:underline">/conformance →</a>
+      </p>
+    </article>
+
+    <article id="metanorma" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Asciidoctor and Metanorma</p>
+      <h2 class="display text-2xl mt-2 text-chalk">A Metanorma-style standard, numbered end to end</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        kaleidl-ruby ships a runnable downstream example —{' '}
+        <code class="font-mono text-xs text-facet-amber">examples/metanorma_style/</code> — a compact Metanorma-flavoured
+        standard (Foreword, Introduction, numbered clauses and subclauses,
+        terms and definitions, figures, tables, notes, an example, a list, an
+        annex, a bibliography and a footnote) numbered by the{' '}
+        <code class="font-mono text-xs text-facet-amber">KaleidlAsciidoctor::Numbering</code> Treeprocessor and{' '}
+        <code class="font-mono text-xs text-facet-amber">XrefLabels</code> Postprocessor. The runner prints every
+        label’s assignment and reference, the numbered section titles, and{' '}
+        <code class="font-mono text-xs text-facet-amber">&lt;&lt;id&gt;&gt;</code> xrefs rendered with the reference
+        labels; a spec pins the outputs so the example cannot rot.
+      </p>
+      <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
+        <pre set:html={metanormaExample}></pre>
+      </div>
+      <p class="mt-4 flex flex-wrap gap-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-ruby/tree/main/examples/metanorma_style" class="text-facet-cyan hover:underline">examples/metanorma_style/ →</a>
+        <a href="/examples/asciidoctor" class="text-facet-cyan hover:underline">Asciidoctor example →</a>
+      </p>
+    </article>
+  </section>
+</Layout>

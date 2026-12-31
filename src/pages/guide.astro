@@ -5,6 +5,7 @@ import LanguageTabs from '../components/LanguageTabs.astro'
 import { QUICKSTART } from '../lib/quickstart'
 import { encodeShareToken } from '../lib/playground-share'
 import { rubyPane, pythonPane, rustPane, tsPane } from '../lib/highlight'
+import { Element, Engine, lintDocument, loadProfile } from '../lib/kaleidl-engine'
 
 /* Highlighting helpers, shared with the model pages: tok-g = comments,
    tok-c = keys and instance names, tok-a = values and references. */
@@ -589,6 +590,118 @@ const collectionOutput: [string, string, string][] = [
   ['p2_cit', 'see Clause 1.2 of Part 1', 'see Clause 1.2 of Part 1'],
 ]
 
+
+/* Beyond the nine lessons — anchors, computed against the vendored engine.
+   A clause labeller renders its anchor from the hierarchical path
+   (clause-1, clause-2); a note labeller renders `%self` — the local label
+   NOTE — for both notes, so the second collision takes the -2 suffix. */
+const anchorsProfileRaw = `schema: mn112/1
+instances:
+- name: AnchorStyle
+  type: LabelStyle
+  properties:
+    name: "Anchor Style"
+    labellers:
+    - "id:clause_labeller"
+    - "id:note_labeller"
+    sequences:
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: ClauseTemplate
+    - ref: NoteTemplate
+    contexts:
+    - ref: DocumentContext
+
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: "document"
+
+- name: ClauseTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{clause} %n"
+
+- name: NoteTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "{note}"
+
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: "clause_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: DocumentContext}
+    type: "clause"
+    template: {ref: ClauseTemplate}
+    anchor: "clause-%h"
+
+- name: NoteLabeller
+  type: Labeller
+  properties:
+    id: "note_labeller"
+    sequence: {ref: DecimalNumericSequence}
+    context: {ref: DocumentContext}
+    type: "note"
+    template: {ref: NoteTemplate}
+    anchor: "%self"`
+const anchorsProfile = yamlPane(anchorsProfileRaw)
+
+const anchorsTreeRaw = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "clause", "id": "c1",
+      "children": [{ "type": "note", "id": "n1" }]
+    },
+    {
+      "type": "clause", "id": "c2",
+      "children": [{ "type": "note", "id": "n2" }]
+    }
+  ]
+}`
+const anchorsTree = jsonPane(anchorsTreeRaw)
+const anchorsPlaygroundHref = `/playground#p=${await encodeShareToken({ format: 'yaml', profile: anchorsProfileRaw, tree: anchorsTreeRaw, vocabulary: '{}' })}`
+
+const anchorWalk = new Engine(loadProfile(anchorsProfileRaw))
+anchorWalk.label(JSON.parse(anchorsTreeRaw))
+const anchorRows: [string, string, string | null][] = []
+for (const [id, label] of anchorWalk.labels) {
+  anchorRows.push([id, label.value, label.anchor ?? null])
+}
+
+/* Document lint — lintDocument over a tree carrying every finding kind:
+   a clause with no id, a repeated id, a self target and a dangling target. */
+const lintTree = new Element({
+  type: 'document',
+  id: 'doc',
+  context: 'DocumentContext',
+  children: [
+    new Element({ type: 'clause' }),
+    new Element({ type: 'clause', id: 'dup' }),
+    new Element({ type: 'clause', id: 'dup' }),
+    new Element({ type: 'clause', id: 'self', target: 'self' }),
+    new Element({ type: 'clause', id: 'dangling', target: 'nowhere' }),
+    new Element({ type: 'clause', id: 'ok', target: 'dup' }),
+  ],
+})
+const lintFindings = lintDocument(lintTree)
+const lintTreeRaw = `{
+  "type": "document", "id": "doc", "context": "DocumentContext",
+  "children": [
+    { "type": "clause" },
+    { "type": "clause", "id": "dup" },
+    { "type": "clause", "id": "dup" },
+    { "type": "clause", "id": "self", "target": "self" },
+    { "type": "clause", "id": "dangling", "target": "nowhere" },
+    { "type": "clause", "id": "ok", "target": "dup" }
+  ]
+}`
+const lintTreePane = jsonPane(lintTreeRaw)
+
 const toc = [
   ['#mental-model', 'The mental model'],
   ['#first-profile', 'Your first profile'],
@@ -1121,6 +1234,131 @@ const guideHrefs = {
         The{' '}
         <a href="/faq" class="text-facet-cyan hover:underline">FAQ</a>{' '}
         carries the details and the caveats.
+      </p>
+    </div>
+
+    <!-- Engine features beyond the nine lessons — anchors -->
+    <div id="anchors" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan">Anchors</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        A <strong class="text-chalk">labeller</strong> may declare an optional{' '}
+        <code class="font-mono text-xs">anchor</code> inline template pattern —
+        in YAML <code class="font-mono text-xs">anchor: "clause-%h"</code>, in
+        LML <code class="font-mono text-xs">anchor = "clause-%h"</code>. It renders
+        after the local label with the same bindings as a label template
+        (<code class="font-mono text-xs">%n</code>,{' '}
+        <code class="font-mono text-xs">%pn</code>,{' '}
+        <code class="font-mono text-xs">%h</code>,{' '}
+        <code class="font-mono text-xs">%parent</code>,{' '}
+        <code class="font-mono text-xs">%self</code> — the rendered local label —,
+        the <code class="font-mono text-xs">%target…</code> placeholders and{' '}
+        <code class="font-mono text-xs">{'{key}'}</code> tokens). Anchors are unique
+        per document: the first occurrence keeps the base form, later collisions
+        take <code class="font-mono text-xs">base-2</code>,{' '}
+        <code class="font-mono text-xs">base-3</code>, … in plan order, and an
+        anchor that renders empty assigns none. In the profile below the clause
+        labeller anchors on the hierarchical path, and the note labeller on{' '}
+        <code class="font-mono text-xs">%self</code> — both notes print NOTE, so
+        the second takes the <code class="font-mono text-xs">-2</code> suffix.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={anchorsProfile}></pre>
+      </div>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={anchorsTree}></pre>
+      </div>
+      <p class="mt-2">
+        <a href={anchorsPlaygroundHref} class="font-mono text-xs text-facet-cyan hover:underline">Open this profile in the playground →</a>
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Element</th>
+              <th class="px-4 py-2.5 text-left font-medium">Label</th>
+              <th class="px-4 py-2.5 text-left font-medium">Anchor</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {anchorRows.map(([id, value, anchor]) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{id}</td>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber">{value}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{anchor ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Engine output: the profile above walked over the tree. Every label carries
+        its <code class="font-mono text-xs">anchor</code>;{' '}
+        <code class="font-mono text-xs">result.anchors_by_element_id / anchorsByElementId()</code>{' '}
+        returns the same map keyed by element id, and the label manifest emits{' '}
+        <code class="font-mono text-xs">anchor</code> (null when the labeller declares none).
+      </p>
+    </div>
+
+    <!-- Engine features beyond the nine lessons — document lint -->
+    <div id="document-lint" class="scroll-mt-20">
+      <h2 class="display text-2xl text-facet-cyan">Document lint and error-tolerant labeling</h2>
+      <p class="mt-3 leading-relaxed text-chalk-soft">
+        The engine labels a content tree whose element ids and cross-reference
+        targets are sound, and a separate lint checks the tree itself with no
+        profile: <code class="font-mono text-xs">lint_document(tree)</code> (TS{' '}
+        <code class="font-mono text-xs">lintDocument</code>,{' '}
+        <code class="font-mono text-xs">kaleidl::lint_document</code>) reports four
+        codes in depth-first pre-order —{' '}
+        <code class="font-mono text-xs">missing_element_id</code> (warning),{' '}
+        <code class="font-mono text-xs">duplicate_element_id</code>,{' '}
+        <code class="font-mono text-xs">self_target</code> and{' '}
+        <code class="font-mono text-xs">dangling_target</code> (errors). Each maps
+        to a Precono code (<code class="font-mono text-xs">KALEIDL_MISSING_ELEMENT_ID</code>,{' '}
+        <code class="font-mono text-xs">KALEIDL_DUPLICATE_ELEMENT_ID</code>,{' '}
+        <code class="font-mono text-xs">KALEIDL_SELF_TARGET</code>,{' '}
+        <code class="font-mono text-xs">KALEIDL_DANGLING_TARGET</code>) with the
+        element id as the <code class="font-mono text-xs">kaleidl.element</code>{' '}
+        extension, and the CLI exposes it as{' '}
+        <code class="font-mono text-xs">kaleidl lint-document DOCUMENT</code>.
+        When a label genuinely cannot render,{' '}
+        <code class="font-mono text-xs">Engine#label_report(tree)</code> labels
+        everything else and records the failure as a{' '}
+        <code class="font-mono text-xs">LabelError</code>{' '}
+        (<code class="font-mono text-xs">element</code>,{' '}
+        <code class="font-mono text-xs">code</code>,{' '}
+        <code class="font-mono text-xs">message</code>) instead of aborting the walk.
+      </p>
+      <div class="mt-5 code-pane rounded-md p-5 overflow-x-auto">
+        <pre set:html={lintTreePane}></pre>
+      </div>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Code</th>
+              <th class="px-4 py-2.5 text-left font-medium">Severity</th>
+              <th class="px-4 py-2.5 text-left font-medium">Element</th>
+              <th class="px-4 py-2.5 text-left font-medium">Message</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft">
+            {lintFindings.map((finding) => (
+              <tr>
+                <td class="px-4 py-2 font-mono text-xs text-facet-amber whitespace-nowrap">{finding.code}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{finding.severity}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{finding.element ?? '—'}</td>
+                <td class="px-4 py-2 font-mono text-xs text-chalk-soft">{finding.message}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 font-mono text-xs text-chalk-soft">
+        Engine output: lintDocument over the tree above — four findings, in
+        pre-order. The clean element <code class="font-mono text-xs">ok</code>{' '}
+        targets <code class="font-mono text-xs">dup</code> and reports nothing.
+        The testsuite pins these features in its anchors-tree,
+        document-lint-tree and label-report-tree vectors.
       </p>
     </div>
   </section>

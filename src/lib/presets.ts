@@ -12883,6 +12883,3638 @@ export const COLLECTION_TREE_JSON = `{
 }
 `
 
+export const IETF_RFC_CONVENTION_PROFILE_YAML = `# IETF RFC label style, in YAML (mn112/1).
+# Equivalent realization of ietf_rfc_label_style.lml (the SSOT).
+schema: mn112/1
+instances:
+- name: IETFRFCLabelStyle
+  type: LabelStyle
+  properties:
+    name: IETF RFC Label Style
+    definition: "IETF RFC numbering: decimal sections (1, 1.1, 1.1.1), lettered appendices (Appendix A, A.1), continuous figures and tables, and Section/Appendix references."
+    labellers:
+    - id:section_labeller
+    - id:subsection_labeller
+    - id:subsubsection_labeller
+    - id:appendix_labeller
+    - id:appendix_section_labeller
+    - id:figure_labeller
+    - id:table_labeller
+    - id:xref_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: SectionLabelTemplate
+    - ref: SectionGlobalLabelTemplate
+    - ref: SubsectionLabelTemplate
+    - ref: SubsectionGlobalLabelTemplate
+    - ref: SubsubsectionLabelTemplate
+    - ref: SubsubsectionGlobalLabelTemplate
+    - ref: AppendixLabelTemplate
+    - ref: AppendixSectionLabelTemplate
+    - ref: AppendixSectionGlobalLabelTemplate
+    - ref: FigureLabelTemplate
+    - ref: TableLabelTemplate
+    - ref: XrefLabelTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: SectionContext
+    - ref: AppendixContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for an RFC
+- name: SectionContext
+  type: LabelContext
+  properties:
+    name: section
+    parent:
+      ref: DocumentContext
+    definition: Context for the sub-levels of a numbered section
+- name: AppendixContext
+  type: LabelContext
+  properties:
+    name: appendix
+    parent:
+      ref: DocumentContext
+    definition: Context for the sections of an appendix
+- name: SectionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: The section number
+- name: SectionGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Section %n"
+    definition: The section reference form
+- name: SubsectionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The subsection number under its section
+- name: SubsectionGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Section %pn.%n"
+    definition: The subsection reference form
+- name: SubsubsectionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The subsubsection number under its subsection
+- name: SubsubsectionGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Section %pn.%n"
+    definition: The subsubsection reference form
+- name: AppendixLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Appendix %n"
+    definition: The lettered appendix designation
+- name: AppendixSectionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The section number within its appendix
+- name: AppendixSectionGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Appendix %pn.%n"
+    definition: The appendix section reference form
+- name: FigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Figure %n"
+    definition: The continuous figure designation
+- name: TableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Table %n"
+    definition: The continuous table designation
+- name: XrefLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%target"
+    definition: A cross-reference rendered as the target's reference form
+- name: SectionLabeller
+  type: Labeller
+  properties:
+    id: section_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: section
+    template:
+    - ref: SectionLabelTemplate
+    global_template:
+    - ref: SectionGlobalLabelTemplate
+    definition: Labeller for top-level sections
+- name: SubsectionLabeller
+  type: Labeller
+  properties:
+    id: subsection_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: SectionContext
+    parent:
+      ref: SectionLabeller
+    type: subsection
+    template:
+    - ref: SubsectionLabelTemplate
+    global_template:
+    - ref: SubsectionGlobalLabelTemplate
+    definition: Labeller for subsections within a section
+- name: SubsubsectionLabeller
+  type: Labeller
+  properties:
+    id: subsubsection_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: SectionContext
+    parent:
+      ref: SubsectionLabeller
+    type: subsubsection
+    template:
+    - ref: SubsubsectionLabelTemplate
+    global_template:
+    - ref: SubsubsectionGlobalLabelTemplate
+    definition: Labeller for subsubsections within a subsection
+- name: AppendixLabeller
+  type: Labeller
+  properties:
+    id: appendix_labeller
+    sequence:
+      ref: AlphaUpperNumericSequence
+    context:
+      ref: DocumentContext
+    type: appendix
+    template:
+    - ref: AppendixLabelTemplate
+    definition: Labeller for lettered appendices
+- name: AppendixSectionLabeller
+  type: Labeller
+  properties:
+    id: appendix_section_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AppendixContext
+    parent:
+      ref: AppendixLabeller
+    type: appendix_section
+    template:
+    - ref: AppendixSectionLabelTemplate
+    global_template:
+    - ref: AppendixSectionGlobalLabelTemplate
+    definition: Labeller for sections within an appendix
+- name: FigureLabeller
+  type: Labeller
+  properties:
+    id: figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: figure
+    template:
+    - ref: FigureLabelTemplate
+    definition: Labeller for figures (continuous through the document)
+- name: TableLabeller
+  type: Labeller
+  properties:
+    id: table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: table
+    template:
+    - ref: TableLabelTemplate
+    definition: Labeller for tables (continuous through the document)
+- name: XrefLabeller
+  type: Labeller
+  properties:
+    id: xref_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: xref
+    template:
+    - ref: XrefLabelTemplate
+    definition: Labeller for cross-references rendered from their target's reference form
+`
+
+export const IETF_RFC_CONVENTION_PROFILE_LML = `// IETF RFC label style, in LML (the SSOT; the YAML realization derives
+// the same instance data). Representative starting point for IETF RFC
+// numbering (RFC 7322, RFC 7991): decimal sections to three levels,
+// lettered appendices with decimal sub-sections, continuous figure and
+// table numbering, and "Section N"/"Appendix A" reference forms. Not a
+// normative reproduction of the RFC Style Guide.
+
+LabelStyle "IETFRFCLabelStyle" {
+  name = "IETF RFC Label Style"
+  definition "IETF RFC numbering: decimal sections (1, 1.1, 1.1.1), lettered appendices (Appendix A, A.1), continuous figures and tables, and Section/Appendix references."
+  labellers = [
+    "id:section_labeller",
+    "id:subsection_labeller",
+    "id:subsubsection_labeller",
+    "id:appendix_labeller",
+    "id:appendix_section_labeller",
+    "id:figure_labeller",
+    "id:table_labeller",
+    "id:xref_labeller"
+  ]
+  sequences = [
+    ref:(DecimalNumericSequence),
+    ref:(AlphaUpperNumericSequence)
+  ]
+  templates = [
+    ref:(SectionLabelTemplate),
+    ref:(SectionGlobalLabelTemplate),
+    ref:(SubsectionLabelTemplate),
+    ref:(SubsectionGlobalLabelTemplate),
+    ref:(SubsubsectionLabelTemplate),
+    ref:(SubsubsectionGlobalLabelTemplate),
+    ref:(AppendixLabelTemplate),
+    ref:(AppendixSectionLabelTemplate),
+    ref:(AppendixSectionGlobalLabelTemplate),
+    ref:(FigureLabelTemplate),
+    ref:(TableLabelTemplate),
+    ref:(XrefLabelTemplate)
+  ]
+  contexts = [
+    ref:(DocumentContext),
+    ref:(SectionContext),
+    ref:(AppendixContext)
+  ]
+}
+
+// Contexts
+LabelContext "DocumentContext" {
+  name = "document"
+  definition "Top-level document context for an RFC"
+}
+
+LabelContext "SectionContext" {
+  name = "section"
+  parent = ref:(DocumentContext)
+  definition "Context for the sub-levels of a numbered section"
+}
+
+LabelContext "AppendixContext" {
+  name = "appendix"
+  parent = ref:(DocumentContext)
+  definition "Context for the sections of an appendix"
+}
+
+// Sections: 1, 1.1, 1.1.1
+LabelTemplate "SectionLabelTemplate" {
+  pattern = "%n"
+  definition "The section number"
+}
+
+LabelTemplate "SectionGlobalLabelTemplate" {
+  pattern = "Section %n"
+  definition "The section reference form"
+}
+
+LabelTemplate "SubsectionLabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The subsection number under its section"
+}
+
+LabelTemplate "SubsectionGlobalLabelTemplate" {
+  pattern = "Section %pn.%n"
+  definition "The subsection reference form"
+}
+
+LabelTemplate "SubsubsectionLabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The subsubsection number under its subsection"
+}
+
+LabelTemplate "SubsubsectionGlobalLabelTemplate" {
+  pattern = "Section %pn.%n"
+  definition "The subsubsection reference form"
+}
+
+// Appendices: Appendix A, A.1 (reference Appendix A.1)
+LabelTemplate "AppendixLabelTemplate" {
+  pattern = "Appendix %n"
+  definition "The lettered appendix designation"
+}
+
+LabelTemplate "AppendixSectionLabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The section number within its appendix"
+}
+
+LabelTemplate "AppendixSectionGlobalLabelTemplate" {
+  pattern = "Appendix %pn.%n"
+  definition "The appendix section reference form"
+}
+
+// Figures, tables and cross-references
+LabelTemplate "FigureLabelTemplate" {
+  pattern = "Figure %n"
+  definition "The continuous figure designation"
+}
+
+LabelTemplate "TableLabelTemplate" {
+  pattern = "Table %n"
+  definition "The continuous table designation"
+}
+
+LabelTemplate "XrefLabelTemplate" {
+  pattern = "%target"
+  definition "A cross-reference rendered as the target's reference form"
+}
+
+Labeller "SectionLabeller" {
+  id = "section_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "section"
+  template = ref:(SectionLabelTemplate)
+  global_template = ref:(SectionGlobalLabelTemplate)
+  definition "Labeller for top-level sections"
+}
+
+Labeller "SubsectionLabeller" {
+  id = "subsection_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(SectionContext)
+  parent = ref:(SectionLabeller)
+  type = "subsection"
+  template = ref:(SubsectionLabelTemplate)
+  global_template = ref:(SubsectionGlobalLabelTemplate)
+  definition "Labeller for subsections within a section"
+}
+
+Labeller "SubsubsectionLabeller" {
+  id = "subsubsection_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(SectionContext)
+  parent = ref:(SubsectionLabeller)
+  type = "subsubsection"
+  template = ref:(SubsubsectionLabelTemplate)
+  global_template = ref:(SubsubsectionGlobalLabelTemplate)
+  definition "Labeller for subsubsections within a subsection"
+}
+
+Labeller "AppendixLabeller" {
+  id = "appendix_labeller"
+  sequence = ref:(AlphaUpperNumericSequence)
+  context = ref:(DocumentContext)
+  type = "appendix"
+  template = ref:(AppendixLabelTemplate)
+  definition "Labeller for lettered appendices"
+}
+
+Labeller "AppendixSectionLabeller" {
+  id = "appendix_section_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(AppendixContext)
+  parent = ref:(AppendixLabeller)
+  type = "appendix_section"
+  template = ref:(AppendixSectionLabelTemplate)
+  global_template = ref:(AppendixSectionGlobalLabelTemplate)
+  definition "Labeller for sections within an appendix"
+}
+
+Labeller "FigureLabeller" {
+  id = "figure_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "figure"
+  template = ref:(FigureLabelTemplate)
+  definition "Labeller for figures (continuous through the document)"
+}
+
+Labeller "TableLabeller" {
+  id = "table_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "table"
+  template = ref:(TableLabelTemplate)
+  definition "Labeller for tables (continuous through the document)"
+}
+
+Labeller "XrefLabeller" {
+  id = "xref_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "xref"
+  template = ref:(XrefLabelTemplate)
+  definition "Labeller for cross-references rendered from their target's reference form"
+}
+`
+
+export const IETF_RFC_CONVENTION_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "section",
+      "id": "s1",
+      "context": "SectionContext",
+      "children": [
+        {
+          "type": "subsection",
+          "id": "s1_1",
+          "children": [
+            {
+              "type": "subsubsection",
+              "id": "s1_1_1"
+            }
+          ]
+        },
+        {
+          "type": "subsection",
+          "id": "s1_2"
+        },
+        {
+          "type": "figure",
+          "id": "fig1"
+        },
+        {
+          "type": "table",
+          "id": "tab1"
+        },
+        {
+          "type": "xref",
+          "id": "xref1",
+          "target": "s2_1"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "s2",
+      "context": "SectionContext",
+      "children": [
+        {
+          "type": "subsection",
+          "id": "s2_1"
+        },
+        {
+          "type": "figure",
+          "id": "fig2"
+        }
+      ]
+    },
+    {
+      "type": "appendix",
+      "id": "app_a",
+      "context": "AppendixContext",
+      "children": [
+        {
+          "type": "appendix_section",
+          "id": "app_a_1",
+          "children": [
+            {
+              "type": "figure",
+              "id": "fig3"
+            }
+          ]
+        },
+        {
+          "type": "appendix_section",
+          "id": "app_a_2"
+        }
+      ]
+    },
+    {
+      "type": "appendix",
+      "id": "app_b",
+      "context": "AppendixContext",
+      "children": [
+        {
+          "type": "appendix_section",
+          "id": "app_b_1"
+        }
+      ]
+    }
+  ]
+}
+`
+
+export const IEEE_SA_CONVENTION_PROFILE_YAML = `# IEEE-SA label style, in YAML (mn112/1).
+# Equivalent realization of ieee_sa_label_style.lml (the SSOT).
+schema: mn112/1
+instances:
+- name: IEEESALabelStyle
+  type: LabelStyle
+  properties:
+    name: IEEE-SA Label Style
+    definition: "IEEE-SA numbering: clauses (1, 1.1, 1.1.1), lettered annexes (Annex A, A.1), figures and tables, parenthesized equations (1) with Equation (1) references, and unnumbered notes."
+    labellers:
+    - id:clause_labeller
+    - id:subclause_labeller
+    - id:subsubclause_labeller
+    - id:annex_labeller
+    - id:annex_clause_labeller
+    - id:figure_labeller
+    - id:table_labeller
+    - id:equation_labeller
+    - id:note_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: AlphaUpperNumericSequence
+    templates:
+    - ref: ClauseLabelTemplate
+    - ref: ClauseGlobalLabelTemplate
+    - ref: SubclauseLabelTemplate
+    - ref: SubclauseGlobalLabelTemplate
+    - ref: SubsubclauseLabelTemplate
+    - ref: SubsubclauseGlobalLabelTemplate
+    - ref: AnnexLabelTemplate
+    - ref: AnnexClauseLabelTemplate
+    - ref: AnnexClauseGlobalLabelTemplate
+    - ref: FigureLabelTemplate
+    - ref: TableLabelTemplate
+    - ref: EquationLabelTemplate
+    - ref: EquationGlobalLabelTemplate
+    - ref: NoteLabelTemplate
+    - ref: NoteGlobalLabelTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: ClauseContext
+    - ref: AnnexContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for an IEEE-SA standard
+- name: ClauseContext
+  type: LabelContext
+  properties:
+    name: clause
+    parent:
+      ref: DocumentContext
+    definition: Context for the sub-levels of a clause and the notes it carries
+- name: AnnexContext
+  type: LabelContext
+  properties:
+    name: annex
+    parent:
+      ref: DocumentContext
+    definition: Context for the clauses of an annex
+- name: ClauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: The clause number
+- name: ClauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Clause %n"
+    definition: The clause reference form
+- name: SubclauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The subclause number under its clause
+- name: SubclauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The subclause reference form
+- name: SubsubclauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The subsubclause number under its subclause
+- name: SubsubclauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The subsubclause reference form
+- name: AnnexLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Annex %n"
+    definition: The lettered annex designation
+- name: AnnexClauseLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The clause number within its annex
+- name: AnnexClauseGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Clause %pn.%n"
+    definition: The annex clause reference form
+- name: FigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Figure %n"
+    definition: The figure designation
+- name: TableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Table %n"
+    definition: The table designation
+- name: EquationLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "(%n)"
+    definition: The parenthesized equation designation
+- name: EquationGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Equation (%n)"
+    definition: The equation reference form
+- name: NoteLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "NOTE"
+    definition: The unnumbered note designation
+- name: NoteGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%parent, NOTE"
+    definition: "The note reference form: the carrier clause's reference and NOTE"
+- name: ClauseLabeller
+  type: Labeller
+  properties:
+    id: clause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: clause
+    template:
+    - ref: ClauseLabelTemplate
+    global_template:
+    - ref: ClauseGlobalLabelTemplate
+    definition: Labeller for top-level clauses
+- name: SubclauseLabeller
+  type: Labeller
+  properties:
+    id: subclause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    parent:
+      ref: ClauseLabeller
+    type: subclause
+    template:
+    - ref: SubclauseLabelTemplate
+    global_template:
+    - ref: SubclauseGlobalLabelTemplate
+    definition: Labeller for subclauses within a clause
+- name: SubsubclauseLabeller
+  type: Labeller
+  properties:
+    id: subsubclause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    parent:
+      ref: SubclauseLabeller
+    type: subsubclause
+    template:
+    - ref: SubsubclauseLabelTemplate
+    global_template:
+    - ref: SubsubclauseGlobalLabelTemplate
+    definition: Labeller for subsubclauses within a subclause
+- name: AnnexLabeller
+  type: Labeller
+  properties:
+    id: annex_labeller
+    sequence:
+      ref: AlphaUpperNumericSequence
+    context:
+      ref: DocumentContext
+    type: annex
+    template:
+    - ref: AnnexLabelTemplate
+    definition: Labeller for lettered annexes
+- name: AnnexClauseLabeller
+  type: Labeller
+  properties:
+    id: annex_clause_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: AnnexContext
+    parent:
+      ref: AnnexLabeller
+    type: clause
+    template:
+    - ref: AnnexClauseLabelTemplate
+    global_template:
+    - ref: AnnexClauseGlobalLabelTemplate
+    definition: Labeller for clauses within an annex
+- name: FigureLabeller
+  type: Labeller
+  properties:
+    id: figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: figure
+    template:
+    - ref: FigureLabelTemplate
+    definition: Labeller for figures
+- name: TableLabeller
+  type: Labeller
+  properties:
+    id: table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: table
+    template:
+    - ref: TableLabelTemplate
+    definition: Labeller for tables
+- name: EquationLabeller
+  type: Labeller
+  properties:
+    id: equation_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: equation
+    template:
+    - ref: EquationLabelTemplate
+    global_template:
+    - ref: EquationGlobalLabelTemplate
+    definition: Labeller for equations
+- name: NoteLabeller
+  type: Labeller
+  properties:
+    id: note_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ClauseContext
+    type: note
+    template:
+    - ref: NoteLabelTemplate
+    global_template:
+    - ref: NoteGlobalLabelTemplate
+    definition: Labeller for unnumbered notes within a clause
+`
+
+export const IEEE_SA_CONVENTION_PROFILE_LML = `// IEEE-SA label style, in LML (the SSOT; the YAML realization derives
+// the same instance data). Representative starting point for IEEE-SA
+// standards numbering (IEEE Standards Style Manual): decimal clauses to
+// three levels, lettered annexes with decimal sub-clauses, figures and
+// tables, parenthesized equations with "Equation (N)" references, and
+// unnumbered notes. Not a normative reproduction of the style manual.
+
+LabelStyle "IEEESALabelStyle" {
+  name = "IEEE-SA Label Style"
+  definition "IEEE-SA numbering: clauses (1, 1.1, 1.1.1), lettered annexes (Annex A, A.1), figures and tables, parenthesized equations (1) with Equation (1) references, and unnumbered notes."
+  labellers = [
+    "id:clause_labeller",
+    "id:subclause_labeller",
+    "id:subsubclause_labeller",
+    "id:annex_labeller",
+    "id:annex_clause_labeller",
+    "id:figure_labeller",
+    "id:table_labeller",
+    "id:equation_labeller",
+    "id:note_labeller"
+  ]
+  sequences = [
+    ref:(DecimalNumericSequence),
+    ref:(AlphaUpperNumericSequence)
+  ]
+  templates = [
+    ref:(ClauseLabelTemplate),
+    ref:(ClauseGlobalLabelTemplate),
+    ref:(SubclauseLabelTemplate),
+    ref:(SubclauseGlobalLabelTemplate),
+    ref:(SubsubclauseLabelTemplate),
+    ref:(SubsubclauseGlobalLabelTemplate),
+    ref:(AnnexLabelTemplate),
+    ref:(AnnexClauseLabelTemplate),
+    ref:(AnnexClauseGlobalLabelTemplate),
+    ref:(FigureLabelTemplate),
+    ref:(TableLabelTemplate),
+    ref:(EquationLabelTemplate),
+    ref:(EquationGlobalLabelTemplate),
+    ref:(NoteLabelTemplate),
+    ref:(NoteGlobalLabelTemplate)
+  ]
+  contexts = [
+    ref:(DocumentContext),
+    ref:(ClauseContext),
+    ref:(AnnexContext)
+  ]
+}
+
+// Contexts
+LabelContext "DocumentContext" {
+  name = "document"
+  definition "Top-level document context for an IEEE-SA standard"
+}
+
+LabelContext "ClauseContext" {
+  name = "clause"
+  parent = ref:(DocumentContext)
+  definition "Context for the sub-levels of a clause and the notes it carries"
+}
+
+LabelContext "AnnexContext" {
+  name = "annex"
+  parent = ref:(DocumentContext)
+  definition "Context for the clauses of an annex"
+}
+
+// Clauses: 1, 1.1, 1.1.1
+LabelTemplate "ClauseLabelTemplate" {
+  pattern = "%n"
+  definition "The clause number"
+}
+
+LabelTemplate "ClauseGlobalLabelTemplate" {
+  pattern = "Clause %n"
+  definition "The clause reference form"
+}
+
+LabelTemplate "SubclauseLabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The subclause number under its clause"
+}
+
+LabelTemplate "SubclauseGlobalLabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The subclause reference form"
+}
+
+LabelTemplate "SubsubclauseLabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The subsubclause number under its subclause"
+}
+
+LabelTemplate "SubsubclauseGlobalLabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The subsubclause reference form"
+}
+
+// Annexes: Annex A, A.1
+LabelTemplate "AnnexLabelTemplate" {
+  pattern = "Annex %n"
+  definition "The lettered annex designation"
+}
+
+LabelTemplate "AnnexClauseLabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The clause number within its annex"
+}
+
+LabelTemplate "AnnexClauseGlobalLabelTemplate" {
+  pattern = "Clause %pn.%n"
+  definition "The annex clause reference form"
+}
+
+// Figures, tables, equations and notes
+LabelTemplate "FigureLabelTemplate" {
+  pattern = "Figure %n"
+  definition "The figure designation"
+}
+
+LabelTemplate "TableLabelTemplate" {
+  pattern = "Table %n"
+  definition "The table designation"
+}
+
+LabelTemplate "EquationLabelTemplate" {
+  pattern = "(%n)"
+  definition "The parenthesized equation designation"
+}
+
+LabelTemplate "EquationGlobalLabelTemplate" {
+  pattern = "Equation (%n)"
+  definition "The equation reference form"
+}
+
+LabelTemplate "NoteLabelTemplate" {
+  pattern = "NOTE"
+  definition "The unnumbered note designation"
+}
+
+LabelTemplate "NoteGlobalLabelTemplate" {
+  pattern = "%parent, NOTE"
+  definition "The note reference form: the carrier clause's reference and NOTE"
+}
+
+Labeller "ClauseLabeller" {
+  id = "clause_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "clause"
+  template = ref:(ClauseLabelTemplate)
+  global_template = ref:(ClauseGlobalLabelTemplate)
+  definition "Labeller for top-level clauses"
+}
+
+Labeller "SubclauseLabeller" {
+  id = "subclause_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(ClauseContext)
+  parent = ref:(ClauseLabeller)
+  type = "subclause"
+  template = ref:(SubclauseLabelTemplate)
+  global_template = ref:(SubclauseGlobalLabelTemplate)
+  definition "Labeller for subclauses within a clause"
+}
+
+Labeller "SubsubclauseLabeller" {
+  id = "subsubclause_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(ClauseContext)
+  parent = ref:(SubclauseLabeller)
+  type = "subsubclause"
+  template = ref:(SubsubclauseLabelTemplate)
+  global_template = ref:(SubsubclauseGlobalLabelTemplate)
+  definition "Labeller for subsubclauses within a subclause"
+}
+
+Labeller "AnnexLabeller" {
+  id = "annex_labeller"
+  sequence = ref:(AlphaUpperNumericSequence)
+  context = ref:(DocumentContext)
+  type = "annex"
+  template = ref:(AnnexLabelTemplate)
+  definition "Labeller for lettered annexes"
+}
+
+Labeller "AnnexClauseLabeller" {
+  id = "annex_clause_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(AnnexContext)
+  parent = ref:(AnnexLabeller)
+  type = "clause"
+  template = ref:(AnnexClauseLabelTemplate)
+  global_template = ref:(AnnexClauseGlobalLabelTemplate)
+  definition "Labeller for clauses within an annex"
+}
+
+Labeller "FigureLabeller" {
+  id = "figure_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "figure"
+  template = ref:(FigureLabelTemplate)
+  definition "Labeller for figures"
+}
+
+Labeller "TableLabeller" {
+  id = "table_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "table"
+  template = ref:(TableLabelTemplate)
+  definition "Labeller for tables"
+}
+
+Labeller "EquationLabeller" {
+  id = "equation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "equation"
+  template = ref:(EquationLabelTemplate)
+  global_template = ref:(EquationGlobalLabelTemplate)
+  definition "Labeller for equations"
+}
+
+Labeller "NoteLabeller" {
+  id = "note_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(ClauseContext)
+  type = "note"
+  template = ref:(NoteLabelTemplate)
+  global_template = ref:(NoteGlobalLabelTemplate)
+  definition "Labeller for unnumbered notes within a clause"
+}
+`
+
+export const IEEE_SA_CONVENTION_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "clause",
+      "id": "c1",
+      "context": "ClauseContext",
+      "children": [
+        {
+          "type": "subclause",
+          "id": "c1_1",
+          "children": [
+            {
+              "type": "subsubclause",
+              "id": "c1_1_1"
+            }
+          ]
+        },
+        {
+          "type": "subclause",
+          "id": "c1_2"
+        },
+        {
+          "type": "figure",
+          "id": "fig1"
+        },
+        {
+          "type": "table",
+          "id": "tab1"
+        },
+        {
+          "type": "equation",
+          "id": "eq1"
+        },
+        {
+          "type": "note",
+          "id": "note1"
+        }
+      ]
+    },
+    {
+      "type": "clause",
+      "id": "c2",
+      "context": "ClauseContext",
+      "children": [
+        {
+          "type": "subclause",
+          "id": "c2_1"
+        },
+        {
+          "type": "equation",
+          "id": "eq2"
+        },
+        {
+          "type": "note",
+          "id": "note2"
+        }
+      ]
+    },
+    {
+      "type": "annex",
+      "id": "annex_a",
+      "context": "AnnexContext",
+      "children": [
+        {
+          "type": "clause",
+          "id": "ac1"
+        },
+        {
+          "type": "figure",
+          "id": "fig2"
+        },
+        {
+          "type": "table",
+          "id": "tab2"
+        }
+      ]
+    },
+    {
+      "type": "annex",
+      "id": "annex_b",
+      "context": "AnnexContext"
+    }
+  ]
+}
+`
+
+export const LEGAL_CONVENTION_PROFILE_YAML = `# Legal/regulatory label style, in YAML (mn112/1).
+# Equivalent realization of legal_label_style.lml (the SSOT).
+schema: mn112/1
+instances:
+- name: LegalLabelStyle
+  type: LabelStyle
+  properties:
+    name: Legal Label Style
+    definition: "Legal/regulatory numbering: Title (Roman) -> Chapter -> Part -> Section (§ N) -> (a) -> (1) -> (i), with section-style references."
+    labellers:
+    - id:title_labeller
+    - id:chapter_labeller
+    - id:part_labeller
+    - id:section_labeller
+    - id:subsection_labeller
+    - id:paragraph_labeller
+    - id:subparagraph_labeller
+    - id:citation_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: RomanUpperNumericSequence
+    - ref: ParenthesizedAlphaLowerSequence
+    - ref: ParenthesizedNumberSequence
+    - ref: ParenthesizedRomanLowerSequence
+    templates:
+    - ref: TitleLabelTemplate
+    - ref: ChapterLabelTemplate
+    - ref: PartLabelTemplate
+    - ref: SectionLabelTemplate
+    - ref: SectionGlobalLabelTemplate
+    - ref: EnumeratedLabelTemplate
+    - ref: EnumeratedGlobalLabelTemplate
+    - ref: CitationLabelTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: TitleContext
+    - ref: ChapterContext
+    - ref: PartContext
+    - ref: SectionContext
+- name: ParenthesizedAlphaLowerSequence
+  type: CharacterSequence
+  properties:
+    characters: ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)", "(h)", "(i)", "(j)",
+      "(k)", "(l)", "(m)", "(n)", "(o)", "(p)", "(q)", "(r)", "(s)", "(t)",
+      "(u)", "(v)", "(w)", "(x)", "(y)", "(z)"]
+    definition: Parenthesized lowercase letters (a) through (z)
+- name: ParenthesizedNumberSequence
+  type: CharacterSequence
+  properties:
+    characters: ["(1)", "(2)", "(3)", "(4)", "(5)", "(6)", "(7)", "(8)", "(9)", "(10)",
+      "(11)", "(12)", "(13)", "(14)", "(15)", "(16)", "(17)", "(18)", "(19)", "(20)"]
+    definition: Parenthesized decimal numbers (1) through (20)
+- name: ParenthesizedRomanLowerSequence
+  type: CharacterSequence
+  properties:
+    characters: ["(i)", "(ii)", "(iii)", "(iv)", "(v)", "(vi)", "(vii)", "(viii)", "(ix)", "(x)",
+      "(xi)", "(xii)", "(xiii)", "(xiv)", "(xv)", "(xvi)", "(xvii)", "(xviii)", "(xix)", "(xx)"]
+    definition: Parenthesized lowercase Roman numerals (i) through (xx)
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for a legal instrument
+- name: TitleContext
+  type: LabelContext
+  properties:
+    name: title
+    parent:
+      ref: DocumentContext
+    definition: Context for the chapters of a title
+- name: ChapterContext
+  type: LabelContext
+  properties:
+    name: chapter
+    parent:
+      ref: TitleContext
+    definition: Context for the parts of a chapter
+- name: PartContext
+  type: LabelContext
+  properties:
+    name: part
+    parent:
+      ref: ChapterContext
+    definition: Context for the sections of a part
+- name: SectionContext
+  type: LabelContext
+  properties:
+    name: section
+    parent:
+      ref: PartContext
+    definition: Context for the enumerators of a section
+- name: TitleLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Title %n"
+    definition: The Roman-numbered title designation
+- name: ChapterLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Chapter %n"
+    definition: The chapter designation
+- name: PartLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Part %n"
+    definition: The part designation
+- name: SectionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "§ %n"
+    definition: The section designation with the section sign
+- name: SectionGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "section %n"
+    definition: The section reference form
+- name: EnumeratedLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: The enumerator designation, carried by the sequence value
+- name: EnumeratedGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "section %h"
+    definition: "The enumerator reference form: section and the hierarchical path"
+- name: CitationLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "see %target"
+    definition: A citation rendered from its target's reference form
+- name: TitleLabeller
+  type: Labeller
+  properties:
+    id: title_labeller
+    sequence:
+      ref: RomanUpperNumericSequence
+    context:
+      ref: DocumentContext
+    type: title
+    template:
+    - ref: TitleLabelTemplate
+    definition: Labeller for Roman-numbered titles
+- name: ChapterLabeller
+  type: Labeller
+  properties:
+    id: chapter_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: TitleContext
+    parent:
+      ref: TitleLabeller
+    type: chapter
+    template:
+    - ref: ChapterLabelTemplate
+    definition: Labeller for chapters within a title
+- name: PartLabeller
+  type: Labeller
+  properties:
+    id: part_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ChapterContext
+    parent:
+      ref: ChapterLabeller
+    type: part
+    template:
+    - ref: PartLabelTemplate
+    definition: Labeller for parts within a chapter
+- name: SectionLabeller
+  type: Labeller
+  properties:
+    id: section_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: PartContext
+    type: section
+    template:
+    - ref: SectionLabelTemplate
+    global_template:
+    - ref: SectionGlobalLabelTemplate
+    hierarchical_separator: ""
+    definition: Labeller for sections; its hierarchical path is the bare section number
+- name: SubsectionLabeller
+  type: Labeller
+  properties:
+    id: subsection_labeller
+    sequence:
+      ref: ParenthesizedAlphaLowerSequence
+    context:
+      ref: SectionContext
+    parent:
+      ref: SectionLabeller
+    type: subsection
+    template:
+    - ref: EnumeratedLabelTemplate
+    global_template:
+    - ref: EnumeratedGlobalLabelTemplate
+    hierarchical_separator: ""
+    definition: Labeller for (a)-style subsections within a section
+- name: ParagraphLabeller
+  type: Labeller
+  properties:
+    id: paragraph_labeller
+    sequence:
+      ref: ParenthesizedNumberSequence
+    context:
+      ref: SectionContext
+    parent:
+      ref: SubsectionLabeller
+    type: paragraph
+    template:
+    - ref: EnumeratedLabelTemplate
+    global_template:
+    - ref: EnumeratedGlobalLabelTemplate
+    hierarchical_separator: ""
+    definition: Labeller for (1)-style paragraphs within a subsection
+- name: SubparagraphLabeller
+  type: Labeller
+  properties:
+    id: subparagraph_labeller
+    sequence:
+      ref: ParenthesizedRomanLowerSequence
+    context:
+      ref: SectionContext
+    parent:
+      ref: ParagraphLabeller
+    type: subparagraph
+    template:
+    - ref: EnumeratedLabelTemplate
+    global_template:
+    - ref: EnumeratedGlobalLabelTemplate
+    definition: Labeller for (i)-style subparagraphs within a paragraph
+- name: CitationLabeller
+  type: Labeller
+  properties:
+    id: citation_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: SectionContext
+    type: citation
+    template:
+    - ref: CitationLabelTemplate
+    definition: Labeller for citations rendered from their target's reference form
+`
+
+export const LEGAL_CONVENTION_PROFILE_LML = `// Legal/regulatory label style, in LML (the SSOT; the YAML realization
+// derives the same instance data). Representative starting point for
+// CFR/statute-style hierarchy: Title (Roman) -> Chapter -> Part ->
+// Section (§ N) -> (a) -> (1) -> (i), with references "section N",
+// "section N(a)", "section N(a)(1)" and "section N(a)(1)(i)". The
+// parenthetical enumerators are profile CharacterSequences whose values
+// carry the parentheses, so the hierarchical path reads "1(a)(1)(i)". Not
+// a normative reproduction of any jurisdiction's drafting manual.
+
+LabelStyle "LegalLabelStyle" {
+  name = "Legal Label Style"
+  definition "Legal/regulatory numbering: Title (Roman) -> Chapter -> Part -> Section (§ N) -> (a) -> (1) -> (i), with section-style references."
+  labellers = [
+    "id:title_labeller",
+    "id:chapter_labeller",
+    "id:part_labeller",
+    "id:section_labeller",
+    "id:subsection_labeller",
+    "id:paragraph_labeller",
+    "id:subparagraph_labeller",
+    "id:citation_labeller"
+  ]
+  sequences = [
+    ref:(DecimalNumericSequence),
+    ref:(RomanUpperNumericSequence),
+    ref:(ParenthesizedAlphaLowerSequence),
+    ref:(ParenthesizedNumberSequence),
+    ref:(ParenthesizedRomanLowerSequence)
+  ]
+  templates = [
+    ref:(TitleLabelTemplate),
+    ref:(ChapterLabelTemplate),
+    ref:(PartLabelTemplate),
+    ref:(SectionLabelTemplate),
+    ref:(SectionGlobalLabelTemplate),
+    ref:(EnumeratedLabelTemplate),
+    ref:(EnumeratedGlobalLabelTemplate),
+    ref:(CitationLabelTemplate)
+  ]
+  contexts = [
+    ref:(DocumentContext),
+    ref:(TitleContext),
+    ref:(ChapterContext),
+    ref:(PartContext),
+    ref:(SectionContext)
+  ]
+}
+
+// Parenthetical enumerator sequences: the value is the bracketed
+// designator itself, so the hierarchical path carries the punctuation.
+CharacterSequence "ParenthesizedAlphaLowerSequence" {
+  characters = [
+    "(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)", "(h)", "(i)", "(j)",
+    "(k)", "(l)", "(m)", "(n)", "(o)", "(p)", "(q)", "(r)", "(s)", "(t)",
+    "(u)", "(v)", "(w)", "(x)", "(y)", "(z)"
+  ]
+  definition "Parenthesized lowercase letters (a) through (z)"
+}
+
+CharacterSequence "ParenthesizedNumberSequence" {
+  characters = [
+    "(1)", "(2)", "(3)", "(4)", "(5)", "(6)", "(7)", "(8)", "(9)", "(10)",
+    "(11)", "(12)", "(13)", "(14)", "(15)", "(16)", "(17)", "(18)", "(19)", "(20)"
+  ]
+  definition "Parenthesized decimal numbers (1) through (20)"
+}
+
+CharacterSequence "ParenthesizedRomanLowerSequence" {
+  characters = [
+    "(i)", "(ii)", "(iii)", "(iv)", "(v)", "(vi)", "(vii)", "(viii)", "(ix)", "(x)",
+    "(xi)", "(xii)", "(xiii)", "(xiv)", "(xv)", "(xvi)", "(xvii)", "(xviii)", "(xix)", "(xx)"
+  ]
+  definition "Parenthesized lowercase Roman numerals (i) through (xx)"
+}
+
+// Contexts
+LabelContext "DocumentContext" {
+  name = "document"
+  definition "Top-level document context for a legal instrument"
+}
+
+LabelContext "TitleContext" {
+  name = "title"
+  parent = ref:(DocumentContext)
+  definition "Context for the chapters of a title"
+}
+
+LabelContext "ChapterContext" {
+  name = "chapter"
+  parent = ref:(TitleContext)
+  definition "Context for the parts of a chapter"
+}
+
+LabelContext "PartContext" {
+  name = "part"
+  parent = ref:(ChapterContext)
+  definition "Context for the sections of a part"
+}
+
+LabelContext "SectionContext" {
+  name = "section"
+  parent = ref:(PartContext)
+  definition "Context for the enumerators of a section"
+}
+
+// Structural levels
+LabelTemplate "TitleLabelTemplate" {
+  pattern = "Title %n"
+  definition "The Roman-numbered title designation"
+}
+
+LabelTemplate "ChapterLabelTemplate" {
+  pattern = "Chapter %n"
+  definition "The chapter designation"
+}
+
+LabelTemplate "PartLabelTemplate" {
+  pattern = "Part %n"
+  definition "The part designation"
+}
+
+// Sections and their enumerators
+LabelTemplate "SectionLabelTemplate" {
+  pattern = "§ %n"
+  definition "The section designation with the section sign"
+}
+
+LabelTemplate "SectionGlobalLabelTemplate" {
+  pattern = "section %n"
+  definition "The section reference form"
+}
+
+LabelTemplate "EnumeratedLabelTemplate" {
+  pattern = "%n"
+  definition "The enumerator designation, carried by the sequence value"
+}
+
+LabelTemplate "EnumeratedGlobalLabelTemplate" {
+  pattern = "section %h"
+  definition "The enumerator reference form: section and the hierarchical path"
+}
+
+LabelTemplate "CitationLabelTemplate" {
+  pattern = "see %target"
+  definition "A citation rendered from its target's reference form"
+}
+
+Labeller "TitleLabeller" {
+  id = "title_labeller"
+  sequence = ref:(RomanUpperNumericSequence)
+  context = ref:(DocumentContext)
+  type = "title"
+  template = ref:(TitleLabelTemplate)
+  definition "Labeller for Roman-numbered titles"
+}
+
+Labeller "ChapterLabeller" {
+  id = "chapter_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(TitleContext)
+  parent = ref:(TitleLabeller)
+  type = "chapter"
+  template = ref:(ChapterLabelTemplate)
+  definition "Labeller for chapters within a title"
+}
+
+Labeller "PartLabeller" {
+  id = "part_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(ChapterContext)
+  parent = ref:(ChapterLabeller)
+  type = "part"
+  template = ref:(PartLabelTemplate)
+  definition "Labeller for parts within a chapter"
+}
+
+Labeller "SectionLabeller" {
+  id = "section_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(PartContext)
+  type = "section"
+  template = ref:(SectionLabelTemplate)
+  global_template = ref:(SectionGlobalLabelTemplate)
+  hierarchical_separator = ""
+  definition "Labeller for sections; its hierarchical path is the bare section number"
+}
+
+Labeller "SubsectionLabeller" {
+  id = "subsection_labeller"
+  sequence = ref:(ParenthesizedAlphaLowerSequence)
+  context = ref:(SectionContext)
+  parent = ref:(SectionLabeller)
+  type = "subsection"
+  template = ref:(EnumeratedLabelTemplate)
+  global_template = ref:(EnumeratedGlobalLabelTemplate)
+  hierarchical_separator = ""
+  definition "Labeller for (a)-style subsections within a section"
+}
+
+Labeller "ParagraphLabeller" {
+  id = "paragraph_labeller"
+  sequence = ref:(ParenthesizedNumberSequence)
+  context = ref:(SectionContext)
+  parent = ref:(SubsectionLabeller)
+  type = "paragraph"
+  template = ref:(EnumeratedLabelTemplate)
+  global_template = ref:(EnumeratedGlobalLabelTemplate)
+  hierarchical_separator = ""
+  definition "Labeller for (1)-style paragraphs within a subsection"
+}
+
+Labeller "SubparagraphLabeller" {
+  id = "subparagraph_labeller"
+  sequence = ref:(ParenthesizedRomanLowerSequence)
+  context = ref:(SectionContext)
+  parent = ref:(ParagraphLabeller)
+  type = "subparagraph"
+  template = ref:(EnumeratedLabelTemplate)
+  global_template = ref:(EnumeratedGlobalLabelTemplate)
+  definition "Labeller for (i)-style subparagraphs within a paragraph"
+}
+
+Labeller "CitationLabeller" {
+  id = "citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(SectionContext)
+  type = "citation"
+  template = ref:(CitationLabelTemplate)
+  definition "Labeller for citations rendered from their target's reference form"
+}
+`
+
+export const LEGAL_CONVENTION_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "title",
+      "id": "t1",
+      "context": "TitleContext",
+      "children": [
+        {
+          "type": "chapter",
+          "id": "ch1",
+          "context": "ChapterContext",
+          "children": [
+            {
+              "type": "part",
+              "id": "pt1",
+              "context": "PartContext",
+              "children": [
+                {
+                  "type": "section",
+                  "id": "s1",
+                  "context": "SectionContext",
+                  "children": [
+                    {
+                      "type": "subsection",
+                      "id": "s1_a",
+                      "children": [
+                        {
+                          "type": "paragraph",
+                          "id": "s1_a_1",
+                          "children": [
+                            {
+                              "type": "subparagraph",
+                              "id": "s1_a_1_i"
+                            },
+                            {
+                              "type": "citation",
+                              "id": "s1_a_1_cite",
+                              "target": "s2_a"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "paragraph",
+                          "id": "s1_a_2"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "subsection",
+                      "id": "s1_b"
+                    }
+                  ]
+                },
+                {
+                  "type": "section",
+                  "id": "s2",
+                  "context": "SectionContext",
+                  "children": [
+                    {
+                      "type": "subsection",
+                      "id": "s2_a"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "id": "t2",
+      "context": "TitleContext",
+      "children": [
+        {
+          "type": "chapter",
+          "id": "ch2",
+          "context": "ChapterContext",
+          "children": [
+            {
+              "type": "part",
+              "id": "pt2",
+              "context": "PartContext",
+              "children": [
+                {
+                  "type": "section",
+                  "id": "s3",
+                  "context": "SectionContext",
+                  "children": [
+                    {
+                      "type": "subsection",
+                      "id": "s3_a"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+`
+
+export const PATENTS_CONVENTION_PROFILE_YAML = `# Patent label style, in YAML (mn112/1).
+# Equivalent realization of patents_label_style.lml (the SSOT).
+schema: mn112/1
+instances:
+- name: PatentLabelStyle
+  type: LabelStyle
+  properties:
+    name: Patent Label Style
+    definition: "Patent application numbering: numbered claims with dependent-claim cross-references (according to %target), FIG. drawings, tables, embodiments, examples and reference signs."
+    labellers:
+    - id:claim_labeller
+    - id:claim_reference_labeller
+    - id:claim_citation_labeller
+    - id:figure_labeller
+    - id:table_labeller
+    - id:embodiment_labeller
+    - id:example_labeller
+    - id:reference_sign_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: ClaimLabelTemplate
+    - ref: ClaimReferenceLabelTemplate
+    - ref: ClaimCitationLabelTemplate
+    - ref: FigureLabelTemplate
+    - ref: TableLabelTemplate
+    - ref: EmbodimentLabelTemplate
+    - ref: ExampleLabelTemplate
+    - ref: ReferenceSignLabelTemplate
+    contexts:
+    - ref: DocumentContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for a patent application
+- name: ClaimLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "claim %n"
+    definition: The numbered claim designation and reference form
+- name: ClaimReferenceLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "according to %target"
+    definition: A dependent-claim cross-reference to its target claim
+- name: ClaimCitationLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%target"
+    definition: "A bare citation of another claim, rendered as the target's reference form"
+- name: FigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "FIG. %n"
+    definition: The patent drawing figure designation
+- name: TableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Table %n"
+    definition: The table designation
+- name: EmbodimentLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Embodiment %n"
+    definition: The embodiment designation
+- name: ExampleLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Example %n"
+    definition: The example designation
+- name: ReferenceSignLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: The explicit reference sign numeral
+- name: ClaimLabeller
+  type: Labeller
+  properties:
+    id: claim_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: claim
+    template:
+    - ref: ClaimLabelTemplate
+    definition: Labeller for the sequentially numbered claims
+- name: ClaimReferenceLabeller
+  type: Labeller
+  properties:
+    id: claim_reference_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: claim_reference
+    template:
+    - ref: ClaimReferenceLabelTemplate
+    definition: Labeller for dependent-claim cross-references
+- name: ClaimCitationLabeller
+  type: Labeller
+  properties:
+    id: claim_citation_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: claim_citation
+    template:
+    - ref: ClaimCitationLabelTemplate
+    definition: Labeller for a bare citation of another claim
+- name: FigureLabeller
+  type: Labeller
+  properties:
+    id: figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: figure
+    template:
+    - ref: FigureLabelTemplate
+    definition: Labeller for drawing figures
+- name: TableLabeller
+  type: Labeller
+  properties:
+    id: table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: table
+    template:
+    - ref: TableLabelTemplate
+    definition: Labeller for tables
+- name: EmbodimentLabeller
+  type: Labeller
+  properties:
+    id: embodiment_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: embodiment
+    template:
+    - ref: EmbodimentLabelTemplate
+    definition: Labeller for embodiments of the description
+- name: ExampleLabeller
+  type: Labeller
+  properties:
+    id: example_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: example
+    template:
+    - ref: ExampleLabelTemplate
+    definition: Labeller for examples
+- name: ReferenceSignLabeller
+  type: Labeller
+  properties:
+    id: reference_sign_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: reference_sign
+    template:
+    - ref: ReferenceSignLabelTemplate
+    definition: Labeller for drawing reference signs (the tree sets their explicit numerals)
+`
+
+export const PATENTS_CONVENTION_PROFILE_LML = `// Patent label style, in LML (the SSOT; the YAML realization derives the
+// same instance data). Representative starting point for patent
+// application numbering: sequentially numbered claims ("claim 1"),
+// dependent-claim cross-references rendered from their target claim
+// through %target ("according to claim 1", "claim 1"), drawing figures
+// ("FIG. 1"), tables, embodiments, examples and reference signs (the
+// tree supplies the explicit reference numerals). Not a normative
+// reproduction of any patent office's drafting rules.
+
+LabelStyle "PatentLabelStyle" {
+  name = "Patent Label Style"
+  definition "Patent application numbering: numbered claims with dependent-claim cross-references (according to %target), FIG. drawings, tables, embodiments, examples and reference signs."
+  labellers = [
+    "id:claim_labeller",
+    "id:claim_reference_labeller",
+    "id:claim_citation_labeller",
+    "id:figure_labeller",
+    "id:table_labeller",
+    "id:embodiment_labeller",
+    "id:example_labeller",
+    "id:reference_sign_labeller"
+  ]
+  sequences = [
+    ref:(DecimalNumericSequence)
+  ]
+  templates = [
+    ref:(ClaimLabelTemplate),
+    ref:(ClaimReferenceLabelTemplate),
+    ref:(ClaimCitationLabelTemplate),
+    ref:(FigureLabelTemplate),
+    ref:(TableLabelTemplate),
+    ref:(EmbodimentLabelTemplate),
+    ref:(ExampleLabelTemplate),
+    ref:(ReferenceSignLabelTemplate)
+  ]
+  contexts = [
+    ref:(DocumentContext)
+  ]
+}
+
+LabelContext "DocumentContext" {
+  name = "document"
+  definition "Top-level document context for a patent application"
+}
+
+LabelTemplate "ClaimLabelTemplate" {
+  pattern = "claim %n"
+  definition "The numbered claim designation and reference form"
+}
+
+LabelTemplate "ClaimReferenceLabelTemplate" {
+  pattern = "according to %target"
+  definition "A dependent-claim cross-reference to its target claim"
+}
+
+LabelTemplate "ClaimCitationLabelTemplate" {
+  pattern = "%target"
+  definition "A bare citation of another claim, rendered as the target's reference form"
+}
+
+LabelTemplate "FigureLabelTemplate" {
+  pattern = "FIG. %n"
+  definition "The patent drawing figure designation"
+}
+
+LabelTemplate "TableLabelTemplate" {
+  pattern = "Table %n"
+  definition "The table designation"
+}
+
+LabelTemplate "EmbodimentLabelTemplate" {
+  pattern = "Embodiment %n"
+  definition "The embodiment designation"
+}
+
+LabelTemplate "ExampleLabelTemplate" {
+  pattern = "Example %n"
+  definition "The example designation"
+}
+
+LabelTemplate "ReferenceSignLabelTemplate" {
+  pattern = "%n"
+  definition "The explicit reference sign numeral"
+}
+
+Labeller "ClaimLabeller" {
+  id = "claim_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "claim"
+  template = ref:(ClaimLabelTemplate)
+  definition "Labeller for the sequentially numbered claims"
+}
+
+Labeller "ClaimReferenceLabeller" {
+  id = "claim_reference_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "claim_reference"
+  template = ref:(ClaimReferenceLabelTemplate)
+  definition "Labeller for dependent-claim cross-references"
+}
+
+Labeller "ClaimCitationLabeller" {
+  id = "claim_citation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "claim_citation"
+  template = ref:(ClaimCitationLabelTemplate)
+  definition "Labeller for a bare citation of another claim"
+}
+
+Labeller "FigureLabeller" {
+  id = "figure_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "figure"
+  template = ref:(FigureLabelTemplate)
+  definition "Labeller for drawing figures"
+}
+
+Labeller "TableLabeller" {
+  id = "table_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "table"
+  template = ref:(TableLabelTemplate)
+  definition "Labeller for tables"
+}
+
+Labeller "EmbodimentLabeller" {
+  id = "embodiment_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "embodiment"
+  template = ref:(EmbodimentLabelTemplate)
+  definition "Labeller for embodiments of the description"
+}
+
+Labeller "ExampleLabeller" {
+  id = "example_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "example"
+  template = ref:(ExampleLabelTemplate)
+  definition "Labeller for examples"
+}
+
+Labeller "ReferenceSignLabeller" {
+  id = "reference_sign_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "reference_sign"
+  template = ref:(ReferenceSignLabelTemplate)
+  definition "Labeller for drawing reference signs (the tree sets their explicit numerals)"
+}
+`
+
+export const PATENTS_CONVENTION_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "figure",
+      "id": "fig1",
+      "children": [
+        {
+          "type": "reference_sign",
+          "id": "rs1",
+          "number": "10"
+        },
+        {
+          "type": "reference_sign",
+          "id": "rs2",
+          "number": "12"
+        }
+      ]
+    },
+    {
+      "type": "figure",
+      "id": "fig2"
+    },
+    {
+      "type": "embodiment",
+      "id": "emb1",
+      "children": [
+        {
+          "type": "table",
+          "id": "tab1"
+        },
+        {
+          "type": "example",
+          "id": "ex1"
+        },
+        {
+          "type": "claim_citation",
+          "id": "cit1",
+          "target": "c1"
+        }
+      ]
+    },
+    {
+      "type": "embodiment",
+      "id": "emb2",
+      "children": [
+        {
+          "type": "example",
+          "id": "ex2"
+        }
+      ]
+    },
+    {
+      "type": "claim",
+      "id": "c1"
+    },
+    {
+      "type": "claim",
+      "id": "c2",
+      "children": [
+        {
+          "type": "claim_reference",
+          "id": "cr1",
+          "target": "c1"
+        }
+      ]
+    },
+    {
+      "type": "claim",
+      "id": "c3",
+      "children": [
+        {
+          "type": "claim_reference",
+          "id": "cr2",
+          "target": "c2"
+        }
+      ]
+    }
+  ]
+}
+`
+
+export const ACADEMIC_CONVENTION_PROFILE_YAML = `# Academic article label style, in YAML (mn112/1).
+# Equivalent realization of academic_label_style.lml (the SSOT).
+schema: mn112/1
+instances:
+- name: AcademicLabelStyle
+  type: LabelStyle
+  properties:
+    name: Academic Label Style
+    definition: "Academic article numbering: sections (1, 1.1), numbered Theorem/Lemma/Definition/Proposition environments, equations (1) with Equation (1) references, figures, tables and target-rendered cross-references."
+    labellers:
+    - id:section_labeller
+    - id:subsection_labeller
+    - id:theorem_labeller
+    - id:lemma_labeller
+    - id:definition_labeller
+    - id:proposition_labeller
+    - id:equation_labeller
+    - id:figure_labeller
+    - id:table_labeller
+    - id:crossref_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: SectionLabelTemplate
+    - ref: SectionGlobalLabelTemplate
+    - ref: SubsectionLabelTemplate
+    - ref: SubsectionGlobalLabelTemplate
+    - ref: TheoremLabelTemplate
+    - ref: LemmaLabelTemplate
+    - ref: DefinitionLabelTemplate
+    - ref: PropositionLabelTemplate
+    - ref: EquationLabelTemplate
+    - ref: EquationGlobalLabelTemplate
+    - ref: FigureLabelTemplate
+    - ref: TableLabelTemplate
+    - ref: CrossrefLabelTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: SectionContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for an academic article
+- name: SectionContext
+  type: LabelContext
+  properties:
+    name: section
+    parent:
+      ref: DocumentContext
+    definition: Context for the subsections of a section
+- name: SectionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: The section number
+- name: SectionGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Section %n"
+    definition: The section reference form
+- name: SubsectionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The subsection number under its section
+- name: SubsectionGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Section %pn.%n"
+    definition: The subsection reference form
+- name: TheoremLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Theorem %n"
+    definition: The theorem designation
+- name: LemmaLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Lemma %n"
+    definition: The lemma designation
+- name: DefinitionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Definition %n"
+    definition: The definition designation
+- name: PropositionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Proposition %n"
+    definition: The proposition designation
+- name: EquationLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "(%n)"
+    definition: The parenthesized equation designation
+- name: EquationGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Equation (%n)"
+    definition: The equation reference form
+- name: FigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Figure %n"
+    definition: The figure designation
+- name: TableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Table %n"
+    definition: The table designation
+- name: CrossrefLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "see %target"
+    definition: A cross-reference rendered from its target's reference form
+- name: SectionLabeller
+  type: Labeller
+  properties:
+    id: section_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: section
+    template:
+    - ref: SectionLabelTemplate
+    global_template:
+    - ref: SectionGlobalLabelTemplate
+    definition: Labeller for numbered sections
+- name: SubsectionLabeller
+  type: Labeller
+  properties:
+    id: subsection_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: SectionContext
+    parent:
+      ref: SectionLabeller
+    type: subsection
+    template:
+    - ref: SubsectionLabelTemplate
+    global_template:
+    - ref: SubsectionGlobalLabelTemplate
+    definition: Labeller for subsections within a section
+- name: TheoremLabeller
+  type: Labeller
+  properties:
+    id: theorem_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: theorem
+    template:
+    - ref: TheoremLabelTemplate
+    definition: Labeller for theorems
+- name: LemmaLabeller
+  type: Labeller
+  properties:
+    id: lemma_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: lemma
+    template:
+    - ref: LemmaLabelTemplate
+    definition: Labeller for lemmas
+- name: DefinitionLabeller
+  type: Labeller
+  properties:
+    id: definition_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: definition
+    template:
+    - ref: DefinitionLabelTemplate
+    definition: Labeller for definitions
+- name: PropositionLabeller
+  type: Labeller
+  properties:
+    id: proposition_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: proposition
+    template:
+    - ref: PropositionLabelTemplate
+    definition: Labeller for propositions
+- name: EquationLabeller
+  type: Labeller
+  properties:
+    id: equation_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: equation
+    template:
+    - ref: EquationLabelTemplate
+    global_template:
+    - ref: EquationGlobalLabelTemplate
+    definition: Labeller for equations
+- name: FigureLabeller
+  type: Labeller
+  properties:
+    id: figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: figure
+    template:
+    - ref: FigureLabelTemplate
+    definition: Labeller for figures
+- name: TableLabeller
+  type: Labeller
+  properties:
+    id: table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: table
+    template:
+    - ref: TableLabelTemplate
+    definition: Labeller for tables
+- name: CrossrefLabeller
+  type: Labeller
+  properties:
+    id: crossref_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: crossref
+    template:
+    - ref: CrossrefLabelTemplate
+    definition: Labeller for cross-references rendered from their target's reference form
+`
+
+export const ACADEMIC_CONVENTION_PROFILE_LML = `// Academic article label style, in LML (the SSOT; the YAML realization
+// derives the same instance data). Representative starting point for
+// academic-article numbering: numbered sections and subsections,
+// independently numbered theorem-like environments (Theorem, Lemma,
+// Definition, Proposition), parenthesized equations with Equation (N)
+// references, figures, tables and cross-references rendered from their
+// target. Not a normative reproduction of any publisher's style guide.
+
+LabelStyle "AcademicLabelStyle" {
+  name = "Academic Label Style"
+  definition "Academic article numbering: sections (1, 1.1), numbered Theorem/Lemma/Definition/Proposition environments, equations (1) with Equation (1) references, figures, tables and target-rendered cross-references."
+  labellers = [
+    "id:section_labeller",
+    "id:subsection_labeller",
+    "id:theorem_labeller",
+    "id:lemma_labeller",
+    "id:definition_labeller",
+    "id:proposition_labeller",
+    "id:equation_labeller",
+    "id:figure_labeller",
+    "id:table_labeller",
+    "id:crossref_labeller"
+  ]
+  sequences = [
+    ref:(DecimalNumericSequence)
+  ]
+  templates = [
+    ref:(SectionLabelTemplate),
+    ref:(SectionGlobalLabelTemplate),
+    ref:(SubsectionLabelTemplate),
+    ref:(SubsectionGlobalLabelTemplate),
+    ref:(TheoremLabelTemplate),
+    ref:(LemmaLabelTemplate),
+    ref:(DefinitionLabelTemplate),
+    ref:(PropositionLabelTemplate),
+    ref:(EquationLabelTemplate),
+    ref:(EquationGlobalLabelTemplate),
+    ref:(FigureLabelTemplate),
+    ref:(TableLabelTemplate),
+    ref:(CrossrefLabelTemplate)
+  ]
+  contexts = [
+    ref:(DocumentContext),
+    ref:(SectionContext)
+  ]
+}
+
+// Contexts
+LabelContext "DocumentContext" {
+  name = "document"
+  definition "Top-level document context for an academic article"
+}
+
+LabelContext "SectionContext" {
+  name = "section"
+  parent = ref:(DocumentContext)
+  definition "Context for the subsections of a section"
+}
+
+// Sections: 1, 1.1
+LabelTemplate "SectionLabelTemplate" {
+  pattern = "%n"
+  definition "The section number"
+}
+
+LabelTemplate "SectionGlobalLabelTemplate" {
+  pattern = "Section %n"
+  definition "The section reference form"
+}
+
+LabelTemplate "SubsectionLabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The subsection number under its section"
+}
+
+LabelTemplate "SubsectionGlobalLabelTemplate" {
+  pattern = "Section %pn.%n"
+  definition "The subsection reference form"
+}
+
+// Numbered environments
+LabelTemplate "TheoremLabelTemplate" {
+  pattern = "Theorem %n"
+  definition "The theorem designation"
+}
+
+LabelTemplate "LemmaLabelTemplate" {
+  pattern = "Lemma %n"
+  definition "The lemma designation"
+}
+
+LabelTemplate "DefinitionLabelTemplate" {
+  pattern = "Definition %n"
+  definition "The definition designation"
+}
+
+LabelTemplate "PropositionLabelTemplate" {
+  pattern = "Proposition %n"
+  definition "The proposition designation"
+}
+
+// Equations, figures, tables and cross-references
+LabelTemplate "EquationLabelTemplate" {
+  pattern = "(%n)"
+  definition "The parenthesized equation designation"
+}
+
+LabelTemplate "EquationGlobalLabelTemplate" {
+  pattern = "Equation (%n)"
+  definition "The equation reference form"
+}
+
+LabelTemplate "FigureLabelTemplate" {
+  pattern = "Figure %n"
+  definition "The figure designation"
+}
+
+LabelTemplate "TableLabelTemplate" {
+  pattern = "Table %n"
+  definition "The table designation"
+}
+
+LabelTemplate "CrossrefLabelTemplate" {
+  pattern = "see %target"
+  definition "A cross-reference rendered from its target's reference form"
+}
+
+Labeller "SectionLabeller" {
+  id = "section_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "section"
+  template = ref:(SectionLabelTemplate)
+  global_template = ref:(SectionGlobalLabelTemplate)
+  definition "Labeller for numbered sections"
+}
+
+Labeller "SubsectionLabeller" {
+  id = "subsection_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(SectionContext)
+  parent = ref:(SectionLabeller)
+  type = "subsection"
+  template = ref:(SubsectionLabelTemplate)
+  global_template = ref:(SubsectionGlobalLabelTemplate)
+  definition "Labeller for subsections within a section"
+}
+
+Labeller "TheoremLabeller" {
+  id = "theorem_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "theorem"
+  template = ref:(TheoremLabelTemplate)
+  definition "Labeller for theorems"
+}
+
+Labeller "LemmaLabeller" {
+  id = "lemma_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "lemma"
+  template = ref:(LemmaLabelTemplate)
+  definition "Labeller for lemmas"
+}
+
+Labeller "DefinitionLabeller" {
+  id = "definition_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "definition"
+  template = ref:(DefinitionLabelTemplate)
+  definition "Labeller for definitions"
+}
+
+Labeller "PropositionLabeller" {
+  id = "proposition_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "proposition"
+  template = ref:(PropositionLabelTemplate)
+  definition "Labeller for propositions"
+}
+
+Labeller "EquationLabeller" {
+  id = "equation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "equation"
+  template = ref:(EquationLabelTemplate)
+  global_template = ref:(EquationGlobalLabelTemplate)
+  definition "Labeller for equations"
+}
+
+Labeller "FigureLabeller" {
+  id = "figure_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "figure"
+  template = ref:(FigureLabelTemplate)
+  definition "Labeller for figures"
+}
+
+Labeller "TableLabeller" {
+  id = "table_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "table"
+  template = ref:(TableLabelTemplate)
+  definition "Labeller for tables"
+}
+
+Labeller "CrossrefLabeller" {
+  id = "crossref_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "crossref"
+  template = ref:(CrossrefLabelTemplate)
+  definition "Labeller for cross-references rendered from their target's reference form"
+}
+`
+
+export const ACADEMIC_CONVENTION_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "section",
+      "id": "s1",
+      "context": "SectionContext",
+      "children": [
+        {
+          "type": "subsection",
+          "id": "s1_1"
+        },
+        {
+          "type": "theorem",
+          "id": "th1"
+        },
+        {
+          "type": "equation",
+          "id": "eq1"
+        },
+        {
+          "type": "figure",
+          "id": "fig1"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "s2",
+      "context": "SectionContext",
+      "children": [
+        {
+          "type": "subsection",
+          "id": "s2_1"
+        },
+        {
+          "type": "theorem",
+          "id": "th2"
+        },
+        {
+          "type": "lemma",
+          "id": "lem1"
+        },
+        {
+          "type": "definition",
+          "id": "def1"
+        },
+        {
+          "type": "proposition",
+          "id": "prop1"
+        },
+        {
+          "type": "equation",
+          "id": "eq2"
+        },
+        {
+          "type": "table",
+          "id": "tab1"
+        },
+        {
+          "type": "figure",
+          "id": "fig2"
+        },
+        {
+          "type": "crossref",
+          "id": "ref1",
+          "target": "th2"
+        }
+      ]
+    }
+  ]
+}
+`
+
+export const BOOK_CONVENTION_PROFILE_YAML = `# Book label style, in YAML (mn112/1).
+# Equivalent realization of book_label_style.lml (the SSOT).
+schema: mn112/1
+instances:
+- name: BookLabelStyle
+  type: LabelStyle
+  properties:
+    name: Book Label Style
+    definition: "Book numbering: Roman parts (Part I), chapters (Chapter 1), chapter-scoped sections, figures and tables (Section 1.1, Figure 1.1, Table 1.1), per-chapter footnotes and numbered list items."
+    labellers:
+    - id:part_labeller
+    - id:chapter_labeller
+    - id:section_labeller
+    - id:figure_labeller
+    - id:table_labeller
+    - id:footnote_labeller
+    - id:list_item_level1_labeller
+    - id:list_item_level2_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    - ref: RomanUpperNumericSequence
+    - ref: AlphaLowerNumericSequence
+    templates:
+    - ref: PartLabelTemplate
+    - ref: ChapterLabelTemplate
+    - ref: SectionLabelTemplate
+    - ref: FigureLabelTemplate
+    - ref: TableLabelTemplate
+    - ref: FootnoteLabelTemplate
+    - ref: ListItemLevel1LabelTemplate
+    - ref: ListItemLevel2LabelTemplate
+    contexts:
+    - ref: DocumentContext
+    - ref: ChapterContext
+    - ref: ListContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for a book
+- name: ChapterContext
+  type: LabelContext
+  properties:
+    name: chapter
+    parent:
+      ref: DocumentContext
+    definition: Context for the sections, figures, tables and footnotes of a chapter
+- name: ListContext
+  type: LabelContext
+  properties:
+    name: list
+    parent:
+      ref: DocumentContext
+    definition: Context for the items of a numbered list
+- name: PartLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Part %n"
+    definition: The Roman-numbered part designation
+- name: ChapterLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Chapter %n"
+    definition: The chapter designation
+- name: SectionLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Section %pn.%n"
+    definition: The chapter-scoped section designation
+- name: FigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Figure %pn.%n"
+    definition: The chapter-scoped figure designation
+- name: TableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Table %pn.%n"
+    definition: The chapter-scoped table designation
+- name: FootnoteLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: The chapter-scoped footnote designation
+- name: ListItemLevel1LabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n."
+    definition: The first-level numbered list item
+- name: ListItemLevel2LabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n."
+    definition: The second-level lettered list item
+- name: PartLabeller
+  type: Labeller
+  properties:
+    id: part_labeller
+    sequence:
+      ref: RomanUpperNumericSequence
+    context:
+      ref: DocumentContext
+    type: part
+    template:
+    - ref: PartLabelTemplate
+    definition: Labeller for Roman-numbered parts
+- name: ChapterLabeller
+  type: Labeller
+  properties:
+    id: chapter_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: chapter
+    template:
+    - ref: ChapterLabelTemplate
+    definition: Labeller for numbered chapters
+- name: SectionLabeller
+  type: Labeller
+  properties:
+    id: section_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ChapterContext
+    parent:
+      ref: ChapterLabeller
+    type: section
+    template:
+    - ref: SectionLabelTemplate
+    definition: Labeller for sections within a chapter
+- name: FigureLabeller
+  type: Labeller
+  properties:
+    id: figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ChapterContext
+    parent:
+      ref: ChapterLabeller
+    type: figure
+    template:
+    - ref: FigureLabelTemplate
+    definition: Labeller for figures within a chapter
+- name: TableLabeller
+  type: Labeller
+  properties:
+    id: table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ChapterContext
+    parent:
+      ref: ChapterLabeller
+    type: table
+    template:
+    - ref: TableLabelTemplate
+    definition: Labeller for tables within a chapter
+- name: FootnoteLabeller
+  type: Labeller
+  properties:
+    id: footnote_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ChapterContext
+    type: footnote
+    template:
+    - ref: FootnoteLabelTemplate
+    definition: Labeller for footnotes (numbered within the chapter)
+- name: ListItemLevel1Labeller
+  type: Labeller
+  properties:
+    id: list_item_level1_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: ListContext
+    type: list_item_level1
+    template:
+    - ref: ListItemLevel1LabelTemplate
+    definition: Labeller for numbered list items
+- name: ListItemLevel2Labeller
+  type: Labeller
+  properties:
+    id: list_item_level2_labeller
+    sequence:
+      ref: AlphaLowerNumericSequence
+    context:
+      ref: ListContext
+    parent:
+      ref: ListItemLevel1Labeller
+    type: list_item_level2
+    template:
+    - ref: ListItemLevel2LabelTemplate
+    definition: Labeller for lettered list items within a numbered item
+`
+
+export const BOOK_CONVENTION_PROFILE_LML = `// Book label style, in LML (the SSOT; the YAML realization derives the
+// same instance data). Representative starting point for book numbering:
+// Roman parts (Part I), chapters (Chapter 1), chapter-scoped sections
+// (Section 1.1), figures and tables numbered within the chapter
+// (Figure 1.1, Table 1.1), footnotes restarting per chapter, and
+// numbered list items to two levels. Not a normative reproduction of
+// any publisher's house style.
+
+LabelStyle "BookLabelStyle" {
+  name = "Book Label Style"
+  definition "Book numbering: Roman parts (Part I), chapters (Chapter 1), chapter-scoped sections, figures and tables (Section 1.1, Figure 1.1, Table 1.1), per-chapter footnotes and numbered list items."
+  labellers = [
+    "id:part_labeller",
+    "id:chapter_labeller",
+    "id:section_labeller",
+    "id:figure_labeller",
+    "id:table_labeller",
+    "id:footnote_labeller",
+    "id:list_item_level1_labeller",
+    "id:list_item_level2_labeller"
+  ]
+  sequences = [
+    ref:(DecimalNumericSequence),
+    ref:(RomanUpperNumericSequence),
+    ref:(AlphaLowerNumericSequence)
+  ]
+  templates = [
+    ref:(PartLabelTemplate),
+    ref:(ChapterLabelTemplate),
+    ref:(SectionLabelTemplate),
+    ref:(FigureLabelTemplate),
+    ref:(TableLabelTemplate),
+    ref:(FootnoteLabelTemplate),
+    ref:(ListItemLevel1LabelTemplate),
+    ref:(ListItemLevel2LabelTemplate)
+  ]
+  contexts = [
+    ref:(DocumentContext),
+    ref:(ChapterContext),
+    ref:(ListContext)
+  ]
+}
+
+// Contexts
+LabelContext "DocumentContext" {
+  name = "document"
+  definition "Top-level document context for a book"
+}
+
+LabelContext "ChapterContext" {
+  name = "chapter"
+  parent = ref:(DocumentContext)
+  definition "Context for the sections, figures, tables and footnotes of a chapter"
+}
+
+LabelContext "ListContext" {
+  name = "list"
+  parent = ref:(DocumentContext)
+  definition "Context for the items of a numbered list"
+}
+
+// Book structure
+LabelTemplate "PartLabelTemplate" {
+  pattern = "Part %n"
+  definition "The Roman-numbered part designation"
+}
+
+LabelTemplate "ChapterLabelTemplate" {
+  pattern = "Chapter %n"
+  definition "The chapter designation"
+}
+
+LabelTemplate "SectionLabelTemplate" {
+  pattern = "Section %pn.%n"
+  definition "The chapter-scoped section designation"
+}
+
+LabelTemplate "FigureLabelTemplate" {
+  pattern = "Figure %pn.%n"
+  definition "The chapter-scoped figure designation"
+}
+
+LabelTemplate "TableLabelTemplate" {
+  pattern = "Table %pn.%n"
+  definition "The chapter-scoped table designation"
+}
+
+LabelTemplate "FootnoteLabelTemplate" {
+  pattern = "%n"
+  definition "The chapter-scoped footnote designation"
+}
+
+LabelTemplate "ListItemLevel1LabelTemplate" {
+  pattern = "%n."
+  definition "The first-level numbered list item"
+}
+
+LabelTemplate "ListItemLevel2LabelTemplate" {
+  pattern = "%n."
+  definition "The second-level lettered list item"
+}
+
+Labeller "PartLabeller" {
+  id = "part_labeller"
+  sequence = ref:(RomanUpperNumericSequence)
+  context = ref:(DocumentContext)
+  type = "part"
+  template = ref:(PartLabelTemplate)
+  definition "Labeller for Roman-numbered parts"
+}
+
+Labeller "ChapterLabeller" {
+  id = "chapter_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "chapter"
+  template = ref:(ChapterLabelTemplate)
+  definition "Labeller for numbered chapters"
+}
+
+Labeller "SectionLabeller" {
+  id = "section_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(ChapterContext)
+  parent = ref:(ChapterLabeller)
+  type = "section"
+  template = ref:(SectionLabelTemplate)
+  definition "Labeller for sections within a chapter"
+}
+
+Labeller "FigureLabeller" {
+  id = "figure_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(ChapterContext)
+  parent = ref:(ChapterLabeller)
+  type = "figure"
+  template = ref:(FigureLabelTemplate)
+  definition "Labeller for figures within a chapter"
+}
+
+Labeller "TableLabeller" {
+  id = "table_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(ChapterContext)
+  parent = ref:(ChapterLabeller)
+  type = "table"
+  template = ref:(TableLabelTemplate)
+  definition "Labeller for tables within a chapter"
+}
+
+Labeller "FootnoteLabeller" {
+  id = "footnote_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(ChapterContext)
+  type = "footnote"
+  template = ref:(FootnoteLabelTemplate)
+  definition "Labeller for footnotes (numbered within the chapter)"
+}
+
+Labeller "ListItemLevel1Labeller" {
+  id = "list_item_level1_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(ListContext)
+  type = "list_item_level1"
+  template = ref:(ListItemLevel1LabelTemplate)
+  definition "Labeller for numbered list items"
+}
+
+Labeller "ListItemLevel2Labeller" {
+  id = "list_item_level2_labeller"
+  sequence = ref:(AlphaLowerNumericSequence)
+  context = ref:(ListContext)
+  parent = ref:(ListItemLevel1Labeller)
+  type = "list_item_level2"
+  template = ref:(ListItemLevel2LabelTemplate)
+  definition "Labeller for lettered list items within a numbered item"
+}
+`
+
+export const BOOK_CONVENTION_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "part",
+      "id": "p1",
+      "children": [
+        {
+          "type": "chapter",
+          "id": "ch1",
+          "context": "ChapterContext",
+          "children": [
+            {
+              "type": "section",
+              "id": "ch1_s1",
+              "children": [
+                {
+                  "type": "figure",
+                  "id": "ch1_fig1"
+                },
+                {
+                  "type": "table",
+                  "id": "ch1_tab1"
+                },
+                {
+                  "type": "footnote",
+                  "id": "ch1_fn1"
+                },
+                {
+                  "type": "list",
+                  "id": "ch1_list",
+                  "context": "ListContext",
+                  "children": [
+                    {
+                      "type": "list_item_level1",
+                      "id": "li1",
+                      "children": [
+                        {
+                          "type": "list_item_level2",
+                          "id": "li1_a"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "list_item_level1",
+                      "id": "li2"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "section",
+              "id": "ch1_s2",
+              "children": [
+                {
+                  "type": "footnote",
+                  "id": "ch1_fn2"
+                }
+              ]
+            },
+            {
+              "type": "figure",
+              "id": "ch1_fig2"
+            }
+          ]
+        },
+        {
+          "type": "chapter",
+          "id": "ch2",
+          "context": "ChapterContext",
+          "children": [
+            {
+              "type": "section",
+              "id": "ch2_s1",
+              "children": [
+                {
+                  "type": "footnote",
+                  "id": "ch2_fn1"
+                },
+                {
+                  "type": "table",
+                  "id": "ch2_tab1"
+                },
+                {
+                  "type": "figure",
+                  "id": "ch2_fig1"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part",
+      "id": "p2",
+      "children": [
+        {
+          "type": "chapter",
+          "id": "ch3",
+          "context": "ChapterContext",
+          "children": [
+            {
+              "type": "section",
+              "id": "ch3_s1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+`
+
+export const MARKDOWN_DOCS_CONVENTION_PROFILE_YAML = `# Markdown / technical documentation label style, in YAML (mn112/1).
+# Equivalent realization of markdown_docs_label_style.lml (the SSOT).
+schema: mn112/1
+instances:
+- name: MarkdownDocsLabelStyle
+  type: LabelStyle
+  properties:
+    name: Markdown Docs Label Style
+    definition: "Markdown and technical documentation numbering: four heading levels (1, 1.1, 1.1.1, 1.1.1.1), figures, tables, code listings (Listing 1), equations (1) and target-rendered cross-references."
+    labellers:
+    - id:heading1_labeller
+    - id:heading2_labeller
+    - id:heading3_labeller
+    - id:heading4_labeller
+    - id:figure_labeller
+    - id:table_labeller
+    - id:listing_labeller
+    - id:equation_labeller
+    - id:xref_labeller
+    sequences:
+    - ref: DecimalNumericSequence
+    templates:
+    - ref: Heading1LabelTemplate
+    - ref: Heading2LabelTemplate
+    - ref: Heading3LabelTemplate
+    - ref: Heading4LabelTemplate
+    - ref: FigureLabelTemplate
+    - ref: TableLabelTemplate
+    - ref: ListingLabelTemplate
+    - ref: EquationLabelTemplate
+    - ref: EquationGlobalLabelTemplate
+    - ref: XrefLabelTemplate
+    contexts:
+    - ref: DocumentContext
+- name: DocumentContext
+  type: LabelContext
+  properties:
+    name: document
+    definition: Top-level document context for a Markdown or technical document
+- name: Heading1LabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%n"
+    definition: The first-level heading number
+- name: Heading2LabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The second-level heading number
+- name: Heading3LabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The third-level heading number
+- name: Heading4LabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%pn.%n"
+    definition: The fourth-level heading number
+- name: FigureLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Figure %n"
+    definition: The continuous figure designation
+- name: TableLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Table %n"
+    definition: The continuous table designation
+- name: ListingLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Listing %n"
+    definition: The continuous code listing designation
+- name: EquationLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "(%n)"
+    definition: The parenthesized equation designation
+- name: EquationGlobalLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "Equation (%n)"
+    definition: The equation reference form
+- name: XrefLabelTemplate
+  type: LabelTemplate
+  properties:
+    pattern: "%target"
+    definition: A cross-reference rendered as the target's reference form
+- name: Heading1Labeller
+  type: Labeller
+  properties:
+    id: heading1_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: heading1
+    template:
+    - ref: Heading1LabelTemplate
+    definition: Labeller for top-level headings
+- name: Heading2Labeller
+  type: Labeller
+  properties:
+    id: heading2_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    parent:
+      ref: Heading1Labeller
+    type: heading2
+    template:
+    - ref: Heading2LabelTemplate
+    definition: Labeller for second-level headings
+- name: Heading3Labeller
+  type: Labeller
+  properties:
+    id: heading3_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    parent:
+      ref: Heading2Labeller
+    type: heading3
+    template:
+    - ref: Heading3LabelTemplate
+    definition: Labeller for third-level headings
+- name: Heading4Labeller
+  type: Labeller
+  properties:
+    id: heading4_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    parent:
+      ref: Heading3Labeller
+    type: heading4
+    template:
+    - ref: Heading4LabelTemplate
+    definition: Labeller for fourth-level headings
+- name: FigureLabeller
+  type: Labeller
+  properties:
+    id: figure_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: figure
+    template:
+    - ref: FigureLabelTemplate
+    definition: Labeller for figures
+- name: TableLabeller
+  type: Labeller
+  properties:
+    id: table_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: table
+    template:
+    - ref: TableLabelTemplate
+    definition: Labeller for tables
+- name: ListingLabeller
+  type: Labeller
+  properties:
+    id: listing_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: listing
+    template:
+    - ref: ListingLabelTemplate
+    definition: Labeller for code listings
+- name: EquationLabeller
+  type: Labeller
+  properties:
+    id: equation_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: equation
+    template:
+    - ref: EquationLabelTemplate
+    global_template:
+    - ref: EquationGlobalLabelTemplate
+    definition: Labeller for equations
+- name: XrefLabeller
+  type: Labeller
+  properties:
+    id: xref_labeller
+    sequence:
+      ref: DecimalNumericSequence
+    context:
+      ref: DocumentContext
+    type: xref
+    template:
+    - ref: XrefLabelTemplate
+    definition: Labeller for cross-references rendered from their target's reference form
+`
+
+export const MARKDOWN_DOCS_CONVENTION_PROFILE_LML = `// Markdown / technical documentation label style, in LML (the SSOT; the
+// YAML realization derives the same instance data). Representative
+// starting point for Markdown and technical docs numbering: four
+// heading levels (1, 1.1, 1.1.1, 1.1.1.1), continuous figures, tables,
+// code listings ("Listing 1") and parenthesized equations, and
+// cross-references rendered from their target. Not a normative
+// reproduction of any documentation style guide.
+
+LabelStyle "MarkdownDocsLabelStyle" {
+  name = "Markdown Docs Label Style"
+  definition "Markdown and technical documentation numbering: four heading levels (1, 1.1, 1.1.1, 1.1.1.1), figures, tables, code listings (Listing 1), equations (1) and target-rendered cross-references."
+  labellers = [
+    "id:heading1_labeller",
+    "id:heading2_labeller",
+    "id:heading3_labeller",
+    "id:heading4_labeller",
+    "id:figure_labeller",
+    "id:table_labeller",
+    "id:listing_labeller",
+    "id:equation_labeller",
+    "id:xref_labeller"
+  ]
+  sequences = [
+    ref:(DecimalNumericSequence)
+  ]
+  templates = [
+    ref:(Heading1LabelTemplate),
+    ref:(Heading2LabelTemplate),
+    ref:(Heading3LabelTemplate),
+    ref:(Heading4LabelTemplate),
+    ref:(FigureLabelTemplate),
+    ref:(TableLabelTemplate),
+    ref:(ListingLabelTemplate),
+    ref:(EquationLabelTemplate),
+    ref:(EquationGlobalLabelTemplate),
+    ref:(XrefLabelTemplate)
+  ]
+  contexts = [
+    ref:(DocumentContext)
+  ]
+}
+
+LabelContext "DocumentContext" {
+  name = "document"
+  definition "Top-level document context for a Markdown or technical document"
+}
+
+// Headings: 1, 1.1, 1.1.1, 1.1.1.1
+LabelTemplate "Heading1LabelTemplate" {
+  pattern = "%n"
+  definition "The first-level heading number"
+}
+
+LabelTemplate "Heading2LabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The second-level heading number"
+}
+
+LabelTemplate "Heading3LabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The third-level heading number"
+}
+
+LabelTemplate "Heading4LabelTemplate" {
+  pattern = "%pn.%n"
+  definition "The fourth-level heading number"
+}
+
+// Figures, tables, listings, equations and cross-references
+LabelTemplate "FigureLabelTemplate" {
+  pattern = "Figure %n"
+  definition "The continuous figure designation"
+}
+
+LabelTemplate "TableLabelTemplate" {
+  pattern = "Table %n"
+  definition "The continuous table designation"
+}
+
+LabelTemplate "ListingLabelTemplate" {
+  pattern = "Listing %n"
+  definition "The continuous code listing designation"
+}
+
+LabelTemplate "EquationLabelTemplate" {
+  pattern = "(%n)"
+  definition "The parenthesized equation designation"
+}
+
+LabelTemplate "EquationGlobalLabelTemplate" {
+  pattern = "Equation (%n)"
+  definition "The equation reference form"
+}
+
+LabelTemplate "XrefLabelTemplate" {
+  pattern = "%target"
+  definition "A cross-reference rendered as the target's reference form"
+}
+
+Labeller "Heading1Labeller" {
+  id = "heading1_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "heading1"
+  template = ref:(Heading1LabelTemplate)
+  definition "Labeller for top-level headings"
+}
+
+Labeller "Heading2Labeller" {
+  id = "heading2_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  parent = ref:(Heading1Labeller)
+  type = "heading2"
+  template = ref:(Heading2LabelTemplate)
+  definition "Labeller for second-level headings"
+}
+
+Labeller "Heading3Labeller" {
+  id = "heading3_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  parent = ref:(Heading2Labeller)
+  type = "heading3"
+  template = ref:(Heading3LabelTemplate)
+  definition "Labeller for third-level headings"
+}
+
+Labeller "Heading4Labeller" {
+  id = "heading4_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  parent = ref:(Heading3Labeller)
+  type = "heading4"
+  template = ref:(Heading4LabelTemplate)
+  definition "Labeller for fourth-level headings"
+}
+
+Labeller "FigureLabeller" {
+  id = "figure_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "figure"
+  template = ref:(FigureLabelTemplate)
+  definition "Labeller for figures"
+}
+
+Labeller "TableLabeller" {
+  id = "table_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "table"
+  template = ref:(TableLabelTemplate)
+  definition "Labeller for tables"
+}
+
+Labeller "ListingLabeller" {
+  id = "listing_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "listing"
+  template = ref:(ListingLabelTemplate)
+  definition "Labeller for code listings"
+}
+
+Labeller "EquationLabeller" {
+  id = "equation_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "equation"
+  template = ref:(EquationLabelTemplate)
+  global_template = ref:(EquationGlobalLabelTemplate)
+  definition "Labeller for equations"
+}
+
+Labeller "XrefLabeller" {
+  id = "xref_labeller"
+  sequence = ref:(DecimalNumericSequence)
+  context = ref:(DocumentContext)
+  type = "xref"
+  template = ref:(XrefLabelTemplate)
+  definition "Labeller for cross-references rendered from their target's reference form"
+}
+`
+
+export const MARKDOWN_DOCS_CONVENTION_TREE_JSON = `{
+  "type": "document",
+  "id": "doc",
+  "context": "DocumentContext",
+  "children": [
+    {
+      "type": "heading1",
+      "id": "h1_1",
+      "children": [
+        {
+          "type": "heading2",
+          "id": "h1_1_1",
+          "children": [
+            {
+              "type": "heading3",
+              "id": "h1_1_1_1",
+              "children": [
+                {
+                  "type": "heading4",
+                  "id": "h1_1_1_1_1"
+                }
+              ]
+            },
+            {
+              "type": "figure",
+              "id": "fig1"
+            },
+            {
+              "type": "table",
+              "id": "tab1"
+            },
+            {
+              "type": "listing",
+              "id": "lst1"
+            },
+            {
+              "type": "equation",
+              "id": "eq1"
+            },
+            {
+              "type": "xref",
+              "id": "xref1",
+              "target": "h1_2_1"
+            }
+          ]
+        },
+        {
+          "type": "heading2",
+          "id": "h1_1_2"
+        }
+      ]
+    },
+    {
+      "type": "heading1",
+      "id": "h1_2",
+      "children": [
+        {
+          "type": "heading2",
+          "id": "h1_2_1",
+          "children": [
+            {
+              "type": "listing",
+              "id": "lst2"
+            },
+            {
+              "type": "figure",
+              "id": "fig2"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "id": "tab2"
+        }
+      ]
+    }
+  ]
+}
+`
 export const PRESETS: Preset[] = [
   {
     id: 'demo',
@@ -13103,6 +16735,95 @@ export const PRESETS: Preset[] = [
     profile: COLLECTION_PROFILE_YAML,
     profileLml: COLLECTION_PROFILE_LML,
     tree: COLLECTION_TREE_JSON,
+    vocabulary: '{}',
+  },
+  {
+    id: 'ietf-rfc',
+    name: 'IETF RFC convention',
+    description:
+      'IETF RFC numbering: decimal sections (1, 1.1, 1.1.1), lettered ' +
+      'appendices (Appendix A, A.1), continuous figures and tables, and ' +
+      'Section/Appendix references; the walk resolves 16 labels.',
+    profile: IETF_RFC_CONVENTION_PROFILE_YAML,
+    profileLml: IETF_RFC_CONVENTION_PROFILE_LML,
+    tree: IETF_RFC_CONVENTION_TREE_JSON,
+    vocabulary: '{}',
+  },
+  {
+    id: 'ieee-sa',
+    name: 'IEEE-SA convention',
+    description:
+      'IEEE-SA numbering: clauses (1, 1.1, 1.1.1), lettered annexes ' +
+      '(Annex A, A.1), figures and tables, parenthesized equations (1) ' +
+      'with Equation (1) references, and unnumbered notes; the walk ' +
+      'resolves 17 labels.',
+    profile: IEEE_SA_CONVENTION_PROFILE_YAML,
+    profileLml: IEEE_SA_CONVENTION_PROFILE_LML,
+    tree: IEEE_SA_CONVENTION_TREE_JSON,
+    vocabulary: '{}',
+  },
+  {
+    id: 'legal',
+    name: 'Legal convention',
+    description:
+      'Legal/regulatory hierarchy: Title (Roman) -> Chapter -> Part -> ' +
+      'Section (§ N) -> (a) -> (1) -> (i), with section-style ' +
+      'references; the walk resolves 17 labels.',
+    profile: LEGAL_CONVENTION_PROFILE_YAML,
+    profileLml: LEGAL_CONVENTION_PROFILE_LML,
+    tree: LEGAL_CONVENTION_TREE_JSON,
+    vocabulary: '{}',
+  },
+  {
+    id: 'patents',
+    name: 'Patents convention',
+    description:
+      'Patent application numbering: numbered claims (claim 1), ' +
+      'dependent-claim cross-references (according to claim 1), FIG. ' +
+      'drawings, tables, embodiments, examples and reference signs. the ' +
+      'walk resolves 15 labels.',
+    profile: PATENTS_CONVENTION_PROFILE_YAML,
+    profileLml: PATENTS_CONVENTION_PROFILE_LML,
+    tree: PATENTS_CONVENTION_TREE_JSON,
+    vocabulary: '{}',
+  },
+  {
+    id: 'academic',
+    name: 'Academic convention',
+    description:
+      'Academic article numbering: sections (1, 1.1), numbered ' +
+      'Theorem/Lemma/Definition/Proposition environments, equations (1) ' +
+      'with Equation (1) references, figures, tables and ' +
+      'cross-references; the walk resolves 15 labels.',
+    profile: ACADEMIC_CONVENTION_PROFILE_YAML,
+    profileLml: ACADEMIC_CONVENTION_PROFILE_LML,
+    tree: ACADEMIC_CONVENTION_TREE_JSON,
+    vocabulary: '{}',
+  },
+  {
+    id: 'book',
+    name: 'Book convention',
+    description:
+      'Book numbering: Roman parts (Part I), chapters (Chapter 1), ' +
+      'chapter-scoped sections (Section 1.1), figures and tables, ' +
+      'per-chapter footnotes and numbered list items; the walk resolves ' +
+      '20 labels.',
+    profile: BOOK_CONVENTION_PROFILE_YAML,
+    profileLml: BOOK_CONVENTION_PROFILE_LML,
+    tree: BOOK_CONVENTION_TREE_JSON,
+    vocabulary: '{}',
+  },
+  {
+    id: 'markdown-docs',
+    name: 'Markdown documentation convention',
+    description:
+      'Markdown/technical documentation numbering: four heading levels ' +
+      '(1, 1.1, 1.1.1, 1.1.1.1), figures, tables, code listings ' +
+      '(Listing 1), equations (1) and cross-references; the walk ' +
+      'resolves 15 labels.',
+    profile: MARKDOWN_DOCS_CONVENTION_PROFILE_YAML,
+    profileLml: MARKDOWN_DOCS_CONVENTION_PROFILE_LML,
+    tree: MARKDOWN_DOCS_CONVENTION_TREE_JSON,
     vocabulary: '{}',
   },
 ]

@@ -10,6 +10,12 @@ interface Release {
 
 const releases: Release[] = [
   {
+    date: '2026-12-31',
+    versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.29 · kaleidl-ruby 0.1.40 · pure-Ruby 0.1.31 · kaleidl-testsuite v0.1.11',
+    title: 'Anchors, document lint and the convention library — integrations across the fleet',
+    body: 'The conformance core gains three engine features (kaleidl/kaleidl-rs#136) and every runtime carries them: a labeller `anchor` inline template pattern rendered with the label bindings (including `%self`), made document-unique with `base-2`, `base-3`, … suffixes, carried by `Label.anchor`, the manifest `anchor` member and `anchors_by_element_id` / `anchorsByElementId()`, and recomputed by `relabel`; the profile-free document lint `lint_document` reporting `missing_element_id` (warning), `duplicate_element_id`, `self_target` and `dangling_target` in depth-first pre-order, mapped to the Precono codes `KALEIDL_MISSING_ELEMENT_ID`, `KALEIDL_DUPLICATE_ELEMENT_ID`, `KALEIDL_SELF_TARGET` and `KALEIDL_DANGLING_TARGET` with the new `kaleidl.element` extension and SARIF; and error-tolerant labeling through `Engine#label_report`, which records a failing element as a `LabelError` and keeps the rest of the labels. The CLIs add `diff` (assignment, reference, hierarchical and anchor changes between two profiles) and `lint-document`, and the C ABI adds `lint_document` and `label_report`. The convention profile library publishes seven representative profiles — IETF RFC, IEEE-SA, legal, patents, academic, book and Markdown documentation — with LML and YAML sources, vector trees and expected maps in `data/conventions.json` (`kaleidl-conventions/1`); `kaleidl profile list` and `kaleidl init CONVENTION` write them from the Rust, TypeScript, Python and native Ruby CLIs (Python `conventions()` / `convention(id)`, Ruby `Kaleidl::Conventions`). The conformance kit (`tools/conformance.py`, `tools/badge.py`) checks a runtime — the six built-in rows or an independent runner — against every vector and writes the deterministic `kaleidl-conformant.svg` badge (`kaleidl-conformance/1`). Integrations: the standalone `kaleidl lsp [--stdio]` server and `kaleidl/lsp` export, the VS Code extension and the tree-sitter LML grammar; `kaleidl/remark` for Markdown numbering; the composite GitHub Action `kaleidl/kaleidl-ts/actions/verify` and the `kaleidl-verify` pre-commit hook; the `kaleidl mcp` Model Context Protocol server with six read-only tools; the `kaleidl-c` C ABI crate with its Java, Go and .NET bindings and a `wasm32-wasip1` CLI build; the stateless Cloudflare Worker source of the hosted API in `worker/` with its OpenAPI 3.1 description (self-host with wrangler — `api.kaleidl.org` is not deployed yet); and a Metanorma-style Asciidoctor example in kaleidl-ruby (`examples/metanorma_style/`), with the adapter mapping Metanorma-style front and back matter. Trust artifacts — `CITATION.cff`, coverage reporting and CI YAML checks — land across the fleet, and the testsuite snapshot v0.1.11 carries the convention and engine-feature vectors. The site guide is translated into French, Japanese and Chinese (`/fr/guide`, `/ja/guide`, `/zh/guide`), alongside a new conventions showcase, an integrations page, the refreshed reference documentation and the engine re-vendored from kaleidl-ts 0.1.29 (wasm built from core 375fa10).',
+  },
+  {
     date: '2026-12-30',
     versions: 'kaleidl-rs · kaleidl-py · kaleidl-ts 0.1.28 · kaleidl-ruby 0.1.39 · pure-Ruby 0.1.30',
     title: 'Precono 0.1.2 everywhere, the unified CLI and the size-optimized wasm core',
@@ -168,10 +174,10 @@ const releases: Release[] = [
 ]
 
 const registries = [
-  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.39', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
-  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.28', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
-  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.28', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
-  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.28', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
+  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.40', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
+  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.29', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
+  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.29', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
+  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.29', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
 ]
 ---
 
@@ -183,8 +189,8 @@ const registries = [
     <h1 class="display-tight text-4xl sm:text-5xl">Releases</h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       The fleet moves in lockstep: one version number across the core crate
-      and the Python, TypeScript and Ruby runtimes (currently 0.1.28 for
-      the core and ports, 0.1.39 on the Ruby runtime gem — the bare-name
+      and the Python, TypeScript and Ruby runtimes (currently 0.1.29 for
+      the core and ports, 0.1.40 on the Ruby runtime gem — the bare-name
       gem record continues from the original pure-Ruby line). Every release
       publishes through the repository’s release workflow with OIDC trusted
       publishing.
@@ -218,7 +224,7 @@ const registries = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Pure-Ruby reference: kaleidl 0.1.30 · Vectors: kaleidl-testsuite v0.1.10.
+        Pure-Ruby reference: kaleidl 0.1.31 · Vectors: kaleidl-testsuite v0.1.11.
       </p>
     </div>
 

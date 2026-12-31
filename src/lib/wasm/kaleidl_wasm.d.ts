@@ -116,11 +116,16 @@ export interface InitOutput {
     readonly parsanol_c_parse_len: (a: bigint, b: number, c: number, d: number, e: number) => number;
     readonly parsanol_c_register: (a: number) => bigint;
     readonly parsanol_c_release: (a: bigint) => void;
+    readonly parsanol_c_vm_session_new: (a: number) => bigint;
+    readonly parsanol_c_vm_session_parse: (a: bigint, b: number, c: number, d: bigint, e: bigint, f: bigint, g: number, h: number) => number;
+    readonly parsanol_c_vm_session_release: (a: bigint) => number;
+    readonly parsanol_c_vm_session_stats: (a: bigint, b: number, c: number) => number;
     readonly parsanol_grammar_atom_count: (a: number) => number;
     readonly parsanol_grammar_free: (a: number) => void;
     readonly parsanol_grammar_new: (a: number) => number;
     readonly parsanol_grammar_new_with_error: (a: number, b: number) => number;
     readonly parsanol_grammar_root: (a: number) => number;
+    readonly parsanol_mask_advance_into: (a: number, b: number, c: number, d: number, e: number, f: number) => number;
     readonly parsanol_mask_free: (a: number) => void;
     readonly parsanol_mask_open: (a: number, b: number, c: number) => number;
     readonly parsanol_mask_step: (a: number, b: number, c: number, d: number, e: number) => number;
@@ -134,6 +139,7 @@ export interface InitOutput {
     readonly parsanol_parg_artifact_parse_with_compatibility: (a: number, b: number, c: number, d: number) => number;
     readonly parsanol_parg_artifact_prepare: (a: number, b: number) => number;
     readonly parsanol_parg_artifact_small_envelope_json: (a: number) => number;
+    readonly parsanol_parg_binary_free: (a: number, b: number) => void;
     readonly parsanol_parg_canonical_json: (a: number) => number;
     readonly parsanol_parg_canonical_sha256: (a: number) => number;
     readonly parsanol_parg_error: (a: number, b: number) => number;
@@ -145,10 +151,11 @@ export interface InitOutput {
     readonly parsanol_parg_grammar_free: (a: number) => void;
     readonly parsanol_parg_grammar_prepare: (a: number) => number;
     readonly parsanol_parg_pack: (a: number, b: number) => number;
-    readonly parsanol_parg_pack_free: (a: number, b: number) => void;
     readonly parsanol_parg_parse: (a: number, b: number) => number;
     readonly parsanol_parg_parse_and_bind: (a: number, b: number, c: number) => number;
+    readonly parsanol_parg_parse_binary: (a: number, b: number, c: number) => number;
     readonly parsanol_parg_parse_prepared: (a: number, b: number) => number;
+    readonly parsanol_parg_parse_prepared_binary: (a: number, b: number, c: number) => number;
     readonly parsanol_parg_parse_recovering: (a: number, b: number, c: number) => number;
     readonly parsanol_parg_parse_with_compatibility: (a: number, b: number, c: number, d: number) => number;
     readonly parsanol_parg_parse_with_reporter: (a: number, b: number, c: number, d: number, e: number) => number;
@@ -163,6 +170,7 @@ export interface InitOutput {
     readonly parsanol_result_success: (a: number) => number;
     readonly parsanol_string_free: (a: number) => void;
     readonly parsanol_version: () => number;
+    readonly parsanol_parg_pack_free: (a: number, b: number) => void;
     readonly parsanol_c_shutdown_parser_worker: () => void;
     readonly __wbindgen_export: (a: number) => void;
     readonly __wbindgen_export2: () => number;

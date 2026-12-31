@@ -76,7 +76,8 @@ This baseline originally covered the six pages named in #71. The audit set
 now also covers `/reference`, `/releases`, `/conformance`, `/faq`,
 `/examples`, `/start`, `/labels/lml` and `/licensing` (table below). Pages
 still outside the Lighthouse table — `/about`, `/privacy`, `/terms`, the
-`/fr` `/ja` `/zh` landings, `/examples/asciidoctor` and `/404` — share the
+`/fr` `/ja` `/zh` landings, `/examples/asciidoctor`,
+`/examples/conventions`, `/integrations` and `/404` — share the
 same `Layout.astro` and the global fixes recorded here (link underlines at
 rest, `:focus-visible` outlines, full `text-chalk-soft` contrast), and the
 site checks they pass automatically are `astro check` (type + markup lint),
