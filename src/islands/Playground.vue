@@ -16,7 +16,7 @@ import { loadWasmCore } from '../lib/wasm-engine'
 import type { WasmCore, WasmSession } from '../lib/kaleidl-engine'
 import { profileToLml } from '../lib/lml-writer'
 import { profileRecipes, type ProfileRecipe } from '../lib/profile-recipes'
-import { PRESETS, type Preset } from '../lib/presets'
+import { PRESETS, FLAVOR_PRESET_PREFIX, type Preset } from '../lib/presets'
 import { TEMPLATES } from '../lib/templates'
 import {
   encodeShareToken,
@@ -205,7 +205,32 @@ const loaded = ref<Snapshot | null>({
 /* The "start from a template" choice. */
 const selectedTemplate = ref(TEMPLATES[0].id)
 
-const activePreset = computed(() => PRESETS.find((p) => p.id === activeId.value) ?? null)
+/* The Metanorma flavors (kaleidl/kaleidl.github.io#167): 36 real profiles
+   in both realizations. They load lazily so the initial bundle carries
+   only the core presets; a #preset=metanorma-<flavor> link loads the
+   group on demand. */
+const flavorPresets = ref<Preset[]>([])
+const flavorState = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
+const allPresets = computed<Preset[]>(() => [...PRESETS, ...flavorPresets.value])
+let flavorLoad: Promise<void> | null = null
+
+function loadFlavorPresets(): Promise<void> {
+  if (!flavorLoad) {
+    flavorState.value = 'loading'
+    flavorLoad = import('../lib/flavor-presets')
+      .then((module) => {
+        flavorPresets.value = module.FLAVOR_PRESETS
+        flavorState.value = 'ready'
+      })
+      .catch(() => {
+        flavorState.value = 'error'
+        flavorLoad = null
+      })
+  }
+  return flavorLoad
+}
+
+const activePreset = computed(() => allPresets.value.find((p) => p.id === activeId.value) ?? null)
 const activeTemplate = computed(() =>
   templateId.value ? TEMPLATES.find((t) => t.id === templateId.value) ?? null : null,
 )
@@ -240,7 +265,7 @@ function realizationOf(source: Preset, format: Format): string | null {
 }
 
 function applyPreset(id: string) {
-  const preset = PRESETS.find((p) => p.id === id)
+  const preset = allPresets.value.find((p) => p.id === id)
   if (!preset) return
   activeId.value = preset.id
   templateId.value = null
@@ -274,10 +299,17 @@ function applyTemplate(id: string) {
   notice.value = null
 }
 
-function choosePreset(id: string) {
+async function choosePreset(id: string) {
   if (id === activeId.value && templateId.value === null) return
   if (isEdited.value && typeof window !== 'undefined') {
     if (!window.confirm('Discard your edits and load this preset?')) return
+  }
+  if (!allPresets.value.some((p) => p.id === id)) {
+    await loadFlavorPresets()
+    if (!allPresets.value.some((p) => p.id === id)) {
+      notice.value = 'The Metanorma flavor presets could not be loaded — browse /flavors instead.'
+      return
+    }
   }
   applyPreset(id)
 }
@@ -432,9 +464,16 @@ onMounted(async () => {
     notice.value = 'The shared link could not be read — showing the saved draft instead.'
   }
   if (hash?.kind === 'preset') {
-    if (PRESETS.some((p) => p.id === hash.id)) {
+    if (allPresets.value.some((p) => p.id === hash.id)) {
       applyPreset(hash.id)
       return
+    }
+    if (hash.id.startsWith(FLAVOR_PRESET_PREFIX)) {
+      await loadFlavorPresets()
+      if (allPresets.value.some((p) => p.id === hash.id)) {
+        applyPreset(hash.id)
+        return
+      }
     }
     if (TEMPLATES.some((t) => t.id === hash.id)) {
       applyTemplate(hash.id)
@@ -447,6 +486,7 @@ onMounted(async () => {
     const draft = JSON.parse(raw) as Draft
     if (draft && draft.version === 1 && isString(draft.profile) && isString(draft.tree)) {
       restoreDraft(draft)
+      if (activeId.value.startsWith(FLAVOR_PRESET_PREFIX)) void loadFlavorPresets()
     }
   } catch {
     // leave the default preset
@@ -944,6 +984,42 @@ const SEQUENCE_ROWS = Object.entries(BUILTIN_SEQUENCE_SPECS).map(([name, spec]) 
     <p class="mt-3 text-sm text-chalk-soft leading-relaxed max-w-3xl">
       {{ activeDescription }}
     </p>
+
+    <!-- Metanorma flavor presets (lazy group) -->
+    <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Metanorma flavors">
+      <span class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Metanorma flavors</span>
+      <button
+        v-if="flavorState === 'idle' || flavorState === 'error'"
+        type="button"
+        @click="loadFlavorPresets"
+        class="px-2.5 py-1 rounded-md border border-rule text-xs font-mono text-chalk-soft hover:text-chalk hover:border-chalk-soft transition-colors"
+      >
+        {{ flavorState === 'error' ? 'Retry loading the 36 flavor presets' : 'Load 36 flavor presets' }}
+      </button>
+      <span
+        v-else-if="flavorState === 'loading'"
+        class="text-xs font-mono text-chalk-soft"
+        role="status"
+        aria-live="polite"
+      >Loading flavor presets…</span>
+      <template v-else>
+        <button
+          v-for="preset in flavorPresets"
+          :key="preset.id"
+          type="button"
+          @click="choosePreset(preset.id)"
+          class="px-2.5 py-1 rounded-md border text-xs font-mono transition-colors"
+          :class="preset.id === activeId
+            ? 'border-facet-cyan text-facet-cyan bg-bench-panel'
+            : 'border-rule text-chalk-soft hover:text-chalk hover:border-chalk-soft'"
+          :aria-pressed="preset.id === activeId"
+          :title="preset.description"
+        >
+          {{ preset.name }}
+        </button>
+      </template>
+      <a href="/flavors" class="text-xs font-mono text-facet-cyan hover:underline">Flavors showcase →</a>
+    </div>
 
     <!-- New profile from a template -->
     <div class="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="New profile">

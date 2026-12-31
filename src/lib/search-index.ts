@@ -98,6 +98,12 @@ export const SEARCH_PAGES: SearchEntry[] = [
     keywords: ['conventions', 'ietf', 'rfc', 'ieee', 'legal', 'patents', 'academic', 'book', 'markdown', 'init', 'profile list', 'examples'],
   },
   {
+    title: 'Metanorma flavors — 36 real flavor profiles',
+    url: '/flavors',
+    description: 'The 36 real label-style profiles the Metanorma flavors ship — upstream repository, path, commit and date, home, and a live-labeled probe preview computed by the vendored Kaleidl engine.',
+    keywords: ['flavors', 'metanorma', 'iso', 'iec', 'gb', 'jis', 'ieee', 'itu', 'ietf', 'bsi', 'un', 'bipm', 'oiml', 'wmo', 'iala', 'profile', 'examples'],
+  },
+  {
     title: 'Asciidoctor numbering — example',
     url: '/examples/asciidoctor',
     description: 'The kaleidl-ruby Asciidoctor adapter numbering a small document from an MN 112 profile: the snippet, the exact computed labels and the rendered output.',

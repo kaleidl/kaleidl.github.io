@@ -81,6 +81,16 @@
       "local": "src/lib/conventions.json",
       "sha256": "8e5071588ead2b3551d97e42fdbab864391c126bf11d0fbce4d852f5e714ef0f",
       "source": "kaleidl-testsuite v0.1.11 data/conventions.json \u2014 the kaleidl-conventions/1 convention profile catalogue (seven conventions with their LML and YAML profile sources), byte-exact from the tag; the convention showcase and playground presets read it"
+    },
+    {
+      "local": "src/lib/flavors.json",
+      "sha256": "45283090685312bdf15cdd2bce476a06d9d1a9010aba159235d236e4162fdf07",
+      "source": "kaleidl-testsuite main@58823db2a8499d8306c528010034d665524f0f70 (PR #136, after v0.1.12) data/flavors.json \u2014 the kaleidl-flavors/1 Metanorma flavor profile catalogue: 36 flavors with title, description, upstream, home and their LML and YAML profile sources, byte-exact from data/flavors.json; the /flavors showcase and the lazy playground flavor presets read it"
+    },
+    {
+      "local": "src/lib/flavor-trees.json",
+      "sha256": "5617456845a5463e8818fdbcc4b11b40091b1e389b509e91e6ee206a53451efb",
+      "source": "kaleidl-testsuite v0.1.12 (bbd2fdc33d78b0e9395ccaf3d578db4819bb88bc) vectors/documents/flavors/<id>-tree.json \u2014 the 36 Metanorma flavor probe trees (name, description and root), keyed by flavor id and pinned by sha256; the /flavors previews and the playground flavor presets label them, and the site tests hold every walk to the expected maps in tests/fixtures/testsuite-expected/flavors/"
     }
   ]
 }

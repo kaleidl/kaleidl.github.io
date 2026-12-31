@@ -38,7 +38,7 @@ const cards = GALLERY.map((standard) => ({
         </a>
       ))}
     </div>
-    <div class="mt-10 grid gap-5 sm:grid-cols-2">
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <div class="rounded-md border border-rule bg-bench-panel p-6">
         <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Convention profiles</p>
         <h2 class="display text-2xl mt-2 text-chalk">Start from a real numbering convention</h2>
@@ -51,6 +51,21 @@ const cards = GALLERY.map((standard) => ({
         <p class="mt-4">
           <a href="/examples/conventions" class="font-mono text-xs text-facet-cyan hover:underline">
             Open the convention profiles →
+          </a>
+        </p>
+      </div>
+      <div class="rounded-md border border-rule bg-bench-panel p-6">
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Metanorma flavors</p>
+        <h2 class="display text-2xl mt-2 text-chalk">The 36 real flavor profiles</h2>
+        <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+          The label-style profiles the Metanorma flavors ship — from the
+          flavor gems, the shared taste data and the staging repository —
+          each with its upstream source, home and a live-labeled probe
+          preview computed by the vendored engine.
+        </p>
+        <p class="mt-4">
+          <a href="/flavors" class="font-mono text-xs text-facet-cyan hover:underline">
+            Open the Metanorma flavors →
           </a>
         </p>
       </div>
@@ -72,9 +87,10 @@ const cards = GALLERY.map((standard) => ({
       </div>
     </div>
     <p class="mt-8 text-sm text-chalk-soft leading-relaxed">
-      The same profiles — and twenty more, with both YAML and LML
-      realizations — are presets in the{' '}
-      <a href="/playground" class="text-facet-cyan hover:underline">playground</a>.
+      The same profiles — and more than twenty others, with both YAML and
+      LML realizations — are presets in the{' '}
+      <a href="/playground" class="text-facet-cyan hover:underline">playground</a>,
+      which also loads the 36 Metanorma flavors as a lazy preset group.
       The shared corpus behind every runtime is the{' '}
       <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">conformance suite</a>.
     </p>

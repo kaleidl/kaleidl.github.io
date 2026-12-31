@@ -10,6 +10,16 @@ browser-pure core) and carries a provenance header — re-vendor from the
 runtime repo, never edit it here. The playground's default profile and
 tree are engine-verified output, not prose.
 
+The `/flavors` showcase and the playground's lazy Metanorma flavor
+presets read the conformance suite's Metanorma flavor catalogue —
+`src/lib/flavors.json` (copied verbatim from
+`kaleidl-testsuite` `data/flavors.json`, schema `kaleidl-flavors/1`)
+and the probe trees in `src/lib/flavor-trees.json` (from the testsuite
+`vectors/documents/flavors/`) — both pinned by sha256 in
+`src/lib/VENDORED.json` and checked by `npm run check:vendored`; the
+expected label maps live in
+`tests/fixtures/testsuite-expected/flavors/`.
+
 ## Develop
 
 ```sh

@@ -28,6 +28,10 @@ const { encodeShareToken, decodeShareToken } = await jiti.import(
   path.join(ROOT, "src", "lib", "playground-share.ts"),
 );
 const { LML_ARTIFACT } = await jiti.import(path.join(ROOT, "src", "lib", "lml-artifact.ts"));
+const { FLAVORS, FLAVORS_SCHEMA, flavorDescriptionBlocks, flavorSample, flavorRows } = await jiti.import(
+  path.join(ROOT, "src", "lib", "flavors.ts"),
+);
+const { SEARCH_PAGES } = await jiti.import(path.join(ROOT, "src", "lib", "search-index.ts"));
 let runtime;
 
 function toElement(node) {
@@ -184,5 +188,102 @@ describe("explainable labels — the label manifest", () => {
       labeller_id: "note_labeller",
       anchor: null,
     });
+  });
+});
+
+/* The Metanorma flavor showcase (kaleidl/kaleidl.github.io#167): the 36
+   real flavor profiles of the testsuite's data/flavors.json (schema
+   kaleidl-flavors/1) are each previewed by the vendored engine over the
+   testsuite's probe tree (src/lib/flavor-trees.json). The engine's walk is
+   held value-for-value to the testsuite's expected labels map, and the
+   /flavors preview rows are the first 8 entries of that walk. */
+describe("Metanorma flavors showcase", () => {
+  const FLAVOR_DIR = path.join(HERE, "fixtures", "testsuite-expected", "flavors");
+  const EXPECTED_HOMES = new Set(["flavor gem", "flavor gem data", "taste data", "staging repo"]);
+
+  function expectedMap(id) {
+    return JSON.parse(fs.readFileSync(path.join(FLAVOR_DIR, `${id}-labels.json`), "utf8"));
+  }
+
+  it("the catalogue is kaleidl-flavors/1 with the 36 flavors in stable id order", () => {
+    assert.equal(FLAVORS_SCHEMA, "kaleidl-flavors/1");
+    assert.equal(FLAVORS.length, 36);
+    const ids = FLAVORS.map((flavor) => flavor.id);
+    assert.equal(new Set(ids).size, 36, "flavor ids are unique");
+    assert.deepEqual(ids, [...ids].sort(), "the flavors are in stable id order");
+    for (const flavor of FLAVORS) {
+      assert.ok(flavor.title && flavor.title.length > 0, `${flavor.id}: title`);
+      assert.ok(flavor.description.length > 0, `${flavor.id}: description`);
+      const blocks = flavorDescriptionBlocks(flavor.description);
+      assert.ok(blocks.length > 0, `${flavor.id}: description blocks`);
+      for (const block of blocks) {
+        if (block.kind === "paragraph") {
+          assert.ok(block.text.length > 0, `${flavor.id}: paragraph text`);
+          assert.ok(!block.text.startsWith("* "), `${flavor.id}: bullets are list blocks`);
+        } else {
+          assert.ok(block.items.length > 0, `${flavor.id}: list items`);
+          for (const item of block.items) {
+            assert.ok(item.length > 0 && !item.startsWith("* "), `${flavor.id}: list item`);
+          }
+        }
+      }
+      assert.ok(EXPECTED_HOMES.has(flavor.home), `${flavor.id}: home ${flavor.home}`);
+      const { repo, path: upstreamPath, commit, date } = flavor.upstream;
+      assert.ok(repo, `${flavor.id}: upstream repo`);
+      assert.ok(upstreamPath, `${flavor.id}: upstream path`);
+      assert.ok(commit, `${flavor.id}: upstream commit`);
+      assert.match(date, /^\d{4}-\d{2}-\d{2}$/, `${flavor.id}: upstream date`);
+      assert.ok(flavor.lml.length > 0, `${flavor.id}: LML source`);
+      assert.ok(flavor.yaml.length > 0, `${flavor.id}: YAML source`);
+      assert.ok(
+        fs.existsSync(path.join(FLAVOR_DIR, `${flavor.id}-labels.json`)),
+        `${flavor.id}: expected labels map`,
+      );
+    }
+  });
+
+  for (const flavor of FLAVORS) {
+    it(`${flavor.id}: the engine walk and live preview match the testsuite expected labels`, () => {
+      const expected = expectedMap(flavor.id);
+      const entries = Object.entries(expected);
+
+      const rows = flavorRows(flavor);
+      assert.deepEqual(
+        rows.map((row) => [row.id, row.value, row.reference]),
+        entries.map(([id, label]) => [id, label.assignment, label.reference]),
+        `${flavor.id}: the full walk`,
+      );
+
+      const sample = flavorSample(flavor);
+      assert.equal(sample.total, entries.length, `${flavor.id}: total label count`);
+      assert.equal(sample.rows.length, Math.min(8, entries.length), `${flavor.id}: sample size`);
+      assert.deepEqual(
+        sample.rows.map((row) => [row.id, row.value, row.reference]),
+        entries.slice(0, sample.rows.length).map(([id, label]) => [id, label.assignment, label.reference]),
+        `${flavor.id}: the preview rows`,
+      );
+    });
+  }
+
+  it("the /flavors page, the site nav and the search index carry the showcase", () => {
+    const page = fs.readFileSync(path.join(ROOT, "src", "pages", "flavors.astro"), "utf8");
+    assert.match(page, /FLAVORS\.map/, "the page lists every catalogue flavor");
+    assert.match(page, /flavorSample/, "the page prints the engine-computed preview");
+    assert.match(page, /\/playground#preset=\$\{presetId\}/, "the page links each flavor preset");
+
+    const layout = fs.readFileSync(path.join(ROOT, "src", "layouts", "Layout.astro"), "utf8");
+    assert.match(layout, /\{ href: '\/flavors', label: 'Flavors' \}/, "the nav lists /flavors");
+
+    const entry = SEARCH_PAGES.find((candidate) => candidate.url === "/flavors");
+    assert.ok(entry, "the search index lists /flavors");
+    assert.ok(entry.title && entry.description, "/flavors search entry has a title and description");
+
+    const playground = fs.readFileSync(path.join(ROOT, "src", "islands", "Playground.vue"), "utf8");
+    assert.match(
+      playground,
+      /import\('\.\.\/lib\/flavor-presets'\)/,
+      "the playground loads the flavor preset group lazily",
+    );
+    assert.match(playground, /FLAVOR_PRESET_PREFIX/, "flavor preset links resolve by their namespace");
   });
 });
