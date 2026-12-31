@@ -1,0 +1,117 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kaleidl.org/' },
+    { '@type': 'ListItem', position: 2, name: 'Docs', item: 'https://www.kaleidl.org/docs' },
+  ],
+}
+
+const groups = [
+  {
+    id: 'get-started',
+    title: 'Get started',
+    intro: 'Install the engine, label your first tree and learn the profile language.',
+    links: [
+      { href: '/start', label: 'Quickstart', note: 'Install kaleidl in Ruby, Python, Rust or TypeScript and label a document tree in three steps.' },
+      { href: '/guide', label: 'Guide', note: 'Nine short lessons on profiles, trees, sequences, hierarchical paths, conditional templates, modules and cross-references.' },
+      { href: '/fr/guide', label: 'Guide en français', note: 'The guide in French.' },
+      { href: '/ja/guide', label: 'ガイド (日本語)', note: 'The guide in Japanese.' },
+      { href: '/zh/guide', label: '指南 (中文)', note: 'The guide in Chinese.' },
+    ],
+  },
+  {
+    id: 'concepts',
+    title: 'Concepts & reference',
+    intro: 'The model, the specification and the API every runtime shares.',
+    links: [
+      { href: '/labels', label: 'Labels — the model', note: 'The content tree, the context tree and the labeller tree, and how a label is computed.' },
+      { href: '/labels/lml', label: 'LML quick reference', note: 'The LutaML instance syntax in one screen: headers, value shapes, prose and comments.' },
+      { href: '/labels/spec', label: 'Specification (MN 112)', note: 'The full LADL specification: instance types, patterns, conditions, the algorithm, sequences and the grammar.' },
+      { href: '/reference', label: 'API reference', note: 'The public API the runtimes share, with the per-port parity matrix and the CLI.' },
+      { href: '/labels/explained', label: 'Explainable labels', note: 'The manifest record behind every label: hierarchical path, sequence value, position, labeller id and anchor.' },
+    ],
+  },
+  {
+    id: 'profiles',
+    title: 'Profiles & examples',
+    intro: 'Worked standards, catalogues and the interactive playground.',
+    links: [
+      { href: '/examples', label: 'Examples by standard', note: 'ISO/IEC Directives Part 2, GB/T 1.1—2020 and JIS Z 8301:2019 with engine-computed label tables.' },
+      { href: '/examples/conventions', label: 'Conventions', note: 'Seven convention profiles — IETF RFC, IEEE-SA, legal, patents, academic, book and Markdown — with init commands.' },
+      { href: '/flavors', label: 'Flavors', note: 'The 36 real Metanorma flavor label-style profiles with upstream source and a live-labeled preview.' },
+      { href: '/examples/asciidoctor', label: 'Asciidoctor example', note: 'The kaleidl-ruby Asciidoctor adapter numbering an AsciiDoc document from an MN 112 profile.' },
+      { href: '/playground', label: 'Playground', note: 'Edit a profile, a document tree and a vocabulary catalog in the browser and watch the engine label it.' },
+    ],
+  },
+  {
+    id: 'integrate',
+    title: 'Build & integrate',
+    intro: 'Editors, CI, bindings, agents and the questions people ask first.',
+    links: [
+      { href: '/integrations', label: 'Integrations', note: 'LSP and editors, Markdown, CI, MCP, native bindings, the hosted API worker and the conformance kit.' },
+      { href: '/agents', label: 'Agents', note: 'The MCP server, the Worker API routes, the CLI commands and the structured JSON surfaces.' },
+      { href: '/faq', label: 'FAQ and glossary', note: 'What LADL, LML and MN 112 are, how label words pluralise, how validation works — plus the glossary.' },
+      { href: '/solutions', label: 'Solutions by audience', note: 'What Kaleidl gives standards bodies, enterprise documentation, publishing tooling and AI/agent builders.' },
+    ],
+  },
+  {
+    id: 'trust',
+    title: 'Verify & trust',
+    intro: 'What is checked, how fast it runs, what shipped and how it is licensed.',
+    links: [
+      { href: '/conformance', label: 'Conformance', note: 'The 66 vector tree sets and 71 expected artifacts across six runtime rows, the conformance kit and badge.' },
+      { href: '/performance', label: 'Performance', note: 'Cross-runtime labeling timings over the same twenty testsuite vector documents.' },
+      { href: '/releases', label: 'Releases', note: 'Release timeline of the kaleidl fleet and the registry versions.' },
+      { href: '/licensing', label: 'Licensing', note: 'MIT for the code, CC BY 4.0 for the site text, links to every repository LICENSE.' },
+    ],
+  },
+]
+---
+
+<Layout
+  title="Docs — Kaleidl"
+  description="The Kaleidl documentation hub: quickstart, guide, the MN 112 specification and LML reference, API reference, examples and flavors, integrations, agents, conformance and releases — organised by task."
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
+      Docs · every guide in one place
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-4">
+      Documentation
+    </h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      Everything about Kaleidl, organised by task. Start with the quickstart
+      or the guide; go deeper into the MN 112 specification and the API
+      reference; then verify with the conformance suite or wire it into your
+      toolchain.
+    </p>
+    <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+      Not sure which page? The <a href="/start" class="text-facet-cyan hover:underline">quickstart</a>{' '}
+      gets a tree labeled in three steps, and <a href="/why" class="text-facet-cyan hover:underline">Why Kaleidl</a>{' '}
+      explains the model first.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-12">
+    {groups.map((group) => (
+      <div id={group.id} class="scroll-mt-20">
+        <h2 class="display text-2xl text-facet-cyan">{group.title}</h2>
+        <p class="mt-1 text-sm text-chalk-soft leading-relaxed">{group.intro}</p>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {group.links.map((link) => (
+            <a href={link.href} class="group flex flex-col rounded-md border border-rule bg-bench-panel p-5 hover:border-facet-cyan transition-colors">
+              <span class="display text-lg text-chalk group-hover:text-facet-cyan transition-colors">{link.label}</span>
+              <span class="mt-2 text-sm text-chalk-soft leading-relaxed flex-1">{link.note}</span>
+              <span class="mt-3 font-mono text-xs text-facet-cyan">Open →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+</Layout>

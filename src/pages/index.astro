@@ -35,6 +35,61 @@ const runtimes = [
   },
 ]
 
+const solutions = [
+  {
+    href: '/solutions/standards-bodies',
+    audience: 'Standards bodies',
+    title: 'Number standards to the Directives',
+    body: 'ISO/IEC Directives Part 2, GB/T 1.1—2020 and JIS Z 8301:2019 profiles, the 36 Metanorma flavors, multilingual labels and audit-grade manifests.',
+  },
+  {
+    href: '/solutions/enterprise-documentation',
+    audience: 'Enterprise documentation',
+    title: 'Consistent numbering, audit-ready',
+    body: 'One profile across formats and languages, offline embedding, explainable manifests, document lint and SARIF in CI.',
+  },
+  {
+    href: '/solutions/publishing-tooling',
+    audience: 'Publishing & tooling',
+    title: 'Embed the engine, keep your renderer',
+    body: 'SDKs, WebAssembly, C ABI, CLI and MCP — computes labels, anchors and audit reports, not layout.',
+  },
+  {
+    href: '/solutions/ai-agents',
+    audience: 'AI & agents',
+    title: 'Stable anchors for citations',
+    body: 'Deterministic labels and manifest records, the twelve-tool MCP server and structured JSON surfaces.',
+  },
+]
+
+const proof = [
+  { value: '66 · 71', label: 'vector tree sets · expected artifacts', note: 'the shared conformance corpus at testsuite v0.1.13, checked by every runtime with no skips' },
+  { value: '6', label: 'conformance runtimes', note: 'Rust core, Python, TypeScript, native Ruby, pure-Ruby reference and WebAssembly' },
+  { value: '34 · 36 · 7', label: 'sequences · flavors · conventions', note: 'built-in sequences, Metanorma flavor profiles and convention profiles' },
+  { value: '12 · 4', label: 'MCP tools · SDKs', note: 'plus WebAssembly, C ABI, CLI, LSP and a self-hostable Worker API' },
+]
+
+const organizationJsonLd = {
+  '@type': 'Organization',
+  name: 'Ribose Inc.',
+  url: 'https://www.ribose.com',
+  sameAs: ['https://github.com/kaleidl'],
+}
+
+const applicationJsonLd = {
+  '@type': 'SoftwareApplication',
+  name: 'Kaleidl',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Cross-platform (Ruby, Python, Rust, TypeScript, WebAssembly, C ABI)',
+  description:
+    'A deterministic labeling engine for documents: one declarative MN 112 (LADL) profile computes every label, cross-reference, anchor and explainable manifest record — with exact parity across runtimes.',
+  url: 'https://www.kaleidl.org/',
+  license: 'https://opensource.org/licenses/MIT',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Organization', name: 'Ribose Inc.', url: 'https://www.ribose.com' },
+}
+
 const softwareJsonLd = [
   {
     '@type': 'SoftwareSourceCode',
@@ -105,8 +160,8 @@ const specimen = [
 
 <Layout
   title="Kaleidl — automatic numbering and labels for your documents"
-  description="Write one small profile describing how your clauses, annexes, figures, tables and notes are numbered. Kaleidl computes every label and cross-reference — in Ruby, Python, Rust or TypeScript."
-  jsonLd={softwareJsonLd}
+  description="One profile, every label — an open standard for document numbering. Write one small MN 112 (LADL) profile describing how your clauses, annexes, figures, tables and notes are numbered; Kaleidl computes every label, cross-reference, anchor and manifest record in Ruby, Python, Rust or TypeScript."
+  jsonLd={[organizationJsonLd, applicationJsonLd, ...softwareJsonLd]}
   alternates={[
     { hreflang: 'en', href: '/' },
     { hreflang: 'fr', href: '/fr/' },
@@ -118,7 +173,7 @@ const specimen = [
   <section class="border-b border-rule overflow-hidden">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
       <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
-        The labeling engine for documents
+        The labeling engine for documents · MN&nbsp;112 (LADL)
       </p>
       <div class="mt-6 flex items-start gap-8">
         <div class="prism-mark w-20 h-20 shrink-0 mt-2 opacity-90" aria-hidden="true"></div>
@@ -128,11 +183,13 @@ const specimen = [
             <span class="display-em text-facet-cyan">every label out</span>.
           </h1>
           <p class="mt-6 max-w-2xl text-lg text-chalk-soft leading-relaxed">
+            <strong class="text-chalk">One profile, every label — an open standard for document numbering.</strong>{' '}
             You describe <em>how</em> your document family counts — clauses,
             annexes, figures, notes, formulas, ordered lists — and Kaleidl
-            walks your content and hands back every label and every
-            cross-reference. The same profile gives the same labels in Ruby,
-            Python, Rust and TypeScript.
+            walks your content and hands back every label, every
+            cross-reference, every anchor and an explainable manifest record.
+            The same profile gives the same labels in Ruby, Python, Rust and
+            TypeScript.
           </p>
           <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
             Kaleidl implements{' '}
@@ -143,18 +200,21 @@ const specimen = [
         </div>
       </div>
       <div class="mt-8 flex flex-wrap items-center gap-3">
-        <a href="/guide" class="inline-flex items-center gap-2 rounded-md bg-facet-cyan px-5 py-2.5 text-sm font-semibold text-bench-deep hover:opacity-90 transition-opacity">
-          Write your first profile
+        <a href="/start" class="inline-flex items-center gap-2 rounded-md bg-facet-cyan px-5 py-2.5 text-sm font-semibold text-bench-deep hover:opacity-90 transition-opacity">
+          Quickstart
           <span aria-hidden="true">→</span>
         </a>
-        <a href="/playground" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
-          Try it in your browser
+        <a href="/why" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
+          Why Kaleidl
           <span aria-hidden="true">→</span>
-        </a>
-        <a href="/labels" class="inline-flex items-center gap-2 rounded-md border border-rule px-5 py-2.5 text-sm font-semibold hover:border-facet-cyan hover:text-facet-cyan transition-colors">
-          See how it works
         </a>
       </div>
+      <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs">
+        <a href="/playground" class="text-facet-cyan hover:underline">Try the playground →</a>
+        <a href="/examples" class="text-facet-cyan hover:underline">Worked examples →</a>
+        <a href="/agents" class="text-facet-cyan hover:underline">Agents &amp; MCP →</a>
+        <a href="/labels" class="text-facet-cyan hover:underline">See how it works →</a>
+      </p>
 
       <div class="mt-14 grid gap-6 lg:grid-cols-[1.2fr_1fr] items-start">
         <div class="code-pane p-5 overflow-x-auto rounded-md">
@@ -187,22 +247,64 @@ const specimen = [
     </div>
   </section>
 
+  <!-- The verified proof strip. -->
+  <section class="border-t border-rule">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="grid gap-px bg-rule border border-rule rounded-md overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
+        {proof.map((item) => (
+          <div class="bg-bench-panel p-5">
+            <p class="display-tight text-3xl text-facet-cyan">{item.value}</p>
+            <p class="mt-1 font-mono text-xs uppercase tracking-widest">{item.label}</p>
+            <p class="mt-2 text-sm text-chalk-soft leading-relaxed">{item.note}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-3 font-mono text-xs text-chalk-soft">
+        Verified against the repositories at the kaleidl-testsuite v0.1.13 snapshot — run the checks
+        yourself on the <a href="/conformance" class="text-facet-cyan hover:underline">conformance page</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Who it is for. -->
+  <section class="border-t border-rule">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <h2 class="display text-2xl sm:text-3xl">Built for the people who <span class="display-em text-facet-cyan">number documents</span></h2>
+      <p class="mt-2 text-chalk-soft max-w-2xl">
+        Pick the audience that looks like yours for the numbering schemes, embedding paths and
+        trust surfaces that matter to you.
+      </p>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {solutions.map((solution) => (
+          <a href={solution.href} class="group flex flex-col rounded-md border border-rule bg-bench-panel p-6 hover:border-facet-cyan transition-colors">
+            <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">{solution.audience}</p>
+            <h3 class="display text-xl mt-2 text-chalk group-hover:text-facet-cyan transition-colors">{solution.title}</h3>
+            <p class="mt-3 text-sm text-chalk-soft leading-relaxed flex-1">{solution.body}</p>
+            <p class="mt-4 font-mono text-xs text-facet-cyan">Read the solution →</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <!-- The gauges. -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-    <h2 class="display text-2xl sm:text-3xl">Same profile, same labels, <span class="display-em text-facet-cyan">everywhere</span></h2>
-    <p class="mt-2 text-chalk-soft max-w-2xl">
-      Whichever platform you build with, the labels come out identical —
-      every runtime is automatically checked against the same worked examples
-      on every change.
-    </p>
-    <div class="mt-10 grid gap-px bg-rule border border-rule rounded-md overflow-hidden sm:grid-cols-4">
-      {gauges.map((g) => (
-        <div class="bg-bench-panel p-6">
-          <p class="display-tight text-4xl text-facet-cyan">{g.value}</p>
-          <p class="mt-1 font-mono text-xs uppercase tracking-widest">{g.label}</p>
-          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">{g.note}</p>
-        </div>
-      ))}
+  <section class="border-t border-rule">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <h2 class="display text-2xl sm:text-3xl">Same profile, same labels, <span class="display-em text-facet-cyan">everywhere</span></h2>
+      <p class="mt-2 text-chalk-soft max-w-2xl">
+        Whichever platform you build with, the labels come out identical —
+        every runtime is automatically checked against the same worked examples
+        on every change.
+      </p>
+      <div class="mt-10 grid gap-px bg-rule border border-rule rounded-md overflow-hidden sm:grid-cols-4">
+        {gauges.map((g) => (
+          <div class="bg-bench-panel p-6">
+            <p class="display-tight text-4xl text-facet-cyan">{g.value}</p>
+            <p class="mt-1 font-mono text-xs uppercase tracking-widest">{g.label}</p>
+            <p class="mt-2 text-sm text-chalk-soft leading-relaxed">{g.note}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 

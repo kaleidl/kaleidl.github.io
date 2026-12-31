@@ -1,0 +1,210 @@
+---
+import Layout from '../../layouts/Layout.astro'
+
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kaleidl.org/' },
+    { '@type': 'ListItem', position: 2, name: 'Solutions', item: 'https://www.kaleidl.org/solutions' },
+    { '@type': 'ListItem', position: 3, name: 'Standards bodies', item: 'https://www.kaleidl.org/solutions/standards-bodies' },
+  ],
+}
+
+const project = [
+  {
+    label: 'ISO/IEC Directives, Part 2',
+    href: '/examples/iso',
+    body: 'Clauses and subclauses, annexes with their own clause hierarchies, figures and subfigures, tables, formulae, notes and examples (a lone note prints NOTE; two print NOTE 1 and NOTE 2), notes to entry, footnotes, a numbered bibliography and Introduction subclauses 0.1, 0.2.',
+  },
+  {
+    label: 'GB/T 1.1—2020',
+    href: '/examples/gb',
+    body: 'The Chinese standard style: 附录 annex hierarchies, 图 and 表 figures and tables numbered continuously and re-prefixed in annexes (图A.1, 表A.1), formulas, subfigures, footnotes and terminological entries numbered along the clause hierarchy.',
+  },
+  {
+    label: 'JIS Z 8301:2019',
+    href: '/examples/jis',
+    body: 'The Japanese standard style: 附属書 annexes, 節 clauses with their A.1, 図 and 表 numbered continuously and re-prefixed in the annex, 注記 notes and 例 examples, formulas and document-wide footnotes.',
+  },
+]
+---
+
+<Layout
+  title="Solutions for standards bodies — Kaleidl"
+  description="Kaleidl for SDOs, national standards bodies and committee editors: ISO/IEC Directives Part 2 labeling validation, GB/T 1.1—2020 and JIS Z 8301:2019 profiles, the 36 Metanorma flavor profiles, standards-as-data, multilingual labels and audit-grade manifests."
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
+    <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">
+      <a href="/solutions" class="hover:underline">Solutions</a>
+      <span class="text-chalk-soft"> / </span>
+      Standards bodies
+    </p>
+    <h1 class="display-tight text-4xl sm:text-5xl mt-3">
+      For <span class="display-em text-facet-cyan">standards bodies</span>
+    </h1>
+    <p class="mt-5 text-chalk-soft leading-relaxed">
+      For standards development organizations, national standards bodies and
+      committee editors who publish numbered documents. Kaleidl encodes the
+      numbering scheme of the ISO/IEC Directives, Part 2, GB/T 1.1—2020 and
+      JIS Z 8301:2019 as declarative profiles and computes every label,
+      cross-reference, anchor and provenance record from them.
+    </p>
+    <div class="prism-edge mt-8"></div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-14">
+    <div id="schemes">
+      <h2 class="display text-2xl text-facet-cyan">Numbering schemes that match the standard</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The three worked profiles in the{' '}
+        <a href="/examples" class="text-facet-cyan hover:underline">examples gallery</a>{' '}
+        are engine-computed end to end — profile, document tree and label
+        table. Each is a profile under MN&nbsp;112, so a committee edits the
+        scheme rather than code.
+      </p>
+      <div class="mt-6 grid gap-5 md:grid-cols-3">
+        {project.map((scheme) => (
+          <a href={scheme.href} class="group flex flex-col rounded-md border border-rule bg-bench-panel p-6 hover:border-facet-cyan transition-colors">
+            <h3 class="display text-xl text-chalk group-hover:text-facet-cyan transition-colors">{scheme.label}</h3>
+            <p class="mt-3 text-sm text-chalk-soft leading-relaxed flex-1">{scheme.body}</p>
+            <p class="mt-4 font-mono text-xs text-facet-cyan">Open the worked example →</p>
+          </a>
+        ))}
+      </div>
+      <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+        The ISO/IEC Directives Part 2 profile carries the notes-to-entry,
+        footnote, bibliography and Introduction numbering the testsuite’s{' '}
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/directives-part2-validation.md" class="text-facet-cyan hover:underline">Directives validation notes</a>{' '}
+        record. The engine also supports clause-prefixed hyphenated asset
+        numbering through{' '}
+        <code class="font-mono text-xs text-facet-amber">Labeller.parent_separator</code>:
+        assets join their parent’s path with a hyphen — for example{' '}
+        <code class="font-mono text-xs text-facet-amber">Figure 6-1</code> for the first figure of clause 6 —
+        while clause levels stay dotted, exercised by the{' '}
+        <code class="font-mono text-xs text-facet-amber">parent-separator-tree</code> vector. The 36
+        Metanorma flavor profiles — from the flavor gems, the shared taste data
+        and the{' '}
+        <code class="font-mono text-xs text-facet-amber">metanorma/ladl-profiles</code> staging
+        repository — are catalogued with a live-labeled preview on the{' '}
+        <a href="/flavors" class="text-facet-cyan hover:underline">flavors page</a>.
+        The profile language itself is on the{' '}
+        <a href="/labels/spec" class="text-facet-cyan hover:underline">specification page</a>.
+      </p>
+    </div>
+
+    <div id="standards-as-data" class="rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Standards-as-data · SMART standards</p>
+      <h2 class="display text-2xl mt-2 text-chalk">Designed to slot into the machine-readable standards pipeline</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        The 2027 landscape for standards documentation is moving toward
+        standards-as-data: the ISO/IEC Directives single aligned edition
+        (2026), OSD as the default authoring platform, the SMART Information
+        Model 2.0 (May 2026) and the SMART Content API. In that world a label
+        cannot be only a rendered string — it has to be structured,
+        addressable data that can be exported, linked and re-checked.
+      </p>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Kaleidl is designed to slot into such a pipeline. Every label carries
+        its hierarchical path, sequence value, position, labeller id and
+        anchor in the{' '}
+        <a href="/labels/explained" class="text-facet-cyan hover:underline">manifest record</a>,
+        alongside the assignment form and the cross-reference form. The same
+        profile yields the printed label, the anchor an export links to, and
+        the structured manifest a standards-as-data system indexes — with no
+        second, hand-kept numbering implementation.
+      </p>
+      <p class="mt-4 text-xs text-chalk-soft leading-relaxed border-t border-rule-soft pt-3">
+        Kaleidl is an independent open source project. It is not affiliated
+        with, endorsed by, or approved by ISO or IEC; ISO, IEC, OSD and SMART
+        are named only to describe the landscape the project is designed for.
+      </p>
+    </div>
+
+    <div id="global">
+      <h2 class="display text-2xl text-facet-cyan">Multilingual labels</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Label templates carry <code class="font-mono text-xs text-facet-amber">{'{key}'}</code>{' '}
+        term-word tokens resolved through host vocabulary catalogs of Fluent
+        message patterns, with CLDR cardinal plural selection for the catalog’s
+        locale — one, few, many and so on come from the sealed rhoella-cldr
+        tables. Language selection is catalog selection: the same profile and
+        tree label in English, French, Japanese or the host’s own language.
+        The testsuite carries English and French runs (vocab-tree and
+        mn112a-tree) and a CLDR plural vector (ru); the guide is available in{' '}
+        <a href="/fr/guide" class="text-facet-cyan hover:underline">French</a>,{' '}
+        <a href="/ja/guide" class="text-facet-cyan hover:underline">Japanese</a> and{' '}
+        <a href="/zh/guide" class="text-facet-cyan hover:underline">Chinese</a>.
+        See the <a href="/faq" class="text-facet-cyan hover:underline">FAQ</a> for how pluralisation works.
+      </p>
+    </div>
+
+    <div id="audit">
+      <h2 class="display text-2xl text-facet-cyan">Audit and explainability</h2>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <div class="rounded-md border border-rule bg-bench-panel p-5">
+          <h3 class="display text-xl text-chalk">Every label explains itself</h3>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            The manifest gives each labeled element its assignment, reference,
+            hierarchical path, sequence value, position, labeller id and
+            anchor — in document order, identically in every runtime.
+          </p>
+          <p class="mt-3 font-mono text-xs">
+            <a href="/labels/explained" class="text-facet-cyan hover:underline">Explainable labels →</a>
+          </p>
+        </div>
+        <div class="rounded-md border border-rule bg-bench-panel p-5">
+          <h3 class="display text-xl text-chalk">A report that does not stop at the first error</h3>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            <code class="font-mono text-xs text-facet-amber">kaleidl label-report</code> labels the
+            elements that render and lists every per-element error; the
+            profile-free document lint reports missing or duplicate ids and
+            self or dangling targets, and can emit SARIF for CI.
+          </p>
+          <p class="mt-3 font-mono text-xs">
+            <a href="/reference" class="text-facet-cyan hover:underline">CLI and API reference →</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="conformance">
+      <h2 class="display text-2xl text-facet-cyan">Conformance kit and badge</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Every runtime is held to the same 66 vector tree sets and 71 expected
+        artifacts. The testsuite’s{' '}
+        <code class="font-mono text-xs text-facet-amber">tools/conformance.py</code> checks any
+        implementation — one of the six built-in runtimes or a port with its
+        own runner command — against the whole suite and writes a
+        deterministic <code class="font-mono text-xs text-facet-amber">kaleidl-conformant.svg</code>{' '}
+        badge for the verdict. An internal numbering tool that must be trusted
+        can point at the same kit.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/conformance" class="text-facet-cyan hover:underline">Conformance matrix →</a>
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/conformance-kit.md" class="text-facet-cyan hover:underline">docs/conformance-kit.md →</a>
+      </p>
+    </div>
+
+    <div id="editing">
+      <h2 class="display text-2xl text-facet-cyan">Editing profiles</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Profiles are written in LML (the LutaML instance syntax, the single
+        source of truth) or its equivalent YAML realization. The LML language
+        server —{' '}
+        <code class="font-mono text-xs text-facet-amber">npx kaleidl lsp --stdio</code>, with a VS
+        Code extension and a tree-sitter grammar — carries diagnostics,
+        completion, hover, go-to-definition, formatting to canonical LML,
+        references, rename and semantic tokens. The{' '}
+        <a href="/playground" class="text-facet-cyan hover:underline">playground</a> runs the same
+        engine and loaders in the browser and shows the parse error and its
+        position as you type.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 font-mono text-xs">
+        <a href="/integrations" class="text-facet-cyan hover:underline">Integrations →</a>
+        <a href="/labels/lml" class="text-facet-cyan hover:underline">LML quick reference →</a>
+        <a href="/playground" class="text-facet-cyan hover:underline">Playground →</a>
+      </p>
+    </div>
+  </section>
+</Layout>
