@@ -3,7 +3,7 @@ layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl's LML conformance vector: the isa spelling is pinned"
 date: 2026-12-19
 image: /og/blog/2026-12-19-isa-spelling-conformance-vector.png
-description: "The unified grammar's isa body-statement form now has its own conformance profile — the ISO/IEC style rewritten in isa bodies, proven equivalent and label-identical to the golden tree."
+description: "The unified grammar's isa body-statement form now has its own conformance profile, proven equivalent and label-identical to the golden tree."
 authors:
   - Kaleidl Team
 ---
@@ -13,9 +13,10 @@ The LML grammar unifies the MN 112 headers (`instance Name < Type`,
 (`instance "Name" { isa Type; ... }`). Unit tests in every runtime load the
 `isa` spelling — but the conformance vectors themselves were all written in
 the MN 112 header form. Nothing in the shared suite pinned the `isa`
-spelling as a whole profile.
+spelling as a whole profile — so if you wrote your profile in the `isa` form,
+the shared vectors never proved every runtime read it whole.
 
-Now something does. The testsuite adds
+We now pin it in the shared suite. The testsuite adds
 `vectors/profiles/isa_syntax_label_style.lml`: the ISO/IEC label style
 rewritten across all 92 instances in the `isa` body-statement spelling,
 with the YAML realization carrying the same instance data. The contract
@@ -39,7 +40,8 @@ runtimes exercise the `isa` spelling — loading a profile written that way,
 checking a parsed instance — but a test only one runtime runs pins nothing
 across the fleet. If a grammar change silently dropped the `isa` body
 statement, one runtime's suite would go red and the shared corpus would
-not have noticed.
+not have noticed — and if you write `isa` bodies, nothing there would have
+stopped your spelling from being dropped.
 
 The vector closes that gap by making the spelling a whole-profile
 obligation. `isa_syntax_label_style.lml` is the ISO/IEC label style — the
@@ -128,7 +130,7 @@ and its record stay in step.
 ## Run it yourself
 
 From the testsuite checkout, with the reference core's bins built
-(`cargo build --release --bins` in `kaleidl-rs`):
+(`cargo build --release --bins --features tools` in `kaleidl-rs`):
 
 ```sh
 ../kaleidl-rs/target/release/check_realization \
@@ -141,9 +143,18 @@ From the testsuite checkout, with the reference core's bins built
 diff /tmp/isa-golden-labels.json vectors/expected/golden-tree-labels.json
 ```
 
+**Limits.** The vector pins the ISO/IEC style in the `isa` spelling only;
+the other vector profiles stay in the MN 112 header form and are not
+rewritten. The two spellings are equivalent by rule, not by a normalizer —
+each runtime reads what you write.
+
+## See both spellings
+
 The playground carries the same profile as its **LML isa syntax** preset:
 select it and the walk resolves 17 labels — the same labels as the ISO/IEC
-golden document preset beside it.
+golden document preset beside it. Want to compare them? Pick the ISO/IEC
+golden document preset and the **LML isa syntax** preset in the
+[playground](/playground) and check the labels side by side.
 
 ## One more parser dialect closed
 

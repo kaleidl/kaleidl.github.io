@@ -3,7 +3,7 @@ layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl's shared builtins SSOT: one definition, every runtime"
 date: 2026-12-18
 image: /og/blog/2026-12-18-one-definition-every-runtime.png
-description: "Thirty-four sequences, their format rules and the default English vocabulary live in one shared builtins.json — loaded by every runtime, tied to the schema, and verified across six runtime rows."
+description: "Thirty-four sequences, their format rules and the default English vocabulary live in one shared builtins.json, loaded by every runtime and checked across six rows."
 authors:
   - Kaleidl Team
 ---
@@ -14,8 +14,9 @@ and Arabic abjad sequences — used to be described once per language. Every
 runtime carried its own copy of the tables. That is three independent
 chances to drift.
 
-Now there is one source of truth: `kaleidl-testsuite/data/builtins.json`,
-schema `mn112-builtins/1`. One JSON file carries:
+Now there is one source of truth you can point to:
+`kaleidl-testsuite/data/builtins.json`, schema `mn112-builtins/1`. One JSON
+file carries:
 
 - the **34 sequence definitions** (type and properties);
 - the **format rules** that render them — data-driven kinds `decimal`,
@@ -27,7 +28,9 @@ schema `mn112-builtins/1`. One JSON file carries:
 Every runtime vendors that file byte-identically and loads it at startup: the
 pure-Ruby gem, the Rust core, the Python port and the TypeScript port — and
 the TypeScript build regenerates its module from the JSON and fails when the
-two drift. No sequence table is hard-coded anywhere.
+two drift. No sequence table is hard-coded anywhere. If you add a sequence or
+correct a table, you edit one file and re-vendor the copies; we keep the
+schema links so the copies cannot drift silently.
 
 ## What the file actually contains
 
@@ -75,6 +78,8 @@ change to every runtime at once.
 
 ## Where the file sits in each repository
 
+When you bump the shared file, bump the testsuite copy first, then the
+vendored copies — the TypeScript build check tells you if you forgot one.
 Each runtime vendors the same bytes under its own tree: the core reads
 `src/builtins.json`; the TypeScript port builds `src/builtins-data.ts`
 from `src/builtins.json` with `scripts/sync-builtins.mjs`, and its build
@@ -100,7 +105,7 @@ drift by name rather than leaving it to a validation failure later.
 
 ## Verified across six rows
 
-The shared definitions make cross-runtime agreement testable end to end:
+We make the shared definitions testable end to end with two checks:
 
 - the **mutual-parity runner** (`tools/parity.sh`) checks the Ruby reference,
   the Python, Rust and TypeScript ports, and — with the optional fifth
@@ -127,9 +132,15 @@ TypeScript because an older rhoella dropped the locale through message
 references. Updating to rhoella 0.3.40 and locking rhoella-cldr fixed it,
 with a regression test in the TypeScript suite.
 
+**Limits.** The shared file carries the 34 built-in sequences and the default
+English vocabulary only: sequences a profile declares itself, and the label
+catalogs a host passes in, stay outside it. Every runtime still parses the
+file at startup rather than compiling tables into code.
+
 ## Try it
 
 The [specification page](/labels/spec) documents the sequences and the
 grammar; the [labels page](/labels#conformance) describes the conformance
-contract; the [playground](/playground) runs the shared engine in the
-browser.
+contract; and the [playground](/playground) runs the shared engine in your
+browser. Want to check a table yourself? Open the playground and pick any of
+the thirty-four sequences in the sequence explorer.
