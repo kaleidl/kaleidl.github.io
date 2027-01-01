@@ -53,8 +53,8 @@ const groups = [
     title: 'Build & integrate',
     intro: 'Editors, CI, bindings, agents and the questions people ask first.',
     links: [
-      { href: '/integrations', label: 'Integrations', note: 'LSP and editors, Markdown, CI, MCP, native bindings, the hosted API worker and the conformance kit.' },
-      { href: '/agents', label: 'Agents', note: 'The MCP server, the Agent Skill and AGENTS.md, the Worker API routes (including POST /mcp), the CLI commands and the structured JSON surfaces.' },
+      { href: '/integrations', label: 'Integrations', note: 'LSP and editors, Markdown, CI, MCP (MCP Apps view, completions, resources and prompts), native bindings, the hosted API worker with its deploy workflow, the CLI container image and the conformance kit.' },
+      { href: '/agents', label: 'Agents', note: 'The MCP server (MCP Apps, completions, resources, prompts), the Agent Skill and AGENTS.md, the Worker API routes (including POST /mcp) and deploy workflow, the CLI commands and the structured JSON surfaces.' },
       { href: '/faq', label: 'FAQ and glossary', note: 'What LADL, LML and MN 112 are, how label words pluralise, how validation works — plus the glossary.' },
       { href: '/solutions', label: 'Solutions by audience', note: 'What Kaleidl gives standards bodies, enterprise documentation, publishing tooling and AI/agent builders.' },
     ],
@@ -64,7 +64,7 @@ const groups = [
     title: 'Verify & trust',
     intro: 'What is checked, how fast it runs, what shipped and how it is licensed.',
     links: [
-      { href: '/conformance', label: 'Conformance', note: 'The 68 vector tree sets and 75 expected artifacts across six runtime rows, the conformance kit and badge, and the JSON-LD label manifest runner mode.' },
+      { href: '/conformance', label: 'Conformance', note: 'The 68 vector tree sets and 75 expected artifacts across six runtime rows, the conformance kit and badge, the JSON-LD label manifest runner mode and the SMART Information Model 2.1 crosswalk.' },
       { href: '/performance', label: 'Performance', note: 'Cross-runtime labeling timings over the same twenty testsuite vector documents.' },
       { href: '/releases', label: 'Releases', note: 'Release timeline of the kaleidl fleet and the registry versions.' },
       { href: '/licensing', label: 'Licensing', note: 'MIT for the code, CC BY 4.0 for the site text, links to every repository LICENSE.' },
@@ -105,6 +105,18 @@ const groups = [
       machine-readable surfaces are listed on <a href="/agents#machine-readable" class="text-facet-cyan hover:underline">Agents</a>.
       Every repository carries an <code class="font-mono text-xs text-facet-amber">AGENTS.md</code> guide for coding agents, and
       the Agent Skill installs with <code class="font-mono text-xs text-facet-amber">npx skills add kaleidl/kaleidl-ts</code>.
+    </p>
+    <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+      Also in the wave-8 snapshot: the JSON-LD label manifest’s crosswalk to the IEC &amp; ISO{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/v0.1.16/docs/smart-information-model.md" class="text-facet-cyan hover:underline">SMART Information Model 2.1</a>{' '}
+      (kaleidl-testsuite v0.1.16, CC BY-SA 4.0 attribution — see the{' '}
+      <a href="/conformance#smart-im" class="text-facet-cyan hover:underline">conformance page</a>), and the{' '}
+      <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI container image{' '}
+      <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.33</code> (also{' '}
+      <code class="font-mono text-xs text-facet-amber">:latest</code>; multiple architectures, non-root,
+      SLSA provenance and SPDX SBOM attestations — run{' '}
+      <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.33</code>;
+      see the <a href="/integrations#container" class="text-facet-cyan hover:underline">integrations page</a>).
     </p>
     <div class="prism-edge mt-8"></div>
   </section>

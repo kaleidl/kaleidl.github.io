@@ -52,8 +52,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Solutions for AI and agents',
     url: '/solutions/ai-agents',
-    description: 'For agent builders and RAG pipelines: deterministic labels and anchors for citations, the JSON-LD label manifest, the Agent Skill, the twelve-tool MCP server (MCP 2026-07-28 and the legacy revisions, structured output, resources and prompts) and hosted /mcp route, the CLI JSON surfaces, the LSP and a self-hostable Worker API.',
-    keywords: ['ai', 'agents', 'agent', 'rag', 'citations', 'anchors', 'mcp', 'mcp server', 'mcp 2026-07-28', 'structured output', 'resources', 'prompts', 'json', 'jsonld', 'agent skill', 'skills', 'lsp', 'worker'],
+    description: 'For agent builders and RAG pipelines: deterministic labels and anchors for citations, the JSON-LD label manifest, the Agent Skill, the twelve-tool MCP server (MCP 2026-07-28 and the legacy revisions, structured output, the MCP Apps label view, completions, resources and prompts) and hosted /mcp route, the CLI JSON surfaces, the LSP and a self-hostable Worker API.',
+    keywords: ['ai', 'agents', 'agent', 'rag', 'citations', 'anchors', 'mcp', 'mcp server', 'mcp 2026-07-28', 'mcp apps', 'completions', 'structured output', 'resources', 'prompts', 'json', 'jsonld', 'agent skill', 'skills', 'lsp', 'worker'],
   },
   {
     title: 'Docs — every guide in one place',
@@ -64,8 +64,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Agents — MCP, CLI, LSP and JSON API',
     url: '/agents',
-    description: 'The agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, resources and prompts, the hosted MCP route (POST /mcp, self-hostable), the Agent Skill and AGENTS.md in every repository, the Worker API routes, the CLI commands for labeling, manifests and JSON-LD, and the LSP.',
-    keywords: ['agents', 'agent', 'ai', 'mcp', 'model context protocol', 'mcp 2026-07-28', 'structured output', 'structuredcontent', 'resources', 'prompts', 'tools', 'cli', 'lsp', 'worker', 'api', 'json', 'jsonld', 'json-ld', 'manifest', 'label report', 'lint-document', 'llms.txt', 'llms-full.txt', 'markdown', 'openapi', 'catalog', 'catalogues', 'agent skill', 'skills', 'agents.md', 'server.json', 'skills add'],
+    description: 'The agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, the MCP Apps label view (ui://kaleidl/label-manifest.html), completions, resources and prompts, the hosted MCP route (POST /mcp, self-hostable) and its deploy workflow, the Agent Skill and AGENTS.md in every repository, the Worker API routes, the CLI commands for labeling, manifests and JSON-LD, and the LSP.',
+    keywords: ['agents', 'agent', 'ai', 'mcp', 'model context protocol', 'mcp 2026-07-28', 'mcp apps', 'ui://kaleidl/label-manifest.html', 'completions', 'completion/complete', 'structured output', 'structuredcontent', 'resources', 'prompts', 'tools', 'cli', 'lsp', 'worker', 'deploy-worker', 'verify-live', 'api', 'json', 'jsonld', 'json-ld', 'manifest', 'label report', 'lint-document', 'llms.txt', 'llms-full.txt', 'markdown', 'openapi', 'catalog', 'catalogues', 'agent skill', 'skills', 'agents.md', 'server.json', 'skills add', 'mcp registry'],
   },
   {
     title: 'Start — install and label a tree',
@@ -112,8 +112,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'API reference — parity matrix',
     url: '/reference',
-    description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences, errors, anchors, document lint, label_report, the label manifest and its JSON-LD export (a conformance-kit runner mode), compiled profiles, the convention and flavor catalogues and the CLI.',
-    keywords: ['api', 'parity', 'methods', 'classes', 'reference', 'anchors', 'document lint', 'label report', 'cli', 'manifest', 'jsonld', 'json-ld', 'manifest-jsonld', 'compiled profile', 'conventions', 'flavors'],
+    description: 'The public API the four runtimes share: loaders, Profile lookups, Engine, Label, Result, sequences, errors, anchors, document lint, label_report, the label manifest and its JSON-LD export (a conformance-kit runner mode and SMART Information Model 2.1 crosswalk), compiled profiles, the convention and flavor catalogues, the CLI and the container image.',
+    keywords: ['api', 'parity', 'methods', 'classes', 'reference', 'anchors', 'document lint', 'label report', 'cli', 'manifest', 'jsonld', 'json-ld', 'manifest-jsonld', 'compiled profile', 'conventions', 'flavors', 'smart', 'crosswalk', 'container', 'docker', 'ghcr'],
   },
   {
     title: 'JSON Schemas — the versioned format contracts',
@@ -172,8 +172,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Integrations — editor, Markdown, CI, MCP, bindings',
     url: '/integrations',
-    description: 'Use Kaleidl in your editor (LSP, VS Code, tree-sitter), Markdown (kaleidl/remark), CI (GitHub Action, pre-commit), the twelve-tool MCP server (MCP 2026-07-28 with structured output, resources and prompts) and hosted /mcp route, Java/Go/.NET/C bindings, the hosted API worker routes and the conformance kit.',
-    keywords: ['integrations', 'lsp', 'vscode', 'tree-sitter', 'remark', 'markdown', 'github action', 'pre-commit', 'mcp', 'mcp 2026-07-28', 'structured output', 'resources', 'prompts', 'label report', 'c abi', 'java', 'go', 'dotnet', 'wasi', 'worker', 'conformance kit', 'metanorma', 'asciidoctor', 'agent skill'],
+    description: 'Use Kaleidl in your editor (LSP, VS Code, tree-sitter), Markdown (kaleidl/remark), CI (GitHub Action, pre-commit), the twelve-tool MCP server (MCP 2026-07-28 with structured output, the MCP Apps view, completions, resources and prompts) and hosted /mcp route, the Worker deploy workflow, the CLI container image ghcr.io/kaleidl/kaleidl, Java/Go/.NET/C bindings, the hosted API worker routes and the conformance kit.',
+    keywords: ['integrations', 'lsp', 'vscode', 'tree-sitter', 'remark', 'markdown', 'github action', 'pre-commit', 'mcp', 'mcp 2026-07-28', 'mcp apps', 'completions', 'structured output', 'resources', 'prompts', 'label report', 'c abi', 'java', 'go', 'dotnet', 'wasi', 'worker', 'deploy-worker', 'verify-live', 'container', 'docker', 'ghcr', 'conformance kit', 'metanorma', 'asciidoctor', 'agent skill'],
   },
   {
     title: 'Playground',
@@ -184,8 +184,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Conformance',
     url: '/conformance',
-    description: 'The 68 vector tree sets and 75 expected artifacts across six runtime rows, the conformance kit and badge, the JSON-LD label manifest runner mode, what is checked, how to run it yourself, and the supply-chain provenance.',
-    keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer', 'conformance kit', 'badge', 'kaleidl-conformant', 'flavors', 'clause-prefixed', 'jsonld', 'manifest-jsonld'],
+    description: 'The 68 vector tree sets and 75 expected artifacts across six runtime rows, the conformance kit and badge, the JSON-LD label manifest runner mode, the SMART Information Model 2.1 crosswalk, what is checked, how to run it yourself, and the supply-chain provenance including the CLI container image.',
+    keywords: ['conformance', 'vectors', 'tests', 'parity', 'trusted publishing', 'fuzzer', 'conformance kit', 'badge', 'kaleidl-conformant', 'flavors', 'clause-prefixed', 'jsonld', 'manifest-jsonld', 'smart', 'smart information model', 'crosswalk', 'container', 'docker', 'ghcr'],
   },
   {
     title: 'FAQ and glossary',

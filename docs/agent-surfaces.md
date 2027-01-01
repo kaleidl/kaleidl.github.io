@@ -35,16 +35,17 @@ that serve the vendored files byte-for-byte.
 ## Provenance of `src/lib/openapi.json`
 
 - Upstream: `kaleidl/kaleidl-ts`, path `worker/openapi.json`
-- Commit: `f7f134824bc0b65e7e152cb0dc483ab9a7bd091d` (2027-01-01, the merge
-  of kaleidl/kaleidl-ts#168, release 0.1.32 — the dual-era MCP endpoint:
-  the modern `2026-07-28` revision alongside the legacy initialize-based
-  revisions, structured tool output, resources and prompts, from
-  kaleidl/kaleidl-ts#161 and #162)
+- Commit: `98d61fba12ece9ecbaae05635f53b32f46f633fd` (2027-01-01, the merge
+  of kaleidl/kaleidl-ts#176, release 0.1.33 — the file is byte-identical to
+  the 0.1.32 snapshot: the dual-era MCP endpoint, the modern `2026-07-28`
+  revision alongside the legacy initialize-based revisions, structured tool
+  output, resources and prompts, from kaleidl/kaleidl-ts#161 and #162)
 - sha256: `87bbdf6278bc1b17c66effc9def1fecc304f75dfb3208444e8c22a72f8edbfad`
 - Paths: `/health`, `/label`, `/lint`, `/lint-document`, `/label-report`,
   `/compile`, `/validate`, `/sarif`, `/conventions`, `/conventions/{id}`,
   `/flavors`, `/flavors/{id}`, `/mcp`, `/openapi.json`
-- OpenAPI version: 3.1.0. The Worker is self-hostable; the
+- OpenAPI version: 3.1.0. The Worker is self-hostable, or deployable to
+  `api.kaleidl.org` with the owner-gated `deploy-worker.yml` workflow; the
   `api.kaleidl.org` hostname is not deployed yet.
 
 To refresh: copy `worker/openapi.json` from the desired `kaleidl-ts`
@@ -54,17 +55,19 @@ commit into `src/lib/openapi.json`, update the provenance comment in
 The catalogue endpoints serve `src/lib/conventions.json` and
 `src/lib/flavors.json`, which are pinned byte-identically to
 kaleidl/kaleidl-testsuite `data/conventions.json` and `data/flavors.json`
-at `v0.1.15` by `src/lib/VENDORED.json` and `npm run check:vendored`.
+at `v0.1.16` by `src/lib/VENDORED.json` and `npm run check:vendored`.
 
 ## Trust and standards surfaces (kaleidl/kaleidl.github.io#178)
 
 - **Canonical JSON Schemas**: `public/schemas/*.schema.json` and
   `public/schemas/index.json` (`kaleidl-schemas/1`), vendored byte-for-byte
   from `kaleidl/kaleidl-testsuite` at commit
-  `26a63423916622b63d79d8b3dba98453fa8c9b25` (the `v0.1.15` snapshot tag —
-  canonical `$id` URLs on every schema, the `schemas/index.json`
-  catalogue, and the `conformance`/`index` entries carrying the JSON-LD
-  label manifest conformance-kit mode from kaleidl-testsuite#163). Pinned
+  `71079025d30ee3bfa28bdb2fc2e5e62a2aa3842c` (the `v0.1.16` snapshot tag —
+  the SMART Information Model 2.1 crosswalk docs; the schema bytes are
+  unchanged from `v0.1.15`, which added the canonical `$id` URLs on every
+  schema, the `schemas/index.json` catalogue, and the
+  `conformance`/`index` entries carrying the JSON-LD label manifest
+  conformance-kit mode from kaleidl-testsuite#163). Pinned
   in `src/lib/VENDORED.json` under `testsuite`
   (repo, commit, per-file sha256); `scripts/check-vendored.mjs` checks each
   file's sha256 and byte equality against `git show <commit>:schemas/<file>`

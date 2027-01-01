@@ -3,7 +3,7 @@
  * profile catalogue (kaleidl/kaleidl.github.io#173), served byte-for-byte
  * from the site's vendored src/lib/conventions.json. That file is
  * byte-identical to kaleidl/kaleidl-testsuite data/conventions.json at
- * v0.1.15 (pinned in src/lib/VENDORED.json) and carries all seven
+ * v0.1.16 (pinned in src/lib/VENDORED.json) and carries all seven
  * convention profiles with their LML and YAML realizations.
  */
 import type { APIRoute } from 'astro'

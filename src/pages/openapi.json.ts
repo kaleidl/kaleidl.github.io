@@ -4,14 +4,17 @@
  * vendored copy at src/lib/openapi.json.
  *
  * Provenance: vendored from kaleidl/kaleidl-ts worker/openapi.json at
- * commit f7f134824bc0b65e7e152cb0dc483ab9a7bd091d (2027-01-01), the
- * merge of kaleidl/kaleidl-ts#168 (release 0.1.32), which carries the
- * dual-era MCP endpoint — the modern 2026-07-28 revision alongside the
+ * commit 98d61fba12ece9ecbaae05635f53b32f46f633fd (2027-01-01), the
+ * merge of kaleidl/kaleidl-ts#176 (release 0.1.33) — the file is
+ * byte-identical to the 0.1.32 snapshot (same sha256) and carries the
+ * dual-era MCP endpoint: the modern 2026-07-28 revision alongside the
  * legacy initialize-based revisions, structured tool output, resources
  * and prompts (#161, #162). sha256
  * 87bbdf6278bc1b17c66effc9def1fecc304f75dfb3208444e8c22a72f8edbfad.
- * The Worker is self-hostable — the api.kaleidl.org hostname is not
- * deployed yet. See docs/agent-surfaces.md for the refresh procedure.
+ * The Worker is self-hostable, or deployable to api.kaleidl.org with the
+ * owner-gated deploy-worker.yml workflow — the api.kaleidl.org hostname
+ * is not deployed yet. See docs/agent-surfaces.md for the refresh
+ * procedure.
  */
 import type { APIRoute } from 'astro'
 import openapiSource from '../lib/openapi.json?raw'

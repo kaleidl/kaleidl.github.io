@@ -174,17 +174,17 @@ const rows: Row[] = [
 ]
 
 const summary = [
-  { name: 'Python', have: 19, partial: 0, missing: 1, note: 'kaleidl-py 0.1.32 · native wheel + pure-Python fallback' },
-  { name: 'Rust', have: 19, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.32 · the conformance core' },
-  { name: 'TypeScript', have: 19, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.32 · browser-pure core + node loaders' },
+  { name: 'Python', have: 19, partial: 0, missing: 1, note: 'kaleidl-py 0.1.33 · native wheel + pure-Python fallback' },
+  { name: 'Rust', have: 19, partial: 0, missing: 1, note: 'kaleidl-rs 0.1.33 · the conformance core' },
+  { name: 'TypeScript', have: 19, partial: 0, missing: 1, note: 'kaleidl-ts 0.1.33 · browser-pure core + node loaders' },
 ]
 
 const versions = [
-  ['Reference implementation', 'kaleidl', '0.1.34', 'https://github.com/kaleidl/kaleidl'],
-  ['Rust', 'kaleidl-rs', '0.1.32', 'https://github.com/kaleidl/kaleidl-rs'],
-  ['Python', 'kaleidl-py', '0.1.32', 'https://github.com/kaleidl/kaleidl-py'],
-  ['TypeScript', 'kaleidl-ts', '0.1.32', 'https://github.com/kaleidl/kaleidl-ts'],
-  ['Native Ruby', 'kaleidl-ruby', '0.1.43', 'https://github.com/kaleidl/kaleidl-ruby'],
+  ['Reference implementation', 'kaleidl', '0.1.35', 'https://github.com/kaleidl/kaleidl'],
+  ['Rust', 'kaleidl-rs', '0.1.33', 'https://github.com/kaleidl/kaleidl-rs'],
+  ['Python', 'kaleidl-py', '0.1.33', 'https://github.com/kaleidl/kaleidl-py'],
+  ['TypeScript', 'kaleidl-ts', '0.1.33', 'https://github.com/kaleidl/kaleidl-ts'],
+  ['Native Ruby', 'kaleidl-ruby', '0.1.44', 'https://github.com/kaleidl/kaleidl-ruby'],
 ]
 
 const deltas = [
@@ -203,6 +203,7 @@ const deltas = [
   'Wave-5 library, wasm and command-line surfaces (2026-12-31): the native Ruby label manifest library API (Kaleidl::Label#manifest, Result#manifest / #manifest_json, Engine#manifest / #manifest_json, kaleidl/kaleidl-ruby#163), the pure-Ruby command line and Kaleidl::Flavors (kaleidl/kaleidl#128, #130), label-report on all five command lines (kaleidl/kaleidl-rs#156, kaleidl/kaleidl-py#125, kaleidl/kaleidl-ts#147, kaleidl/kaleidl-ruby#164, kaleidl/kaleidl#131), the TypeScript WasmCore wrappers and library catalogues (kaleidl/kaleidl-ts#144, #146), the wasm exports compile_profile_with_imports / lint_document_json / label_report_json and compiled-profile acceptance (kaleidl/kaleidl-rs#148, #154), the twelve-tool MCP server (kaleidl/kaleidl-ts#145) and the hosted API worker routes (kaleidl/kaleidl-ts#148) are audited in docs/api-parity.md; the MCP tools and worker routes are on the integrations page.',
   'Wave-6 JSON-LD label manifest (2026-12-31, kaleidl-label-manifest-jsonld/1): Result::manifest_jsonld() / manifest_jsonld_json() in the Rust core with the wasm manifest_jsonld / manifest_jsonld_compiled exports and Session::manifest_jsonld(), Result#manifestJsonLd() / #manifestJsonLdJson() in TypeScript with WasmCore#manifestJsonLd / #manifestJsonLdCompiled, Result.manifest_jsonld() / manifest_jsonld_json() in Python, Kaleidl::Result#manifest_jsonld / #manifest_jsonld_json and Kaleidl::ManifestJsonld in the native Ruby runtime, and Runtime::Result#manifest_jsonld / #manifest_jsonld_json in the pure-Ruby reference; every CLI prints it with kaleidl label --format jsonld (the Rust bin also kaleidl manifest --format json|jsonld) — kaleidl/kaleidl-rs#161, kaleidl/kaleidl-ts#155, kaleidl/kaleidl-py#130, kaleidl/kaleidl-ruby#169, kaleidl/kaleidl#134. The TypeScript package 0.1.31 serves the hosted MCP endpoint POST /mcp (Streamable HTTP over the shared twelve-tool registry) and ships the agent distribution files (skills/kaleidl-labeling/SKILL.md, AGENTS.md, server.json, docs/agents.md) — kaleidl/kaleidl-ts#153, #154 — and the testsuite v0.1.14 pins the clause-prefixed ISO/IEC variant profile (iso_iec_clause_prefixed_label_style, clause-prefixed-tree) and the render-error label_report vector.',
   'Wave-7 MCP and agent surface (2027-01-01): the shared MCP registry (kaleidl-ts src/mcp-tools.ts) backs both `kaleidl mcp` (stdio) and the hosted `POST /mcp` route as a dual-era server — the stateless 2026-07-28 revision (per-request `_meta`, `server/discover`, `resultType`, `Mcp-Protocol-Version` / `Mcp-Method` / `Mcp-Name` headers, `ttlMs` / `cacheScope` caching, `UnsupportedProtocolVersionError` -32022, `HeaderMismatch` -32020) alongside the legacy initialize-based revisions (kaleidl/kaleidl-ts#161); every tool declares a `title`, a JSON Schema 2020-12 `outputSchema` and read-only annotations and returns `structuredContent` equal to its JSON text item; the server exposes the catalogue resources (`kaleidl://sequences`, `kaleidl://conventions[/{id}]`, `kaleidl://flavors[/{id}]`) and the prompts `label-document`, `validate-profile` and `choose-profile` (kaleidl/kaleidl-ts#162); the Skill, `server.json` and repository guides are validated by the agent-distribution CI job (kaleidl/kaleidl-ts#163) and every repository carries `AGENTS.md`. The JSON-LD label manifest is now a conformance-kit runner mode (`--manifest-jsonld`) checked on all six built-in runtimes against both fixtures (kaleidl/kaleidl-testsuite#163, v0.1.15), and the canonical schema `$id`s with `schemas/index.json` (`kaleidl-schemas/1`) drive the `/schemas` and `/ns` surfaces (kaleidl/kaleidl-testsuite#164); the fleet releases — kaleidl-rs, kaleidl-py and kaleidl-ts 0.1.32, kaleidl-ruby 0.1.43, pure-Ruby v0.1.34 — pin kaleidl-rs 0.1.32 (`f946b959`) and kaleidl-testsuite v0.1.15.',
+  'Wave-8 MCP Apps, completions, deploy, container and SMART IM crosswalk (2027-01-01): the MCP Apps extension (`_meta.ui.resourceUri: "ui://kaleidl/label-manifest.html"` on `label_document`, `explain_label`, `lint_document` and `label_report`, the bundled `ui://` resource with mimeType `text/html;profile=mcp-app`, self-contained HTML built on `@modelcontextprotocol/ext-apps`, served over both stdio and `POST /mcp` in both protocol eras; kaleidl/kaleidl-ts#170) and the `completions` capability with `completion/complete` for the `kaleidl://conventions/{id}` and `kaleidl://flavors/{id}` resource templates and the prompt arguments (prefix-filtered, case-insensitive; kaleidl/kaleidl-ts#171); the one-click Worker deploy workflow `.github/workflows/deploy-worker.yml` and the `worker/verify-live.sh` live smoke check against `https://api.kaleidl.org` (kaleidl/kaleidl-ts#172); the MCP Registry listing `io.github.kaleidl/kaleidl` at 0.1.33; the multi-arch CLI container image `ghcr.io/kaleidl/kaleidl:0.1.33` (also `:latest`; linux/amd64 + linux/arm64, non-root, SLSA provenance `mode=max` and SPDX SBOM OCI attestations; kaleidl/kaleidl-rs#169); and the kaleidl-testsuite v0.1.16 SMART Information Model 2.1 crosswalk (`docs/smart-information-model.md`, `docs/smart-manifest-example.jsonld`, `tools/fixtures/smart-im-2.1-terms.json`, CC BY-SA 4.0 attribution; kaleidl/kaleidl-testsuite#171, vectors/data/schemas unchanged). The fleet releases — kaleidl-rs, kaleidl-py and kaleidl-ts 0.1.33, kaleidl-ruby 0.1.44, pure-Ruby v0.1.35 — pin kaleidl-rs 0.1.33 (`9ba2802a`) and kaleidl-testsuite v0.1.16.',
 ]
 
 const statusClass: Record<Status, string> = {
@@ -234,9 +235,14 @@ const statusClass: Record<Status, string> = {
       versioned JSON Schemas (draft 2020-12) at their canonical <code class="font-mono text-xs text-facet-amber">$id</code> URLs on the{' '}
       <a href="/schemas" class="text-facet-cyan hover:underline">JSON Schemas page</a>; the JSON-LD
       vocabulary behind the label manifest is on <a href="/ns" class="text-facet-cyan hover:underline">/ns</a>.
+      The JSON-LD label manifest’s crosswalk to the IEC &amp; ISO SMART Information Model 2.1 is{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/v0.1.16/docs/smart-information-model.md" class="text-facet-cyan hover:underline">docs/smart-information-model.md</a>{' '}
+      in kaleidl-testsuite v0.1.16 (a documentation-level mapping with the worked example{' '}
+      <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/v0.1.16/docs/smart-manifest-example.jsonld" class="text-facet-cyan hover:underline">smart-manifest-example.jsonld</a>;
+      no vector or schema changes).
       For coding agents, every repository carries an <code class="font-mono text-xs text-facet-amber">AGENTS.md</code> guide,
       the Agent Skill installs with <code class="font-mono text-xs text-facet-amber">npx skills add kaleidl/kaleidl-ts</code>,
-      and the MCP server (2026-07-28 and the legacy revisions, structured output, resources and prompts) is documented on the
+      and the MCP server (2026-07-28 and the legacy revisions, structured output, MCP Apps, completions, resources and prompts) is documented on the
       <a href="/agents" class="text-facet-cyan hover:underline">Agents page</a>.
     </p>
     <div class="prism-edge mt-8"></div>
@@ -266,7 +272,7 @@ const statusClass: Record<Status, string> = {
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Vectors: kaleidl-testsuite v0.1.15. The fleet versions move in lockstep;
+        Vectors: kaleidl-testsuite v0.1.16. The fleet versions move in lockstep;
         see <a href="/releases" class="text-facet-cyan hover:underline">releases</a>.
       </p>
     </div>
@@ -322,7 +328,7 @@ const statusClass: Record<Status, string> = {
         ))}
       </div>
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5 text-sm text-chalk-soft leading-relaxed">
-        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.43</p>
+        <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Native Ruby runtime — kaleidl-ruby 0.1.44</p>
         <p class="mt-2">
           The magnus extension over the Rust core exposes the runtime
           contract: the loaders return a typed{' '}
@@ -362,7 +368,8 @@ const statusClass: Record<Status, string> = {
           <code class="font-mono text-xs text-facet-amber">kaleidl label --format jsonld</code>
           (kaleidl/kaleidl-ruby#169); the core is pinned to kaleidl-rs 0.1.32. At 0.1.43 the
           runtime adds the repository guide <code class="font-mono text-xs text-facet-amber">AGENTS.md</code>
-          and moves the core and testsuite pins (kaleidl-rs 0.1.32, kaleidl-testsuite v0.1.15).
+          and moves the core and testsuite pins (kaleidl-rs 0.1.32, kaleidl-testsuite v0.1.15). At 0.1.44
+          it moves the pins to kaleidl-rs 0.1.33 and kaleidl-testsuite v0.1.16.
         </p>
         <p class="mt-2">
           Diagnostics follow Precono 0.1.2 (schema 0.3.0) in all five runtimes — the
@@ -673,7 +680,10 @@ const statusClass: Record<Status, string> = {
           <code class="font-mono text-xs text-facet-amber">session</code> (an older package throws a
           “this kaleidl-wasm package predates …” error). The stdio MCP server{' '}
           <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> advertises twelve
-          read-only tools, and the hosted API worker serves{' '}
+          read-only tools — four of them (`label_document`, `explain_label`, `lint_document`,
+          `label_report`) carry the MCP Apps view{' '}
+          <code class="font-mono text-xs text-facet-amber">ui://kaleidl/label-manifest.html</code> — and
+          answers <code class="font-mono text-xs text-facet-amber">completion/complete</code>; the hosted API worker serves{' '}
           <code class="font-mono text-xs text-facet-amber">POST /mcp</code> (stateless MCP
           Streamable HTTP over the same twelve tools),{' '}
           <code class="font-mono text-xs text-facet-amber">POST /label</code>,{' '}
@@ -694,7 +704,15 @@ const statusClass: Record<Status, string> = {
           <code class="font-mono text-xs text-facet-amber">"."</code>;{' '}
           <code class="font-mono text-xs text-facet-amber">format: "yaml"</code> with{' '}
           <code class="font-mono text-xs text-facet-amber">files</code> is a 400{' '}
-          <code class="font-mono text-xs text-facet-amber">KALEIDL_INVALID_REQUEST</code>). See{' '}
+          <code class="font-mono text-xs text-facet-amber">KALEIDL_INVALID_REQUEST</code>). The{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI also ships as a multi-arch
+          container image, <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.33</code>{' '}
+          (also <code class="font-mono text-xs text-facet-amber">:latest</code>) — linux/amd64 and
+          linux/arm64, non-root, with buildx SLSA provenance (<code class="font-mono text-xs text-facet-amber">mode=max</code>)
+          and an SPDX SBOM as OCI attestations, built by kaleidl-rs’s{' '}
+          <code class="font-mono text-xs text-facet-amber">docker.yml</code> workflow
+          (kaleidl/kaleidl-rs#169); run it with{' '}
+          <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.33</code>. See{' '}
           <a href="/integrations" class="text-facet-cyan hover:underline">integrations</a> and the full
           audit in <code>docs/api-parity.md</code>; the C ABI bindings (
           <code class="font-mono text-xs text-facet-amber">c-abi/</code>) sit outside the conformance
