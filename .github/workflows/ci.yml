@@ -16,12 +16,12 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: Check that CITATION.cff parses as YAML
         run: ruby -ryaml -e 'YAML.load_file("CITATION.cff"); puts "CITATION.cff is valid YAML"'
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
           cache: npm
@@ -33,13 +33,13 @@ jobs:
       # labels or a schema that no longer matches its canonical $id
       # (kaleidl/kaleidl.github.io#178).
       - name: Check out kaleidl-ts (full history, for the vendored pins)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: kaleidl/kaleidl-ts
           fetch-depth: 0
           path: kaleidl-ts
       - name: Check out kaleidl-testsuite (full history, for the schema pins)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: kaleidl/kaleidl-testsuite
           fetch-depth: 0
