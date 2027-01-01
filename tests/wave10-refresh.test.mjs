@@ -199,8 +199,14 @@ describe("wave-10 provenance pins", () => {
       SITE_FACTS.releaseVerification.includes("gh attestation verify"),
       "releaseVerification names gh attestation verify",
     );
+    // Compare whole whitespace/punctuation-separated tokens (exact match)
+    // rather than a URL substring test, which CodeQL flags as an
+    // incomplete URL sanitization heuristic.
+    const predicateTokens = SITE_FACTS.releaseVerification
+      .split(/[\s()]+/)
+      .filter((token) => token.length > 0);
     assert.ok(
-      SITE_FACTS.releaseVerification.includes("https://cyclonedx.org/bom"),
+      predicateTokens.some((token) => token === "https://cyclonedx.org/bom"),
       "releaseVerification names the CycloneDX SBOM predicate",
     );
   });
