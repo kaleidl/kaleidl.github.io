@@ -2,7 +2,9 @@
 
 Implementation notes for kaleidl/kaleidl.github.io#173: `/llms.txt`,
 `/llms-full.txt`, the Markdown twins, `/openapi.json` and the two profile
-catalogue endpoints.
+catalogue endpoints, plus the discovery documents of
+kaleidl/kaleidl.github.io#193 (`/.well-known/api-catalog` and
+`/.well-known/ai-catalog.json`).
 
 ## Single source of truth
 
@@ -35,16 +37,20 @@ that serve the vendored files byte-for-byte.
 ## Provenance of `src/lib/openapi.json`
 
 - Upstream: `kaleidl/kaleidl-ts`, path `worker/openapi.json`
-- Commit: `98d61fba12ece9ecbaae05635f53b32f46f633fd` (2027-01-01, the merge
-  of kaleidl/kaleidl-ts#176, release 0.1.33 — the file is byte-identical to
-  the 0.1.32 snapshot: the dual-era MCP endpoint, the modern `2026-07-28`
-  revision alongside the legacy initialize-based revisions, structured tool
-  output, resources and prompts, from kaleidl/kaleidl-ts#161 and #162)
-- sha256: `87bbdf6278bc1b17c66effc9def1fecc304f75dfb3208444e8c22a72f8edbfad`
-- Paths: `/health`, `/label`, `/lint`, `/lint-document`, `/label-report`,
-  `/compile`, `/validate`, `/sarif`, `/conventions`, `/conventions/{id}`,
-  `/flavors`, `/flavors/{id}`, `/mcp`, `/openapi.json`
-- OpenAPI version: 3.1.0. The Worker is self-hostable, or deployable to
+- Commit: `94aa49123a3dd6decc59ad6f873bc05bc12a6429` (2027-01-01, the merge
+  of kaleidl/kaleidl-ts#181, release 0.1.34 — OpenAPI 3.2.1, 55,814 bytes:
+  the dual-era MCP endpoint (the modern `2026-07-28` revision alongside the
+  legacy initialize-based revisions, structured tool output, resources and
+  prompts, and the MCP Apps extension capability
+  `capabilities.extensions["io.modelcontextprotocol/ui"]`; #161, #162,
+  #177), the SEP-2127 Server Card route `GET /mcp/server-card` (#177) and
+  the REST routes)
+- sha256: `2737c48f426a543ed805f5eac0be0edabdb9268bab256dae917f72c10d2984f9`
+- Paths (15): `/health`, `/label`, `/lint`, `/lint-document`,
+  `/label-report`, `/compile`, `/validate`, `/sarif`, `/conventions`,
+  `/conventions/{id}`, `/flavors`, `/flavors/{id}`, `/mcp`,
+  `/mcp/server-card`, `/openapi.json`
+- OpenAPI version: 3.2.1. The Worker is self-hostable, or deployable to
   `api.kaleidl.org` with the owner-gated `deploy-worker.yml` workflow; the
   `api.kaleidl.org` hostname is not deployed yet.
 
@@ -94,3 +100,44 @@ at `v0.1.16` by `src/lib/VENDORED.json` and `npm run check:vendored`.
   repositories' `SECURITY.md` files (no email address is published;
   kaleidl-ruby, kaleidl-testsuite and this site route through kaleidl-rs).
   The `Expires` field is at most one year out — refresh it before it lapses.
+
+## Discovery well-known documents (kaleidl/kaleidl.github.io#193)
+
+Two static files under `public/.well-known/` extend the site's machine
+surface to the two current discovery standards. Both are listed in
+`MACHINE_SURFACES` (so `/agents` renders them in its Machine-readable
+surfaces table and its Discovery note), linked from `/llms.txt` and
+`/llms-full.txt`, and copied into `dist/.well-known/` by the build (the
+deploy workflow sets `include-hidden-files: true` on the Pages artifact, so
+dot paths deploy — the same mechanism as `security.txt`).
+
+- **`public/.well-known/api-catalog`** (RFC 9727, IETF Standards Track):
+  a Linkset JSON document (`application/linkset+json`) with one link target
+  anchored at the API endpoint `https://api.kaleidl.org` — `service-desc`
+  points at the site's live OpenAPI copy `https://www.kaleidl.org/openapi.json`
+  (`application/json`) and `service-doc` at
+  `https://www.kaleidl.org/integrations/` (`text/html`). GitHub Pages serves
+  extensionless files with a generic content type, so `/.well-known/api-catalog`
+  is served as `application/octet-stream`; the body is still valid
+  Linkset JSON (RFC 9727 §4.2), and there is no header control on GitHub Pages.
+- **`public/.well-known/ai-catalog.json`** (AI Catalog v0.9, a Release Candidate
+  for v1.0): `{ "specVersion": "0.9", "entries": [ ... ] }` with
+  one entry — `identifier` `urn:air:kaleidl.org:mcp:kaleidl`,
+  `displayName` `Kaleidl`, `type` `application/mcp-server-card+json`,
+  `version` `0.1.34` — whose `data` is the exact SEP-2127 MCP Server Card
+  that kaleidl-ts 0.1.34 serves at `https://api.kaleidl.org/mcp/server-card`
+  (`$schema` `https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json`,
+  `name` `io.github.kaleidl/kaleidl`, `remotes` with the `streamable-http`
+  URL `https://api.kaleidl.org/mcp` and `supportedProtocolVersions`
+  `["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]`). The entry
+  `version` MUST equal the card's `version` (AI Catalog v0.9 multi-version
+  rule).
+- Tests: `tests/well-known.test.mjs` parses both files (and their
+  `dist/.well-known/` copies) and asserts the Linkset anchor / `service-desc`
+  and the AI Catalog `specVersion`, entry `type` / `version` and inline
+  `data` against the Server Card.
+
+To refresh the AI Catalog: when the Server Card version changes with a
+kaleidl-ts release, update the entry `version` and both `version` fields
+inside `data` (the card and the AI Catalog entry move together), and run
+`npm run build && npm test`.

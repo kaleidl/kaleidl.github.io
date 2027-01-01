@@ -207,7 +207,7 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
       <p class="mt-3 text-chalk-soft leading-relaxed">
         The Worker source lives in kaleidl-ts{' '}
         <code class="font-mono text-xs text-facet-amber">worker/</code>: a stateless Cloudflare
-        Worker around the wasm core with an OpenAPI 3.1 description at{' '}
+        Worker around the wasm core with an OpenAPI 3.2 description at{' '}
         <code class="font-mono text-xs text-facet-amber">worker/openapi.json</code>. Its routes are{' '}
         <code class="font-mono text-xs text-facet-amber">GET /health</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">POST /label</code>,{' '}
@@ -222,7 +222,9 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
         <code class="font-mono text-xs text-facet-amber">GET /flavors</code> and{' '}
         <code class="font-mono text-xs text-facet-amber">/flavors/&lt;id&gt;</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">POST /mcp</code> (MCP Streamable HTTP over
-        the twelve read-only tools) and{' '}
+        the twelve read-only tools),{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /mcp/server-card</code> (the SEP-2127 MCP
+        Server Card) and{' '}
         <code class="font-mono text-xs text-facet-amber">GET /openapi.json</code>.
       </p>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">

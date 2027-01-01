@@ -38,8 +38,9 @@ const workerRoutes = [
   { method: 'GET', path: '/conventions/<id>', note: 'one convention profile with its lml and yaml realizations' },
   { method: 'GET', path: '/flavors', note: 'the Metanorma flavor catalogue (id, title, description)' },
   { method: 'GET', path: '/flavors/<id>', note: 'one flavor profile with its lml and yaml realizations' },
-  { method: 'POST', path: '/mcp', note: 'the hosted MCP endpoint: dual-era MCP Streamable HTTP (stateless JSON-RPC 2.0 — the 2026-07-28 revision and the legacy initialize-based revisions) sharing the same twelve read-only tools, structured output, MCP Apps view, completions, resources and prompts' },
-  { method: 'GET', path: '/openapi.json', note: 'the OpenAPI 3.1 description' },
+  { method: 'POST', path: '/mcp', note: 'the hosted MCP endpoint: dual-era MCP Streamable HTTP (stateless JSON-RPC 2.0 — the 2026-07-28 revision and the legacy initialize-based revisions) sharing the same twelve read-only tools, structured output, MCP Apps view and extension negotiation, completions, resources and prompts' },
+  { method: 'GET', path: '/mcp/server-card', note: 'the SEP-2127 MCP Server Card (application/mcp-server-card+json): the static pre-connection discovery document — $schema, name, version, title, description, websiteUrl, repository and the streamable-http remote with supportedProtocolVersions; strong ETag + If-None-Match → 304, Cache-Control: public, max-age=3600, 405 on other methods' },
+  { method: 'GET', path: '/openapi.json', note: 'the OpenAPI 3.2 description' },
 ]
 
 const commands = [
@@ -53,7 +54,7 @@ const commands = [
   { command: 'kaleidl compile PROFILE [OUT]', note: 'compile the profile to the cache form — loads without the grammar' },
 ]
 
-/* The agent distribution files in kaleidl-ts 0.1.33 (kaleidl-ts#153, #163, #170, #171)
+/* The agent distribution files in kaleidl-ts 0.1.34 (kaleidl-ts#153, #163, #170, #171, #177)
    and the JSON-LD label manifest docs and schema in kaleidl-testsuite v0.1.16
    (now a conformance-kit runner mode). AGENTS.md ships in every repository. */
 const agentDistribution = [
@@ -70,12 +71,12 @@ const agentDistribution = [
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/server.json',
     label: 'server.json',
-    note: 'the MCP Registry manifest for io.github.kaleidl/kaleidl — the npm package, npx -y kaleidl mcp over stdio, version-synced with package.json; validated against the pinned MCP Registry schema in CI',
+    note: 'the MCP Registry manifest for io.github.kaleidl/kaleidl (0.1.34) — the npm package, npx -y kaleidl mcp over stdio, and the hosted remote remotes: [{ type: "streamable-http", url: "https://api.kaleidl.org/mcp" }], version-synced with package.json; validated against the pinned MCP Registry schema in CI',
   },
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/docs/agents.md',
     label: 'docs/agents.md',
-    note: 'the agent surface overview: skill, repository guide, stdio and hosted MCP (2026-07-28 and legacy revisions), MCP Apps, completions, CLI, MCP Registry and the TypeScript library',
+    note: 'the agent surface overview: skill, repository guide, stdio and hosted MCP (2026-07-28 and legacy revisions), MCP Apps extension negotiation, the SEP-2127 Server Card, the AI Catalog and API Catalog discovery documents, completions, CLI, MCP Registry and the TypeScript library',
   },
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/ui/label-app.ts',
@@ -97,7 +98,7 @@ const agentDistribution = [
 
 <Layout
   title="Agents — Kaleidl"
-  description="The Kaleidl agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, the MCP Apps label view, completions, resources and prompts, the hosted POST /mcp route and deploy workflow, the Agent Skill and AGENTS.md in every repository, the self-hostable Worker API routes, the CLI commands for labeling, manifest, JSON-LD and lint reports, and the LML language server."
+  description="The Kaleidl agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, the MCP Apps label view and extension negotiation, completions, resources and prompts, the hosted POST /mcp route with the SEP-2127 Server Card (GET /mcp/server-card) and deploy workflow, the AI Catalog and RFC 9727 API Catalog discovery documents, the Agent Skill and AGENTS.md in every repository, the self-hostable Worker API routes (OpenAPI 3.2), the CLI commands for labeling, manifest, JSON-LD and lint reports, and the LML language server."
   jsonLd={breadcrumbJsonLd}
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
@@ -177,6 +178,46 @@ const agentDistribution = [
         The vocabulary namespace <code class="font-mono text-xs text-facet-amber">https://www.kaleidl.org/ns#</code> and its
         context document are on <a href="/ns" class="text-facet-cyan hover:underline">/ns</a>.
       </p>
+      <div id="discovery" class="mt-5 rounded-md border border-rule bg-bench-panel p-4">
+        <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Discovery</p>
+        <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+          Domain-level discovery documents and registries an agent can read without prior configuration:
+        </p>
+        <ul class="mt-2 space-y-1.5 text-sm text-chalk-soft leading-relaxed list-disc pl-5">
+          <li>
+            <a href="/.well-known/ai-catalog.json" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">/.well-known/ai-catalog.json</code></a> —
+            the AI Catalog 0.9 (Release Candidate for v1.0) document: one entry,{' '}
+            <code class="font-mono text-xs text-facet-amber">urn:air:kaleidl.org:mcp:kaleidl</code>, of type{' '}
+            <code class="font-mono text-xs text-facet-amber">application/mcp-server-card+json</code>, whose{' '}
+            <code class="font-mono text-xs text-facet-amber">data</code> inlines the 0.1.34 MCP Server Card.
+          </li>
+          <li>
+            <code class="font-mono text-xs text-facet-amber">https://api.kaleidl.org/mcp/server-card</code> —
+            the hosted Worker’s SEP-2127 MCP Server Card (<code class="font-mono text-xs text-facet-amber">GET /mcp/server-card</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">application/mcp-server-card+json</code>).
+          </li>
+          <li>
+            <a href="/.well-known/api-catalog" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">/.well-known/api-catalog</code></a> —
+            the RFC 9727 API Catalog (Linkset JSON) linking the API endpoint{' '}
+            <code class="font-mono text-xs text-facet-amber">https://api.kaleidl.org</code> to its OpenAPI description{' '}
+            <a href="/openapi.json" class="text-facet-cyan hover:underline">/openapi.json</a> and the integrations documentation.
+          </li>
+          <li>
+            <a href="/llms.txt" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">/llms.txt</code></a> —
+            the llmstxt.org index of this site.
+          </li>
+          <li>
+            <a href="/.well-known/security.txt" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">/.well-known/security.txt</code></a> —
+            the RFC 9116 security contact.
+          </li>
+          <li>
+            The MCP Registry entry <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.34) —
+            the manifest <code class="font-mono text-xs text-facet-amber">server.json</code> names the hosted remote{' '}
+            <code class="font-mono text-xs text-facet-amber">https://api.kaleidl.org/mcp</code> ({' '}
+            <code class="font-mono text-xs text-facet-amber">type: "streamable-http"</code>).
+          </li>
+        </ul>
+      </div>
     </div>
 
     <div id="mcp" class="scroll-mt-20">
@@ -260,8 +301,12 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
             workflow — <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is not
             deployed yet). The server is published in the{' '}
             <a href="https://registry.modelcontextprotocol.io/v0/servers?search=kaleidl" class="text-facet-cyan hover:underline">MCP Registry</a>{' '}
-            as <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.33); the manifest is{' '}
-            <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/server.json" class="text-facet-cyan hover:underline">server.json</a>.
+            as <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.34); the manifest is{' '}
+            <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/server.json" class="text-facet-cyan hover:underline">server.json</a>,
+            whose <code class="font-mono text-xs text-facet-amber">remotes</code> entry ({' '}
+            <code class="font-mono text-xs text-facet-amber">type: "streamable-http"</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">url: "https://api.kaleidl.org/mcp"</code>) publishes the
+            hosted endpoint alongside the npm stdio package.
           </p>
         </div>
         <div class="overflow-x-auto rounded-md border border-rule">
@@ -320,6 +365,14 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
             <code class="font-mono text-xs text-facet-amber">_meta.ui</code> CSP) — in both protocol eras
             and on both stdio and the hosted Worker. Hosts without MCP Apps support keep the existing
             text and <code class="font-mono text-xs text-facet-amber">structuredContent</code> results.
+            The extension is negotiated through the 2026-07-28 extensions framework (SEP-1724): both
+            <code class="font-mono text-xs text-facet-amber">initialize</code> and{' '}
+            <code class="font-mono text-xs text-facet-amber">server/discover</code> advertise{' '}
+            <code class="font-mono text-xs text-facet-amber">capabilities.extensions: {'{'} "io.modelcontextprotocol/ui": {'{}'} {'}'}</code>,
+            the client advertises its side (<code class="font-mono text-xs text-facet-amber">io.modelcontextprotocol/ui: {'{'} mimeTypes: ["text/html;profile=mcp-app"] {'}'}</code>),
+            and the server’s <code class="font-mono text-xs text-facet-amber">tools/list</code> is static and
+            cacheable — a client that does not advertise the extension gets the identical tool list,
+            resources and results.
           </p>
         </div>
         <div class="rounded-md border border-rule p-4">
@@ -347,6 +400,41 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
             <code class="font-mono text-xs text-facet-amber">choose-profile</code> (pick the closest
             built-in convention or Metanorma flavor profile for a use case). Prompts never execute
             tools: they return the user message naming the task and the tools to call.
+          </p>
+        </div>
+        <div class="rounded-md border border-rule p-4 md:col-span-2">
+          <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">SEP-2127 Server Card</p>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            The hosted Worker serves the <strong class="text-chalk">MCP Server Card</strong> at{' '}
+            <code class="font-mono text-xs text-facet-amber">GET /mcp/server-card</code> — the reserved{' '}
+            <code class="font-mono text-xs text-facet-amber">&lt;streamable-http-url&gt;/server-card</code>{' '}
+            location for <code class="font-mono text-xs text-facet-amber">https://api.kaleidl.org/mcp</code>,
+            with media type <code class="font-mono text-xs text-facet-amber">application/mcp-server-card+json</code>{' '}
+            (SEP-2127, Extensions Track): a static, pre-connection discovery document —{' '}
+            <code class="font-mono text-xs text-facet-amber">$schema</code>{' '}
+            (<code class="font-mono text-xs text-facet-amber">https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json</code>),{' '}
+            <code class="font-mono text-xs text-facet-amber">name</code>{' '}
+            (<code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code>),{' '}
+            <code class="font-mono text-xs text-facet-amber">version</code> (0.1.34 — the same value{' '}
+            <code class="font-mono text-xs text-facet-amber">/health</code> and{' '}
+            <code class="font-mono text-xs text-facet-amber">serverInfo.version</code> report),{' '}
+            <code class="font-mono text-xs text-facet-amber">title</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">description</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">websiteUrl</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">repository</code> and one{' '}
+            <code class="font-mono text-xs text-facet-amber">remotes</code> entry —{' '}
+            <code class="font-mono text-xs text-facet-amber">type: "streamable-http"</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">url: "https://api.kaleidl.org/mcp"</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">supportedProtocolVersions: ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]</code>{' '}
+            (the exact <code class="font-mono text-xs text-facet-amber">server/discover</code> list). It never
+            enumerates tools, resources or prompts. Responses carry the SEP-2127 CORS block,{' '}
+            <code class="font-mono text-xs text-facet-amber">Cache-Control: public, max-age=3600</code> and a
+            strong <code class="font-mono text-xs text-facet-amber">ETag</code>; a matching{' '}
+            <code class="font-mono text-xs text-facet-amber">If-None-Match</code> answers{' '}
+            <code class="font-mono text-xs text-facet-amber">304 Not Modified</code> with no body, and other
+            methods answer <code class="font-mono text-xs text-facet-amber">405</code>. The card is also
+            inlined as the <code class="font-mono text-xs text-facet-amber">data</code> of the{' '}
+            <a href="/.well-known/ai-catalog.json" class="text-facet-cyan hover:underline">AI Catalog entry</a>.
           </p>
         </div>
       </div>
@@ -402,7 +490,7 @@ npx skills add kaleidl/kaleidl-ts</pre>
       <h2 class="display text-2xl mt-2 text-chalk">A stateless Worker around the wasm core — self-host it</h2>
       <p class="mt-3 text-chalk-soft leading-relaxed">
         The Worker source lives in kaleidl-ts{' '}
-        <code class="font-mono text-xs text-facet-amber">worker/</code> with an OpenAPI 3.1 description
+        <code class="font-mono text-xs text-facet-amber">worker/</code> with an OpenAPI 3.2 description
         at <code class="font-mono text-xs text-facet-amber">worker/openapi.json</code>. The{' '}
         <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> hostname is{' '}
         <strong class="text-chalk">not deployed yet</strong> — deployment to it is owner-gated. The
@@ -421,12 +509,15 @@ npx skills add kaleidl/kaleidl-ts</pre>
         <code class="font-mono text-xs text-facet-amber">/openapi.json</code>, the catalogues,{' '}
         <code class="font-mono text-xs text-facet-amber">/label</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">/lint-document</code>,{' '}
-        <code class="font-mono text-xs text-facet-amber">/label-report</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">/label-report</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /mcp/server-card</code> and{' '}
         <code class="font-mono text-xs text-facet-amber">POST /mcp</code>. The workflow requires the{' '}
         <code class="font-mono text-xs text-facet-amber">CLOUDFLARE_API_TOKEN</code> and{' '}
         <code class="font-mono text-xs text-facet-amber">CLOUDFLARE_ACCOUNT_ID</code> repository
         secrets; <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is not live
-        until it runs. Routes:
+        until it runs. kaleidl-ts 0.1.34 adds the SEP-2127 Server Card route{' '}
+        <code class="font-mono text-xs text-facet-amber">GET /mcp/server-card</code> (which the smoke
+        check covers) and moves the OpenAPI description to 3.2.1. Routes:
       </p>
       <div class="mt-5 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
@@ -460,6 +551,7 @@ npx skills add kaleidl/kaleidl-ts</pre>
         <a href="https://github.com/kaleidl/kaleidl-ts/tree/main/worker" class="text-facet-cyan hover:underline">worker/ source →</a>
         <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/README.md" class="text-facet-cyan hover:underline">worker/README.md →</a>
         <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/openapi.json" class="text-facet-cyan hover:underline">openapi.json →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/src/server-card.ts" class="text-facet-cyan hover:underline">server-card.ts →</a>
         <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/.github/workflows/deploy-worker.yml" class="text-facet-cyan hover:underline">deploy-worker.yml →</a>
         <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/verify-live.sh" class="text-facet-cyan hover:underline">verify-live.sh →</a>
         <a href="/integrations#hosted-api" class="text-facet-cyan hover:underline">Integrations — hosted API →</a>
