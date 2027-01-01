@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import {
   Engine,
   loadProfile,
@@ -25,6 +25,7 @@ import {
   resolvePresetId,
 } from '../lib/playground-share'
 import { useCldrData } from 'rhoella'
+import { registerWebMcpTools } from '../lib/webmcp'
 
 // The sealed CLDR plural tables the catalog selectors resolve through:
 // the two artifacts the playground needs (the manifest seal and the
@@ -493,6 +494,29 @@ onMounted(async () => {
   } catch {
     // leave the default preset
   }
+})
+
+/* WebMCP (kaleidl/kaleidl.github.io#200): register the five read-only
+   browser tools on whichever WebMCP surface is present — the wasm core
+   the playground loads serves them, lazily loaded on the first tool
+   call. A browser without WebMCP sees no change; the tools unregister
+   when the island unmounts. */
+let webMcpTeardown: (() => Promise<void>) | null = null
+let webMcpUnmounted = false
+onMounted(() => {
+  void registerWebMcpTools()
+    .then((handle) => {
+      if (webMcpUnmounted) return handle.unregister()
+      webMcpTeardown = () => handle.unregister()
+      return undefined
+    })
+    .catch(() => {
+      // Registration is best-effort; the playground is unaffected.
+    })
+})
+onUnmounted(() => {
+  webMcpUnmounted = true
+  void webMcpTeardown?.()
 })
 
 /* ------------------------------------------------------------------ */

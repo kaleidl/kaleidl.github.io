@@ -167,6 +167,8 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
     <meta name="twitter:image" content={new URL(ogImage, Astro.site)} />
     <link rel="alternate" type="application/rss+xml" title="Kaleidl Blog" href={rssHref} />
     {markdownTwin && <link rel="alternate" type="text/markdown" href={markdownTwin} />}
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <link rel="ard" href="/.well-known/ard.json" />
     {alternates.map((alternate) => (
       <link rel="alternate" hreflang={alternate.hreflang} href={new URL(alternate.href, Astro.site)} />
     ))}

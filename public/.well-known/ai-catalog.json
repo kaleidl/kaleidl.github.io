@@ -7,6 +7,27 @@
       "description": "Validate, lint, label and explain MN 112 (LADL) profiles and document trees.",
       "type": "application/mcp-server-card+json",
       "version": "0.1.35",
+      "representativeQueries": [
+        "label the clauses, annexes, figures, tables and notes of a document with an MN 112 profile",
+        "validate an MN 112 (LADL) labeling profile and report its errors",
+        "lint a document tree for missing or duplicate element ids and dangling targets",
+        "explain why an element has its label: its hierarchical path, sequence value, position and anchor",
+        "format a labeling profile to canonical LML"
+      ],
+      "capabilities": [
+        "validate_profile",
+        "lint_profile",
+        "label_document",
+        "format_lml",
+        "list_sequences",
+        "explain_label",
+        "lint_document",
+        "label_report",
+        "list_conventions",
+        "get_convention",
+        "list_flavors",
+        "get_flavor"
+      ],
       "data": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
         "name": "io.github.kaleidl/kaleidl",

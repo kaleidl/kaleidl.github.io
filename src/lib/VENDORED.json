@@ -55,6 +55,10 @@
           "from \"./index.js\""
         ]
       ]
+    },
+    {
+      "local": "public/.well-known/agent-skills/kaleidl-labeling/SKILL.md",
+      "source": "skills/kaleidl-labeling/SKILL.md"
     }
   ],
   "generated": [

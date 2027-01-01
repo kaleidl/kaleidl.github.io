@@ -24,6 +24,10 @@ export function loadWasmCore(): Promise<WasmCore | null> {
         manifest: pkg.manifest,
         manifest_compiled: pkg.manifest_compiled,
         compile_profile: pkg.compile_profile,
+        lint_document_json: pkg.lint_document_json,
+        label_report_json: pkg.label_report_json,
+        load_cldr_data_text: pkg.load_cldr_data_text,
+        set_cldr_artifact: pkg.set_cldr_artifact,
         Session: pkg.Session,
         version: pkg.version,
       }
