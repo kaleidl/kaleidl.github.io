@@ -22,6 +22,7 @@ import {
   encodeShareToken,
   decodeShareToken,
   parsePlaygroundHash,
+  resolvePresetId,
 } from '../lib/playground-share'
 import { useCldrData } from 'rhoella'
 
@@ -401,7 +402,7 @@ function isString(value: unknown): value is string {
 }
 
 function restoreDraft(draft: Draft) {
-  activeId.value = isString(draft.activeId) ? draft.activeId : 'custom'
+  activeId.value = isString(draft.activeId) ? resolvePresetId(draft.activeId) : 'custom'
   templateId.value = isString(draft.templateId) ? draft.templateId : null
   profileFormat.value = draft.format === 'lml' ? 'lml' : 'yaml'
   if (isString(draft.profile)) profileText.value = draft.profile
@@ -464,19 +465,20 @@ onMounted(async () => {
     notice.value = 'The shared link could not be read — showing the saved draft instead.'
   }
   if (hash?.kind === 'preset') {
-    if (allPresets.value.some((p) => p.id === hash.id)) {
-      applyPreset(hash.id)
+    const presetId = resolvePresetId(hash.id)
+    if (allPresets.value.some((p) => p.id === presetId)) {
+      applyPreset(presetId)
       return
     }
-    if (hash.id.startsWith(FLAVOR_PRESET_PREFIX)) {
+    if (presetId.startsWith(FLAVOR_PRESET_PREFIX)) {
       await loadFlavorPresets()
-      if (allPresets.value.some((p) => p.id === hash.id)) {
-        applyPreset(hash.id)
+      if (allPresets.value.some((p) => p.id === presetId)) {
+        applyPreset(presetId)
         return
       }
     }
-    if (TEMPLATES.some((t) => t.id === hash.id)) {
-      applyTemplate(hash.id)
+    if (TEMPLATES.some((t) => t.id === presetId)) {
+      applyTemplate(presetId)
       return
     }
   }

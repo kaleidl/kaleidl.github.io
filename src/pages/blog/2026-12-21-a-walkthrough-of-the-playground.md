@@ -47,7 +47,7 @@ The preset row covers the range of MN 112:
   [JIS 2019](/playground#preset=jis);
 - [world numerals](/playground#preset=world-numerals), [CLDR plurals](/playground#preset=cldr-plurals),
   [Chinese ledger](/playground#preset=chinese-ledger),
-  [i18n label style](/playground#preset=i18n-sota);
+  [i18n label style](/playground#preset=i18n-label-style);
 - the [mixed join](/playground#preset=mixed-join),
   [parent separator](/playground#preset=parent-separator),
   [isa syntax](/playground#preset=isa-syntax),

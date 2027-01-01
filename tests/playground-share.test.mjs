@@ -9,7 +9,7 @@ import { createJiti } from "jiti";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const jiti = createJiti(fileURLToPath(import.meta.url));
-const { encodeShareToken, decodeShareToken, parsePlaygroundHash } =
+const { encodeShareToken, decodeShareToken, parsePlaygroundHash, resolvePresetId } =
   await jiti.import(path.join(HERE, "..", "src", "lib", "playground-share.ts"));
 
 const STATE = {
@@ -65,5 +65,11 @@ describe("playground share codec", () => {
     assert.deepEqual(parsePlaygroundHash("p=zAbC"), { kind: "share", token: "zAbC" });
     assert.equal(parsePlaygroundHash(""), null);
     assert.equal(parsePlaygroundHash("#other"), null);
+  });
+
+  it("resolves the legacy i18n preset id for existing #preset= links", () => {
+    assert.equal(resolvePresetId("i18n-sota"), "i18n-label-style");
+    assert.equal(resolvePresetId("i18n-label-style"), "i18n-label-style");
+    assert.equal(resolvePresetId("iso"), "iso");
   });
 });
