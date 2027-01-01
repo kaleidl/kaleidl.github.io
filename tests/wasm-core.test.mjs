@@ -124,7 +124,7 @@ describe("the playground's wasm core", () => {
      playground falls back to the TypeScript port); once the two artifacts
      the site fetches are installed from memory (kaleidl/kaleidl-rs#102),
      the conformance core labels them itself, identically to the port. */
-  const CLDR_SELECTOR_PRESETS = new Set(["cldr-plurals", "i18n-sota"]);
+  const CLDR_SELECTOR_PRESETS = new Set(["cldr-plurals", "i18n-label-style"]);
 
   it("before the CLDR package is installed the core reports the missing data", async () => {
     const core = await loadCore();

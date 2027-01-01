@@ -9706,9 +9706,9 @@ export const CHINESE_LEDGER_TREE_JSON = `{
   ]
 }`
 
-export const I18N_SOTA_PROFILE_YAML = `---
+export const I18N_LABEL_STYLE_PROFILE_YAML = `---
 # The i18n/l10n label style — YAML realization.
-# Equivalent realization of i18n_sota_label_style.lml (the SSOT).
+# Equivalent realization of the LML profile (the SSOT).
 # Exercises the four national-tradition character sequences of the
 # sequences amendment (MN 112 "Character sequences": the Japanese
 # iroha and gojuon orderings, the Korean Hangul jamo and the Arabic
@@ -9721,7 +9721,7 @@ export const I18N_SOTA_PROFILE_YAML = `---
 
 schema: mn112/1
 instances:
-- name: I18nSotaLabelStyle
+- name: I18nLabelStyle
   type: LabelStyle
   properties:
     name: "i18n/L10n label style"
@@ -10005,7 +10005,7 @@ instances:
     template: {ref: OrderedListItemLabelTemplate}
     definition: "Fourth level list items number in the Arabic abjad character sequence"
 `
-export const I18N_SOTA_PROFILE_LML = `// The i18n/l10n label style — LML realization (the SSOT).
+export const I18N_LABEL_STYLE_PROFILE_LML = `// The i18n/l10n label style — LML realization (the SSOT).
 // Exercises the four national-tradition character sequences of the
 // sequences amendment (MN 112 "Character sequences": the Japanese
 // iroha and gojuon orderings, the Korean Hangul jamo and the Arabic
@@ -10016,7 +10016,7 @@ export const I18N_SOTA_PROFILE_LML = `// The i18n/l10n label style — LML reali
 // message reference chain in the reference pattern
 // (\`{article_designation}\` -> \`{clause} {ordinal}\`).
 
-LabelStyle "I18nSotaLabelStyle" {
+LabelStyle "I18nLabelStyle" {
   name = "i18n/L10n label style"
   definition "Reference style for the national-tradition character sequences and the Fluent catalog selectors."
 
@@ -10283,7 +10283,7 @@ Labeller "OrderedListItemLevel4Labeller" {
   definition "Fourth level list items number in the Arabic abjad character sequence"
 }
 `
-export const I18N_SOTA_TREE_JSON = `{
+export const I18N_LABEL_STYLE_TREE_JSON = `{
   "type": "document",
   "id": "doc",
   "context": "DocumentContext",
@@ -10938,7 +10938,7 @@ export const I18N_SOTA_TREE_JSON = `{
     }
   ]
 }`
-export const I18N_SOTA_CATALOG_JSON = `{
+export const I18N_LABEL_STYLE_CATALOG_JSON = `{
   "clause": "Article",
   "ordinal": "{ $n -> [1] 1er *[other] { $n }e }",
   "article_designation": "{clause} {ordinal}",
@@ -16680,17 +16680,17 @@ export const PRESETS: Preset[] = [
     vocabulary: '{}',
   },
   {
-    id: 'i18n-sota',
+    id: 'i18n-label-style',
     name: 'i18n / l10n label style',
     description:
       'The four national-tradition character sequences (47 katakana iroha, ' +
       '46 katakana, 14 hangul, 28 Arabic abjad) plus the Fluent selector ' +
       'expressions of the host catalog — the French ordinal 1er / 2e; the ' +
       'walk resolves 156 labels.',
-    profile: I18N_SOTA_PROFILE_YAML,
-    profileLml: I18N_SOTA_PROFILE_LML,
-    tree: I18N_SOTA_TREE_JSON,
-    vocabulary: I18N_SOTA_CATALOG_JSON,
+    profile: I18N_LABEL_STYLE_PROFILE_YAML,
+    profileLml: I18N_LABEL_STYLE_PROFILE_LML,
+    tree: I18N_LABEL_STYLE_TREE_JSON,
+    vocabulary: I18N_LABEL_STYLE_CATALOG_JSON,
   },
   {
     id: 'mn112-sequences',

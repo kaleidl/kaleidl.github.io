@@ -146,3 +146,13 @@ export function parsePlaygroundHash(hash: string): PlaygroundHash {
   }
   return null
 }
+
+/** Former preset ids kept as compatibility aliases for existing #preset= links. */
+export const LEGACY_PRESET_IDS: Record<string, string> = {
+  'i18n-sota': 'i18n-label-style',
+}
+
+/** Resolves a preset id, mapping legacy ids from old #preset= links to current ids. */
+export function resolvePresetId(id: string): string {
+  return LEGACY_PRESET_IDS[id] ?? id
+}
