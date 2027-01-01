@@ -65,6 +65,7 @@ const groups = [
     intro: 'What is checked, how fast it runs, what shipped and how it is licensed.',
     links: [
       { href: '/conformance', label: 'Conformance', note: 'The 68 vector tree sets and 75 expected artifacts across six runtime rows, the conformance kit and badge, the JSON-LD label manifest runner mode and the SMART Information Model 2.1 crosswalk.' },
+      { href: '/integrations#verify', label: 'Verifying releases', note: 'Signed GitHub artifact attestations on every release — gh attestation verify for SLSA build provenance and the CycloneDX SBOM, RubyGems Sigstore attestations, npm provenance and PyPI PEP 740 attestations.' },
       { href: '/performance', label: 'Performance', note: 'Cross-runtime labeling timings over the same twenty testsuite vector documents.' },
       { href: '/releases', label: 'Releases', note: 'Release timeline of the kaleidl fleet and the registry versions.' },
       { href: '/licensing', label: 'Licensing', note: 'MIT for the code, CC BY 4.0 for the site text, links to every repository LICENSE.' },
@@ -112,11 +113,24 @@ const groups = [
       (kaleidl-testsuite v0.1.16, CC BY-SA 4.0 attribution — see the{' '}
       <a href="/conformance#smart-im" class="text-facet-cyan hover:underline">conformance page</a>), and the{' '}
       <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI container image{' '}
-      <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.33</code> (also{' '}
+      <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.34</code> (also{' '}
       <code class="font-mono text-xs text-facet-amber">:latest</code>; multiple architectures, non-root,
       SLSA provenance and SPDX SBOM attestations — run{' '}
-      <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.33</code>;
+      <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.34</code>;
       see the <a href="/integrations#container" class="text-facet-cyan hover:underline">integrations page</a>).
+    </p>
+    <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+      Also in the wave-10 snapshot: <strong class="text-chalk">signed release attestations</strong>.
+      Every release workflow records GitHub artifact attestations — SLSA build provenance and a
+      CycloneDX SBOM predicate (<code class="font-mono text-xs text-facet-amber">https://cyclonedx.org/bom</code>)
+      — for the crate, the npm tarball, the Python distributions and the gems, alongside RubyGems
+      Sigstore attestations, npm provenance and PyPI PEP 740 attestations. Verify a release with{' '}
+      <code class="font-mono text-xs text-facet-amber">gh attestation verify &lt;artifact&gt; --repo kaleidl/kaleidl-&lt;rs|ts|py|ruby&gt;</code>{' '}
+      (add <code class="font-mono text-xs text-facet-amber">--predicate-type https://cyclonedx.org/bom</code>{' '}
+      for the SBOM), <code class="font-mono text-xs text-facet-amber">https://rubygems.org/api/v1/attestations/kaleidl-&lt;version&gt;.json</code>{' '}
+      for the RubyGems Sigstore bundles, <code class="font-mono text-xs text-facet-amber">npm view kaleidl@&lt;version&gt; dist.attestations</code>{' '}
+      for npm provenance and the PyPI Integrity API for PEP 740 — see{' '}
+      <a href="/integrations#verify" class="text-facet-cyan hover:underline">Verifying releases</a>.
     </p>
     <div class="prism-edge mt-8"></div>
   </section>

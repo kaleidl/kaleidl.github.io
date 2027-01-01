@@ -15,11 +15,11 @@ const actionYaml = txtPane(`- uses: kaleidl/kaleidl-ts/actions/verify@main
     labels: labels.json
     lint: "true"
     upload-sarif: "true"
-    kaleidl-version: "0.1.34"`)
+    kaleidl-version: "0.1.35"`)
 
 const preCommitYaml = txtPane(`repos:
   - repo: https://github.com/kaleidl/kaleidl-ts
-    rev: v0.1.34  # pin a released tag or a commit SHA
+    rev: v0.1.35  # pin a released tag or a commit SHA
     hooks:
       - id: kaleidl-verify
         args: ["iso_iec_label_style.lml", "document.json"]`)
@@ -65,7 +65,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
 
 <Layout
   title="Integrations — Kaleidl"
-  description="Use Kaleidl in your editor, Markdown pipeline, CI, MCP clients (MCP Apps view and extension negotiation, the SEP-2127 Server Card, completions), native bindings and Asciidoctor documents — the LSP, remark plugin, GitHub Action, pre-commit hook, Agent Skill, the POST /mcp Worker route and deploy workflow, the AI Catalog and RFC 9727 API Catalog discovery documents, the CLI container image, C ABI, hosted API worker (OpenAPI 3.2) and conformance kit."
+  description="Use Kaleidl in your editor, Markdown pipeline, CI, MCP clients (MCP Apps view and extension negotiation, the SEP-2127 Server Card with icons, completions), native bindings and Asciidoctor documents — the LSP, remark plugin, GitHub Action, pre-commit hook, Agent Skill, the POST /mcp Worker route and deploy workflow, the AI Catalog and RFC 9727 API Catalog discovery documents, the CLI container image, C ABI, hosted API worker (OpenAPI 3.2), the conformance kit and the signed release attestations you can verify with gh attestation verify."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -90,7 +90,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
       <h2 class="display text-2xl mt-2 text-chalk">LSP, VS Code and tree-sitter</h2>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
         <code class="font-mono text-xs text-facet-amber">kaleidl lsp [--stdio]</code> serves the LML language server over
-        Content-Length-framed stdin/stdout (kaleidl-ts 0.1.34). It carries
+        Content-Length-framed stdin/stdout (kaleidl-ts 0.1.35). It carries
         diagnostics, completion, hover, document symbols, go-to-definition,
         code actions from the Precono fix, formatting to canonical LML,
         references, rename and semantic tokens; embedders can import{' '}
@@ -176,7 +176,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
       <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Model Context Protocol</p>
       <h2 class="display text-2xl mt-2 text-chalk">An MCP server over stdio</h2>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
-        <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> (kaleidl-ts 0.1.34) runs a Model Context
+        <code class="font-mono text-xs text-facet-amber">kaleidl mcp</code> (kaleidl-ts 0.1.35) runs a Model Context
         Protocol server over newline-delimited JSON-RPC 2.0 on stdin/stdout,
         with no SDK and no new dependencies. It is dual-era: it speaks the
         stateless <strong class="text-chalk">2026-07-28</strong> revision (per-request{' '}
@@ -271,10 +271,13 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
             <code class="font-mono text-xs text-facet-amber">https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json</code>)
             carrying the server identity (<code class="font-mono text-xs text-facet-amber">name</code>{' '}
             <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code>,{' '}
-            <code class="font-mono text-xs text-facet-amber">version</code> 0.1.34,{' '}
+            <code class="font-mono text-xs text-facet-amber">version</code> 0.1.35,{' '}
             <code class="font-mono text-xs text-facet-amber">title</code>,{' '}
             <code class="font-mono text-xs text-facet-amber">description</code>,{' '}
             <code class="font-mono text-xs text-facet-amber">websiteUrl</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">icons</code> (the same list{' '}
+            <code class="font-mono text-xs text-facet-amber">server.json</code> declares —{' '}
+            <code class="font-mono text-xs text-facet-amber">{'{'} "src": "https://www.kaleidl.org/favicon.svg", "sizes": ["any"], "mimeType": "image/svg+xml" {'}'}</code>),{' '}
             <code class="font-mono text-xs text-facet-amber">repository</code>) and one{' '}
             <code class="font-mono text-xs text-facet-amber">remotes</code> entry —{' '}
             <code class="font-mono text-xs text-facet-amber">type: "streamable-http"</code>,{' '}
@@ -319,7 +322,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
         <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/.github/workflows/deploy-worker.yml" class="text-facet-cyan hover:underline">deploy-worker.yml</a>{' '}
         workflow — <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is not deployed yet). The
         server is published in the MCP Registry as{' '}
-        <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.34), and{' '}
+        <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.35), and{' '}
         <code class="font-mono text-xs text-facet-amber">server.json</code> carries the hosted remote{' '}
         <code class="font-mono text-xs text-facet-amber">remotes: [{'{'} type: "streamable-http", url: "https://api.kaleidl.org/mcp" {'}'}]</code>.
         Agent discovery is published too: the{' '}
@@ -453,7 +456,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
         <code class="font-mono text-xs text-facet-amber">CLOUDFLARE_ACCOUNT_ID</code> repository secrets —
         the <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> hostname is not
         deployed yet. The worker and the browser playground share the same{' '}
-        <code class="font-mono text-xs text-facet-amber">WasmCore</code> wrappers (kaleidl-ts 0.1.34):{' '}
+        <code class="font-mono text-xs text-facet-amber">WasmCore</code> wrappers (kaleidl-ts 0.1.35):{' '}
         <code class="font-mono text-xs text-facet-amber">compileProfile</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">compileProfileWithImports(profileSource, files, basePath?)</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">lintDocument(tree)</code>,{' '}
@@ -482,7 +485,7 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
         The unified <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI ships as a
         multi-arch container image at{' '}
-        <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.33</code> (also{' '}
+        <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.34</code> (also{' '}
         <code class="font-mono text-xs text-facet-amber">:latest</code>), published for{' '}
         <strong class="text-chalk">linux/amd64</strong> and{' '}
         <strong class="text-chalk">linux/arm64</strong>. The root{' '}
@@ -492,20 +495,86 @@ ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
         <code class="font-mono text-xs text-facet-amber">docker.yml</code> workflow pushes it with buildx
         SLSA provenance (<code class="font-mono text-xs text-facet-amber">mode=max</code>) and an SPDX SBOM
         as OCI attestations (kaleidl/kaleidl-rs#169). The index digest is{' '}
-        <code class="font-mono text-[11px] text-facet-amber break-all">sha256:cc0d1332d8bfdf39aedaf7d8d45b0e47e6868cbc29b3751192ad4c7240cb83c6</code>.
+        <code class="font-mono text-[11px] text-facet-amber break-all">sha256:4408865751c4dffcaf2bda792f2ecc5de5c5a72c87254989860d3026ba2f4fa3</code>.
       </p>
       <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
         <pre set:html={txtPane(`# pull and run the CLI
-docker run --rm ghcr.io/kaleidl/kaleidl:0.1.33
+docker run --rm ghcr.io/kaleidl/kaleidl:0.1.34
 
 # label a document with a profile from the working directory
-docker run --rm -v "$PWD":/work -w /work ghcr.io/kaleidl/kaleidl:0.1.33 \\
+docker run --rm -v "$PWD":/work -w /work ghcr.io/kaleidl/kaleidl:0.1.34 \\
   label profile.lml document.json`)}></pre>
       </div>
       <p class="mt-4 flex flex-wrap gap-4 text-xs font-mono">
         <a href="https://github.com/kaleidl/kaleidl-rs/blob/main/Dockerfile" class="text-facet-cyan hover:underline">Dockerfile →</a>
         <a href="https://github.com/kaleidl/kaleidl-rs/blob/main/.github/workflows/docker.yml" class="text-facet-cyan hover:underline">docker.yml →</a>
         <a href="https://github.com/kaleidl/kaleidl-rs/pkgs/container/kaleidl" class="text-facet-cyan hover:underline">ghcr.io/kaleidl/kaleidl →</a>
+      </p>
+    </article>
+
+    <article id="verify" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Verifying releases</p>
+      <h2 class="display text-2xl mt-2 text-chalk">Signed artifact attestations on every release</h2>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        Every wave-10 release workflow (<code class="font-mono text-xs text-facet-amber">kaleidl-rs#175</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-ts#182</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-py#141</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-ruby#178</code>) records{' '}
+        <strong class="text-chalk">GitHub artifact attestations</strong> with{' '}
+        <code class="font-mono text-xs text-facet-amber">actions/attest@v4</code> for the published
+        artifacts — the <code class="font-mono text-xs text-facet-amber">.crate</code> package, the npm{' '}
+        <code class="font-mono text-xs text-facet-amber">.tgz</code> tarball, every Python distribution and
+        every platform <code class="font-mono text-xs text-facet-amber">.gem</code>: an{' '}
+        <strong class="text-chalk">SLSA build provenance</strong> attestation and a{' '}
+        <strong class="text-chalk">CycloneDX SBOM</strong> predicate ({' '}
+        <code class="font-mono text-xs text-facet-amber">https://cyclonedx.org/bom</code>). The ecosystem
+        attestations remain alongside: RubyGems 4.1 Sigstore signing of every pushed gem, npm provenance,
+        and PyPI PEP 740 attestations.
+      </p>
+      <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
+        <pre set:html={txtPane(`# provenance — verify the downloaded artifact against the releasing repository
+gh attestation verify kaleidl-<version>.crate --repo kaleidl/kaleidl-rs
+gh attestation verify kaleidl-0.1.35.tgz --repo kaleidl/kaleidl-ts
+gh attestation verify kaleidl-<version>-<platform>.whl --repo kaleidl/kaleidl-py
+gh attestation verify kaleidl-<version>-<platform>.gem --repo kaleidl/kaleidl-ruby
+
+# the CycloneDX SBOM predicate for the same artifact
+gh attestation verify kaleidl-0.1.35.tgz --repo kaleidl/kaleidl-ts \\
+  --predicate-type https://cyclonedx.org/bom
+
+# RubyGems Sigstore bundles — one entry per platform gem
+curl -s https://rubygems.org/api/v1/attestations/kaleidl-0.1.45.json
+
+# npm provenance
+npm view kaleidl@0.1.35 dist.attestations
+
+# PyPI PEP 740 attestations — the PyPI Integrity API
+curl -s https://pypi.org/integrity/kaleidl/0.1.34/<filename>/provenance`)}></pre>
+      </div>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        Download the artifact from its registry first (the crate from{' '}
+        <a href="https://crates.io/crates/kaleidl" class="text-facet-cyan hover:underline">crates.io</a>,
+        the tarball from npm, the wheel or sdist from{' '}
+        <a href="https://pypi.org/project/kaleidl/" class="text-facet-cyan hover:underline">PyPI</a>, the
+        gem with <code class="font-mono text-xs text-facet-amber">gem fetch</code>) and pass that local
+        file to <code class="font-mono text-xs text-facet-amber">gh attestation verify</code>;{' '}
+        <code class="font-mono text-xs text-facet-amber">--repo</code> selects the releasing repository
+        (kaleidl/kaleidl-rs, kaleidl/kaleidl-ts, kaleidl/kaleidl-py or kaleidl/kaleidl-ruby) and{' '}
+        <code class="font-mono text-xs text-facet-amber">--predicate-type https://cyclonedx.org/bom</code>{' '}
+        selects the SBOM attestation instead of the build provenance. The{' '}
+        <a href="https://rubygems.org/api/v1/attestations/kaleidl-0.1.45.json" class="text-facet-cyan hover:underline">RubyGems attestations API</a>{' '}
+        lists the Sigstore bundle per platform gem (RubyGems 4.1 auto-attestation,{' '}
+        <code class="font-mono text-xs text-facet-amber">rubygems: latest</code> on the release job),{' '}
+        <code class="font-mono text-xs text-facet-amber">npm view kaleidl@&lt;version&gt; dist.attestations</code>{' '}
+        reports the npm provenance statement, and the PyPI Integrity API serves the PEP 740 bundles for
+        each distribution. The same commands are documented in each repository’s README.
+      </p>
+      <p class="mt-4 flex flex-wrap gap-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-rs/blob/main/README.md" class="text-facet-cyan hover:underline">kaleidl-rs README →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/README.md" class="text-facet-cyan hover:underline">kaleidl-ts README →</a>
+        <a href="https://github.com/kaleidl/kaleidl-py/blob/main/README.md" class="text-facet-cyan hover:underline">kaleidl-py README →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ruby/blob/main/README.md" class="text-facet-cyan hover:underline">kaleidl-ruby README →</a>
+        <a href="/conformance#supply-chain" class="text-facet-cyan hover:underline">Conformance — supply chain →</a>
       </p>
     </article>
 

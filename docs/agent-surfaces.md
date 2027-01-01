@@ -37,15 +37,16 @@ that serve the vendored files byte-for-byte.
 ## Provenance of `src/lib/openapi.json`
 
 - Upstream: `kaleidl/kaleidl-ts`, path `worker/openapi.json`
-- Commit: `94aa49123a3dd6decc59ad6f873bc05bc12a6429` (2027-01-01, the merge
-  of kaleidl/kaleidl-ts#181, release 0.1.34 — OpenAPI 3.2.1, 55,814 bytes:
+- Commit: `10e6d81378945943a521dbf3b79d1237179f271f` (2027-01-01, the merge
+  of kaleidl/kaleidl-ts#184, release 0.1.35 — OpenAPI 3.2.1, 56,396 bytes:
   the dual-era MCP endpoint (the modern `2026-07-28` revision alongside the
   legacy initialize-based revisions, structured tool output, resources and
   prompts, and the MCP Apps extension capability
   `capabilities.extensions["io.modelcontextprotocol/ui"]`; #161, #162,
-  #177), the SEP-2127 Server Card route `GET /mcp/server-card` (#177) and
-  the REST routes)
-- sha256: `2737c48f426a543ed805f5eac0be0edabdb9268bab256dae917f72c10d2984f9`
+  #177), the SEP-2127 Server Card route `GET /mcp/server-card` (#177; the
+  `ServerCard` schema gains the `icons` property — the same list
+  `server.json` declares) and the REST routes)
+- sha256: `fedde3fc7060a89c47afb6a8c6bb1f6df401bcba7559d3042c32d9b39c5dda6b`
 - Paths (15): `/health`, `/label`, `/lint`, `/lint-document`,
   `/label-report`, `/compile`, `/validate`, `/sarif`, `/conventions`,
   `/conventions/{id}`, `/flavors`, `/flavors/{id}`, `/mcp`,
@@ -124,10 +125,11 @@ dot paths deploy — the same mechanism as `security.txt`).
   for v1.0): `{ "specVersion": "0.9", "entries": [ ... ] }` with
   one entry — `identifier` `urn:air:kaleidl.org:mcp:kaleidl`,
   `displayName` `Kaleidl`, `type` `application/mcp-server-card+json`,
-  `version` `0.1.34` — whose `data` is the exact SEP-2127 MCP Server Card
-  that kaleidl-ts 0.1.34 serves at `https://api.kaleidl.org/mcp/server-card`
+  `version` `0.1.35` — whose `data` is the exact SEP-2127 MCP Server Card
+  that kaleidl-ts 0.1.35 serves at `https://api.kaleidl.org/mcp/server-card`
   (`$schema` `https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json`,
-  `name` `io.github.kaleidl/kaleidl`, `remotes` with the `streamable-http`
+  `name` `io.github.kaleidl/kaleidl`, `icons` with the site favicon
+  `https://www.kaleidl.org/favicon.svg`, `remotes` with the `streamable-http`
   URL `https://api.kaleidl.org/mcp` and `supportedProtocolVersions`
   `["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]`). The entry
   `version` MUST equal the card's `version` (AI Catalog v0.9 multi-version

@@ -74,11 +74,11 @@ const vectorSets: VectorSet[] = [
 const runtimes = ['Pure-Ruby ref', 'Rust core', 'Py native', 'Py pure', 'TypeScript', 'Native Ruby']
 
 const runtimeRepos = [
-  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.33', href: 'https://github.com/kaleidl/kaleidl-rs' },
-  { name: 'Python', repo: 'kaleidl-py', version: '0.1.33', href: 'https://github.com/kaleidl/kaleidl-py' },
-  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.34', href: 'https://github.com/kaleidl/kaleidl-ts' },
-  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.44', href: 'https://github.com/kaleidl/kaleidl-ruby' },
-  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.35', href: 'https://github.com/kaleidl/kaleidl' },
+  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.34', href: 'https://github.com/kaleidl/kaleidl-rs' },
+  { name: 'Python', repo: 'kaleidl-py', version: '0.1.34', href: 'https://github.com/kaleidl/kaleidl-py' },
+  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.35', href: 'https://github.com/kaleidl/kaleidl-ts' },
+  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.45', href: 'https://github.com/kaleidl/kaleidl-ruby' },
+  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.36', href: 'https://github.com/kaleidl/kaleidl' },
 ]
 ---
 
@@ -373,16 +373,16 @@ python3 tools/conformance.py --runtime rs \
           <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
             The <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI ships as a multi-arch
             container image at{' '}
-            <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.33</code> (also{' '}
+            <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.34</code> (also{' '}
             <code class="font-mono text-xs text-facet-amber">:latest</code>) — linux/amd64 and linux/arm64,
             a Debian slim runtime with a non-root user and{' '}
             <code class="font-mono text-xs text-facet-amber">ENTRYPOINT ["kaleidl"]</code>, built by
             kaleidl-rs’s <code class="font-mono text-xs text-facet-amber">docker.yml</code> workflow with
             buildx SLSA provenance (<code class="font-mono text-xs text-facet-amber">mode=max</code>) and an
             SPDX SBOM as OCI attestations (kaleidl/kaleidl-rs#169). Run it with{' '}
-            <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.33</code>;
+            <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.34</code>;
             the index digest is{' '}
-            <code class="font-mono text-[11px] text-facet-amber break-all">sha256:cc0d1332d8bfdf39aedaf7d8d45b0e47e6868cbc29b3751192ad4c7240cb83c6</code>.
+            <code class="font-mono text-[11px] text-facet-amber break-all">sha256:4408865751c4dffcaf2bda792f2ecc5de5c5a72c87254989860d3026ba2f4fa3</code>.
           </p>
         </div>
       </div>
@@ -400,18 +400,23 @@ python3 tools/conformance.py --runtime rs \
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">
         <p class="font-mono text-xs uppercase tracking-widest text-chalk-soft">Verify a release</p>
         <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
-          npm publishes carry a provenance attestation tying the tarball to
-          the release workflow and commit. Inspect and verify it:
+          Every release carries signed GitHub artifact attestations — SLSA build provenance and a
+          CycloneDX SBOM predicate — for the crate, the npm tarball, the Python distributions and the
+          gems, alongside npm provenance, PyPI PEP 740 attestations and RubyGems Sigstore attestations.
+          Verify an artifact:
         </p>
         <div class="code-pane rounded-md p-4 overflow-x-auto mt-3">
-          <pre>npm view kaleidl dist.attestations --json
-npm audit signatures</pre>
+          <pre>gh attestation verify &lt;artifact&gt; --repo kaleidl/kaleidl-&lt;rs|ts|py|ruby&gt;
+gh attestation verify &lt;artifact&gt; --repo kaleidl/kaleidl-&lt;rs|ts|py|ruby&gt; \
+  --predicate-type https://cyclonedx.org/bom
+npm view kaleidl@&lt;version&gt; dist.attestations
+curl -s https://rubygems.org/api/v1/attestations/kaleidl-&lt;version&gt;.json</pre>
         </div>
         <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
-          PyPI wheels carry PEP 740 attestations, visible on the project’s
-          release files page. crates.io and RubyGems publish through Trusted
-          Publishing (OIDC) in each release workflow — there are no long-lived
-          registry tokens to leak.
+          PyPI wheels carry PEP 740 attestations, visible on the project’s release files page and the
+          PyPI Integrity API. crates.io and RubyGems publish through Trusted Publishing (OIDC) in each
+          release workflow — there are no long-lived registry tokens to leak. The full commands are in{' '}
+          <a href="/integrations#verify" class="text-facet-cyan hover:underline">Verifying releases</a>.
         </p>
       </div>
       <div class="mt-4 rounded-md border border-rule bg-bench-panel p-5">

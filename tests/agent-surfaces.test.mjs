@@ -344,7 +344,7 @@ describe("openapi.json and the profile catalogues", () => {
     assert.ok(doc.paths["/label"], "the /label path");
     assert.ok(doc.paths["/label"].post, "POST /label");
     assert.ok(doc.paths["/mcp"], "the /mcp path (kaleidl-ts worker #154)");
-    assert.ok(doc.paths["/mcp/server-card"], "the /mcp/server-card path (kaleidl-ts 0.1.34)");
+    assert.ok(doc.paths["/mcp/server-card"], "the /mcp/server-card path (kaleidl-ts 0.1.35)");
     assert.ok(doc.paths["/mcp/server-card"].get, "GET /mcp/server-card");
     assert.ok(doc.paths["/openapi.json"], "the /openapi.json path");
     assert.equal(
@@ -354,11 +354,12 @@ describe("openapi.json and the profile catalogues", () => {
     );
   });
 
-  it("the vendored openapi.json is the kaleidl-ts 0.1.34 worker description — dual-era MCP 2026-07-28, the SEP-2127 Server Card, structured output, resources and prompts", () => {
+  it("the vendored openapi.json is the kaleidl-ts 0.1.35 worker description — dual-era MCP 2026-07-28, the SEP-2127 Server Card, structured output, resources and prompts", () => {
     const bytes = fs.readFileSync(path.join(ROOT, "src", "lib", "openapi.json"));
+    assert.equal(bytes.length, 56396, "56,396 bytes");
     assert.equal(
       createHash("sha256").update(bytes).digest("hex"),
-      "2737c48f426a543ed805f5eac0be0edabdb9268bab256dae917f72c10d2984f9",
+      "fedde3fc7060a89c47afb6a8c6bb1f6df401bcba7559d3042c32d9b39c5dda6b",
       "the vendored bytes match the sha256 named in src/pages/openapi.json.ts and docs/agent-surfaces.md",
     );
     const doc = JSON.parse(bytes.toString("utf8"));
@@ -407,6 +408,15 @@ describe("openapi.json and the profile catalogues", () => {
     assert.equal(doc.components.schemas.ServerCard.properties.$schema.const,
       "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json");
     assert.equal(doc.components.schemas.ServerCard.properties.name.pattern, "^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$");
+    /* The Server Card `icons` property (kaleidl-ts 0.1.35). */
+    const icons = doc.components.schemas.ServerCard.properties.icons;
+    assert.ok(icons, "the ServerCard schema declares icons");
+    assert.equal(icons.type, "array");
+    assert.equal(icons.items.type, "object");
+    assert.deepEqual(icons.items.required, ["src"]);
+    for (const property of ["src", "sizes", "mimeType", "theme"]) {
+      assert.ok(icons.items.properties[property], `icons items declare ${property}`);
+    }
     assert.ok(card.responses["304"], "304 Not Modified");
     assert.ok(card.responses["405"], "405 Method Not Allowed");
   });

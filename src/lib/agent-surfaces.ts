@@ -39,17 +39,19 @@ export const SITE_FACTS = {
   summary:
     'Kaleidl is the LADL (MN 112) labeling engine: one declarative profile computes every clause, annex, figure, table, note, list and equation label — assignment and reference strings, anchors and explainable manifests — identically in Ruby, Python, Rust and TypeScript.',
   versions: [
-    { runtime: 'Rust core', package: 'kaleidl-rs', version: '0.1.33' },
-    { runtime: 'TypeScript', package: 'kaleidl-ts', version: '0.1.34' },
-    { runtime: 'Python', package: 'kaleidl-py', version: '0.1.33' },
-    { runtime: 'Ruby (native runtime)', package: 'kaleidl-ruby', version: '0.1.44' },
-    { runtime: 'Ruby (pure-Ruby reference)', package: 'kaleidl', version: '0.1.35' },
+    { runtime: 'Rust core', package: 'kaleidl-rs', version: '0.1.34' },
+    { runtime: 'TypeScript', package: 'kaleidl-ts', version: '0.1.35' },
+    { runtime: 'Python', package: 'kaleidl-py', version: '0.1.34' },
+    { runtime: 'Ruby (native runtime)', package: 'kaleidl-ruby', version: '0.1.45' },
+    { runtime: 'Ruby (pure-Ruby reference)', package: 'kaleidl', version: '0.1.36' },
   ],
   testsuite: {
     tag: 'v0.1.16',
     vectorTreeSets: 68,
     expectedArtifacts: 75,
   },
+  releaseVerification:
+    'Every release carries signed GitHub artifact attestations — SLSA build provenance and a CycloneDX SBOM predicate (https://cyclonedx.org/bom) — for the crate, npm tarball, Python distributions and gems, alongside RubyGems Sigstore attestations, npm provenance and PyPI PEP 740 attestations; verify with gh attestation verify <artifact> --repo kaleidl/kaleidl-rs|ts|py|ruby (add --predicate-type https://cyclonedx.org/bom for the SBOM); see https://www.kaleidl.org/integrations#verify',
   license: 'MIT for the code; CC BY 4.0 for the site text',
   packages: [
     { registry: 'npm', url: 'https://www.npmjs.com/package/kaleidl' },
