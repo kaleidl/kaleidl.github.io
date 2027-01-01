@@ -27,7 +27,7 @@ interface VectorSet {
   note: string
 }
 
-/* The 36 Metanorma flavor vector sets of the testsuite snapshot (kaleidl-testsuite v0.1.16):
+/* The 36 Metanorma flavor vector sets of the testsuite snapshot (kaleidl-testsuite v0.1.17):
    vectors/documents/flavors/<id>-tree.json over vectors/profiles/<id>_label_style.lml. */
 const flavorVectorSets: VectorSet[] = FLAVORS_DATA.flavors.map((flavor) => ({
   name: `${flavor.id}-tree`,
@@ -74,11 +74,11 @@ const vectorSets: VectorSet[] = [
 const runtimes = ['Pure-Ruby ref', 'Rust core', 'Py native', 'Py pure', 'TypeScript', 'Native Ruby']
 
 const runtimeRepos = [
-  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.34', href: 'https://github.com/kaleidl/kaleidl-rs' },
-  { name: 'Python', repo: 'kaleidl-py', version: '0.1.34', href: 'https://github.com/kaleidl/kaleidl-py' },
-  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.35', href: 'https://github.com/kaleidl/kaleidl-ts' },
-  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.45', href: 'https://github.com/kaleidl/kaleidl-ruby' },
-  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.36', href: 'https://github.com/kaleidl/kaleidl' },
+  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.35', href: 'https://github.com/kaleidl/kaleidl-rs' },
+  { name: 'Python', repo: 'kaleidl-py', version: '0.1.35', href: 'https://github.com/kaleidl/kaleidl-py' },
+  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.36', href: 'https://github.com/kaleidl/kaleidl-ts' },
+  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.46', href: 'https://github.com/kaleidl/kaleidl-ruby' },
+  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.37', href: 'https://github.com/kaleidl/kaleidl' },
 ]
 ---
 
@@ -96,7 +96,7 @@ const runtimeRepos = [
       <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/RUNTIME-CONTRACT.md" class="text-facet-cyan hover:underline">runtime contract</a>{' '}
       and its worked corpus in the{' '}
       <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl-testsuite</a>{' '}
-      (snapshot v0.1.16). The corpus is sixty-eight vector tree sets with
+      (snapshot v0.1.17). The corpus is sixty-eight vector tree sets with
       seventy-five expected artifacts — sixty-seven label maps (the twenty-one
       golden maps, the seven convention maps, the thirty-six Metanorma flavor
       maps, collection, modules and anchors), two label manifests, the two
@@ -240,7 +240,7 @@ const runtimeRepos = [
         <li><strong class="text-chalk">Golden parity per runtime.</strong> Each runtime repository runs the same vector sets — the Rust core, Python (native and pure), TypeScript, native Ruby and the pure-Ruby reference — and checks every label value and reference. The port suites discover every expected labels map dynamically (<code class="font-mono text-xs">vectors/expected/**/*-labels*.json</code>), so a new vector tranche needs no test-list edit.</li>
         <li><strong class="text-chalk">Differential fuzzing.</strong> Seeded, schema-valid random profiles and trees are labeled by every runtime through tools/runners/ — seven rows, the core’s WebAssembly build included — and diffed pairwise; in <code class="font-mono text-xs">--manifest</code> mode the full label record is diffed, key order kept; in <code class="font-mono text-xs">--relabel</code> mode every runtime relabels one replaced subtree through its incremental relabel and the result is diffed against the reference's full label of the edited tree. <code class="font-mono text-xs">--flavors</code> sweeps the 36 Metanorma flavor profiles, <code class="font-mono text-xs">--lint-document</code> and <code class="font-mono text-xs">--label-report</code> diff the document-lint findings and error-tolerant reports over faulted trees and the <code class="font-mono text-xs">%target</code> case, and <code class="font-mono text-xs">--modules</code> includes the wasm row.</li>
         <li><strong class="text-chalk">Real-standards corpus.</strong> Five published documents — the IEC 17301-1 rice sample (English and French) and the ISO guide, technical-specification and technical-report samples — imported to content trees and checked against the numbering of their published documents: all 62 published headings for the rice sample and all 15 / 17 / 17 for the three ISO samples, the figures and tables counted, and <code class="font-mono text-xs">kaleidl verify</code> run over each in CI (testsuite <code class="font-mono text-xs">real/</code>).</li>
-        <li><strong class="text-chalk">Schema gate.</strong> Every profile, document and expected map validates against the versioned JSON Schemas (draft 2020-12) in schemas/ — the JSON-LD label-manifest schema and its two fixtures included. The schemas are published at their canonical <code class="font-mono text-xs">$id</code> URLs on the <a href="/schemas" class="text-facet-cyan hover:underline">JSON Schemas page</a>, with the catalogue at <a href="/schemas/index.json" class="text-facet-cyan hover:underline">/schemas/index.json</a>.</li>
+        <li><strong class="text-chalk">Schema gate.</strong> Every profile, document and expected map validates against the versioned JSON Schemas (draft 2020-12) in schemas/ — the JSON-LD label-manifest schema and its two fixtures, and — since v0.1.17 — the compiled-profile envelope (<code class="font-mono text-xs">schemas/compiled-profile.schema.json</code>), included. The schemas are published at their canonical <code class="font-mono text-xs">$id</code> URLs on the <a href="/schemas" class="text-facet-cyan hover:underline">JSON Schemas page</a>, with the catalogue at <a href="/schemas/index.json" class="text-facet-cyan hover:underline">/schemas/index.json</a>.</li>
       </ul>
       <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
         Read the contract:{' '}
@@ -282,6 +282,29 @@ const runtimeRepos = [
         stays <code class="font-mono text-xs text-facet-amber">kaleidl-label-manifest-jsonld/1</code> and no
         vector or schema changes — vectors, data and schemas at v0.1.16 are byte-identical to v0.1.15, so
         the corpus remains 68 vector tree sets and 75 expected artifacts.
+      </p>
+    </div>
+
+    <div id="compiled-profile">
+      <h2 class="display text-2xl text-facet-cyan">Compiled-profile schema</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        kaleidl-testsuite v0.1.17 publishes the{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl-profile-compiled/1</code> cache envelope
+        every runtime writes as a versioned JSON Schema —{' '}
+        <code class="font-mono text-xs text-facet-amber">schemas/compiled-profile.schema.json</code> with the
+        canonical <code class="font-mono text-xs text-facet-amber">$id</code>{' '}
+        <code class="font-mono text-xs text-facet-amber">https://www.kaleidl.org/schemas/compiled-profile.schema.json</code>,
+        the tenth schema in <a href="/schemas/index.json" class="text-facet-cyan hover:underline">schemas/index.json</a>{' '}
+        and sharing <code class="font-mono text-xs text-facet-amber">profile.schema.json</code>’s{' '}
+        <code class="font-mono text-xs text-facet-amber">$defs</code> verbatim
+        (kaleidl/kaleidl-testsuite#178). <code class="font-mono text-xs text-facet-amber">docs/compiled-profiles.md</code>{' '}
+        describes the envelope and where it is consumed, and the fixture tests in{' '}
+        <code class="font-mono text-xs text-facet-amber">tools/tests/test_compiled_profile.py</code> validate
+        core-compiled fixtures for ten representative profiles and a derived envelope for every one of the 61
+        fixture profiles. The vectors and <code class="font-mono text-xs text-facet-amber">data/</code> are
+        unchanged at v0.1.17, so the corpus remains sixty-eight vector tree sets and seventy-five expected
+        artifacts; the schema is served with the others on the{' '}
+        <a href="/schemas" class="text-facet-cyan hover:underline">JSON Schemas page</a>.
       </p>
     </div>
 
@@ -373,16 +396,16 @@ python3 tools/conformance.py --runtime rs \
           <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
             The <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI ships as a multi-arch
             container image at{' '}
-            <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.34</code> (also{' '}
+            <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.35</code> (also{' '}
             <code class="font-mono text-xs text-facet-amber">:latest</code>) — linux/amd64 and linux/arm64,
             a Debian slim runtime with a non-root user and{' '}
             <code class="font-mono text-xs text-facet-amber">ENTRYPOINT ["kaleidl"]</code>, built by
             kaleidl-rs’s <code class="font-mono text-xs text-facet-amber">docker.yml</code> workflow with
             buildx SLSA provenance (<code class="font-mono text-xs text-facet-amber">mode=max</code>) and an
             SPDX SBOM as OCI attestations (kaleidl/kaleidl-rs#169). Run it with{' '}
-            <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.34</code>;
+            <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.35</code>;
             the index digest is{' '}
-            <code class="font-mono text-[11px] text-facet-amber break-all">sha256:4408865751c4dffcaf2bda792f2ecc5de5c5a72c87254989860d3026ba2f4fa3</code>.
+            <code class="font-mono text-[11px] text-facet-amber break-all">sha256:2d001fdd735957794cd78ab180445ae5cdc73a9074265d337291a9f033bb5b07</code>.
           </p>
         </div>
       </div>
@@ -425,7 +448,7 @@ curl -s https://rubygems.org/api/v1/attestations/kaleidl-&lt;version&gt;.json</p
           {runtimeRepos.map((r) => (
             <p><a href={r.href} class="text-facet-cyan hover:underline">{r.repo}</a> {r.version}</p>
           ))}
-          <p>kaleidl-testsuite v0.1.16</p>
+          <p>kaleidl-testsuite v0.1.17</p>
         </div>
       </div>
     </div>
