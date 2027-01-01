@@ -114,22 +114,46 @@ function urlsInLlmsTxt(text) {
   return [...urls];
 }
 
+const HTML_ENTITIES = {
+  "&nbsp;": " ",
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&apos;": "'",
+};
+
+/* Decode the few entities an h1 can carry in one pass, so an encoded
+   entity (&amp;lt;) is never decoded twice. */
 function decodeHtml(text) {
   return text
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&(?:nbsp|amp|lt|gt|quot|#39|apos);/g, (entity) => HTML_ENTITIES[entity] ?? entity)
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/* Strip HTML tags with a character scan: everything from "<" to the next
+   ">" is dropped, so no tag fragment (such as "<script") can survive. */
+function stripTags(html) {
+  let out = "";
+  let inTag = false;
+  for (const ch of html) {
+    if (inTag) {
+      if (ch === ">") inTag = false;
+    } else if (ch === "<") {
+      inTag = true;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
 }
 
 function firstHeadingText(html) {
   const match = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/);
   assert.ok(match, "the page has an h1");
-  return decodeHtml(match[1].replace(/<[^>]+>/g, ""));
+  return decodeHtml(stripTags(match[1]));
 }
 
 function readTwin(page) {
@@ -203,6 +227,9 @@ describe("the mapped routes and the single source of truth", () => {
         "/openapi.json",
         "/.well-known/api-catalog",
         "/.well-known/ai-catalog.json",
+        "/.well-known/ard.json",
+        "/.well-known/agent-skills/index.json",
+        "/.well-known/agent-skills/kaleidl-labeling/SKILL.md",
         "/catalog/conventions.json",
         "/catalog/flavors.json",
         "/schemas/index.json",
@@ -471,6 +498,11 @@ describe("robots.txt and the discovery links", () => {
     }
     assert.match(robots, /Sitemap: https:\/\/www\.kaleidl\.org\/sitemap-index\.xml/);
     assert.match(robots, /llms\.txt/, "robots.txt points at llms.txt");
+    assert.match(
+      robots,
+      /^Agentmap: https:\/\/www\.kaleidl\.org\/\.well-known\/ard\.json$/m,
+      "robots.txt declares the ARD entry source (Agentmap)",
+    );
     if (distBuilt) {
       assert.equal(
         fs.readFileSync(path.join(DIST, "robots.txt"), "utf8"),
@@ -478,6 +510,69 @@ describe("robots.txt and the discovery links", () => {
         "the built robots.txt matches the source",
       );
     }
+  });
+
+  it("every page head links rel=\"ai-catalog\" and rel=\"ard\"", () => {
+    const layout = fs.readFileSync(path.join(ROOT, "src", "layouts", "Layout.astro"), "utf8");
+    assert.ok(
+      layout.includes('<link rel="ai-catalog" href="/.well-known/ai-catalog.json" />'),
+      "Layout.astro carries the ai-catalog link",
+    );
+    assert.ok(
+      layout.includes('<link rel="ard" href="/.well-known/ard.json" />'),
+      "Layout.astro carries the ard link",
+    );
+    if (!distBuilt) return;
+    for (const route of ["/", "/agents", "/playground", "/why"]) {
+      const head = fs
+        .readFileSync(pageHtmlFile(route), "utf8")
+        .split("</head>")[0];
+      assert.ok(
+        head.includes('<link rel="ai-catalog" href="/.well-known/ai-catalog.json"'),
+        `${route}: head carries rel="ai-catalog"`,
+      );
+      assert.ok(
+        head.includes('<link rel="ard" href="/.well-known/ard.json"'),
+        `${route}: head carries rel="ard"`,
+      );
+    }
+  });
+
+  it("the Agent Skills index digest is the sha256 of the served SKILL.md", () => {
+    const skillFile = path.join(
+      ROOT,
+      "public",
+      ".well-known",
+      "agent-skills",
+      "kaleidl-labeling",
+      "SKILL.md",
+    );
+    const indexFile = path.join(ROOT, "public", ".well-known", "agent-skills", "index.json");
+    const index = JSON.parse(fs.readFileSync(indexFile, "utf8"));
+    const entry = index.skills.find((skill) => skill.name === "kaleidl-labeling");
+    assert.ok(entry, "the index lists kaleidl-labeling");
+    const expected = `sha256:${createHash("sha256").update(fs.readFileSync(skillFile)).digest("hex")}`;
+    assert.equal(entry.digest, expected, "the index digest equals sha256(public SKILL.md)");
+    if (!distBuilt) return;
+    const servedSkill = path.join(
+      DIST,
+      ".well-known",
+      "agent-skills",
+      "kaleidl-labeling",
+      "SKILL.md",
+    );
+    const servedIndex = path.join(DIST, ".well-known", "agent-skills", "index.json");
+    assert.ok(fs.existsSync(servedSkill), "dist serves SKILL.md");
+    assert.ok(fs.existsSync(servedIndex), "dist serves index.json");
+    const servedEntry = JSON.parse(fs.readFileSync(servedIndex, "utf8")).skills.find(
+      (skill) => skill.name === "kaleidl-labeling",
+    );
+    const servedDigest = `sha256:${createHash("sha256").update(fs.readFileSync(servedSkill)).digest("hex")}`;
+    assert.equal(servedEntry.digest, servedDigest, "the served digest equals sha256(served SKILL.md)");
+    assert.ok(
+      fs.readFileSync(servedSkill).equals(fs.readFileSync(skillFile)),
+      "served SKILL.md is byte-identical to the source copy",
+    );
   });
 
   it("/agents and /docs link the machine-readable surfaces", () => {

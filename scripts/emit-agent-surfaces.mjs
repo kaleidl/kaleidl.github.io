@@ -18,11 +18,20 @@
 // (kaleidl/kaleidl.github.io#178) are static or endpoint-served too —
 // public/schemas/ (copied by astro build), the /ns context document
 // endpoint (src/pages/ns/label-manifest.context.jsonld.ts) and
-// public/.well-known/security.txt — and the discovery documents
-// (kaleidl/kaleidl.github.io#193: public/.well-known/api-catalog and
-// public/.well-known/ai-catalog.json) are static under public/.well-known/,
+// public/.well-known/security.txt. The discovery documents
+// (kaleidl/kaleidl.github.io#193, #198, #199) are emitted from
+// src/lib/agent-surfaces.ts into BOTH public/.well-known/ (the checked-in
+// source copy) and dist/.well-known/ (the served copy):
+//
+//   .well-known/ai-catalog.json        AI Catalog 0.9
+//   .well-known/ard.json               ARD 1.0 (same entry set)
+//   .well-known/agent-skills/index.json Agent Skills discovery 0.2.0
+//                                       (digest = sha256 of SKILL.md bytes)
+//
+// and the static public/.well-known/api-catalog and security.txt are
 // copied by astro build; all are linked from both llms files through
 // machineReadableLines().
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +51,9 @@ const SCHEMA_COUNT = schemaCatalogue.schemas.length;
 const SCHEMAS_SCHEMA = schemaCatalogue.schema;
 const {
   AGENT_SECTIONS,
+  AGENT_SKILL_NAME,
+  AI_CATALOG_DOCUMENT,
+  ARD_DOCUMENT,
   BUILTIN_SEQUENCE_COUNT,
   CONVENTIONS_SCHEMA,
   CONVENTION_COUNT,
@@ -50,6 +62,7 @@ const {
   FLAVOR_COUNT,
   SITE_FACTS,
   SITE_ORIGIN,
+  agentSkillsIndex,
   markdownTwinFile,
 } = surfaces;
 
@@ -434,9 +447,12 @@ function renderList(node, indent = "") {
 
 function renderCell(cell) {
   const blocks = renderBlocks(cell);
+  // Escape backslashes before the table-cell pipe escape so an existing
+  // backslash is never left to combine with the one added for a pipe.
   return blocks
     .join(" ")
     .replace(/\s+/g, " ")
+    .replace(/\\/g, "\\\\")
     .replace(/\|/g, "\\|")
     .trim();
 }
@@ -665,7 +681,10 @@ function machineReadableLines() {
     `- [llms-full.txt](/llms-full.txt): every documentation page's Markdown twin in one document, each preceded by its source URL`,
     "- [openapi.json](/openapi.json): the OpenAPI 3.2 description of the Worker API (vendored from kaleidl-ts worker/openapi.json)",
     "- [.well-known/api-catalog](/.well-known/api-catalog): the RFC 9727 API Catalog (Linkset JSON) linking https://api.kaleidl.org to /openapi.json and the integrations documentation",
-    "- [.well-known/ai-catalog.json](/.well-known/ai-catalog.json): the AI Catalog 0.9 entry for the MCP server with the SEP-2127 Server Card inlined as data",
+    "- [.well-known/ai-catalog.json](/.well-known/ai-catalog.json): the AI Catalog 0.9 entry for the MCP server with the SEP-2127 Server Card inlined as data, 2–5 representativeQueries and the 12 MCP tool capabilities",
+    "- [.well-known/ard.json](/.well-known/ard.json): the ARD 1.0 (Agentic Resource Discovery) document — the same MCP server entry as ai-catalog.json with 2–5 representativeQueries, the 12 MCP tool capabilities and the ARD JSON-LD context https://agenticresourcediscovery.org/context/v1",
+    "- [.well-known/agent-skills/index.json](/.well-known/agent-skills/index.json): the Agent Skills discovery index (Cloudflare agent-skills-discovery-rfc v0.2.0, $schema https://schemas.agentskills.io/discovery/0.2.0/schema.json) listing the kaleidl-labeling SKILL.md skill with its sha256 digest",
+    "- [.well-known/agent-skills/kaleidl-labeling/SKILL.md](/.well-known/agent-skills/kaleidl-labeling/SKILL.md): the kaleidl-labeling Agent Skill (SKILL.md), byte-identical to kaleidl-ts skills/kaleidl-labeling/SKILL.md",
     `- [catalog/conventions.json](/catalog/conventions.json): the ${CONVENTION_COUNT} convention profile sources (${CONVENTIONS_SCHEMA}) with their LML and YAML realizations`,
     `- [catalog/flavors.json](/catalog/flavors.json): the ${FLAVOR_COUNT} Metanorma flavor profile sources (${FLAVORS_SCHEMA}) with their LML and YAML realizations`,
     `- [schemas/index.json](/schemas/index.json): the ${SCHEMA_COUNT} versioned JSON Schemas (${SCHEMAS_SCHEMA}) with their canonical $id URLs; each schema is served at its $id under /schemas/ — page: [JSON Schemas](/schemas)`,
@@ -717,6 +736,9 @@ function buildLlmsTxt() {
       lines.push(`- [${page.title}](${page.route}): ${page.description} Markdown: [${page.markdownPath}](${page.markdownPath})`);
     }
     if (section.id === "agents") {
+      lines.push(
+        "- [Browser agents (WebMCP)](/agents#webmcp): /playground registers five read-only WebMCP tools through feature-detected surfaces (navigator.modelContext / document.modelContext, window.toolManager, provideContext) — label_document, lint_document, validate_profile, explain_label, format_lml — backed by the lazily loaded wasm core with the TypeScript port as fallback; a browser without WebMCP is unaffected",
+      );
       for (const repo of SITE_FACTS.repositories) {
         lines.push(`- [${repo.name}](${repo.url}): source repository on GitHub`);
       }
@@ -746,6 +768,43 @@ function buildLlmsFullTxt() {
   return `${lines.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
 }
 
+/* ------------------------------------------------------------------ */
+/* Discovery well-known documents (#198 ARD 1.0, #199 Agent Skills)   */
+/* ------------------------------------------------------------------ */
+
+const WELL_KNOWN_DIR = path.join(ROOT, "public", ".well-known");
+const DIST_WELL_KNOWN_DIR = path.join(DIST, ".well-known");
+
+/* Write a discovery document to both the checked-in source copy under
+   public/.well-known/ and the served copy under dist/.well-known/ (astro
+   build copies public/ before this script runs, so the emitted document
+   must land in dist/ itself). */
+function writeWellKnown(relative, contents) {
+  for (const base of [WELL_KNOWN_DIR, DIST_WELL_KNOWN_DIR]) {
+    const target = path.join(base, relative);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, contents);
+  }
+}
+
+function wellKnownJson(value) {
+  return `${JSON.stringify(value, null, 2)}\n`;
+}
+
+const skillRelative = path.join("agent-skills", AGENT_SKILL_NAME, "SKILL.md");
+const skillBytes = readFileSync(path.join(WELL_KNOWN_DIR, skillRelative));
+const skillDigest = `sha256:${createHash("sha256").update(skillBytes).digest("hex")}`;
+
+writeWellKnown("ai-catalog.json", wellKnownJson(AI_CATALOG_DOCUMENT));
+writeWellKnown("ard.json", wellKnownJson(ARD_DOCUMENT));
+writeWellKnown("agent-skills/index.json", wellKnownJson(agentSkillsIndex(skillDigest)));
+/* The skill itself is the static vendored artifact under public/; copy
+   its bytes to dist so the served file equals the digest in the index. */
+writeWellKnown(skillRelative, skillBytes);
+
 writeFileSync(path.join(DIST, "llms.txt"), buildLlmsTxt());
 writeFileSync(path.join(DIST, "llms-full.txt"), buildLlmsFullTxt());
-console.log(`agent surfaces: ${twins.length} Markdown twin(s), llms.txt, llms-full.txt -> dist/`);
+console.log(
+  `agent surfaces: ${twins.length} Markdown twin(s), llms.txt, llms-full.txt, ` +
+    "well-known discovery documents (ai-catalog.json, ard.json, agent-skills/index.json) -> dist/",
+);

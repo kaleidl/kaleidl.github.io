@@ -25,6 +25,14 @@ const mcpTools = [
   { name: 'get_flavor', note: 'one flavor profile’s LML and YAML realizations' },
 ]
 
+const webMcpTools = [
+  { name: 'label_document', note: 'label a content tree with a profile — the labels keyed by element id (assignment and reference) and the full label manifest (hierarchical path, sequence value, position, labeller id and anchor)' },
+  { name: 'lint_document', note: 'the profile-free document lint findings: missing or duplicate element ids, self and dangling targets' },
+  { name: 'validate_profile', note: 'validate an LML or YAML profile; an invalid profile is reported as { valid: false, errors }' },
+  { name: 'explain_label', note: 'one element’s label provenance: hierarchical path, sequence value, position, labeller id and anchor' },
+  { name: 'format_lml', note: 'format a profile to canonical LML' },
+]
+
 const workerRoutes = [
   { method: 'GET', path: '/health', note: 'the service status and package version' },
   { method: 'POST', path: '/label', note: 'labels and manifest for a profile and document' },
@@ -98,7 +106,7 @@ const agentDistribution = [
 
 <Layout
   title="Agents — Kaleidl"
-  description="The Kaleidl agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, the MCP Apps label view and extension negotiation, completions, resources and prompts, the hosted POST /mcp route with the SEP-2127 Server Card (GET /mcp/server-card) and deploy workflow, the AI Catalog and RFC 9727 API Catalog discovery documents, the Agent Skill and AGENTS.md in every repository, the self-hostable Worker API routes (OpenAPI 3.2), the CLI commands for labeling, manifest, JSON-LD and lint reports, and the LML language server."
+  description="The Kaleidl agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, the MCP Apps label view and extension negotiation, completions, resources and prompts, the hosted POST /mcp route with the SEP-2127 Server Card (GET /mcp/server-card) and deploy workflow, the AI Catalog, ARD 1.0 and RFC 9727 API Catalog discovery documents, the Agent Skills well-known discovery index, the Agent Skill and AGENTS.md in every repository, the WebMCP browser tools on the playground, the self-hostable Worker API routes (OpenAPI 3.2), the CLI commands for labeling, manifest, JSON-LD and lint reports, and the LML language server."
   jsonLd={breadcrumbJsonLd}
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
@@ -189,7 +197,34 @@ const agentDistribution = [
             the AI Catalog 0.9 (Release Candidate for v1.0) document: one entry,{' '}
             <code class="font-mono text-xs text-facet-amber">urn:air:kaleidl.org:mcp:kaleidl</code>, of type{' '}
             <code class="font-mono text-xs text-facet-amber">application/mcp-server-card+json</code>, whose{' '}
-            <code class="font-mono text-xs text-facet-amber">data</code> inlines the 0.1.35 MCP Server Card.
+            <code class="font-mono text-xs text-facet-amber">data</code> inlines the 0.1.35 MCP Server Card —
+            with <code class="font-mono text-xs text-facet-amber">representativeQueries</code> and the 12 MCP tool names as{' '}
+            <code class="font-mono text-xs text-facet-amber">capabilities</code>.
+          </li>
+          <li>
+            <a href="/.well-known/ard.json" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">/.well-known/ard.json</code></a> —
+            the ARD 1.0 (Agentic Resource Discovery) document: the same entry as the AI Catalog —{' '}
+            <code class="font-mono text-xs text-facet-amber">urn:air:kaleidl.org:mcp:kaleidl</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">application/mcp-server-card+json</code>, the 0.1.35 Server Card inline as{' '}
+            <code class="font-mono text-xs text-facet-amber">data</code> — with 2–5{' '}
+            <code class="font-mono text-xs text-facet-amber">representativeQueries</code>, the 12 MCP tool names as{' '}
+            <code class="font-mono text-xs text-facet-amber">capabilities</code> and the ARD JSON-LD context{' '}
+            <code class="font-mono text-xs text-facet-amber">https://agenticresourcediscovery.org/context/v1</code>. Every page head carries{' '}
+            <code class="font-mono text-xs text-facet-amber">&lt;link rel="ai-catalog"&gt;</code> and{' '}
+            <code class="font-mono text-xs text-facet-amber">&lt;link rel="ard"&gt;</code>, and{' '}
+            <a href="/robots.txt" class="text-facet-cyan hover:underline">robots.txt</a> declares{' '}
+            <code class="font-mono text-xs text-facet-amber">Agentmap: https://www.kaleidl.org/.well-known/ard.json</code>.
+          </li>
+          <li>
+            <a href="/.well-known/agent-skills/index.json" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">/.well-known/agent-skills/index.json</code></a> —
+            the Agent Skills well-known discovery index (Cloudflare <code>agent-skills-discovery-rfc</code> v0.2.0,{' '}
+            <code class="font-mono text-xs text-facet-amber">$schema</code>{' '}
+            <code class="font-mono text-xs text-facet-amber">https://schemas.agentskills.io/discovery/0.2.0/schema.json</code>):
+            one <code class="font-mono text-xs text-facet-amber">skill-md</code> entry, the{' '}
+            <code class="font-mono text-xs text-facet-amber">kaleidl-labeling</code> skill, served at{' '}
+            <a href="/.well-known/agent-skills/kaleidl-labeling/SKILL.md" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">/.well-known/agent-skills/kaleidl-labeling/SKILL.md</code></a>{' '}
+            (byte-identical to kaleidl-ts <code>skills/kaleidl-labeling/SKILL.md</code> 0.1.35) with its{' '}
+            <code class="font-mono text-xs text-facet-amber">sha256:</code> digest.
           </li>
           <li>
             <code class="font-mono text-xs text-facet-amber">https://api.kaleidl.org/mcp/server-card</code> —
@@ -450,6 +485,58 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
           </p>
         </div>
       </div>
+    </div>
+
+    <div id="webmcp" class="scroll-mt-20">
+      <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Browser agents</p>
+      <h2 class="display text-2xl mt-2 text-chalk">WebMCP tools on the playground</h2>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        <a href="/playground" class="text-facet-cyan hover:underline">/playground</a> registers five
+        read-only <strong class="text-chalk">WebMCP</strong> tools when the page mounts, so a
+        browser-integrated agent can label a document, lint it, validate a profile, explain a
+        label or format a profile to canonical LML without scraping the page. The tools run on the
+        same in-browser engine the playground uses — the kaleidl-rs core compiled to WebAssembly
+        (loaded lazily on the first tool call), with the TypeScript port as the fallback where
+        WebAssembly is unavailable — and return structured JSON conforming to each tool’s JSON
+        Schema 2020-12 output schema.
+      </p>
+      <p class="mt-3 text-chalk-soft leading-relaxed">
+        Registration feature-detects the WebMCP surfaces in order:{' '}
+        <code class="font-mono text-xs text-facet-amber">navigator.modelContext.registerTool</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">document.modelContext.registerTool</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">window.toolManager.registerTool</code> (the
+        current WebMCP draft, with <code class="font-mono text-xs text-facet-amber">naturalLanguageProperties</code>)
+        and <code class="font-mono text-xs text-facet-amber">provideContext({'{'} tools {'}'})</code>. Where no
+        WebMCP surface is present — or the registration is rejected — the page is unchanged, and
+        the tools unregister when the playground unmounts. The module lives at{' '}
+        <code class="font-mono text-xs text-facet-amber">src/lib/webmcp.ts</code>; its tools mirror
+        the MCP server’s read-only labeling surface with the same names and input schemas.
+      </p>
+      <div class="mt-5 overflow-x-auto rounded-md border border-rule">
+        <table class="w-full text-sm">
+          <thead class="bg-bench-panel font-mono text-xs uppercase tracking-wider text-chalk-soft">
+            <tr>
+              <th class="px-4 py-2.5 text-left font-medium">Tool</th>
+              <th class="px-4 py-2.5 text-left font-medium">What it does</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule-soft align-top">
+            {webMcpTools.map((tool) => (
+              <tr>
+                <td class="px-4 py-2.5 font-mono text-xs text-facet-amber whitespace-nowrap">{tool.name}</td>
+                <td class="px-4 py-2.5 text-chalk-soft leading-relaxed">{tool.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        Every tool declares a <code class="font-mono text-xs text-facet-amber">readOnlyHint</code> annotation
+        (<code class="font-mono text-xs text-facet-amber">effectHint: "none"</code> in the{' '}
+        <code class="font-mono text-xs text-facet-amber">window.toolManager</code> API) and takes the profile
+        as source text (LML by default; <code class="font-mono text-xs text-facet-amber">format: "yaml"</code> for
+        the YAML realization) and the document as a JSON tree or its JSON text.
+      </p>
     </div>
 
     <div id="distribution" class="scroll-mt-20">

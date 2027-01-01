@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "kaleidl-labeling",
+      "type": "skill-md",
+      "description": "Computes document labels, cross-reference strings, anchors and explainable label manifests from MN 112 (LADL) profiles, and validates, lints and explains profiles and document trees. Use when a task involves numbering or labeling clauses, annexes, figures, tables, notes, lists or equations; producing cross-reference strings; validating or linting an MN 112 (LADL) profile or a document tree; explaining why an element has a label; choosing a convention or Metanorma flavor profile; or generating a label manifest or anchors.",
+      "url": "/.well-known/agent-skills/kaleidl-labeling/SKILL.md",
+      "digest": "sha256:0ebdd42db963a33cb6d13be30d7a2879e381258a4bb8113d5365af8ac8b43ab8"
+    }
+  ]
+}

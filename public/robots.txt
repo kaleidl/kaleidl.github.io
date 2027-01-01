@@ -2,6 +2,8 @@
 # Machine-readable index (llmstxt.org): https://www.kaleidl.org/llms.txt
 # Full Markdown corpus: https://www.kaleidl.org/llms-full.txt
 # API description: https://www.kaleidl.org/openapi.json
+# ARD 1.0 entry source (Agentic Resource Discovery): https://www.kaleidl.org/.well-known/ard.json
+# Agent discovery documents: /.well-known/ai-catalog.json, /.well-known/ard.json, /.well-known/agent-skills/index.json
 
 User-agent: *
 Allow: /
@@ -42,5 +44,7 @@ Allow: /
 
 User-agent: DuckAssistBot
 Allow: /
+
+Agentmap: https://www.kaleidl.org/.well-known/ard.json
 
 Sitemap: https://www.kaleidl.org/sitemap-index.xml

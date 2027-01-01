@@ -4,7 +4,10 @@ Implementation notes for kaleidl/kaleidl.github.io#173: `/llms.txt`,
 `/llms-full.txt`, the Markdown twins, `/openapi.json` and the two profile
 catalogue endpoints, plus the discovery documents of
 kaleidl/kaleidl.github.io#193 (`/.well-known/api-catalog` and
-`/.well-known/ai-catalog.json`).
+`/.well-known/ai-catalog.json`), the ARD 1.0 document
+(`/.well-known/ard.json`, #198), the Agent Skills well-known discovery
+index (`/.well-known/agent-skills/`, #199) and the WebMCP browser tools on
+the playground (#200).
 
 ## Single source of truth
 
@@ -14,6 +17,20 @@ machine-readable file list (`MACHINE_SURFACES`) and `markdownTwinFor()`
 for the `<link rel="alternate" type="text/markdown">` head link. Page
 descriptions come from `SEARCH_PAGES`, and the catalogue names and counts
 come from the vendored JSON catalogues and `builtins-data.ts`.
+
+It is also the single source of truth for the agent discovery documents:
+`MCP_SERVER_CARD` (the exact SEP-2127 Server Card kaleidl-ts 0.1.35
+serves), `MCP_TOOL_NAMES` (the twelve read-only MCP tools, in
+`tools/list` order), `ARD_REPRESENTATIVE_QUERIES`,
+`MCP_CATALOG_ENTRY`, `AI_CATALOG_DOCUMENT` (AI Catalog 0.9),
+`ARD_DOCUMENT` (ARD 1.0), and the Agent Skills discovery constants
+(`AGENT_SKILLS_SCHEMA`, `AGENT_SKILL_NAME`, `AGENT_SKILL_URL`,
+`agentSkillsIndex(digest)`). `scripts/emit-agent-surfaces.mjs` writes the
+documents from these constants into both `public/.well-known/` (the
+checked-in source copy) and `dist/.well-known/` (the served copy) on
+every `npm run build`; the Server Card is therefore inlined identically in
+`ai-catalog.json` and `ard.json`, and its version equals both entry
+`version` values.
 
 ## Build pipeline
 
@@ -125,9 +142,11 @@ dot paths deploy — the same mechanism as `security.txt`).
   for v1.0): `{ "specVersion": "0.9", "entries": [ ... ] }` with
   one entry — `identifier` `urn:air:kaleidl.org:mcp:kaleidl`,
   `displayName` `Kaleidl`, `type` `application/mcp-server-card+json`,
-  `version` `0.1.35` — whose `data` is the exact SEP-2127 MCP Server Card
-  that kaleidl-ts 0.1.35 serves at `https://api.kaleidl.org/mcp/server-card`
-  (`$schema` `https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json`,
+  `version` `0.1.35`, `representativeQueries` (the 2–5 discovery queries)
+  and `capabilities` (the twelve MCP tool names) — whose `data` is the exact
+  SEP-2127 MCP Server Card that kaleidl-ts 0.1.35 serves at
+  `https://api.kaleidl.org/mcp/server-card` (`$schema`
+  `https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json`,
   `name` `io.github.kaleidl/kaleidl`, `icons` with the site favicon
   `https://www.kaleidl.org/favicon.svg`, `remotes` with the `streamable-http`
   URL `https://api.kaleidl.org/mcp` and `supportedProtocolVersions`
@@ -140,6 +159,135 @@ dot paths deploy — the same mechanism as `security.txt`).
   `data` against the Server Card.
 
 To refresh the AI Catalog: when the Server Card version changes with a
-kaleidl-ts release, update the entry `version` and both `version` fields
-inside `data` (the card and the AI Catalog entry move together), and run
-`npm run build && npm test`.
+kaleidl-ts release, update `MCP_SERVER_CARD` in `src/lib/agent-surfaces.ts`
+(the entry `version` follows the card automatically), run `npm run build`
+(which re-emits `ai-catalog.json` and `ard.json` into `public/` and
+`dist/`) and `npm test`; keep the test's independent `EXPECTED_SERVER_CARD`
+literal in step.
+
+## ARD 1.0 discovery document (kaleidl/kaleidl.github.io#198)
+
+ARD 1.0 (Agentic Resource Discovery, 2026-12-17) supersedes AI Catalog 0.9
+for discovery: consumers MUST fetch both `/.well-known/ai-catalog.json`
+and `/.well-known/ard.json` and honour `rel="ai-catalog"` and
+`rel="ard"` (HTTP `Link` or HTML `<link>`), and `robots.txt` supports the
+`Agentmap:` directive.
+
+- **`public/.well-known/ard.json`** (emitted by
+  `scripts/emit-agent-surfaces.mjs` from `ARD_DOCUMENT`): an
+  `application/ai-catalog+json` document — the `ArdManifest` shape
+  `spec/schemas/ard-entry.schema.json` defines: `entries` (the same
+  single entry as `ai-catalog.json`), `specVersion` `1.0`, an optional
+  `host` (`displayName` `Kaleidl`, `identifier` `https://www.kaleidl.org`,
+  `documentationUrl` `https://www.kaleidl.org/agents`) and the ARD JSON-LD
+  base context `"@context": "https://agenticresourcediscovery.org/context/v1"`
+  (both top-level and on the entry). The entry is the AI Catalog entry plus
+  that `@context`: `identifier` `urn:air:kaleidl.org:mcp:kaleidl`,
+  `displayName` `Kaleidl`, `description`, `type`
+  `application/mcp-server-card+json`, `version` `0.1.35`,
+  `representativeQueries` (5 natural-language queries),
+  `capabilities` (the 12 MCP tool names) and `data` (the exact Server
+  Card, no `url` — exactly one of value-or-reference).
+- **`public/.well-known/ai-catalog.json`** carries the same
+  `representativeQueries` and `capabilities` on its entry (keeping
+  `specVersion` `0.9` for AI Catalog).
+- **Head links**: `src/layouts/Layout.astro` emits
+  `<link rel="ai-catalog" href="/.well-known/ai-catalog.json">` and
+  `<link rel="ard" href="/.well-known/ard.json">` on every page.
+- **`public/robots.txt`** declares
+  `Agentmap: https://www.kaleidl.org/.well-known/ard.json`.
+- Both documents are listed in `MACHINE_SURFACES` (so `/agents` and its
+  Markdown twin render them) and linked from `/llms.txt` and
+  `/llms-full.txt`.
+- Tests: `tests/well-known.test.mjs` asserts the ARD shape, the shared
+  entry fields, the inline Server Card, the head links in the built pages,
+  the `Agentmap` line and the generated files' byte identity between
+  `public/` and `dist/`.
+
+## Agent Skills well-known discovery (kaleidl/kaleidl.github.io#199)
+
+The site serves the Agent Skills discovery index defined by the Cloudflare
+`agent-skills-discovery-rfc` v0.2.0 (`/.well-known/agent-skills/`):
+
+- **`public/.well-known/agent-skills/index.json`** — emitted by
+  `scripts/emit-agent-surfaces.mjs` from `agentSkillsIndex(digest)`:
+  `$schema` `https://schemas.agentskills.io/discovery/0.2.0/schema.json`,
+  `skills` with one entry — `name` `kaleidl-labeling`, `type` `skill-md`,
+  `description` (matching the SKILL.md frontmatter), `url`
+  `/.well-known/agent-skills/kaleidl-labeling/SKILL.md` and `digest`
+  `sha256:<hex>` computed from the exact served `SKILL.md` bytes on every
+  build, so the index cannot drift from the artifact.
+- **`public/.well-known/agent-skills/kaleidl-labeling/SKILL.md`** —
+  byte-identical to kaleidl-ts `skills/kaleidl-labeling/SKILL.md` at the
+  pinned commit `10e6d81378945943a521dbf3b79d1237179f271f` (0.1.35; 12,654
+  bytes, sha256
+  `0ebdd42db963a33cb6d13be30d7a2879e381258a4bb8113d5365af8ac8b43ab8`;
+  the index carries it as
+  `sha256:0ebdd42db963a33cb6d13be30d7a2879e381258a4bb8113d5365af8ac8b43ab8`).
+  Pinned in `src/lib/VENDORED.json` under `files` and
+  checked byte-for-byte by `npm run check:vendored`; never hand-edit.
+  The build copies the static file from `public/` to `dist/` (Astro), and
+  `emit-agent-surfaces.mjs` writes the same bytes to
+  `dist/.well-known/agent-skills/kaleidl-labeling/SKILL.md` so the served
+  artifact always equals the index digest.
+- Listed in `MACHINE_SURFACES`, `/agents`, `/llms.txt` and `/llms-full.txt`.
+- Tests: `tests/well-known.test.mjs` (index schema, fields and digest) and
+  `tests/agent-surfaces.test.mjs` (sha256 of the served `SKILL.md` equals
+  the index digest; `public/` and `dist/` copies byte-identical; the
+  frontmatter `name` and `description` match the index; the kaleidl-ts
+  source copy matches when checked out).
+
+## WebMCP browser tools on the playground (kaleidl/kaleidl.github.io#200)
+
+`src/lib/webmcp.ts` is a pure module exporting the five read-only WebMCP
+tool definitions (`createWebMcpTools()`, names in
+`WEBMCP_TOOL_NAMES`: `label_document`, `lint_document`,
+`validate_profile`, `explain_label`, `format_lml`) and
+`registerWebMcpTools()`, which feature-detects the evolving WebMCP
+surfaces in order and returns a handle to unregister:
+
+1. `navigator.modelContext.registerTool` (flat `ModelContextTool` shape,
+   `{ signal }` options);
+2. `document.modelContext.registerTool` (the same shape);
+3. `window.toolManager.registerTool` (the current WebMCP draft:
+   `naturalLanguageProperties` carries `title`, `description`,
+   `inputSchema`, `outputSchema` and `effectHint`/`outputTrustHint`/
+   `audienceHint` annotations, and an `AbortSignal` unregisters the tool);
+4. `provideContext({ tools })` on whichever model context exposes it.
+
+Every detection and registration step runs inside try/catch: with no
+WebMCP surface (or a rejected registration) the helper is a no-op and the
+playground page behaves exactly as before. `unregister()` aborts the
+signals, calls `unregisterTool(name)` when the API offers it, or clears
+the provided context, and is idempotent.
+
+The tools run on the same browser engine the playground uses
+(`src/lib/wasm-engine.ts` — the kaleidl-rs core compiled to WebAssembly),
+loaded lazily on the first tool call and shared with the playground's own
+core; where WebAssembly is unavailable the vendored TypeScript port is the
+fallback. YAML profiles parse in-process as in the playground; LML goes
+through the core's grammar (or `loadLml` in the TypeScript fallback); the
+CLDR plural tables are attached to the core from memory when fetched.
+
+Tool inputs mirror the MCP server (`profile`, `format: "lml" | "yaml"`
+defaulting to LML, `document` as a JSON tree or JSON string, optional
+`labels` vocabulary); every tool declares JSON Schema 2020-12
+`inputSchema`/`outputSchema` with `additionalProperties: false` and
+`readOnlyHint`/`idempotentHint`/`openWorldHint` annotations and returns
+structured JSON:
+
+| Tool | Input | Result |
+| --- | --- | --- |
+| `label_document` | `{ profile, document, labels?, format? }` | `{ labels: { id: { assignment, reference } }, manifest: { id: ManifestEntry } }` |
+| `lint_document` | `{ document }` | `{ findings: [{ code, severity, element, message }] }` |
+| `validate_profile` | `{ profile, format? }` | `{ valid: true, instances, errors: [] }` or `{ valid: false, errors: [{ code, message }] }` |
+| `explain_label` | `{ profile, document, element_id, labels?, format? }` | the element's manifest record |
+| `format_lml` | `{ profile, format? }` | `{ lml }` |
+
+`src/islands/Playground.vue` registers the tools on mount and unregisters
+them on unmount. `tests/webmcp.test.mjs` mocks each WebMCP surface, checks
+the tool names, schemas and annotations, asserts registration/unregistration
+behaviour (including the no-API no-op), and calls each tool through the
+engine to check the structured results. The tools are documented on
+`/agents` (`#webmcp`), in `/llms.txt` and here; `/playground` itself stays
+free of any required WebMCP output.
