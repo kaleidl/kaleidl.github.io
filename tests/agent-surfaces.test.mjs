@@ -171,7 +171,7 @@ describe("the mapped routes and the single source of truth", () => {
     assert.equal(FLAVOR_COUNT, 36, "36 Metanorma flavor profiles");
     assert.equal(FLAVORS_SCHEMA, "kaleidl-flavors/1");
     assert.equal(BUILTIN_SEQUENCE_COUNT, 34, "34 built-in sequences");
-    assert.equal(SITE_FACTS.testsuite.tag, "v0.1.15");
+    assert.equal(SITE_FACTS.testsuite.tag, "v0.1.16");
     assert.equal(SITE_FACTS.testsuite.vectorTreeSets, 68);
     assert.equal(SITE_FACTS.testsuite.expectedArtifacts, 75);
 
@@ -350,7 +350,7 @@ describe("openapi.json and the profile catalogues", () => {
     );
   });
 
-  it("the vendored openapi.json is the kaleidl-ts 0.1.32 worker description — dual-era MCP 2026-07-28, structured output, resources and prompts", () => {
+  it("the vendored openapi.json is the kaleidl-ts 0.1.33 worker description — dual-era MCP 2026-07-28, structured output, resources and prompts", () => {
     const bytes = fs.readFileSync(path.join(ROOT, "src", "lib", "openapi.json"));
     assert.equal(
       createHash("sha256").update(bytes).digest("hex"),

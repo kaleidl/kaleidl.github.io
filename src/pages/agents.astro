@@ -38,7 +38,7 @@ const workerRoutes = [
   { method: 'GET', path: '/conventions/<id>', note: 'one convention profile with its lml and yaml realizations' },
   { method: 'GET', path: '/flavors', note: 'the Metanorma flavor catalogue (id, title, description)' },
   { method: 'GET', path: '/flavors/<id>', note: 'one flavor profile with its lml and yaml realizations' },
-  { method: 'POST', path: '/mcp', note: 'the hosted MCP endpoint: dual-era MCP Streamable HTTP (stateless JSON-RPC 2.0 — the 2026-07-28 revision and the legacy initialize-based revisions) sharing the same twelve read-only tools, structured output, resources and prompts' },
+  { method: 'POST', path: '/mcp', note: 'the hosted MCP endpoint: dual-era MCP Streamable HTTP (stateless JSON-RPC 2.0 — the 2026-07-28 revision and the legacy initialize-based revisions) sharing the same twelve read-only tools, structured output, MCP Apps view, completions, resources and prompts' },
   { method: 'GET', path: '/openapi.json', note: 'the OpenAPI 3.1 description' },
 ]
 
@@ -53,8 +53,8 @@ const commands = [
   { command: 'kaleidl compile PROFILE [OUT]', note: 'compile the profile to the cache form — loads without the grammar' },
 ]
 
-/* The agent distribution files in kaleidl-ts 0.1.32 (kaleidl-ts#153, #163)
-   and the JSON-LD label manifest docs and schema in kaleidl-testsuite v0.1.15
+/* The agent distribution files in kaleidl-ts 0.1.33 (kaleidl-ts#153, #163, #170, #171)
+   and the JSON-LD label manifest docs and schema in kaleidl-testsuite v0.1.16
    (now a conformance-kit runner mode). AGENTS.md ships in every repository. */
 const agentDistribution = [
   {
@@ -75,7 +75,12 @@ const agentDistribution = [
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/docs/agents.md',
     label: 'docs/agents.md',
-    note: 'the agent surface overview: skill, repository guide, stdio and hosted MCP (2026-07-28 and legacy revisions), CLI, MCP Registry and the TypeScript library',
+    note: 'the agent surface overview: skill, repository guide, stdio and hosted MCP (2026-07-28 and legacy revisions), MCP Apps, completions, CLI, MCP Registry and the TypeScript library',
+  },
+  {
+    href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/ui/label-app.ts',
+    label: 'ui/label-app.ts',
+    note: 'the MCP Apps label view source: a self-contained HTML page built on @modelcontextprotocol/ext-apps and inlined into src/mcp-app-html.ts by scripts/build-mcp-app.mjs; served at ui://kaleidl/label-manifest.html',
   },
   {
     href: 'https://github.com/kaleidl/kaleidl-testsuite/blob/main/docs/jsonld.md',
@@ -92,7 +97,7 @@ const agentDistribution = [
 
 <Layout
   title="Agents — Kaleidl"
-  description="The Kaleidl agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, resources and prompts, the hosted POST /mcp route, the Agent Skill and AGENTS.md in every repository, the self-hostable Worker API routes, the CLI commands for labeling, manifest, JSON-LD and lint reports, and the LML language server."
+  description="The Kaleidl agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, the MCP Apps label view, completions, resources and prompts, the hosted POST /mcp route and deploy workflow, the Agent Skill and AGENTS.md in every repository, the self-hostable Worker API routes, the CLI commands for labeling, manifest, JSON-LD and lint reports, and the LML language server."
   jsonLd={breadcrumbJsonLd}
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
@@ -215,7 +220,12 @@ const agentDistribution = [
         <code class="font-mono text-xs text-facet-amber">structuredContent</code> — the same JSON object,
         conforming to the tool’s <code class="font-mono text-xs text-facet-amber">outputSchema</code> (a
         tool error keeps <code class="font-mono text-xs text-facet-amber">isError: true</code> and the
-        text item, with no <code class="font-mono text-xs text-facet-amber">structuredContent</code>).
+        text item, with no <code class="font-mono text-xs text-facet-amber">structuredContent</code>). Four
+        tools — <code class="font-mono text-xs text-facet-amber">label_document</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">explain_label</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">lint_document</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">label_report</code> — additionally carry the MCP
+        Apps pointer <code class="font-mono text-xs text-facet-amber">_meta.ui.resourceUri: "ui://kaleidl/label-manifest.html"</code>.
       </p>
       <div class="mt-5 grid gap-4 lg:grid-cols-[1fr_1.4fr] items-start">
         <div>
@@ -239,17 +249,18 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
             <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/src/mcp.ts" class="text-facet-cyan hover:underline">src/mcp.ts →</a>
           </p>
           <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
-            The same twelve tools, resources and prompts are served over HTTP by the Worker’s
+            The same twelve tools, resources, prompts, completions and MCP Apps view are served over HTTP by the Worker’s
             dual-era Streamable HTTP endpoint at{' '}
             <code class="font-mono text-xs text-facet-amber">POST /mcp</code> (JSON-RPC 2.0: the modern
             <code class="font-mono text-xs text-facet-amber">2026-07-28</code> revision with the
             <code class="font-mono text-xs text-facet-amber">Mcp-Method</code> /{' '}
             <code class="font-mono text-xs text-facet-amber">Mcp-Name</code> headers alongside the legacy
-            initialize-based revisions; the Worker is self-hostable —{' '}
-            <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is not
+            initialize-based revisions; the Worker is self-hostable or deployable with the owner-gated{' '}
+            <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/.github/workflows/deploy-worker.yml" class="text-facet-cyan hover:underline">deploy-worker.yml</a>{' '}
+            workflow — <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is not
             deployed yet). The server is published in the{' '}
             <a href="https://registry.modelcontextprotocol.io/v0/servers?search=kaleidl" class="text-facet-cyan hover:underline">MCP Registry</a>{' '}
-            as <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.32); the manifest is{' '}
+            as <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.33); the manifest is{' '}
             <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/server.json" class="text-facet-cyan hover:underline">server.json</a>.
           </p>
         </div>
@@ -286,7 +297,43 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
             per profile at <code class="font-mono text-xs text-facet-amber">kaleidl://conventions/{'{id}'}</code>{' '}
             and <code class="font-mono text-xs text-facet-amber">kaleidl://flavors/{'{id}'}</code> — the
             same payloads the matching tools return as{' '}
-            <code class="font-mono text-xs text-facet-amber">structuredContent</code>.
+            <code class="font-mono text-xs text-facet-amber">structuredContent</code>. They also list and
+            serve the bundled MCP App view page (
+            <code class="font-mono text-xs text-facet-amber">ui://kaleidl/label-manifest.html</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">text/html;profile=mcp-app</code>).
+          </p>
+        </div>
+        <div class="rounded-md border border-rule p-4">
+          <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">MCP Apps</p>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            <code class="font-mono text-xs text-facet-amber">label_document</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">explain_label</code>,{' '}
+            <code class="font-mono text-xs text-facet-amber">lint_document</code> and{' '}
+            <code class="font-mono text-xs text-facet-amber">label_report</code> carry{' '}
+            <code class="font-mono text-xs text-facet-amber">_meta.ui.resourceUri: "ui://kaleidl/label-manifest.html"</code>,
+            and the server serves that resource with mimeType{' '}
+            <code class="font-mono text-xs text-facet-amber">text/html;profile=mcp-app</code> — a
+            self-contained HTML view built on{' '}
+            <code class="font-mono text-xs text-facet-amber">@modelcontextprotocol/ext-apps</code>{' '}
+            (inlined at build time by{' '}
+            <code class="font-mono text-xs text-facet-amber">scripts/build-mcp-app.mjs</code>, default-deny{' '}
+            <code class="font-mono text-xs text-facet-amber">_meta.ui</code> CSP) — in both protocol eras
+            and on both stdio and the hosted Worker. Hosts without MCP Apps support keep the existing
+            text and <code class="font-mono text-xs text-facet-amber">structuredContent</code> results.
+          </p>
+        </div>
+        <div class="rounded-md border border-rule p-4">
+          <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Completions</p>
+          <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
+            The server advertises the <code class="font-mono text-xs text-facet-amber">completions</code>{' '}
+            capability and answers <code class="font-mono text-xs text-facet-amber">completion/complete</code>{' '}
+            for the <code class="font-mono text-xs text-facet-amber">kaleidl://conventions/{'{id}'}</code> and{' '}
+            <code class="font-mono text-xs text-facet-amber">kaleidl://flavors/{'{id}'}</code> resource
+            templates and for the prompt arguments — the seven convention ids, the 36 flavor ids and{' '}
+            <code class="font-mono text-xs text-facet-amber">choose-profile</code>’s{' '}
+            <code class="font-mono text-xs text-facet-amber">use_case</code> (the 43 built-in profile ids)
+            — prefix-filtered, case-insensitively, in catalogue order; free-text prompt arguments answer
+            an empty list.
           </p>
         </div>
         <div class="rounded-md border border-rule p-4">
@@ -358,10 +405,28 @@ npx skills add kaleidl/kaleidl-ts</pre>
         <code class="font-mono text-xs text-facet-amber">worker/</code> with an OpenAPI 3.1 description
         at <code class="font-mono text-xs text-facet-amber">worker/openapi.json</code>. The{' '}
         <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> hostname is{' '}
-        <strong class="text-chalk">not deployed yet</strong> — the Worker is self-hostable: run{' '}
+        <strong class="text-chalk">not deployed yet</strong> — deployment to it is owner-gated. The
+        Worker is self-hostable: run{' '}
         <code class="font-mono text-xs text-facet-amber">cd worker &amp;&amp; npx wrangler dev</code> locally,
         or <code class="font-mono text-xs text-facet-amber">npx wrangler deploy</code> to your own
-        account and route. Routes:
+        account and route — and kaleidl-ts 0.1.33 adds a one-click GitHub Actions deploy workflow,{' '}
+        <code class="font-mono text-xs text-facet-amber">.github/workflows/deploy-worker.yml</code>{' '}
+        (<code class="font-mono text-xs text-facet-amber">workflow_dispatch</code>), which builds the
+        wasm core at <code class="font-mono text-xs text-facet-amber">WASM_CORE_REF</code>, runs the
+        Worker test suite, deploys <code class="font-mono text-xs text-facet-amber">worker/</code> with
+        Wrangler and verifies the live deployment with{' '}
+        <code class="font-mono text-xs text-facet-amber">worker/verify-live.sh</code> — a POSIX-shell
+        smoke check (default base <code class="font-mono text-xs text-facet-amber">https://api.kaleidl.org</code>)
+        over <code class="font-mono text-xs text-facet-amber">/health</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">/openapi.json</code>, the catalogues,{' '}
+        <code class="font-mono text-xs text-facet-amber">/label</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">/lint-document</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">/label-report</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">POST /mcp</code>. The workflow requires the{' '}
+        <code class="font-mono text-xs text-facet-amber">CLOUDFLARE_API_TOKEN</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">CLOUDFLARE_ACCOUNT_ID</code> repository
+        secrets; <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is not live
+        until it runs. Routes:
       </p>
       <div class="mt-5 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
@@ -395,6 +460,8 @@ npx skills add kaleidl/kaleidl-ts</pre>
         <a href="https://github.com/kaleidl/kaleidl-ts/tree/main/worker" class="text-facet-cyan hover:underline">worker/ source →</a>
         <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/README.md" class="text-facet-cyan hover:underline">worker/README.md →</a>
         <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/openapi.json" class="text-facet-cyan hover:underline">openapi.json →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/.github/workflows/deploy-worker.yml" class="text-facet-cyan hover:underline">deploy-worker.yml →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/worker/verify-live.sh" class="text-facet-cyan hover:underline">verify-live.sh →</a>
         <a href="/integrations#hosted-api" class="text-facet-cyan hover:underline">Integrations — hosted API →</a>
       </p>
     </div>

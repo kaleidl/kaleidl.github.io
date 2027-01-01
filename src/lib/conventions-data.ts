@@ -2,7 +2,7 @@
  * Site binding for the vendored engine's catalogue import
  * (kaleidl-ts src/conventions-data.ts): exposes the vendored
  * src/lib/conventions.json — the kaleidl-conventions/1 convention
- * profile catalogue, byte-identical to kaleidl-testsuite v0.1.15
+ * profile catalogue, byte-identical to kaleidl-testsuite v0.1.16
  * data/conventions.json (pinned in VENDORED.json) — as the
  * CONVENTIONS_DATA module the engine reads.
  */

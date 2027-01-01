@@ -1,7 +1,7 @@
 /**
  * LML (LutaML) profile loading for the playground — the textual MN 112
  * realization — through the sealed parsanol `ladl` grammar artifact.
- * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@f7f134824bc0b65e7e152cb0dc483ab9a7bd091d
+ * The parse-tree mapper is vendored from kaleidl/kaleidl-ts@98d61fba12ece9ecbaae05635f53b32f46f633fd
  * (src/lml.ts; profileFromLmlTree returns the Profile class, matching
  * kaleidl-engine.ts); the browser wasm glue below it is local to this
  * site. The quoted-name header form (Type "Name")
