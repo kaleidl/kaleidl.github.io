@@ -195,7 +195,7 @@ describe("the mapped routes and the single source of truth", () => {
     assert.equal(FLAVOR_COUNT, 36, "36 Metanorma flavor profiles");
     assert.equal(FLAVORS_SCHEMA, "kaleidl-flavors/1");
     assert.equal(BUILTIN_SEQUENCE_COUNT, 34, "34 built-in sequences");
-    assert.equal(SITE_FACTS.testsuite.tag, "v0.1.16");
+    assert.equal(SITE_FACTS.testsuite.tag, "v0.1.17");
     assert.equal(SITE_FACTS.testsuite.vectorTreeSets, 68);
     assert.equal(SITE_FACTS.testsuite.expectedArtifacts, 75);
 
@@ -371,7 +371,7 @@ describe("openapi.json and the profile catalogues", () => {
     assert.ok(doc.paths["/label"], "the /label path");
     assert.ok(doc.paths["/label"].post, "POST /label");
     assert.ok(doc.paths["/mcp"], "the /mcp path (kaleidl-ts worker #154)");
-    assert.ok(doc.paths["/mcp/server-card"], "the /mcp/server-card path (kaleidl-ts 0.1.35)");
+    assert.ok(doc.paths["/mcp/server-card"], "the /mcp/server-card path (kaleidl-ts 0.1.35, unchanged in 0.1.36)");
     assert.ok(doc.paths["/mcp/server-card"].get, "GET /mcp/server-card");
     assert.ok(doc.paths["/openapi.json"], "the /openapi.json path");
     assert.equal(
@@ -381,7 +381,7 @@ describe("openapi.json and the profile catalogues", () => {
     );
   });
 
-  it("the vendored openapi.json is the kaleidl-ts 0.1.35 worker description — dual-era MCP 2026-07-28, the SEP-2127 Server Card, structured output, resources and prompts", () => {
+  it("the vendored openapi.json is the kaleidl-ts 0.1.35 worker description (unchanged in 0.1.36) — dual-era MCP 2026-07-28, the SEP-2127 Server Card, structured output, resources and prompts", () => {
     const bytes = fs.readFileSync(path.join(ROOT, "src", "lib", "openapi.json"));
     assert.equal(bytes.length, 56396, "56,396 bytes");
     assert.equal(
@@ -435,7 +435,7 @@ describe("openapi.json and the profile catalogues", () => {
     assert.equal(doc.components.schemas.ServerCard.properties.$schema.const,
       "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json");
     assert.equal(doc.components.schemas.ServerCard.properties.name.pattern, "^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$");
-    /* The Server Card `icons` property (kaleidl-ts 0.1.35). */
+    /* The Server Card `icons` property (kaleidl-ts 0.1.35, unchanged in 0.1.36). */
     const icons = doc.components.schemas.ServerCard.properties.icons;
     assert.ok(icons, "the ServerCard schema declares icons");
     assert.equal(icons.type, "array");

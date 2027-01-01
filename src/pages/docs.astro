@@ -113,10 +113,10 @@ const groups = [
       (kaleidl-testsuite v0.1.16, CC BY-SA 4.0 attribution — see the{' '}
       <a href="/conformance#smart-im" class="text-facet-cyan hover:underline">conformance page</a>), and the{' '}
       <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI container image{' '}
-      <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.34</code> (also{' '}
+      <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.35</code> (also{' '}
       <code class="font-mono text-xs text-facet-amber">:latest</code>; multiple architectures, non-root,
       SLSA provenance and SPDX SBOM attestations — run{' '}
-      <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.34</code>;
+      <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.35</code>;
       see the <a href="/integrations#container" class="text-facet-cyan hover:underline">integrations page</a>).
     </p>
     <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
@@ -131,6 +131,19 @@ const groups = [
       for the RubyGems Sigstore bundles, <code class="font-mono text-xs text-facet-amber">npm view kaleidl@&lt;version&gt; dist.attestations</code>{' '}
       for npm provenance and the PyPI Integrity API for PEP 740 — see{' '}
       <a href="/integrations#verify" class="text-facet-cyan hover:underline">Verifying releases</a>.
+    </p>
+    <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+      Also in the wave-11 snapshot: the <strong class="text-chalk">safe YAML backend</strong> (kaleidl-rs
+      0.1.35 loads YAML through <code class="font-mono text-xs text-facet-amber">yaml_serde</code> over
+      <code class="font-mono text-xs text-facet-amber">libyaml-rs</code>, clearing RUSTSEC-2024-0449),
+      annotated release tags and GitHub Releases with prebuilt CLI, C ABI and WASI assets and
+      cargo-binstall metadata, the compiled-profile schema
+      (<code class="font-mono text-xs text-facet-amber">kaleidl-profile-compiled/1</code>) at
+      kaleidl-testsuite v0.1.17, and the site’s agent discovery surfaces — ARD 1.0
+      (<code class="font-mono text-xs text-facet-amber">/.well-known/ard.json</code>), the Agent Skills
+      well-known index (<code class="font-mono text-xs text-facet-amber">/.well-known/agent-skills/index.json</code>)
+      and the <a href="/playground" class="text-facet-cyan hover:underline">playground</a> WebMCP tools;
+      see the <a href="/releases" class="text-facet-cyan hover:underline">releases page</a>.
     </p>
     <div class="prism-edge mt-8"></div>
   </section>

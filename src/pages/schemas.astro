@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import Layout from '../layouts/Layout.astro'
 
-/* The nine versioned JSON Schemas of the Kaleidl formats
+/* The ten versioned JSON Schemas of the Kaleidl formats
  * (kaleidl/kaleidl.github.io#178). The catalogue is the vendored
  * public/schemas/index.json (kaleidl-schemas/1), byte-identical to
  * kaleidl-testsuite at the commit pinned in src/lib/VENDORED.json; the
@@ -39,7 +39,7 @@ const breadcrumbJsonLd = {
 
 <Layout
   title="JSON Schemas — Kaleidl"
-  description="The nine JSON Schema (draft 2020-12) contracts of the Kaleidl formats — profile, document, expected labels, manifest, JSON-LD manifest, anchors, document lint, label report and the conformance result — served at their canonical $id URLs under https://www.kaleidl.org/schemas/ with the kaleidl-schemas/1 catalogue."
+  description="The ten JSON Schema (draft 2020-12) contracts of the Kaleidl formats — profile, compiled profile, document, expected labels, manifest, JSON-LD manifest, anchors, document lint, label report and the conformance result — served at their canonical $id URLs under https://www.kaleidl.org/schemas/ with the kaleidl-schemas/1 catalogue."
   jsonLd={breadcrumbJsonLd}
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
@@ -51,7 +51,8 @@ const breadcrumbJsonLd = {
       The {catalogue.schemas.length} JSON Schema (draft 2020-12) artifacts of
       the Kaleidl formats pin the compatibility surface
       every runtime depends on: the <code class="font-mono text-xs text-facet-amber">mn112/1</code>{' '}
-      label-style profile, the content-tree documents, the expected labels maps,
+      label-style profile, its <code class="font-mono text-xs text-facet-amber">kaleidl-profile-compiled/1</code>{' '}
+      compiled cache envelope, the content-tree documents, the expected labels maps,
       the label manifest and its JSON-LD projection, the anchors map, the
       document-lint findings, the label report and the conformance kit result.
       Each schema is served at its own canonical{' '}

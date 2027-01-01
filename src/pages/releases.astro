@@ -10,6 +10,12 @@ interface Release {
 
 const releases: Release[] = [
   {
+    date: '2027-01-02',
+    versions: 'kaleidl-rs 0.1.35 · kaleidl-py 0.1.35 · kaleidl-ts 0.1.36 · kaleidl-ruby 0.1.46 · pure-Ruby 0.1.37 · kaleidl-testsuite v0.1.17',
+    title: 'Wave 11: safe YAML backend, release tags and binaries, compiled-profile schema and agent discovery',
+    body: 'Wave 11 is the engineering and distribution release. kaleidl-rs 0.1.35 moves the YAML loader from serde_yaml_ng / unsafe-libyaml (RUSTSEC-2024-0449, unmaintained) to yaml_serde 0.10 over the safe libyaml-rs — the loader’s validation, error shape and every vector are unchanged, and the advisory ignore is removed from deny.toml (kaleidl/kaleidl-rs#179). The release machinery lands across the fleet: annotated v<version> and bindings/go/v<version> tags and GitHub Releases whose notes are the CHANGELOG section (kaleidl/kaleidl-rs#181, kaleidl/kaleidl-ts#185, kaleidl/kaleidl-py, kaleidl/kaleidl-ruby, kaleidl/kaleidl, kaleidl/kaleidl-testsuite#180), a release-notes workflow to backfill an existing tag, and for the core prebuilt CLI assets for Linux x86_64/aarch64 (gnu + musl), macOS x86_64/aarch64, Windows x86_64 and wasm32-wasip1, the C ABI shared/static libraries and header, and [package.metadata.binstall] cargo-binstall metadata. c-abi/Cargo.toml moves to 0.1.35 so kaleidl_version() reports the release version, with tests/version_lockstep.rs asserting the core, wasm and c-abi versions stay equal (kaleidl/kaleidl-rs#180); cargo install kaleidl installs only the kaleidl binary, with the seven dev/test bins behind the optional tools feature (kaleidl/kaleidl-rs#182); and engineering gates land — MSRV 1.86 with an msrv CI job, core tests on macOS and Windows, a cargo-semver-checks workflow, #![forbid(unsafe_code)] in the core and wasm crates, [package.metadata.docs.rs] metadata and LF line-ending enforcement (kaleidl/kaleidl-rs#183). kaleidl-ts 0.1.36 adds release tags and GitHub Releases and moves WASM_CORE_REF to kaleidl-rs 0.1.35 (13a0c1d5) and TESTSUITE_REF to kaleidl-testsuite v0.1.17 (the vendored vectors unchanged). kaleidl-py 0.1.35 ships PEP 639 license metadata, a release tag / GitHub Release workflow, the core pin at 0.1.35 and a lockfile without unsafe-libyaml; kaleidl-ruby 0.1.46 replaces the Asciidoctor cross-reference rewrite with a linear-time implementation (the CodeQL rb/polynomial-redos fix), adds the release tag / GitHub Release workflow and pins the core at 0.1.35; the pure-Ruby reference v0.1.37 (5e3972f2) carries tooling only — a release-notes workflow and a refreshed bench lock (no gem code). kaleidl-testsuite v0.1.17 publishes the compiled-profile schema (schemas/compiled-profile.schema.json, the kaleidl-profile-compiled/1 envelope, the tenth schema in schemas/index.json) with docs/compiled-profiles.md and fixture tests (kaleidl/kaleidl-testsuite#178), reworks extract_published tag stripping for CodeQL, builds the conformance-kit rs job and contract job with --features tools when the checked-out core declares the feature, and refreshes the api-parity audit for the wave-11 fleet (kaleidl/kaleidl-testsuite#181); vectors and data remain unchanged at 68 vector tree sets and 75 expected artifacts. GitHub settings are hardened across all seven repositories: secret scanning and push protection, Dependabot alerts and Dependabot security updates are enabled, and the stale pre-pinning CodeQL action alerts are dismissed. The site’s wave 11 (kaleidl/kaleidl.github.io#198–#201) publishes the ARD 1.0 discovery document /.well-known/ard.json (the same entry as /.well-known/ai-catalog.json, with representativeQueries and the 12 MCP tool capabilities), the rel="ai-catalog" and rel="ard" head links and the Agentmap robots.txt directive; serves the Agent Skills discovery index /.well-known/agent-skills/index.json with the kaleidl-labeling skill at /.well-known/agent-skills/kaleidl-labeling/SKILL.md and its sha256 digest; registers five read-only WebMCP tools on /playground (label_document, lint_document, validate_profile, explain_label, format_lml) over the wasm core, feature-detecting navigator.modelContext / document.modelContext, window.toolManager and provideContext; and closes three CodeQL alerts. The site re-vendors the engine from kaleidl-ts 0.1.36 (9016d347, module bodies unchanged), the npm kaleidl@0.1.36 wasm package (shasum 8a32c4961c923bae9fa94d58a20231e9bbbced42; built from core 13a0c1d5: 3,091,508 bytes raw / 1,182,294 bytes gzip -9), the Server Card and MCP Registry metadata at 0.1.36, and the testsuite schemas to v0.1.17 (d397400d, the new compiled-profile schema; 10 schemas in the catalogue); the Worker OpenAPI description is unchanged (OpenAPI 3.2.1, 15 paths, 56,396 bytes, sha256 fedde3fc7060a89c47afb6a8c6bb1f6df401bcba7559d3042c32d9b39c5dda6b). The CLI container image moves to ghcr.io/kaleidl/kaleidl:0.1.35 (also :latest; linux/amd64 + linux/arm64, non-root, SLSA provenance mode=max and SPDX SBOM OCI attestations; digest sha256:2d001fdd735957794cd78ab180445ae5cdc73a9074265d337291a9f033bb5b07, docker.yml run 53167994335; package visibility is owner-gated, kaleidl/kaleidl-rs#172).',
+  },
+  {
     date: '2027-01-01',
     versions: 'kaleidl-rs · kaleidl-py 0.1.34 · kaleidl-ts 0.1.35 · kaleidl-ruby 0.1.45 · pure-Ruby 0.1.36 · kaleidl-testsuite v0.1.16',
     title: 'Wave 10: signed release attestations, MCP icons and refreshed dependency floors',
@@ -210,10 +216,10 @@ const releases: Release[] = [
 ]
 
 const registries = [
-  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.45', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
-  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.34', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
-  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.34', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
-  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.35', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
+  { runtime: 'Ruby (native runtime)', registry: 'RubyGems', href: 'https://rubygems.org/gems/kaleidl', version: '0.1.46', changelog: 'https://github.com/kaleidl/kaleidl-ruby/blob/main/CHANGELOG.md' },
+  { runtime: 'Python', registry: 'PyPI', href: 'https://pypi.org/project/kaleidl/', version: '0.1.35', changelog: 'https://github.com/kaleidl/kaleidl-py/blob/main/CHANGELOG.md' },
+  { runtime: 'Rust', registry: 'crates.io', href: 'https://crates.io/crates/kaleidl', version: '0.1.35', changelog: 'https://github.com/kaleidl/kaleidl-rs/blob/main/CHANGELOG.md' },
+  { runtime: 'TypeScript', registry: 'npm', href: 'https://www.npmjs.com/package/kaleidl', version: '0.1.36', changelog: 'https://github.com/kaleidl/kaleidl-ts/blob/main/CHANGELOG.md' },
 ]
 ---
 
@@ -225,11 +231,10 @@ const registries = [
     <h1 class="display-tight text-4xl sm:text-5xl">Releases</h1>
     <p class="mt-5 text-chalk-soft leading-relaxed">
       The fleet moves in lockstep: one version number across the core crate
-      and the Python, TypeScript and Ruby runtimes (currently 0.1.34 for
-      the core crate and Python, 0.1.35 for TypeScript — one release ahead
-      after the wave-9 TypeScript-only release, 0.1.45 on the Ruby runtime
-      gem — the bare-name gem record continues from the original pure-Ruby
-      line). Every release publishes through the repository’s release
+      and the Python, TypeScript and Ruby runtimes (currently 0.1.35 for
+      the core crate and Python, 0.1.36 for TypeScript, 0.1.46 on the Ruby
+      runtime gem, and the pure-Ruby reference at 0.1.37 — the bare-name
+      gem record continues from the original pure-Ruby line). Every release publishes through the repository’s release
       workflow with OIDC trusted publishing and signed GitHub artifact
       attestations (see <a href="/integrations#verify" class="text-facet-cyan hover:underline">Verifying
       releases</a>).
@@ -263,7 +268,7 @@ const registries = [
         </table>
       </div>
       <p class="mt-2 font-mono text-xs text-chalk-soft">
-        Pure-Ruby reference: kaleidl 0.1.36 · Vectors: kaleidl-testsuite v0.1.16.
+        Pure-Ruby reference: kaleidl 0.1.37 · Vectors: kaleidl-testsuite v0.1.17.
       </p>
     </div>
 

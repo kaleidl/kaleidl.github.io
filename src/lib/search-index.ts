@@ -64,7 +64,7 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Agents — MCP, CLI, LSP and JSON API',
     url: '/agents',
-    description: 'The agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, the MCP Apps label view (ui://kaleidl/label-manifest.html) and extension negotiation, completions, resources and prompts, the hosted MCP route (POST /mcp, self-hostable) with the SEP-2127 Server Card at GET /mcp/server-card (version 0.1.35, icons from server.json) and its deploy workflow, the agent discovery documents (/.well-known/ai-catalog.json, /.well-known/ard.json, /.well-known/api-catalog, /.well-known/agent-skills/index.json), the Agent Skill and AGENTS.md in every repository, the WebMCP browser tools on the playground, the Worker API routes, the CLI commands for labeling, manifests and JSON-LD, the LSP and the Verifying releases commands for the signed release attestations.',
+    description: 'The agent and AI-developer surface: the twelve-tool MCP server (npx -y kaleidl mcp) speaking MCP 2026-07-28 alongside the legacy revisions with structured output, the MCP Apps label view (ui://kaleidl/label-manifest.html) and extension negotiation, completions, resources and prompts, the hosted MCP route (POST /mcp, self-hostable) with the SEP-2127 Server Card at GET /mcp/server-card (version 0.1.36, icons from server.json) and its deploy workflow, the agent discovery documents (/.well-known/ai-catalog.json, /.well-known/ard.json, /.well-known/api-catalog, /.well-known/agent-skills/index.json), the Agent Skill and AGENTS.md in every repository, the WebMCP browser tools on the playground, the Worker API routes, the CLI commands for labeling, manifests and JSON-LD, the LSP and the Verifying releases commands for the signed release attestations.',
     keywords: ['agents', 'agent', 'ai', 'mcp', 'model context protocol', 'mcp 2026-07-28', 'mcp apps', 'extensions', 'io.modelcontextprotocol/ui', 'ui://kaleidl/label-manifest.html', 'server card', 'server-card', 'sep-2127', 'icons', 'ai-catalog', 'ard', 'ard 1.0', 'agentic resource discovery', 'api-catalog', 'well-known', 'rfc 9727', 'discovery', 'agent skills', 'agent-skills', 'agent-skills-discovery-rfc', 'webmcp', 'toolmanager', 'playground', 'completions', 'completion/complete', 'structured output', 'structuredcontent', 'resources', 'prompts', 'tools', 'cli', 'lsp', 'worker', 'deploy-worker', 'verify-live', 'api', 'json', 'jsonld', 'json-ld', 'manifest', 'label report', 'lint-document', 'llms.txt', 'llms-full.txt', 'markdown', 'openapi', 'openapi 3.2', 'catalog', 'catalogues', 'agent skill', 'skills', 'agents.md', 'server.json', 'skills add', 'mcp registry', 'verifying releases', 'attestation', 'attestations', 'gh attestation verify', 'sigstore', 'sbom'],
   },
   {
@@ -196,8 +196,8 @@ export const SEARCH_PAGES: SearchEntry[] = [
   {
     title: 'Releases',
     url: '/releases',
-    description: 'Release timeline of the kaleidl fleet and the registry versions — wave 10 adds signed release attestations, MCP icons and dependency floors.',
-    keywords: ['releases', 'changelog', 'versions', 'timeline', 'registry', 'attestations', 'wave 10'],
+    description: 'Release timeline of the kaleidl fleet and the registry versions — wave 11 adds the safe YAML backend, release tags and GitHub Releases, ARD 1.0, Agent Skills discovery and WebMCP.',
+    keywords: ['releases', 'changelog', 'versions', 'timeline', 'registry', 'attestations', 'wave 11', 'yaml_serde', 'release tags', 'ard', 'agent skills', 'webmcp'],
   },
   {
     title: 'Licensing',

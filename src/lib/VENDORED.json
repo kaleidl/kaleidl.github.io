@@ -1,6 +1,6 @@
 {
   "repo": "kaleidl/kaleidl-ts",
-  "commit": "10e6d81378945943a521dbf3b79d1237179f271f",
+  "commit": "9016d3479cdf0c34e2073743daae35b9e306135c",
   "files": [
     {
       "local": "src/lib/kaleidl-engine.ts",
@@ -69,48 +69,53 @@
     {
       "local": "src/lib/wasm/kaleidl_wasm.js",
       "sha256": "d555e38f87ffc592c0e0be5b7aa12938f9b2dfd6610753b49942b2ee6ac34f11",
-      "source": "npm kaleidl@0.1.35 wasm/ \u2014 built by the kaleidl-ts 0.1.35 release workflow from kaleidl-rs@b93663f9 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); the site tests hold it to the TS engine"
+      "source": "npm kaleidl@0.1.36 wasm/ \u2014 built by the kaleidl-ts 0.1.36 release workflow from kaleidl-rs@13a0c1d5 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm_bg.wasm",
-      "sha256": "938b0cfd721904f71b61dfae8ab9191aab0b7180c6eadde51fb9fdf5bf1cecdb",
-      "source": "npm kaleidl@0.1.35 wasm/ \u2014 built by the kaleidl-ts 0.1.35 release workflow from kaleidl-rs@b93663f9 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); 3,086,215 bytes raw / 1,179,483 bytes gzip -9 (the previous 3,067,196-byte asset was 1,171,594 gzip -9); the site tests hold it to the TS engine"
+      "sha256": "bfe37a6414df660726502357178fd2addb9982c61bc840a79664c97693466590",
+      "source": "npm kaleidl@0.1.36 wasm/ \u2014 built by the kaleidl-ts 0.1.36 release workflow from kaleidl-rs@13a0c1d5 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); 3,091,508 bytes raw / 1,182,294 bytes gzip -9 (the previous 3,086,215-byte asset was 1,179,483 gzip -9); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm.d.ts",
       "sha256": "6dfd4b2c67d2b2881f69089118253391acceed2bc51823f2d833cadc89fb29b5",
-      "source": "npm kaleidl@0.1.35 wasm/ \u2014 built by the kaleidl-ts 0.1.35 release workflow from kaleidl-rs@b93663f9 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
+      "source": "npm kaleidl@0.1.36 wasm/ \u2014 built by the kaleidl-ts 0.1.36 release workflow from kaleidl-rs@13a0c1d5 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm_bg.wasm.d.ts",
       "sha256": "ca546e37aa171a5db6dc522f36649e3125dd894b7a97026d2e903b57bcadbf76",
-      "source": "npm kaleidl@0.1.35 wasm/ \u2014 built by the kaleidl-ts 0.1.35 release workflow from kaleidl-rs@b93663f9 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
+      "source": "npm kaleidl@0.1.36 wasm/ \u2014 built by the kaleidl-ts 0.1.36 release workflow from kaleidl-rs@13a0c1d5 with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
     },
     {
       "local": "src/lib/conventions.json",
       "sha256": "8e5071588ead2b3551d97e42fdbab864391c126bf11d0fbce4d852f5e714ef0f",
-      "source": "kaleidl-testsuite v0.1.16 (71079025d30ee3bfa28bdb2fc2e5e62a2aa3842c) data/conventions.json \u2014 the kaleidl-conventions/1 convention profile catalogue (seven conventions with their LML and YAML profile sources), byte-exact from the tag; the convention showcase and playground presets read it"
+      "source": "kaleidl-testsuite v0.1.17 (d397400dc8cb826defbd694dbdb937ba47abaafb) data/conventions.json \u2014 the kaleidl-conventions/1 convention profile catalogue (seven conventions with their LML and YAML profile sources), byte-exact from the tag; the convention showcase and playground presets read it"
     },
     {
       "local": "src/lib/flavors.json",
       "sha256": "45283090685312bdf15cdd2bce476a06d9d1a9010aba159235d236e4162fdf07",
-      "source": "kaleidl-testsuite v0.1.16 (71079025d30ee3bfa28bdb2fc2e5e62a2aa3842c) data/flavors.json \u2014 the kaleidl-flavors/1 Metanorma flavor profile catalogue: 36 flavors with title, description, upstream, home and their LML and YAML profile sources, byte-exact from data/flavors.json; the /flavors showcase and the lazy playground flavor presets read it"
+      "source": "kaleidl-testsuite v0.1.17 (d397400dc8cb826defbd694dbdb937ba47abaafb) data/flavors.json \u2014 the kaleidl-flavors/1 Metanorma flavor profile catalogue: 36 flavors with title, description, upstream, home and their LML and YAML profile sources, byte-exact from data/flavors.json; the /flavors showcase and the lazy playground flavor presets read it"
     },
     {
       "local": "src/lib/flavor-trees.json",
       "sha256": "5617456845a5463e8818fdbcc4b11b40091b1e389b509e91e6ee206a53451efb",
-      "source": "kaleidl-testsuite v0.1.16 (71079025d30ee3bfa28bdb2fc2e5e62a2aa3842c) vectors/documents/flavors/<id>-tree.json \u2014 the 36 Metanorma flavor probe trees (name, description and root), keyed by flavor id and pinned by sha256; the /flavors previews and the playground flavor presets label them, and the site tests hold every walk to the expected maps in tests/fixtures/testsuite-expected/flavors/"
+      "source": "kaleidl-testsuite v0.1.17 (d397400dc8cb826defbd694dbdb937ba47abaafb) vectors/documents/flavors/<id>-tree.json \u2014 the 36 Metanorma flavor probe trees (name, description and root), keyed by flavor id and pinned by sha256; the /flavors previews and the playground flavor presets label them, and the site tests hold every walk to the expected maps in tests/fixtures/testsuite-expected/flavors/"
     }
   ],
   "testsuite": {
     "repo": "kaleidl/kaleidl-testsuite",
-    "commit": "71079025d30ee3bfa28bdb2fc2e5e62a2aa3842c",
-    "note": "kaleidl-testsuite v0.1.16 (the snapshot tag) \u2014 the SMART Information Model 2.1 crosswalk docs (docs/smart-information-model.md, docs/smart-manifest-example.jsonld, tools/fixtures/smart-im-2.1-terms.json, CC BY-SA 4.0 attribution); vectors, data/ and schemas/ are byte-identical to v0.1.15 (75 expected artifacts, 61 profiles, 68 documents, 65 vector runs + the 2 JSON-LD manifests), so the schema files and their sha256s are unchanged \u2014 conformance.schema.json and index.json still carry the JSON-LD label manifest conformance-kit mode and the canonical $id URLs (kaleidl-schemas/1)",
+    "commit": "d397400dc8cb826defbd694dbdb937ba47abaafb",
+    "note": "kaleidl-testsuite v0.1.17 (the snapshot tag) \u2014 the compiled-profile schema (schemas/compiled-profile.schema.json, the kaleidl-profile-compiled/1 envelope, the tenth schema in schemas/index.json), docs/compiled-profiles.md and the fixture tests, the release-notes workflow, the extract_published tag-stripping CodeQL fix, the conformance-kit rs job building the core bins with --features tools when declared, and the api-parity refresh for the wave-11 fleet; vectors and data/ are byte-identical to v0.1.16 (75 expected artifacts, 61 profiles, 68 documents, 65 vector runs + the 2 JSON-LD manifests), and the earlier schemas are unchanged (the canonical $id URLs, the kaleidl-schemas/1 catalogue and the JSON-LD label manifest conformance-kit mode remain)",
     "files": [
       {
         "local": "public/schemas/profile.schema.json",
         "source": "schemas/profile.schema.json",
         "sha256": "e092a36d7b1ce57f1fd6fc7e9b5d08f155623a05c72709617dd995ff59ebf423"
+      },
+      {
+        "local": "public/schemas/compiled-profile.schema.json",
+        "source": "schemas/compiled-profile.schema.json",
+        "sha256": "e510bc855220f3b596567ddc951f8dd857bc485f2d5c4099f0c2cebc767ffe19"
       },
       {
         "local": "public/schemas/document.schema.json",
@@ -155,7 +160,7 @@
       {
         "local": "public/schemas/index.json",
         "source": "schemas/index.json",
-        "sha256": "d0ecbad2317b6ba74de4be7afc302635a47193130b31ee2c37c3cf28729f9fa0"
+        "sha256": "66b71bb4ae6c2f2d6f191383cb263cd871922de02658b61fe1a3b1fbd1bc9cda"
       }
     ]
   }

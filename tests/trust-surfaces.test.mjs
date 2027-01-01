@@ -34,6 +34,7 @@ const CONTEXT_URL = "https://www.kaleidl.org/ns/label-manifest.context.jsonld";
 
 const SCHEMA_NAMES = [
   "profile",
+  "compiled-profile",
   "document",
   "expected",
   "manifest",
@@ -115,10 +116,10 @@ function expandIri(raw) {
 }
 
 describe("the canonical JSON Schemas", () => {
-  it("the vendored catalogue is kaleidl-schemas/1 with the nine schemas in fixed order", () => {
+  it("the vendored catalogue is kaleidl-schemas/1 with the ten schemas in fixed order", () => {
     assert.equal(catalogue.schema, "kaleidl-schemas/1");
     assert.ok(Array.isArray(catalogue.schemas), "schemas array");
-    assert.equal(catalogue.schemas.length, 9);
+    assert.equal(catalogue.schemas.length, 10);
     assert.deepEqual(
       catalogue.schemas.map((entry) => entry.name),
       SCHEMA_NAMES,
