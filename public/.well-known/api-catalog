@@ -1,0 +1,19 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://api.kaleidl.org",
+      "service-desc": [
+        {
+          "href": "https://www.kaleidl.org/openapi.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://www.kaleidl.org/integrations/",
+          "type": "text/html"
+        }
+      ]
+    }
+  ]
+}

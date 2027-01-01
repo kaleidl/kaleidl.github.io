@@ -18,8 +18,11 @@
 // (kaleidl/kaleidl.github.io#178) are static or endpoint-served too —
 // public/schemas/ (copied by astro build), the /ns context document
 // endpoint (src/pages/ns/label-manifest.context.jsonld.ts) and
-// public/.well-known/security.txt — and are linked from both llms files
-// through machineReadableLines().
+// public/.well-known/security.txt — and the discovery documents
+// (kaleidl/kaleidl.github.io#193: public/.well-known/api-catalog and
+// public/.well-known/ai-catalog.json) are static under public/.well-known/,
+// copied by astro build; all are linked from both llms files through
+// machineReadableLines().
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -655,11 +658,14 @@ function absolute(route) {
 
 /* The machine-readable files both llms.txt and llms-full.txt link: the
    agent surfaces plus the trust surfaces (the schema catalogue, the
-   JSON-LD context document and security.txt, kaleidl/kaleidl.github.io#178). */
+   JSON-LD context document and security.txt, kaleidl/kaleidl.github.io#178)
+   and the discovery documents (kaleidl/kaleidl.github.io#193). */
 function machineReadableLines() {
   return [
     `- [llms-full.txt](/llms-full.txt): every documentation page's Markdown twin in one document, each preceded by its source URL`,
-    "- [openapi.json](/openapi.json): the OpenAPI 3.1 description of the Worker API (vendored from kaleidl-ts worker/openapi.json)",
+    "- [openapi.json](/openapi.json): the OpenAPI 3.2 description of the Worker API (vendored from kaleidl-ts worker/openapi.json)",
+    "- [.well-known/api-catalog](/.well-known/api-catalog): the RFC 9727 API Catalog (Linkset JSON) linking https://api.kaleidl.org to /openapi.json and the integrations documentation",
+    "- [.well-known/ai-catalog.json](/.well-known/ai-catalog.json): the AI Catalog 0.9 entry for the MCP server with the SEP-2127 Server Card inlined as data",
     `- [catalog/conventions.json](/catalog/conventions.json): the ${CONVENTION_COUNT} convention profile sources (${CONVENTIONS_SCHEMA}) with their LML and YAML realizations`,
     `- [catalog/flavors.json](/catalog/flavors.json): the ${FLAVOR_COUNT} Metanorma flavor profile sources (${FLAVORS_SCHEMA}) with their LML and YAML realizations`,
     `- [schemas/index.json](/schemas/index.json): the ${SCHEMA_COUNT} versioned JSON Schemas (${SCHEMAS_SCHEMA}) with their canonical $id URLs; each schema is served at its $id under /schemas/ — page: [JSON Schemas](/schemas)`,

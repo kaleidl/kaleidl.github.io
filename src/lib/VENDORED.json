@@ -1,6 +1,6 @@
 {
   "repo": "kaleidl/kaleidl-ts",
-  "commit": "98d61fba12ece9ecbaae05635f53b32f46f633fd",
+  "commit": "94aa49123a3dd6decc59ad6f873bc05bc12a6429",
   "files": [
     {
       "local": "src/lib/kaleidl-engine.ts",
@@ -65,22 +65,22 @@
     {
       "local": "src/lib/wasm/kaleidl_wasm.js",
       "sha256": "d555e38f87ffc592c0e0be5b7aa12938f9b2dfd6610753b49942b2ee6ac34f11",
-      "source": "npm kaleidl@0.1.33 wasm/ \u2014 built by the kaleidl-ts 0.1.33 release workflow from kaleidl-rs@9ba2802a with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); the site tests hold it to the TS engine"
+      "source": "npm kaleidl@0.1.34 wasm/ \u2014 built by the kaleidl-ts 0.1.34 release workflow from kaleidl-rs@9ba2802a with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm_bg.wasm",
-      "sha256": "17db4ce326bdd88bbbdd01cca02cdb5cf4a8e2d3651ade8d430433c26180bcda",
-      "source": "npm kaleidl@0.1.33 wasm/ \u2014 built by the kaleidl-ts 0.1.33 release workflow from kaleidl-rs@9ba2802a with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); 3,067,338 bytes raw / 1,171,656 bytes gzip -9 (the previous 2,848,031-byte asset was 1,081,950 gzip -9); the site tests hold it to the TS engine"
+      "sha256": "ea3137964bf2540383e1e3b5853f424d4297f5cee02c373f41c9303fe6e769dd",
+      "source": "npm kaleidl@0.1.34 wasm/ \u2014 built by the kaleidl-ts 0.1.34 release workflow from kaleidl-rs@9ba2802a with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a); 3,067,196 bytes raw / 1,171,594 bytes gzip -9 (the previous 3,067,338-byte asset was 1,171,656 gzip -9); the site tests hold it to the TS engine"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm.d.ts",
       "sha256": "6dfd4b2c67d2b2881f69089118253391acceed2bc51823f2d833cadc89fb29b5",
-      "source": "npm kaleidl@0.1.33 wasm/ \u2014 built by the kaleidl-ts 0.1.33 release workflow from kaleidl-rs@9ba2802a with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
+      "source": "npm kaleidl@0.1.34 wasm/ \u2014 built by the kaleidl-ts 0.1.34 release workflow from kaleidl-rs@9ba2802a with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
     },
     {
       "local": "src/lib/wasm/kaleidl_wasm_bg.wasm.d.ts",
       "sha256": "ca546e37aa171a5db6dc522f36649e3125dd894b7a97026d2e903b57bcadbf76",
-      "source": "npm kaleidl@0.1.33 wasm/ \u2014 built by the kaleidl-ts 0.1.33 release workflow from kaleidl-rs@9ba2802a with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
+      "source": "npm kaleidl@0.1.34 wasm/ \u2014 built by the kaleidl-ts 0.1.34 release workflow from kaleidl-rs@9ba2802a with the size-optimized release profile (opt-level z, lto, codegen-units 1, panic abort, strip), wasm-bindgen --target web (the build's locked version) and wasm-opt -Oz (binaryen version_134.a)"
     },
     {
       "local": "src/lib/conventions.json",

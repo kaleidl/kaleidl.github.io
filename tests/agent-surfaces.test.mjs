@@ -201,6 +201,8 @@ describe("the mapped routes and the single source of truth", () => {
         "/llms.txt",
         "/llms-full.txt",
         "/openapi.json",
+        "/.well-known/api-catalog",
+        "/.well-known/ai-catalog.json",
         "/catalog/conventions.json",
         "/catalog/flavors.json",
         "/schemas/index.json",
@@ -331,17 +333,19 @@ describe("Markdown twins", () => {
 });
 
 describe("openapi.json and the profile catalogues", () => {
-  it("dist/openapi.json is the vendored OpenAPI 3.1 document with paths", () => {
+  it("dist/openapi.json is the vendored OpenAPI 3.2 document with paths", () => {
     if (!distBuilt) return;
     const file = path.join(DIST, "openapi.json");
     assert.ok(fs.existsSync(file), "dist/openapi.json exists");
     const doc = JSON.parse(fs.readFileSync(file, "utf8"));
-    assert.equal(doc.openapi, "3.1.0");
+    assert.equal(doc.openapi, "3.2.1");
     assert.ok(doc.info && doc.info.title, "info.title");
     assert.ok(doc.paths && typeof doc.paths === "object", "paths");
     assert.ok(doc.paths["/label"], "the /label path");
     assert.ok(doc.paths["/label"].post, "POST /label");
     assert.ok(doc.paths["/mcp"], "the /mcp path (kaleidl-ts worker #154)");
+    assert.ok(doc.paths["/mcp/server-card"], "the /mcp/server-card path (kaleidl-ts 0.1.34)");
+    assert.ok(doc.paths["/mcp/server-card"].get, "GET /mcp/server-card");
     assert.ok(doc.paths["/openapi.json"], "the /openapi.json path");
     assert.equal(
       fs.readFileSync(file, "utf8"),
@@ -350,14 +354,16 @@ describe("openapi.json and the profile catalogues", () => {
     );
   });
 
-  it("the vendored openapi.json is the kaleidl-ts 0.1.33 worker description — dual-era MCP 2026-07-28, structured output, resources and prompts", () => {
+  it("the vendored openapi.json is the kaleidl-ts 0.1.34 worker description — dual-era MCP 2026-07-28, the SEP-2127 Server Card, structured output, resources and prompts", () => {
     const bytes = fs.readFileSync(path.join(ROOT, "src", "lib", "openapi.json"));
     assert.equal(
       createHash("sha256").update(bytes).digest("hex"),
-      "87bbdf6278bc1b17c66effc9def1fecc304f75dfb3208444e8c22a72f8edbfad",
+      "2737c48f426a543ed805f5eac0be0edabdb9268bab256dae917f72c10d2984f9",
       "the vendored bytes match the sha256 named in src/pages/openapi.json.ts and docs/agent-surfaces.md",
     );
     const doc = JSON.parse(bytes.toString("utf8"));
+    assert.equal(doc.openapi, "3.2.1");
+    assert.equal(Object.keys(doc.paths).length, 15, "15 paths");
     const mcp = doc.paths["/mcp"].post;
     const description = `${doc.info.description}\n${mcp.description}`;
     for (const revision of ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"]) {
@@ -382,6 +388,27 @@ describe("openapi.json and the profile catalogues", () => {
     for (const prompt of ["label-document", "validate-profile", "choose-profile"]) {
       assert.ok(description.includes(prompt), `documents the ${prompt} prompt`);
     }
+    /* The MCP Apps extension capability (kaleidl-ts 0.1.34, #177). */
+    assert.ok(
+      description.includes("capabilities.extensions") &&
+        description.includes("io.modelcontextprotocol/ui"),
+      "documents the io.modelcontextprotocol/ui extension capability",
+    );
+    /* The SEP-2127 Server Card route and schema (kaleidl-ts 0.1.34, #177). */
+    const card = doc.paths["/mcp/server-card"].get;
+    assert.ok(card, "GET /mcp/server-card");
+    assert.equal(card.operationId, "mcpServerCard");
+    const content = card.responses["200"].content;
+    assert.ok(content["application/mcp-server-card+json"], "the Server Card media type");
+    assert.equal(
+      content["application/mcp-server-card+json"].schema.$ref,
+      "#/components/schemas/ServerCard",
+    );
+    assert.equal(doc.components.schemas.ServerCard.properties.$schema.const,
+      "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json");
+    assert.equal(doc.components.schemas.ServerCard.properties.name.pattern, "^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$");
+    assert.ok(card.responses["304"], "304 Not Modified");
+    assert.ok(card.responses["405"], "405 Method Not Allowed");
   });
 
   it("dist/catalog/conventions.json carries the kaleidl-conventions/1 catalogue (7 entries)", () => {

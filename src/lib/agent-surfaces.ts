@@ -40,7 +40,7 @@ export const SITE_FACTS = {
     'Kaleidl is the LADL (MN 112) labeling engine: one declarative profile computes every clause, annex, figure, table, note, list and equation label — assignment and reference strings, anchors and explainable manifests — identically in Ruby, Python, Rust and TypeScript.',
   versions: [
     { runtime: 'Rust core', package: 'kaleidl-rs', version: '0.1.33' },
-    { runtime: 'TypeScript', package: 'kaleidl-ts', version: '0.1.33' },
+    { runtime: 'TypeScript', package: 'kaleidl-ts', version: '0.1.34' },
     { runtime: 'Python', package: 'kaleidl-py', version: '0.1.33' },
     { runtime: 'Ruby (native runtime)', package: 'kaleidl-ruby', version: '0.1.44' },
     { runtime: 'Ruby (pure-Ruby reference)', package: 'kaleidl', version: '0.1.35' },
@@ -155,7 +155,17 @@ export const MACHINE_SURFACES: { href: string; label: string; note: string }[] =
   {
     href: '/openapi.json',
     label: 'openapi.json',
-    note: 'the OpenAPI 3.1 description of the Worker API (vendored from kaleidl-ts worker/openapi.json)',
+    note: 'the OpenAPI 3.2 description of the Worker API (vendored from kaleidl-ts worker/openapi.json)',
+  },
+  {
+    href: '/.well-known/api-catalog',
+    label: 'api-catalog',
+    note: 'the RFC 9727 API Catalog (Linkset JSON) linking the hosted API endpoint https://api.kaleidl.org to its description /openapi.json and the integrations documentation',
+  },
+  {
+    href: '/.well-known/ai-catalog.json',
+    label: 'ai-catalog.json',
+    note: 'the AI Catalog 0.9 (Release Candidate for 1.0) entry for the MCP server — the SEP-2127 Server Card served by the hosted Worker at https://api.kaleidl.org/mcp/server-card, inlined as data',
   },
   {
     href: '/catalog/conventions.json',

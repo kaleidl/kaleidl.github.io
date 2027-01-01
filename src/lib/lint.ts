@@ -1,5 +1,5 @@
 /**
- * Vendored from kaleidl/kaleidl-ts@98d61fba12ece9ecbaae05635f53b32f46f633fd (src/lint.ts) — the profile and document lint
+ * Vendored from kaleidl/kaleidl-ts@94aa49123a3dd6decc59ad6f873bc05bc12a6429 (src/lint.ts) — the profile and document lint
  * mirrored from the core.
  * Do not edit here; re-vendor from the runtime repo.
  */
