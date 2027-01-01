@@ -3,7 +3,7 @@ layout: ../../layouts/BlogPostLayout.astro
 title: "How Kaleidl is tested: 18 vector sets, 6 runtime rows, a seeded fuzzer"
 date: 2026-12-21
 image: /og/blog/2026-12-21-how-kaleidl-is-tested.png
-description: "The claim behind Kaleidl is that the same profile gives the same labels in every runtime. Here is the machinery that makes the claim checkable: the shared vector corpus, realization equivalence, cross-runtime parity, differential fuzzing and the supply chain."
+description: "The claim behind Kaleidl is that the same profile gives the same labels in every runtime — here is how you can check it."
 authors:
   - Kaleidl Team
 ---
@@ -13,7 +13,8 @@ labels in Ruby, Python, Rust and TypeScript**. A promise about a labeling
 engine is only as good as the examples it is checked against, so the
 examples are a first-class deliverable — the
 [kaleidl-testsuite](https://github.com/kaleidl/kaleidl-testsuite) — and
-the <a href="/conformance">conformance page</a> publishes what they pin.
+the <a href="/conformance">conformance page</a> publishes what they pin. You
+can run every check below yourself; this is how they fit together.
 
 ## The corpus: 18 tree sets, 20 expected maps
 
@@ -41,7 +42,8 @@ it).
 The same vectors are run by six rows: the pure-Ruby reference
 implementation, the Rust core, the Python native extension and its
 pure-Python fallback, the TypeScript port, and the native Ruby runtime.
-Every row resolves the same labels for all eighteen tree sets.
+Every row resolves the same labels for all eighteen tree sets, so you get the
+same expected map whichever runtime you embed.
 
 The matrix is not asserted by hand. The Rust core's `gen_vectors`,
 `check_realization` and `coverage` bins generate the expected maps and
@@ -50,6 +52,8 @@ vectors in its own CI. The <a href="/conformance">conformance page</a>
 lists the tree sets, the profiles and the pinned revisions.
 
 ## What is actually checked
+
+Every change runs through these gates, and they apply to any vector you add:
 
 - **Realization equivalence.** Each LML/YAML pair must derive identical
   instance data — same names, types and properties. This is the guarantee
@@ -89,7 +93,8 @@ corpus is the gate.
 Two more passes reach past the label map. `--manifest` diffs the full
 label record — the hierarchical path, the sequence value, the position and
 the labeller id — in document order, so provenance is held to agreement
-and not only the two rendered strings. `--relabel` replaces one subtree,
+and not only the two rendered strings. You can replay any failing seed: the
+fuzzer saves it with its reproducing case. `--relabel` replaces one subtree,
 relabels it through each runtime's incremental relabel, and compares the
 result with a full label of the edited tree: a runtime cannot pass by
 relabelling everything.
@@ -125,7 +130,16 @@ labels in, a labeller without a template, duplicate labeller ids, a
 sequence that shadows a built-in. The contract workflow runs it over every
 vector profile and fails on an error finding.
 
+**Limits.** The fuzzer is deliberately manual and is not part of the merge
+gate — the hand-written corpus is the gate. The real-standards corpus records
+its two divergences rather than hiding them, and it is evidence, not a
+conformance row.
+
 ## Run it yourself
+
+Clone the six repositories and run the same parity runner the fleet runs —
+it checks vector consistency and every runtime's golden suite, and the
+command below is the one you need:
 
 ```sh
 git clone https://github.com/kaleidl/kaleidl-testsuite
@@ -155,5 +169,5 @@ embedded identically in every runtime. The LML writer added this week
 TypeScript port) round-trips all fourteen vector pairs: serializing a
 profile and parsing it back yields the same instance data.
 
-Details, links and the pinned versions are on the
+Want the current matrix? Details, links and the pinned versions are on the
 <a href="/conformance">conformance page</a>.

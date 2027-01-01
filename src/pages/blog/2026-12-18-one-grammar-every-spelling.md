@@ -3,7 +3,7 @@ layout: ../../layouts/BlogPostLayout.astro
 title: "Kaleidl's LML profile syntax unifies: one grammar, every spelling"
 date: 2026-12-18
 image: /og/blog/2026-12-18-one-grammar-every-spelling.png
-description: "The MN 112 header forms and the lutaml-lml isa body statement now load through one sealed grammar in every runtime — with negative integers, definition-only shorthand, integer arrays and one parser contract."
+description: "The MN 112 header forms and the lutaml-lml isa body statement now load through one sealed grammar in every runtime."
 authors:
   - Kaleidl Team
 ---
@@ -13,7 +13,9 @@ dialects. MN 112 writes inheritance in the instance header
 (`instance Foo < Bar`), while the released LutaML grammar spells it as a
 body statement (`instance "Foo" { isa Bar; ... }`). The pure-Ruby reference
 parser accepted both; the sealed parsanol grammar the runtimes share stopped
-at the MN 112 headers. Profiles were portable in principle, not in fact.
+at the MN 112 headers. Profiles were portable in principle, not in fact —
+write an `isa` body and you could watch one runtime accept it while another
+refused it.
 
 The two spellings are the same statement. LML is the single source of
 truth for the shared profile corpus: every profile in the testsuite ships
@@ -22,8 +24,8 @@ to derive the same instance data. A profile written in the body-statement
 form that one runtime read and another refused was a portability hole in
 exactly the place where portability is claimed.
 
-That gap is now closed. The sealed parsanol grammar
-(`parsanol/grammars` `lml.parg`) accepts every header form:
+The gap is now closed. The sealed parsanol grammar
+(`parsanol/grammars` `lml.parg`) accepts every header form you can write:
 
 - `instance Foo < Bar { ... }`
 - `Type "Name" { ... }`
@@ -38,13 +40,15 @@ parser was aligned against it as well.
 
 ## One artifact, every runtime
 
-Nothing in the fleet parses LML with a grammar of its own. The sealed
-parsanol grammar is compiled once from `parsanol/grammars`, and the
-artifact travels byte-exact: the Rust core embeds it, the Python and
+We compile the grammar once and no runtime parses LML with one of its own.
+The sealed parsanol grammar is compiled once from `parsanol/grammars`, and
+the artifact travels byte-exact: the Rust core embeds it, the Python and
 TypeScript ports bundle the same bytes, and the playground parses LML in
 the browser with the same artifact, loaded on first use. The checksum
 pinned in each repository is the proof of identity — a runtime that
-shipped different grammar bytes would not match its pinned checksum.
+shipped different grammar bytes would not match its pinned checksum. You can
+check that identity yourself: the checksum appears in every repository and on
+the specification page.
 
 The grammar has since moved and been renamed without changing that
 arrangement: it lives in `parsanol/grammars` as `grammars/ladl.parg`,
@@ -57,8 +61,9 @@ definition block and skips the comment captures.
 
 ## The small print, made identical
 
-A differential harness compares the pure-Ruby parser and the sealed
-artifact on the same snippets. It closed the corners that remained:
+We run a differential harness comparing the pure-Ruby parser and the sealed
+artifact on the same snippets. It closed the corners that remained, so you
+can rely on them:
 
 - **Negative integers.** `increment = -1` (a descending sequence) and a
   negative condition `threshold` are valid mn112/1 profile values, and the
@@ -79,7 +84,7 @@ artifact on the same snippets. It closed the corners that remained:
 - **Inline blocks hold attributes only.** `condition = { isa Base }` is
   rejected; `isa` belongs to an instance body.
 
-The differential now covers 79 snippets across every form, comment
+Our differential now covers 79 snippets across every form, comment
 placement and value shape, with zero disagreements; the grammar's own test
 suite and every runtime's LML tests pass.
 
@@ -91,7 +96,8 @@ the constructs in one screen: the instance header (`instance Name < Type`),
 the quoted-name header (`Type "Name"`), the `isa Type;` body statement,
 and the values — string, integer, symbol, reference, array, inline block,
 definition prose block, definition string and a `//` comment. Each
-construct has a complete runnable profile in the playground.
+construct has a complete runnable profile in the playground — the quickest
+way to see whether your profile parses.
 
 A profile is a stream of typed instances: a header, then a `{ ... }` body
 of attributes. The differential compares the two parsers over all of those
@@ -122,12 +128,18 @@ again through the same artifact to the same instance data. A canonicalizer
 that wrote a spelling the grammar did not accept would fail its own
 round-trip test.
 
+**Limits.** Only `//` line comments exist — there are no `/* */` blocks — a
+raw newline or tab inside a string is a parse error, an inline block holds
+attributes only (`isa` belongs to an instance body), and a bare `-` is
+rejected: the sign must precede a number.
+
 ## Try it
 
 The [specification page](/labels/spec#grammar) carries the normative grammar
 with its checksum and the full grammar source. The [labels
-page](/labels#realizations) describes the two profile realizations, and the
-[playground](/playground) parses LML in the browser with the same sealed
+page](/labels#realizations) describes the two profile realizations. Want to
+try your own profile in either spelling? Open the
+[playground](/playground): it parses LML in your browser with the same sealed
 artifact.
 
 **Update (2026-12-20):** the grammar now lives in `parsanol/grammars` as
