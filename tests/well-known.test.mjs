@@ -29,7 +29,7 @@ const AI_CATALOG = path.join(ROOT, "public", ".well-known", "ai-catalog.json");
 const SERVER_CARD_SCHEMA =
   "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json";
 
-/* The exact SEP-2127 MCP Server Card kaleidl-ts 0.1.34 serves at
+/* The exact SEP-2127 MCP Server Card kaleidl-ts 0.1.35 serves at
    https://api.kaleidl.org/mcp/server-card (kaleidl-ts docs/mcp.md,
    Server Card section; worker/src/server-card.ts). The AI Catalog's
    inline `data` member must equal this card, and the entry `version`
@@ -37,10 +37,17 @@ const SERVER_CARD_SCHEMA =
 const EXPECTED_SERVER_CARD = {
   $schema: SERVER_CARD_SCHEMA,
   name: "io.github.kaleidl/kaleidl",
-  version: "0.1.34",
+  version: "0.1.35",
   title: "Kaleidl",
   description: "Validate, lint, label and explain MN 112 (LADL) profiles and document trees.",
   websiteUrl: "https://www.kaleidl.org",
+  icons: [
+    {
+      src: "https://www.kaleidl.org/favicon.svg",
+      sizes: ["any"],
+      mimeType: "image/svg+xml",
+    },
+  ],
   repository: {
     url: "https://github.com/kaleidl/kaleidl-ts",
     source: "github",
@@ -104,16 +111,23 @@ describe("AI Catalog 0.9 /.well-known/ai-catalog.json", () => {
     assert.equal(entry.version, EXPECTED_SERVER_CARD.version, "the entry version equals the card version");
   });
 
-  it("the inline data member is the exact 0.1.34 SEP-2127 MCP Server Card", () => {
+  it("the inline data member is the exact 0.1.35 SEP-2127 MCP Server Card", () => {
     const { entries } = readJson(AI_CATALOG);
     const card = entries[0].data;
-    assert.deepEqual(card, EXPECTED_SERVER_CARD, "the inline data equals the 0.1.34 Server Card");
+    assert.deepEqual(card, EXPECTED_SERVER_CARD, "the inline data equals the 0.1.35 Server Card");
     assert.equal(card.$schema, SERVER_CARD_SCHEMA);
     assert.equal(card.name, "io.github.kaleidl/kaleidl");
-    assert.equal(card.version, "0.1.34");
+    assert.equal(card.version, "0.1.35");
     assert.equal(card.title, "Kaleidl");
     assert.equal(card.description, entries[0].description);
     assert.equal(card.websiteUrl, "https://www.kaleidl.org");
+    assert.deepEqual(card.icons, [
+      {
+        src: "https://www.kaleidl.org/favicon.svg",
+        sizes: ["any"],
+        mimeType: "image/svg+xml",
+      },
+    ]);
     assert.deepEqual(card.repository, {
       url: "https://github.com/kaleidl/kaleidl-ts",
       source: "github",

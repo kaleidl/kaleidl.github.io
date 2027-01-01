@@ -697,6 +697,7 @@ function buildLlmsTxt() {
     `- Conformance: ${SITE_FACTS.testsuite.vectorTreeSets} vector tree sets and ${SITE_FACTS.testsuite.expectedArtifacts} expected artifacts at kaleidl-testsuite ${SITE_FACTS.testsuite.tag}, checked across six built-in runtimes with no skips`,
   );
   lines.push(`- Licence: ${SITE_FACTS.license}`);
+  lines.push(`- Release verification: ${SITE_FACTS.releaseVerification}`);
   lines.push(
     `- Packages: ${SITE_FACTS.packages.map((entry) => `${entry.registry} (${entry.url})`).join(" · ")}`,
   );
