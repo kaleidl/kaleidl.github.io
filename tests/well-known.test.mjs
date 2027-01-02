@@ -74,7 +74,7 @@ const MCP_TOOLS_TWELVE = [
 const SERVER_CARD_SCHEMA =
   "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json";
 
-/* The exact SEP-2127 MCP Server Card kaleidl-ts 0.1.36 serves at
+/* The exact SEP-2127 MCP Server Card kaleidl-ts 0.1.37 serves at
    https://api.kaleidl.org/mcp/server-card (kaleidl-ts docs/mcp.md,
    Server Card section; worker/src/server-card.ts). The AI Catalog's
    inline `data` member must equal this card, and the entry `version`
@@ -82,7 +82,7 @@ const SERVER_CARD_SCHEMA =
 const EXPECTED_SERVER_CARD = {
   $schema: SERVER_CARD_SCHEMA,
   name: "io.github.kaleidl/kaleidl",
-  version: "0.1.36",
+  version: "0.1.37",
   title: "Kaleidl",
   description: "Validate, lint, label and explain MN 112 (LADL) profiles and document trees.",
   websiteUrl: "https://www.kaleidl.org",
@@ -156,13 +156,13 @@ describe("AI Catalog 0.9 /.well-known/ai-catalog.json", () => {
     assert.equal(entry.version, EXPECTED_SERVER_CARD.version, "the entry version equals the card version");
   });
 
-  it("the inline data member is the exact 0.1.36 SEP-2127 MCP Server Card", () => {
+  it("the inline data member is the exact 0.1.37 SEP-2127 MCP Server Card", () => {
     const { entries } = readJson(AI_CATALOG);
     const card = entries[0].data;
-    assert.deepEqual(card, EXPECTED_SERVER_CARD, "the inline data equals the 0.1.36 Server Card");
+    assert.deepEqual(card, EXPECTED_SERVER_CARD, "the inline data equals the 0.1.37 Server Card");
     assert.equal(card.$schema, SERVER_CARD_SCHEMA);
     assert.equal(card.name, "io.github.kaleidl/kaleidl");
-    assert.equal(card.version, "0.1.36");
+    assert.equal(card.version, "0.1.37");
     assert.equal(card.title, "Kaleidl");
     assert.equal(card.description, entries[0].description);
     assert.equal(card.websiteUrl, "https://www.kaleidl.org");
@@ -209,7 +209,7 @@ describe("AI Catalog 0.9 /.well-known/ai-catalog.json", () => {
   });
 
   it("src/lib/agent-surfaces.ts is the single source the file is emitted from", () => {
-    assert.deepEqual(MCP_SERVER_CARD, EXPECTED_SERVER_CARD, "MCP_SERVER_CARD equals the 0.1.36 card");
+    assert.deepEqual(MCP_SERVER_CARD, EXPECTED_SERVER_CARD, "MCP_SERVER_CARD equals the 0.1.37 card");
     assert.equal(MCP_CATALOG_ENTRY.data, MCP_SERVER_CARD, "the entry inlines the Server Card");
     assert.equal(MCP_CATALOG_ENTRY.version, EXPECTED_SERVER_CARD.version);
     assert.deepEqual(AI_CATALOG_DOCUMENT, readJson(AI_CATALOG), "ai-catalog.json equals AI_CATALOG_DOCUMENT");
@@ -242,7 +242,7 @@ describe("ARD 1.0 /.well-known/ard.json", () => {
     assert.equal(entry.version, EXPECTED_SERVER_CARD.version, "the entry version equals the card version");
     // Exactly one of url/data: the artifact is inline, so no url.
     assert.ok(!("url" in entry), "the ARD entry carries data, not url");
-    assert.deepEqual(entry.data, EXPECTED_SERVER_CARD, "the inline data equals the exact 0.1.36 Server Card");
+    assert.deepEqual(entry.data, EXPECTED_SERVER_CARD, "the inline data equals the exact 0.1.37 Server Card");
     assert.ok(Array.isArray(entry.representativeQueries), "representativeQueries array");
     assert.ok(
       entry.representativeQueries.length >= 2 && entry.representativeQueries.length <= 5,
@@ -478,9 +478,9 @@ describe("discovery documents in the built site", () => {
       'rel="ai-catalog"',
       "agent-skills-discovery-rfc",
       "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
-      "df6c1241568405567d80348d2a9da5e2d83fe3c50fffb586d8894367e1311ae8",
-      "9016d3479cdf0c34e2073743daae35b9e306135c",
-      "d397400dc8cb826defbd694dbdb937ba47abaafb",
+      "4c00352873292f030b1190dd0b986601d8be35b68b0e5e26aab0b8fd2cd063bf",
+      "9142a71ade9bddcba32ac8416fba3267aa276828",
+      "7e07763d0b0400a862dc03daf66f40b43925b755",
       "compiled-profile",
       "WebMCP",
       "src/lib/webmcp.ts",

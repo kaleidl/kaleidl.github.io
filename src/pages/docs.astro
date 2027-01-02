@@ -113,10 +113,10 @@ const groups = [
       (kaleidl-testsuite v0.1.16, CC BY-SA 4.0 attribution — see the{' '}
       <a href="/conformance#smart-im" class="text-facet-cyan hover:underline">conformance page</a>), and the{' '}
       <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI container image{' '}
-      <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.35</code> (also{' '}
+      <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.36</code> (also{' '}
       <code class="font-mono text-xs text-facet-amber">:latest</code>; multiple architectures, non-root,
       SLSA provenance and SPDX SBOM attestations — run{' '}
-      <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.35</code>;
+      <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.36</code>;
       see the <a href="/integrations#container" class="text-facet-cyan hover:underline">integrations page</a>).
     </p>
     <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
@@ -152,6 +152,17 @@ const groups = [
       well-known index (<code class="font-mono text-xs text-facet-amber">/.well-known/agent-skills/index.json</code>)
       and the <a href="/playground" class="text-facet-cyan hover:underline">playground</a> WebMCP tools;
       see the <a href="/releases" class="text-facet-cyan hover:underline">releases page</a>.
+    </p>
+    <p class="mt-4 text-sm text-chalk-soft leading-relaxed">
+      Also in the wave-13 snapshot: the <strong class="text-chalk">signed release manifest</strong> on
+      every release — <code class="font-mono text-xs text-facet-amber">SHA256SUMS</code> and its keyless
+      Sigstore bundle <code class="font-mono text-xs text-facet-amber">SHA256SUMS.sigstore.json</code> —
+      refreshed dependency floors across the fleet, kaleidl-ts 0.1.37 wrapping parsanol’s raw-string LML
+      syntax errors in the typed <code class="font-mono text-xs text-facet-amber">ParseError</code> in
+      <code class="font-mono text-xs text-facet-amber">loadLml</code>, the ruzzy-found
+      <code class="font-mono text-xs text-facet-amber">Kaleidl::ParseError</code> fixes in the pure-Ruby
+      reference v0.1.38, and the Atheris fuzz target in kaleidl-testsuite v0.1.18 (vectors, data and
+      schemas unchanged); see the <a href="/releases" class="text-facet-cyan hover:underline">releases page</a>.
     </p>
     <div class="prism-edge mt-8"></div>
   </section>

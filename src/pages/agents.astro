@@ -62,8 +62,8 @@ const commands = [
   { command: 'kaleidl compile PROFILE [OUT]', note: 'compile the profile to the cache form — loads without the grammar' },
 ]
 
-/* The agent distribution files in kaleidl-ts 0.1.36 (kaleidl-ts#153, #163, #170, #171, #177, #182, #185)
-   and the JSON-LD label manifest docs and schema in kaleidl-testsuite v0.1.17
+/* The agent distribution files in kaleidl-ts 0.1.37 (kaleidl-ts#153, #163, #170, #171, #177, #182, #185, #191, #195)
+   and the JSON-LD label manifest docs and schema in kaleidl-testsuite v0.1.18
    (now a conformance-kit runner mode). AGENTS.md ships in every repository. */
 const agentDistribution = [
   {
@@ -79,7 +79,7 @@ const agentDistribution = [
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/server.json',
     label: 'server.json',
-    note: 'the MCP Registry manifest for io.github.kaleidl/kaleidl (0.1.36) — the npm package, npx -y kaleidl mcp over stdio, the hosted remote remotes: [{ type: "streamable-http", url: "https://api.kaleidl.org/mcp" }] and icons: [{ src: "https://www.kaleidl.org/favicon.svg", sizes: ["any"], mimeType: "image/svg+xml" }], version-synced with package.json; validated against the pinned MCP Registry schema in CI',
+    note: 'the MCP Registry manifest for io.github.kaleidl/kaleidl (0.1.37) — the npm package, npx -y kaleidl mcp over stdio, the hosted remote remotes: [{ type: "streamable-http", url: "https://api.kaleidl.org/mcp" }] and icons: [{ src: "https://www.kaleidl.org/favicon.svg", sizes: ["any"], mimeType: "image/svg+xml" }], version-synced with package.json; validated against the pinned MCP Registry schema in CI',
   },
   {
     href: 'https://github.com/kaleidl/kaleidl-ts/blob/main/docs/agents.md',
@@ -197,7 +197,7 @@ const agentDistribution = [
             the AI Catalog 0.9 (Release Candidate for v1.0) document: one entry,{' '}
             <code class="font-mono text-xs text-facet-amber">urn:air:kaleidl.org:mcp:kaleidl</code>, of type{' '}
             <code class="font-mono text-xs text-facet-amber">application/mcp-server-card+json</code>, whose{' '}
-            <code class="font-mono text-xs text-facet-amber">data</code> inlines the 0.1.36 MCP Server Card —
+            <code class="font-mono text-xs text-facet-amber">data</code> inlines the 0.1.37 MCP Server Card —
             with <code class="font-mono text-xs text-facet-amber">representativeQueries</code> and the 12 MCP tool names as{' '}
             <code class="font-mono text-xs text-facet-amber">capabilities</code>.
           </li>
@@ -205,7 +205,7 @@ const agentDistribution = [
             <a href="/.well-known/ard.json" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">/.well-known/ard.json</code></a> —
             the ARD 1.0 (Agentic Resource Discovery) document: the same entry as the AI Catalog —{' '}
             <code class="font-mono text-xs text-facet-amber">urn:air:kaleidl.org:mcp:kaleidl</code>,{' '}
-            <code class="font-mono text-xs text-facet-amber">application/mcp-server-card+json</code>, the 0.1.36 Server Card inline as{' '}
+            <code class="font-mono text-xs text-facet-amber">application/mcp-server-card+json</code>, the 0.1.37 Server Card inline as{' '}
             <code class="font-mono text-xs text-facet-amber">data</code> — with 2–5{' '}
             <code class="font-mono text-xs text-facet-amber">representativeQueries</code>, the 12 MCP tool names as{' '}
             <code class="font-mono text-xs text-facet-amber">capabilities</code> and the ARD JSON-LD context{' '}
@@ -223,7 +223,7 @@ const agentDistribution = [
             one <code class="font-mono text-xs text-facet-amber">skill-md</code> entry, the{' '}
             <code class="font-mono text-xs text-facet-amber">kaleidl-labeling</code> skill, served at{' '}
             <a href="/.well-known/agent-skills/kaleidl-labeling/SKILL.md" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">/.well-known/agent-skills/kaleidl-labeling/SKILL.md</code></a>{' '}
-            (byte-identical to kaleidl-ts <code>skills/kaleidl-labeling/SKILL.md</code> 0.1.36) with its{' '}
+            (byte-identical to kaleidl-ts <code>skills/kaleidl-labeling/SKILL.md</code> 0.1.37) with its{' '}
             <code class="font-mono text-xs text-facet-amber">sha256:</code> digest.
           </li>
           <li>
@@ -246,7 +246,7 @@ const agentDistribution = [
             the RFC 9116 security contact.
           </li>
           <li>
-            The MCP Registry entry <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.36) —
+            The MCP Registry entry <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.37) —
             the manifest <code class="font-mono text-xs text-facet-amber">server.json</code> names the hosted remote{' '}
             <code class="font-mono text-xs text-facet-amber">https://api.kaleidl.org/mcp</code> ({' '}
             <code class="font-mono text-xs text-facet-amber">type: "streamable-http"</code>) and the server{' '}
@@ -344,7 +344,7 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
             workflow — <code class="font-mono text-xs text-facet-amber">api.kaleidl.org</code> is not
             deployed yet). The server is published in the{' '}
             <a href="https://registry.modelcontextprotocol.io/v0/servers?search=kaleidl" class="text-facet-cyan hover:underline">MCP Registry</a>{' '}
-            as <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.36); the manifest is{' '}
+            as <code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code> (0.1.37); the manifest is{' '}
             <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/server.json" class="text-facet-cyan hover:underline">server.json</a>,
             whose <code class="font-mono text-xs text-facet-amber">remotes</code> entry ({' '}
             <code class="font-mono text-xs text-facet-amber">type: "streamable-http"</code>,{' '}
@@ -458,7 +458,7 @@ claude mcp add kaleidl -- npx -y kaleidl mcp</pre>
             (<code class="font-mono text-xs text-facet-amber">https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json</code>),{' '}
             <code class="font-mono text-xs text-facet-amber">name</code>{' '}
             (<code class="font-mono text-xs text-facet-amber">io.github.kaleidl/kaleidl</code>),{' '}
-            <code class="font-mono text-xs text-facet-amber">version</code> (0.1.36 — the same value{' '}
+            <code class="font-mono text-xs text-facet-amber">version</code> (0.1.37 — the same value{' '}
             <code class="font-mono text-xs text-facet-amber">/health</code> and{' '}
             <code class="font-mono text-xs text-facet-amber">serverInfo.version</code> report),{' '}
             <code class="font-mono text-xs text-facet-amber">title</code>,{' '}
@@ -620,7 +620,10 @@ npx skills add kaleidl/kaleidl-ts</pre>
         <code class="font-mono text-xs text-facet-amber">icons</code> to the card and the OpenAPI{' '}
         <code class="font-mono text-xs text-facet-amber">ServerCard</code> schema; kaleidl-ts 0.1.36 adds
         annotated release tags and GitHub Releases (kaleidl/kaleidl-ts#185) and rebuilds the wasm core from
-        kaleidl-rs 0.1.35. Routes:
+        kaleidl-rs 0.1.35; kaleidl-ts 0.1.37 wraps parsanol’s raw-string LML syntax errors in the typed
+        <code class="font-mono text-xs text-facet-amber">ParseError</code> in
+        <code class="font-mono text-xs text-facet-amber">loadLml</code> (kaleidl/kaleidl-ts#191) and rebuilds
+        the wasm core from kaleidl-rs 0.1.36 (fd7cdce0). Routes:
       </p>
       <div class="mt-5 overflow-x-auto rounded-md border border-rule">
         <table class="w-full text-sm">
