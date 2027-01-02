@@ -56,7 +56,7 @@ export const SITE_FACTS = {
     expectedArtifacts: 75,
   },
   releaseVerification:
-    'Every release carries signed GitHub artifact attestations — SLSA build provenance and a CycloneDX SBOM predicate (https://cyclonedx.org/bom) — for the crate, npm tarball, Python distributions and gems, alongside RubyGems Sigstore attestations, npm provenance and PyPI PEP 740 attestations; verify with gh attestation verify <artifact> --repo kaleidl/kaleidl-rs|ts|py|ruby (add --predicate-type https://cyclonedx.org/bom for the SBOM); see https://www.kaleidl.org/integrations#verify',
+    'Every release carries signed GitHub artifact attestations — SLSA build provenance and a CycloneDX SBOM predicate (https://cyclonedx.org/bom) — for the crate, npm tarball, Python distributions and gems, alongside RubyGems Sigstore attestations, npm provenance and PyPI PEP 740 attestations; every release repository also attaches a signed release manifest to each GitHub Release — SHA256SUMS and its keyless Sigstore bundle SHA256SUMS.sigstore.json from sign-release.yml — verified with cosign verify-blob and sha256sum -c SHA256SUMS (--ignore-missing for registry-published files). Verify with gh attestation verify <artifact> --repo kaleidl/kaleidl-rs|ts|py|ruby (add --predicate-type https://cyclonedx.org/bom for the SBOM); see https://www.kaleidl.org/integrations#verify',
   license: 'MIT for the code; CC BY 4.0 for the site text',
   packages: [
     { registry: 'npm', url: 'https://www.npmjs.com/package/kaleidl' },
