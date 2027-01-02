@@ -142,7 +142,12 @@ export function parsePlaygroundHash(hash: string): PlaygroundHash {
   const clean = (hash ?? '').replace(/^#/, '')
   if (clean.startsWith('p=')) return { kind: 'share', token: clean.slice(2) }
   if (clean.startsWith('preset=')) {
-    return { kind: 'preset', id: decodeURIComponent(clean.slice(7)) }
+    try {
+      return { kind: 'preset', id: decodeURIComponent(clean.slice(7)) }
+    } catch {
+      // A malformed percent-escape is a malformed hash, not a crash.
+      return null
+    }
   }
   return null
 }
