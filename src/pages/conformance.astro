@@ -27,7 +27,7 @@ interface VectorSet {
   note: string
 }
 
-/* The 36 Metanorma flavor vector sets of the testsuite snapshot (kaleidl-testsuite v0.1.17):
+/* The 36 Metanorma flavor vector sets of the testsuite snapshot (kaleidl-testsuite v0.1.18):
    vectors/documents/flavors/<id>-tree.json over vectors/profiles/<id>_label_style.lml. */
 const flavorVectorSets: VectorSet[] = FLAVORS_DATA.flavors.map((flavor) => ({
   name: `${flavor.id}-tree`,
@@ -74,11 +74,11 @@ const vectorSets: VectorSet[] = [
 const runtimes = ['Pure-Ruby ref', 'Rust core', 'Py native', 'Py pure', 'TypeScript', 'Native Ruby']
 
 const runtimeRepos = [
-  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.35', href: 'https://github.com/kaleidl/kaleidl-rs' },
-  { name: 'Python', repo: 'kaleidl-py', version: '0.1.35', href: 'https://github.com/kaleidl/kaleidl-py' },
-  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.36', href: 'https://github.com/kaleidl/kaleidl-ts' },
-  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.46', href: 'https://github.com/kaleidl/kaleidl-ruby' },
-  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.37', href: 'https://github.com/kaleidl/kaleidl' },
+  { name: 'Rust core', repo: 'kaleidl-rs', version: '0.1.36', href: 'https://github.com/kaleidl/kaleidl-rs' },
+  { name: 'Python', repo: 'kaleidl-py', version: '0.1.36', href: 'https://github.com/kaleidl/kaleidl-py' },
+  { name: 'TypeScript', repo: 'kaleidl-ts', version: '0.1.37', href: 'https://github.com/kaleidl/kaleidl-ts' },
+  { name: 'Native Ruby', repo: 'kaleidl-ruby', version: '0.1.47', href: 'https://github.com/kaleidl/kaleidl-ruby' },
+  { name: 'Pure-Ruby reference', repo: 'kaleidl', version: '0.1.38', href: 'https://github.com/kaleidl/kaleidl' },
 ]
 ---
 
@@ -96,7 +96,7 @@ const runtimeRepos = [
       <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/RUNTIME-CONTRACT.md" class="text-facet-cyan hover:underline">runtime contract</a>{' '}
       and its worked corpus in the{' '}
       <a href="https://github.com/kaleidl/kaleidl-testsuite" class="text-facet-cyan hover:underline">kaleidl-testsuite</a>{' '}
-      (snapshot v0.1.17). The corpus is sixty-eight vector tree sets with
+      (snapshot v0.1.18). The corpus is sixty-eight vector tree sets with
       seventy-five expected artifacts — sixty-seven label maps (the twenty-one
       golden maps, the seven convention maps, the thirty-six Metanorma flavor
       maps, collection, modules and anchors), two label manifests, the two
@@ -302,8 +302,9 @@ const runtimeRepos = [
         <code class="font-mono text-xs text-facet-amber">tools/tests/test_compiled_profile.py</code> validate
         core-compiled fixtures for ten representative profiles and a derived envelope for every one of the 61
         fixture profiles. The vectors and <code class="font-mono text-xs text-facet-amber">data/</code> are
-        unchanged at v0.1.17, so the corpus remains sixty-eight vector tree sets and seventy-five expected
-        artifacts; the schema is served with the others on the{' '}
+        unchanged at v0.1.17 and v0.1.18, so the corpus remains sixty-eight vector tree sets and seventy-five expected
+        artifacts; v0.1.18 adds signed snapshot releases (SHA256SUMS + SHA256SUMS.sigstore.json) and the Atheris
+        fuzz target for the Python LML tools; the schema is served with the others on the{' '}
         <a href="/schemas" class="text-facet-cyan hover:underline">JSON Schemas page</a>.
       </p>
     </div>
@@ -396,16 +397,16 @@ python3 tools/conformance.py --runtime rs \
           <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
             The <code class="font-mono text-xs text-facet-amber">kaleidl</code> CLI ships as a multi-arch
             container image at{' '}
-            <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.35</code> (also{' '}
+            <code class="font-mono text-xs text-facet-amber">ghcr.io/kaleidl/kaleidl:0.1.36</code> (also{' '}
             <code class="font-mono text-xs text-facet-amber">:latest</code>) — linux/amd64 and linux/arm64,
             a Debian slim runtime with a non-root user and{' '}
             <code class="font-mono text-xs text-facet-amber">ENTRYPOINT ["kaleidl"]</code>, built by
             kaleidl-rs’s <code class="font-mono text-xs text-facet-amber">docker.yml</code> workflow with
             buildx SLSA provenance (<code class="font-mono text-xs text-facet-amber">mode=max</code>) and an
             SPDX SBOM as OCI attestations (kaleidl/kaleidl-rs#169). Run it with{' '}
-            <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.35</code>;
+            <code class="font-mono text-xs text-facet-amber">docker run --rm ghcr.io/kaleidl/kaleidl:0.1.36</code>;
             the index digest is{' '}
-            <code class="font-mono text-[11px] text-facet-amber break-all">sha256:2d001fdd735957794cd78ab180445ae5cdc73a9074265d337291a9f033bb5b07</code>.
+            <code class="font-mono text-[11px] text-facet-amber break-all">sha256:6ff574800f98c993ef6c1d09926509c0c360f84c1c5ec4c6f39eb116ae216c7b</code>.
           </p>
         </div>
       </div>
@@ -461,7 +462,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
           {runtimeRepos.map((r) => (
             <p><a href={r.href} class="text-facet-cyan hover:underline">{r.repo}</a> {r.version}</p>
           ))}
-          <p>kaleidl-testsuite v0.1.17</p>
+          <p>kaleidl-testsuite v0.1.18</p>
         </div>
       </div>
     </div>

@@ -16,7 +16,7 @@ export interface QuickstartLang {
 }
 
 export const PROFILE_URL =
-  'https://github.com/kaleidl/kaleidl-testsuite/blob/v0.1.17/vectors/profiles/iso_iec_label_style.yaml'
+  'https://github.com/kaleidl/kaleidl-testsuite/blob/v0.1.18/vectors/profiles/iso_iec_label_style.yaml'
 
 export const QUICKSTART: QuickstartLang[] = [
   {

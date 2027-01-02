@@ -19,7 +19,7 @@ descriptions come from `SEARCH_PAGES`, and the catalogue names and counts
 come from the vendored JSON catalogues and `builtins-data.ts`.
 
 It is also the single source of truth for the agent discovery documents:
-`MCP_SERVER_CARD` (the exact SEP-2127 Server Card kaleidl-ts 0.1.36
+`MCP_SERVER_CARD` (the exact SEP-2127 Server Card kaleidl-ts 0.1.37
 serves), `MCP_TOOL_NAMES` (the twelve read-only MCP tools, in
 `tools/list` order), `ARD_REPRESENTATIVE_QUERIES`,
 `MCP_CATALOG_ENTRY`, `AI_CATALOG_DOCUMENT` (AI Catalog 0.9),
@@ -64,7 +64,8 @@ that serve the vendored files byte-for-byte.
   `ServerCard` schema gains the `icons` property — the same list
   `server.json` declares) and the REST routes)
 - sha256: `fedde3fc7060a89c47afb6a8c6bb1f6df401bcba7559d3042c32d9b39c5dda6b`
-- Unchanged at kaleidl-ts 0.1.36 (`9016d3479cdf0c34e2073743daae35b9e306135c`):
+- Unchanged at kaleidl-ts 0.1.36 (`9016d3479cdf0c34e2073743daae35b9e306135c`)
+  and 0.1.37 (`9142a71ade9bddcba32ac8416fba3267aa276828`):
   `worker/openapi.json` is byte-identical to the 0.1.35 file, so the
   site keeps the 0.1.35 provenance commit and the same sha256
 - Paths (15): `/health`, `/label`, `/lint`, `/lint-document`,
@@ -82,15 +83,16 @@ commit into `src/lib/openapi.json`, update the provenance comment in
 The catalogue endpoints serve `src/lib/conventions.json` and
 `src/lib/flavors.json`, which are pinned byte-identically to
 kaleidl/kaleidl-testsuite `data/conventions.json` and `data/flavors.json`
-at `v0.1.17` by `src/lib/VENDORED.json` and `npm run check:vendored`.
+at `v0.1.18` by `src/lib/VENDORED.json` and `npm run check:vendored`.
 
 ## Trust and standards surfaces (kaleidl/kaleidl.github.io#178)
 
 - **Canonical JSON Schemas**: `public/schemas/*.schema.json` and
   `public/schemas/index.json` (`kaleidl-schemas/1`), vendored byte-for-byte
   from `kaleidl/kaleidl-testsuite` at commit
-  `d397400dc8cb826defbd694dbdb937ba47abaafb` (the `v0.1.17` snapshot tag —
-  the new `compiled-profile.schema.json`, the `kaleidl-profile-compiled/1`
+  `7e07763d0b0400a862dc03daf66f40b43925b755` (the `v0.1.18` snapshot tag —
+  the schemas are byte-identical to `v0.1.17`, which added the new
+  `compiled-profile.schema.json`, the `kaleidl-profile-compiled/1`
   cache envelope with canonical `$id`
   `https://www.kaleidl.org/schemas/compiled-profile.schema.json` and the
   tenth schema in `schemas/index.json`; the earlier schemas are unchanged
@@ -148,9 +150,9 @@ dot paths deploy — the same mechanism as `security.txt`).
   for v1.0): `{ "specVersion": "0.9", "entries": [ ... ] }` with
   one entry — `identifier` `urn:air:kaleidl.org:mcp:kaleidl`,
   `displayName` `Kaleidl`, `type` `application/mcp-server-card+json`,
-  `version` `0.1.36`, `representativeQueries` (the 2–5 discovery queries)
+  `version` `0.1.37`, `representativeQueries` (the 2–5 discovery queries)
   and `capabilities` (the twelve MCP tool names) — whose `data` is the exact
-  SEP-2127 MCP Server Card that kaleidl-ts 0.1.36 serves at
+  SEP-2127 MCP Server Card that kaleidl-ts 0.1.37 serves at
   `https://api.kaleidl.org/mcp/server-card` (`$schema`
   `https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json`,
   `name` `io.github.kaleidl/kaleidl`, `icons` with the site favicon
@@ -190,7 +192,7 @@ and `/.well-known/ard.json` and honour `rel="ai-catalog"` and
   (both top-level and on the entry). The entry is the AI Catalog entry plus
   that `@context`: `identifier` `urn:air:kaleidl.org:mcp:kaleidl`,
   `displayName` `Kaleidl`, `description`, `type`
-  `application/mcp-server-card+json`, `version` `0.1.36`,
+  `application/mcp-server-card+json`, `version` `0.1.37`,
   `representativeQueries` (5 natural-language queries),
   `capabilities` (the 12 MCP tool names) and `data` (the exact Server
   Card, no `url` — exactly one of value-or-reference).
@@ -225,11 +227,11 @@ The site serves the Agent Skills discovery index defined by the Cloudflare
   build, so the index cannot drift from the artifact.
 - **`public/.well-known/agent-skills/kaleidl-labeling/SKILL.md`** —
   byte-identical to kaleidl-ts `skills/kaleidl-labeling/SKILL.md` at the
-  pinned commit `9016d3479cdf0c34e2073743daae35b9e306135c` (0.1.36; 12,654
+  pinned commit `9142a71ade9bddcba32ac8416fba3267aa276828` (0.1.37; 12,654
   bytes, sha256
-  `df6c1241568405567d80348d2a9da5e2d83fe3c50fffb586d8894367e1311ae8`;
+  `4c00352873292f030b1190dd0b986601d8be35b68b0e5e26aab0b8fd2cd063bf`;
   the index carries it as
-  `sha256:df6c1241568405567d80348d2a9da5e2d83fe3c50fffb586d8894367e1311ae8`).
+  `sha256:4c00352873292f030b1190dd0b986601d8be35b68b0e5e26aab0b8fd2cd063bf`).
   Pinned in `src/lib/VENDORED.json` under `files` and
   checked byte-for-byte by `npm run check:vendored`; never hand-edit.
   The build copies the static file from `public/` to `dist/` (Astro), and

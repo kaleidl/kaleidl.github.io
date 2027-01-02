@@ -51,7 +51,7 @@ const EXPECTED_LABEL_COUNTS = {
 };
 
 /* Preset → testsuite expected-label vector (tests/fixtures/testsuite-expected,
-   vendored from kaleidl-testsuite v0.1.17). `demo` is a site-only miniature
+   vendored from kaleidl-testsuite v0.1.18). `demo` is a site-only miniature
    with no testsuite tree. */
 const EXPECTED_VECTORS = {
   iso: "mn112a-tree-labels.json",

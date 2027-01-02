@@ -13,7 +13,7 @@
       "displayName": "Kaleidl",
       "description": "Validate, lint, label and explain MN 112 (LADL) profiles and document trees.",
       "type": "application/mcp-server-card+json",
-      "version": "0.1.36",
+      "version": "0.1.37",
       "representativeQueries": [
         "label the clauses, annexes, figures, tables and notes of a document with an MN 112 profile",
         "validate an MN 112 (LADL) labeling profile and report its errors",
@@ -38,7 +38,7 @@
       "data": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
         "name": "io.github.kaleidl/kaleidl",
-        "version": "0.1.36",
+        "version": "0.1.37",
         "title": "Kaleidl",
         "description": "Validate, lint, label and explain MN 112 (LADL) profiles and document trees.",
         "websiteUrl": "https://www.kaleidl.org",

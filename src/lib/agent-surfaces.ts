@@ -44,14 +44,14 @@ export const SITE_FACTS = {
   summary:
     'Kaleidl is the LADL (MN 112) labeling engine: one declarative profile computes every clause, annex, figure, table, note, list and equation label — assignment and reference strings, anchors and explainable manifests — identically in Ruby, Python, Rust and TypeScript.',
   versions: [
-    { runtime: 'Rust core', package: 'kaleidl-rs', version: '0.1.35' },
-    { runtime: 'TypeScript', package: 'kaleidl-ts', version: '0.1.36' },
-    { runtime: 'Python', package: 'kaleidl-py', version: '0.1.35' },
-    { runtime: 'Ruby (native runtime)', package: 'kaleidl-ruby', version: '0.1.46' },
-    { runtime: 'Ruby (pure-Ruby reference)', package: 'kaleidl', version: '0.1.37' },
+    { runtime: 'Rust core', package: 'kaleidl-rs', version: '0.1.36' },
+    { runtime: 'TypeScript', package: 'kaleidl-ts', version: '0.1.37' },
+    { runtime: 'Python', package: 'kaleidl-py', version: '0.1.36' },
+    { runtime: 'Ruby (native runtime)', package: 'kaleidl-ruby', version: '0.1.47' },
+    { runtime: 'Ruby (pure-Ruby reference)', package: 'kaleidl', version: '0.1.38' },
   ],
   testsuite: {
-    tag: 'v0.1.17',
+    tag: 'v0.1.18',
     vectorTreeSets: 68,
     expectedArtifacts: 75,
   },
@@ -156,7 +156,7 @@ export const ARD_CONTEXT = 'https://agenticresourcediscovery.org/context/v1'
 export const ARD_SPEC_VERSION = '1.0'
 export const AI_CATALOG_SPEC_VERSION = '0.9'
 
-/** The exact SEP-2127 MCP Server Card kaleidl-ts 0.1.36 serves at
+/** The exact SEP-2127 MCP Server Card kaleidl-ts 0.1.37 serves at
  * https://api.kaleidl.org/mcp/server-card — the single source of truth
  * for the Server Card inlined in both discovery documents: the AI Catalog
  * entry's `data` and the ARD entry's `data` are this object, and both
@@ -164,7 +164,7 @@ export const AI_CATALOG_SPEC_VERSION = '0.9'
 export const MCP_SERVER_CARD = {
   $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
   name: 'io.github.kaleidl/kaleidl',
-  version: '0.1.36',
+  version: '0.1.37',
   title: 'Kaleidl',
   description: 'Validate, lint, label and explain MN 112 (LADL) profiles and document trees.',
   websiteUrl: 'https://www.kaleidl.org',
@@ -319,7 +319,7 @@ export const MACHINE_SURFACES: { href: string; label: string; note: string }[] =
   {
     href: '/.well-known/ard.json',
     label: 'ard.json',
-    note: 'the ARD 1.0 (Agentic Resource Discovery) document: the same MCP server entry as ai-catalog.json — urn:air:kaleidl.org:mcp:kaleidl, application/mcp-server-card+json, the 0.1.36 Server Card inline as data — with 2–5 representativeQueries, the 12 MCP tool capabilities and the ARD JSON-LD context https://agenticresourcediscovery.org/context/v1; linked from every page head with rel="ard" and declared in robots.txt with Agentmap',
+    note: 'the ARD 1.0 (Agentic Resource Discovery) document: the same MCP server entry as ai-catalog.json — urn:air:kaleidl.org:mcp:kaleidl, application/mcp-server-card+json, the 0.1.37 Server Card inline as data — with 2–5 representativeQueries, the 12 MCP tool capabilities and the ARD JSON-LD context https://agenticresourcediscovery.org/context/v1; linked from every page head with rel="ard" and declared in robots.txt with Agentmap',
   },
   {
     href: '/.well-known/agent-skills/index.json',
@@ -329,7 +329,7 @@ export const MACHINE_SURFACES: { href: string; label: string; note: string }[] =
   {
     href: '/.well-known/agent-skills/kaleidl-labeling/SKILL.md',
     label: 'kaleidl-labeling/SKILL.md',
-    note: 'the kaleidl-labeling Agent Skill served at its well-known URL, byte-identical to kaleidl-ts skills/kaleidl-labeling/SKILL.md (0.1.36); the digest in the index is the sha256 of these bytes',
+    note: 'the kaleidl-labeling Agent Skill served at its well-known URL, byte-identical to kaleidl-ts skills/kaleidl-labeling/SKILL.md (0.1.37); the digest in the index is the sha256 of these bytes',
   },
   {
     href: '/catalog/conventions.json',
