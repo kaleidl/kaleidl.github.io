@@ -29,6 +29,7 @@
     "vue": "^3.5.47"
   },
   "devDependencies": {
+    "fast-check": "^5.0.1",
     "jiti": "^2.7.0",
     "marked": "^18.4.4",
     "newsmlg2": "^0.3.1",
