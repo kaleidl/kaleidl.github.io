@@ -84,7 +84,7 @@ const runtimeRepos = [
 
 <Layout
   title="Conformance — Kaleidl"
-  description="The conformance claim machine-checked: 68 vector tree sets across six runtime rows, the conformance kit and badge, what is verified, how to run it yourself, and the supply-chain provenance of the releases and the sealed grammar artifact."
+  description="The conformance claim machine-checked: 68 vector tree sets across six runtime rows, the conformance kit and badge, what is verified, how to run it yourself, and the supply-chain provenance of the releases — attestations, the signed release manifest and the sealed grammar artifact."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -426,6 +426,8 @@ python3 tools/conformance.py --runtime rs \
           Every release carries signed GitHub artifact attestations — SLSA build provenance and a
           CycloneDX SBOM predicate — for the crate, the npm tarball, the Python distributions and the
           gems, alongside npm provenance, PyPI PEP 740 attestations and RubyGems Sigstore attestations.
+          Every release repository also attaches a signed release manifest: <code class="font-mono text-xs text-facet-amber">SHA256SUMS</code>
+          and its keyless Sigstore bundle <code class="font-mono text-xs text-facet-amber">SHA256SUMS.sigstore.json</code>.
           Verify an artifact:
         </p>
         <div class="code-pane rounded-md p-4 overflow-x-auto mt-3">
@@ -433,12 +435,23 @@ python3 tools/conformance.py --runtime rs \
 gh attestation verify &lt;artifact&gt; --repo kaleidl/kaleidl-&lt;rs|ts|py|ruby&gt; \
   --predicate-type https://cyclonedx.org/bom
 npm view kaleidl@&lt;version&gt; dist.attestations
-curl -s https://rubygems.org/api/v1/attestations/kaleidl-&lt;version&gt;.json</pre>
+curl -s https://rubygems.org/api/v1/attestations/kaleidl-&lt;version&gt;.json
+
+gh release download &lt;tag&gt; --repo kaleidl/kaleidl-&lt;repo&gt; \
+  --pattern SHA256SUMS --pattern 'SHA256SUMS.sigstore.json'
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/kaleidl/kaleidl-&lt;repo&gt;/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing</pre>
         </div>
         <p class="mt-2 text-sm text-chalk-soft leading-relaxed">
           PyPI wheels carry PEP 740 attestations, visible on the project’s release files page and the
           PyPI Integrity API. crates.io and RubyGems publish through Trusted Publishing (OIDC) in each
-          release workflow — there are no long-lived registry tokens to leak. The full commands are in{' '}
+          release workflow — there are no long-lived registry tokens to leak. The signed release
+          manifest covers every release repository (kaleidl-rs, kaleidl-ts, kaleidl-py, kaleidl-ruby,
+          the pure-Ruby reference and kaleidl-testsuite), signed keyless by <code class="font-mono text-xs text-facet-amber">sign-release.yml</code>.
+          The full commands are in{' '}
           <a href="/integrations#verify" class="text-facet-cyan hover:underline">Verifying releases</a>.
         </p>
       </div>

@@ -59,13 +59,24 @@ python3 tools/conformance.py --runtime rs \\
 python3 tools/conformance.py --runtime my-engine \\
     --runner-command "node ./my_runner.mjs" --runner-dir path/to/checkout`)
 
+const releaseManifestExample = txtPane(`# signed release manifest — verify the manifest, then check the artifacts against it
+gh release download <tag> --repo kaleidl/<repo> --pattern SHA256SUMS --pattern 'SHA256SUMS.sigstore.json'
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \\
+  --certificate-identity-regexp '^https://github.com/kaleidl/<repo>/' \\
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \\
+  SHA256SUMS
+sha256sum -c SHA256SUMS
+
+# registry-published files are not release assets: check the downloaded ones only
+sha256sum -c SHA256SUMS --ignore-missing`)
+
 const metanormaExample = rubyPane(`# kaleidl-ruby: Asciidoctor adapter, Metanorma-style standard
 ruby -Ilib examples/metanorma_style/metanorma_style.rb`)
 ---
 
 <Layout
   title="Integrations — Kaleidl"
-  description="Use Kaleidl in your editor, Markdown pipeline, CI, MCP clients (MCP Apps view and extension negotiation, the SEP-2127 Server Card with icons, completions), native bindings and Asciidoctor documents — the LSP, remark plugin, GitHub Action, pre-commit hook, Agent Skill, the POST /mcp Worker route and deploy workflow, the AI Catalog, ARD 1.0, Agent Skills and RFC 9727 API Catalog discovery documents, the WebMCP browser tools on the playground, the CLI container image, C ABI, hosted API worker (OpenAPI 3.2), the conformance kit and the signed release attestations you can verify with gh attestation verify."
+  description="Use Kaleidl in your editor, Markdown pipeline, CI, MCP clients (MCP Apps view and extension negotiation, the SEP-2127 Server Card with icons, completions), native bindings and Asciidoctor documents — the LSP, remark plugin, GitHub Action, pre-commit hook, Agent Skill, the POST /mcp Worker route and deploy workflow, the AI Catalog, ARD 1.0, Agent Skills and RFC 9727 API Catalog discovery documents, the WebMCP browser tools on the playground, the CLI container image, C ABI, hosted API worker (OpenAPI 3.2), the conformance kit and the signed release attestations and SHA256SUMS release manifests you can verify with gh attestation verify and cosign verify-blob."
 >
   <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-4">
     <p class="font-mono text-xs uppercase tracking-[0.25em] text-chalk-soft">
@@ -522,7 +533,7 @@ docker run --rm -v "$PWD":/work -w /work ghcr.io/kaleidl/kaleidl:0.1.35 \\
 
     <article id="verify" class="scroll-mt-20 rounded-md border border-rule bg-bench-panel p-6">
       <p class="font-mono text-xs uppercase tracking-widest text-facet-cyan">Verifying releases</p>
-      <h2 class="display text-2xl mt-2 text-chalk">Signed artifact attestations on every release</h2>
+      <h2 class="display text-2xl mt-2 text-chalk">Signed artifact attestations and release manifests on every release</h2>
       <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
         Every release workflow (<code class="font-mono text-xs text-facet-amber">kaleidl-rs#175</code>,{' '}
         <code class="font-mono text-xs text-facet-amber">kaleidl-ts#182</code>,{' '}
@@ -577,12 +588,86 @@ curl -s https://pypi.org/integrity/kaleidl/0.1.35/<filename>/provenance`)}></pre
         reports the npm provenance statement, and the PyPI Integrity API serves the PEP 740 bundles for
         each distribution. The same commands are documented in each repository’s README.
       </p>
+      <h3 class="display text-xl mt-8 text-chalk">A signed release manifest on every GitHub Release</h3>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        Every release repository also attaches, to each GitHub Release, a{' '}
+        <code class="font-mono text-xs text-facet-amber">SHA256SUMS</code> manifest — the SHA-256 of
+        the published artifacts — and its keyless{' '}
+        <strong class="text-chalk">Sigstore signature</strong>{' '}
+        <code class="font-mono text-xs text-facet-amber">SHA256SUMS.sigstore.json</code>: a{' '}
+        <strong class="text-chalk">Fulcio</strong> certificate bound to the signing workflow’s GitHub
+        Actions identity, with a <strong class="text-chalk">Rekor</strong> transparency-log entry. The
+        signing runs keyless from each repository’s{' '}
+        <code class="font-mono text-xs text-facet-amber">sign-release.yml</code> workflow
+        (<code class="font-mono text-xs text-facet-amber">id-token: write</code>, no long-lived signing
+        key). Download the manifest and its bundle, verify the manifest’s signature, then check the
+        artifacts against it:
+      </p>
+      <div class="mt-4 code-pane rounded-md p-4 overflow-x-auto">
+        <pre set:html={releaseManifestExample}></pre>
+      </div>
+      <p class="mt-3 text-sm text-chalk-soft leading-relaxed">
+        Run the same three steps against any release repository —{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl/kaleidl-rs</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl/kaleidl-ts</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl/kaleidl-py</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl/kaleidl-ruby</code>, the pure-Ruby
+        reference <code class="font-mono text-xs text-facet-amber">kaleidl/kaleidl</code> and{' '}
+        <code class="font-mono text-xs text-facet-amber">kaleidl/kaleidl-testsuite</code>.{' '}
+        <code class="font-mono text-xs text-facet-amber">cosign verify-blob</code> checks the bundle
+        against that repository’s workflow identity (
+        <code class="font-mono text-xs text-facet-amber">--certificate-identity-regexp '^https://github.com/kaleidl/&lt;repo&gt;/'</code>,{' '}
+        <code class="font-mono text-xs text-facet-amber">--certificate-oidc-issuer https://token.actions.githubusercontent.com</code>),
+        and <code class="font-mono text-xs text-facet-amber">sha256sum -c SHA256SUMS</code> verifies
+        every artifact present in the working directory. The manifest lists:
+      </p>
+      <ul class="mt-3 space-y-2 text-sm text-chalk-soft leading-relaxed list-disc pl-5">
+        <li>
+          <strong class="text-chalk">kaleidl-rs</strong> — every release asset (the prebuilt CLI, WASI
+          and C ABI archives) plus the crates.io crate{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl-&lt;version&gt;.crate</code>; the
+          crate is not a release asset, so use{' '}
+          <code class="font-mono text-xs text-facet-amber">sha256sum -c SHA256SUMS --ignore-missing</code>{' '}
+          to check the downloaded assets only.
+        </li>
+        <li>
+          <strong class="text-chalk">kaleidl-ts</strong> —{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl-&lt;version&gt;.tgz</code>, the
+          exact npm tarball (also attached to the release); compare its digest with the npm registry’s{' '}
+          <code class="font-mono text-xs text-facet-amber">dist.integrity</code>.
+        </li>
+        <li>
+          <strong class="text-chalk">kaleidl-py</strong> — every PyPI distribution file name and its
+          sha256; compare with the digests on the PyPI release files page.
+        </li>
+        <li>
+          <strong class="text-chalk">kaleidl-ruby</strong> — every platform gem{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl-&lt;version&gt;[-&lt;platform&gt;].gem</code>;
+          compare with the RubyGems.org gem digests.
+        </li>
+        <li>
+          <strong class="text-chalk">the pure-Ruby reference</strong> (kaleidl/kaleidl) — the source
+          snapshot <code class="font-mono text-xs text-facet-amber">kaleidl-&lt;version&gt;.tar.gz</code>.
+        </li>
+        <li>
+          <strong class="text-chalk">kaleidl-testsuite</strong> — the snapshot archive{' '}
+          <code class="font-mono text-xs text-facet-amber">kaleidl-testsuite-&lt;version&gt;.tar.gz</code>.
+        </li>
+      </ul>
       <p class="mt-4 flex flex-wrap gap-4 text-xs font-mono">
         <a href="https://github.com/kaleidl/kaleidl-rs/blob/main/README.md" class="text-facet-cyan hover:underline">kaleidl-rs README →</a>
         <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/README.md" class="text-facet-cyan hover:underline">kaleidl-ts README →</a>
         <a href="https://github.com/kaleidl/kaleidl-py/blob/main/README.md" class="text-facet-cyan hover:underline">kaleidl-py README →</a>
         <a href="https://github.com/kaleidl/kaleidl-ruby/blob/main/README.md" class="text-facet-cyan hover:underline">kaleidl-ruby README →</a>
         <a href="/conformance#supply-chain" class="text-facet-cyan hover:underline">Conformance — supply chain →</a>
+      </p>
+      <p class="mt-3 flex flex-wrap gap-4 text-xs font-mono">
+        <a href="https://github.com/kaleidl/kaleidl-rs/blob/main/.github/workflows/sign-release.yml" class="text-facet-cyan hover:underline">kaleidl-rs sign-release.yml →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ts/blob/main/.github/workflows/sign-release.yml" class="text-facet-cyan hover:underline">kaleidl-ts sign-release.yml →</a>
+        <a href="https://github.com/kaleidl/kaleidl-py/blob/main/.github/workflows/sign-release.yml" class="text-facet-cyan hover:underline">kaleidl-py sign-release.yml →</a>
+        <a href="https://github.com/kaleidl/kaleidl-ruby/blob/main/.github/workflows/sign-release.yml" class="text-facet-cyan hover:underline">kaleidl-ruby sign-release.yml →</a>
+        <a href="https://github.com/kaleidl/kaleidl/blob/main/.github/workflows/sign-release.yml" class="text-facet-cyan hover:underline">pure-Ruby sign-release.yml →</a>
+        <a href="https://github.com/kaleidl/kaleidl-testsuite/blob/main/.github/workflows/sign-release.yml" class="text-facet-cyan hover:underline">kaleidl-testsuite sign-release.yml →</a>
       </p>
     </article>
 

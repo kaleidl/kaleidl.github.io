@@ -257,7 +257,7 @@ const agentDistribution = [
           </li>
           <li>
             <a href="/integrations#verify" class="text-facet-cyan hover:underline"><code class="font-mono text-xs text-facet-amber">Verifying releases</code></a> —
-            every release is attested: <code class="font-mono text-xs text-facet-amber">gh attestation verify</code> for SLSA build provenance and the CycloneDX SBOM, RubyGems Sigstore attestations, npm provenance and PyPI PEP 740 attestations.
+            every release is attested and checksummed: <code class="font-mono text-xs text-facet-amber">gh attestation verify</code> for SLSA build provenance and the CycloneDX SBOM, the signed release manifest (<code class="font-mono text-xs text-facet-amber">SHA256SUMS</code> and its keyless Sigstore bundle <code class="font-mono text-xs text-facet-amber">SHA256SUMS.sigstore.json</code>, verified with <code class="font-mono text-xs text-facet-amber">cosign verify-blob</code> and <code class="font-mono text-xs text-facet-amber">sha256sum -c SHA256SUMS</code>), RubyGems Sigstore attestations, npm provenance and PyPI PEP 740 attestations.
           </li>
         </ul>
       </div>
